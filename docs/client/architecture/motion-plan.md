@@ -15,7 +15,7 @@ A `MotionPlan` has ordered steps. Each has a kind, a start, a time, a look, what
 - **The published board is the end.** `End` is always that board.
 - **It jumps when it can't follow.** The plan has no steps and says why: no earlier board, another match or view, a publication the table did not show, a board that is not live, or an event it doesn't know. Resizing and going to the background are the table's part, in A2.
 - **It knows only what the player knows.** It is made from the player's own two boards and events. A card they may not see is a card back without an id.
-- **It fits the time.** Steps overlap by a tenth, unless a step has an `overlap` of its own: the first draw starts while the turn banner is still there. A chain longer than `longest` in `motion.json` (2.5 seconds) plays faster, in the same order. A plan with an attack, a Knock Out or points has its own limit, `longestAttack` (9 seconds), because a whole attack plays in full. One with a Knock Out takes about 6 seconds, and one with two takes 8.7.
+- **It fits the time.** Steps overlap by a tenth, unless a step has an `overlap` of its own: the first draw starts while the turn banner is still there. A chain longer than `longest` in `motion.json` (2.5 seconds) plays faster, in the same order. A plan with an attack, a hit, a heal, a new Special Condition, a Knock Out or points has its own limit, `longestAttack` (11 seconds), because a whole attack plays in full. One with a Knock Out takes about 7 seconds, and one with two about 10.
 
 Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `effects` in the same file has the colors and amounts of what is not a card. `MotionStyles.AtPace` makes all of it faster or slower with one value, for Animation speed in Settings; `MotionStyles.Reduced` gives the times for reduced motion.
 
@@ -30,7 +30,7 @@ Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motio
 
 `MotionScript` turns each step's look into movers on a layer over the table, and hides the originals they stand for. A mover (`MotionMover`) is one control moved by the compositor. Only the turn of a card is set from the UI thread. A card and its shadow are each drawn once as a picture and then moved. That happens before the first card leaves (`MotionMover.Rehearse`), because the compositor makes no picture of what it is not showing, and one made on the way holds up the motion.
 
-In a chain, each card has to look as it did at that moment. Its picture is drawn from the plan's `After` boards and changes on the way (`MotionScript.Attack.cs`). The damage, healing and coins on a card are the same markers as on a board at rest. `FeedbackQueue.Played` tells the queue that they were shown, so the published board goes on with the time they have left. The score bar changes when the point banner leaves, a deck's number as each card leaves it, and the results view opens after the chain.
+In a chain, each card has to look as it did at that moment. Its picture is drawn from the plan's `After` boards and changes on the way (`MotionScript.Attack.cs`). The damage, healing and coins on a card are the same markers as on a board at rest. `FeedbackQueue.Played` tells the queue that they were shown: the published board goes on with coins for the time they have left, and does not repeat a hit, a heal or a Knock Out. The score bar changes when the point banner leaves, a deck's number as each card leaves it, and the results view opens after the chain.
 
 **What still jumps:** a match that was conceded, or a board published while a sheet is open or the table is being peeked at. So does a move whose pictures are not there after 0.8 seconds, or whose first frame is not drawn within 0.4 seconds: a card never travels unfinished, and a motion is only timed from a frame that showed it.
 
@@ -45,7 +45,9 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
 | Coins | Each coin is a mover of its own, which flips end over end. It shows a blank side until it lands, exactly where the marker on the card has it, and then its result. The marker with the count takes over when the last one is down. `each` and `most` in `motion.json` space many coins closer |
 | Ability | `AbilityUsed` reaches the table as `TableEventKind.Ability`, with the row of the Ability on the card. The Pokémon stays in place and glows, light spreads from it twice, and a light plaque with the red Ability tag and the name comes out of the card to the middle of the table, between the Active Spots, and goes back in. An attack is the other way round: the card jumps, and a dark banner crosses the table. A Stadium's effect has no plaque |
 | Turn | A banner across the table, blue for the player and red for the opponent (`opponentTurn` in the theme) |
-| HP | The number and the damage on the card's new picture are counted in `count` steps (`CardFace.ShowHp`). The published board has the number itself |
+| Hit | The damage on a star like an explosion (`HitBurst`), and the card shakes |
+| Heal | The number in a soft light (`HealBurst`), while sparkles and stars fly off the card |
+| HP | It stays as it was until the number of the hit or the heal is gone, which takes the share `told` of the step. Then it is counted in `count` steps on the card's new picture (`CardFace.ShowHp`) |
 | Special Condition | The card is tinted and glows in the condition's color for a moment, its marker comes in on the new picture, and its parts come off the card (see below). One that ends is a step of its own, `cure`: the marker fades on the old picture first |
 
 - **The start of the match has no turn banner.** "Boards revealed" and "Your first turn" are there instead, and two banners would lie over each other. The planner gives those turns no time.
@@ -56,7 +58,7 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
   - Poisoned, purple: bubbles rise through the card and pop above it.
   - Confused, green: spirals drift off to all sides, each spinning a little.
   - Burned, red: flames climb the card and throw sparks.
-- **Reduced motion:** a new condition only tints the card. Coins and markers fade in with their result, the glow and the banners fade in and out in place, and HP changes at once.
+- **Reduced motion:** a new condition only tints the card. Coins and markers fade in with their result, the glow and the banners fade in and out in place, and HP changes at once after the number of a hit or a heal is gone.
 
 ### The deal
 

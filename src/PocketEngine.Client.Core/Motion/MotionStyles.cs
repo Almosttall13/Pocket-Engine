@@ -35,7 +35,7 @@ public enum MotionLook
     Show,
     /// <summary>The attacker jumps up while a banner names its attack, and falls back onto its place.</summary>
     Lunge,
-    /// <summary>The Pokémon shakes as its HP drops, with the damage on it.</summary>
+    /// <summary>The Pokémon shakes with the damage on it, and then its HP drops.</summary>
     Shake,
     /// <summary>The KO stamp comes down on the card, which shrinks away and falls onto the discard pile.</summary>
     Stamp,
@@ -78,10 +78,10 @@ public sealed class MotionStyles
     public double Overlap { get; }
     /// <summary>The longest a plan may take, in milliseconds. A longer chain plays faster.</summary>
     public int Longest { get; }
-    /// <summary>The same for a plan with an attack, a Knock Out or points in it, which is a story told in parts: it plays in full (owner, 2026-12-24).</summary>
+    /// <summary>The same for a plan with an attack, a hit, a heal, a Knock Out or points in it, which is a story told in parts: it plays in full (owner, 2026-12-24).</summary>
     public int LongestAttack { get; }
     /// <summary>The longest a plan with these steps may take, in milliseconds.</summary>
-    public int LongestOf(IEnumerable<MotionKind> steps) => steps.Any(s => s is MotionKind.Attack or MotionKind.Status or MotionKind.Knockout or MotionKind.Point) ? LongestAttack : Longest;
+    public int LongestOf(IEnumerable<MotionKind> steps) => steps.Any(s => s is MotionKind.Attack or MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Knockout or MotionKind.Point) ? LongestAttack : Longest;
     /// <summary>With reduced motion: how long a fade takes at most, and how long a card that is shown to the player stays, in milliseconds.</summary>
     private readonly int _fade, _show;
     public MotionStyle this[MotionKind kind] => _styles[kind];
@@ -94,13 +94,13 @@ public sealed class MotionStyles
 
     /// <summary>
     /// The times for reduced motion: the same steps in the same order, each a short fade however many cards take part. A card that is shown to the player,
-    /// the name of an attack or an Ability, whose turn it is, coins, a new Special Condition, a Knock Out and points stay long enough to be recognised. A shuffle is nothing but movement, so it takes no time.
+    /// the name of an attack or an Ability, whose turn it is, coins, hits, heals, a new Special Condition, a Knock Out and points stay long enough to be recognised. A shuffle is nothing but movement, so it takes no time.
     /// </summary>
     public MotionStyles Reduced()
     {
         return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show, Effects);
         MotionTime Short(MotionTime time, MotionKind kind) => new(_styles[kind].Look == MotionLook.Shuffle ? 0
-            : Math.Min(time.First, _styles[kind].Look == MotionLook.Show || kind is MotionKind.Attack or MotionKind.Ability or MotionKind.Turn or MotionKind.Coins or MotionKind.Status or MotionKind.Knockout or MotionKind.Point ? _show : _fade));
+            : Math.Min(time.First, _styles[kind].Look == MotionLook.Show || kind is MotionKind.Attack or MotionKind.Hit or MotionKind.Heal or MotionKind.Ability or MotionKind.Turn or MotionKind.Coins or MotionKind.Status or MotionKind.Knockout or MotionKind.Point ? _show : _fade));
     }
 
     /// <summary>

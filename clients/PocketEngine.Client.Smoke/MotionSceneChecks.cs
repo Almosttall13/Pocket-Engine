@@ -32,8 +32,7 @@ public static partial class MotionChecks
                 var scene = MotionScenes.Play(name, viewer, cards, rules);
                 BattlefieldPresentation before = scene.Before with { SessionId = new(match) }, after = scene.After with { SessionId = new(match) };
                 string what = $"{name} as {viewer} sees it";
-                // Held at rest below, where the damage must still have time left.
-                Begin(before, after, frames ? 1 : name == "weakness" ? .45 : .6, what);
+                Begin(before, after, frames ? 1 : .6, what);
                 // On a phone the table's own pictures take a moment, and the cards of the motion lie over it until then.
                 bool held = name == "weakness"; if (held) table.View.Motion.MayRest = () => false;
                 if (frames) table.Film("scene-" + name + "-" + viewer); else Follow(before, after, what);
@@ -42,14 +41,14 @@ public static partial class MotionChecks
                 {
                     for (int looks = 0; table.View.Motion.Layer.Children.Count > 0; looks++)
                     {
-                        Require(Marked() > 300, $"The damage goes out when the cards come to rest, at look {looks} ({Marked()} pixels): {what}");
+                        Require(Marked() < 50, $"The damage is still there when the cards come to rest, at look {looks} ({Marked()} pixels): {what}");
                         Table.Wait(15);
                     }
-                    Require(Marked() > 300, "The board does not go on with the damage: " + what);
+                    Require(Marked() < 50, "The board repeats the damage: " + what);
                     table.View.Motion.MayRest = () => true;
                 }
                 Require(table.View.Motion.Count.Ended == number * 2 - 1, "It did not play to its end: " + what);
-                Require(table.View.MomentsShown.All(m => m.Moment.Kind != CardMomentKind.Knockout), "A Knock Out is shown again over the board: " + what);
+                Require(table.View.MomentsShown.All(m => m.Moment.Kind == CardMomentKind.Coins), "A hit, a heal or a Knock Out is shown again over the board: " + what);
                 Rested(after, what);
 
                 table.View.SetMotion(ClientSettings.ReducedMotion); Table.Wait(1);
@@ -103,7 +102,7 @@ public static partial class MotionChecks
         void Follow(BattlefieldPresentation before, BattlefieldPresentation after, string what)
         {
             var view = table.View; var script = view.Motion.Script!; var plan = script.Plan;
-            var start = MotionBoard.Of(before); var seen = new HashSet<int>(); var counted = new Dictionary<(int, string), List<int>>();
+            var start = MotionBoard.Of(before); var seen = new HashSet<int>(); int told = 0; var counted = new Dictionary<(int, string), List<int>>();
             Moments(before, after, what);
             for (; table.Moving; Table.Wait(12))
             {
@@ -123,9 +122,12 @@ public static partial class MotionChecks
                         if (script.MoverOf(pokemon.Id, now) is { } counts && counts.Shows(now).GetSelfAndVisualDescendants().OfType<CardTile>().FirstOrDefault()?.Face.ShownHp is { } hp && expected.MaxHp is { } max && was.Sides.SelectMany(s => s.Spots).FirstOrDefault(p => p?.Id == pokemon.Id) is { MaxHp: { } maxWas } old)
                         {
                             int goes = Math.Max(0, max - expected.Damage), from = Math.Max(0, maxWas - old.Damage);
-                            if (!atOnce || script.Reduced) Require(hp == goes, $"{pokemon.DefinitionKey} says {hp} HP instead of {goes} during step {at}, {step.Kind}: {what}");
+                            if (!atOnce) Require(hp == goes, $"{pokemon.DefinitionKey} says {hp} HP instead of {goes} during step {at}, {step.Kind}: {what}");
                             else
                             {
+                                // The HP waits until the number of the hit or the heal is gone.
+                                if (step.Kind is MotionKind.Hit or MotionKind.Heal && from != goes && script.Movers.Any(m => m.LiesOnCard && m.SeenAt(now) && m.Content.GetVisualDescendants().Any(v => v.Name is "moment_hit" or "moment_heal")))
+                                { told++; Require(hp == from, $"{pokemon.DefinitionKey} says {hp} HP instead of {from} while its number is up: {what}"); }
                                 Require(hp >= Math.Min(from, goes) && hp <= Math.Max(from, goes), $"{pokemon.DefinitionKey} says {hp} HP between {from} and {goes}: {what}");
                                 if (!counted.TryGetValue((at, pokemon.Id), out var numbers)) counted[(at, pokemon.Id)] = numbers = [];
                                 Require(numbers.Count == 0 || Math.Sign(hp - numbers[^1]) is var way && (way == 0 || way == Math.Sign(goes - from)), $"HP goes back from {numbers.LastOrDefault()} to {hp}: {what}");
@@ -144,6 +146,7 @@ public static partial class MotionChecks
                 Require(!view.ResultShown, "The result covers the attack: " + what);
             }
             Require(Enumerable.Range(0, plan.Steps.Length).Where(i => plan.Steps[i].Time > 250).All(seen.Contains), $"Only steps {string.Join(", ", seen)} were seen: {what}");
+            Require(told > 0 || after.Events.Moments.All(m => m.Kind != CardMomentKind.Hit), "No hit was seen with its number: " + what);
             // The last step's numbers may still be on their way when the board is drawn.
             if (!script.Reduced && counted.Values.FirstOrDefault(n => n.Count > 0) is { } count) Require(count.Distinct().Count() > 2, $"HP is not counted ({string.Join(", ", count)}): {what}");
         }

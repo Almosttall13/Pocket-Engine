@@ -20,7 +20,7 @@ public sealed class HitBurst : Decorator
     {
         _size = size; Child = number;
         _fill = ClientTheme.Brush("hit"); _core = ClientTheme.Brush("hitCore"); _line = ClientTheme.Brush("hitLine");
-        Padding = new Thickness(size * .9, size * .45);
+        Padding = new Thickness(size * .8, size * .36);
         Margin = new Thickness(0, size * .5, 0, 0); // lower on the card, clear of the HP that is counted
     }
 

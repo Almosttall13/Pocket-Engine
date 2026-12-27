@@ -13,15 +13,19 @@ namespace PocketEngine.Client.Avalonia;
 /// <param name="ink">The color of the number.</param>
 public sealed class HpBadge(Color glow, Color ink, CardTemplates templates) : Control
 {
-    /// <summary>Sizes as shares of the number's font size: its outline, the glow beside the number and how soft its edge is, the bar, and
+    /// <summary>Sizes as shares of the number's font size: its outline, the room beside the number, the bar, and
     /// the empty part of a line of text above and below the digits, which the glow and the bar do without.</summary>
-    private const double Outline = .085, Side = .06, Soft = .1, Bar = .24, Low = .14;
+    private const double Outline = .085, Side = .06, Bar = .24, Low = .14;
+    /// <summary>The glow is strongest this far inside its pill and gone this far outside it.</summary>
+    private const double Inside = .42, Outside = .42;
     /// <summary>The bar is never thinner than this, in dp.</summary>
     private const double ThinnestBar = 3;
-    private const int GlowLayers = 8;
+    private const int GlowLayers = 16;
 
     private readonly IBrush _ink = new SolidColorBrush(ink), _outline = new SolidColorBrush(templates.Color("hpOutline")), _track = new SolidColorBrush(templates.Color("hpTrack"));
-    private readonly IBrush _layer = new SolidColorBrush(glow, .17);
+    /// <summary>Each layer adds as much to those below it as makes the glow fade evenly, without an edge.</summary>
+    private readonly IBrush[] _layers = [.. Enumerable.Range(1, GlowLayers).Select(i => new SolidColorBrush(glow, 1 - (1 - Strength(i)) / (1 - Strength(i - 1))))];
+    private static double Strength(int layer) => .97 * Math.Pow(layer / (double)GlowLayers, 1.25);
     private double _fontSize = 12;
     private int _remaining, _most;
     private FormattedText? _number;
@@ -58,12 +62,11 @@ public sealed class HpBadge(Color glow, Color ink, CardTemplates templates) : Co
     public override void Render(DrawingContext context)
     {
         var (pill, bar) = Parts(Bounds.Size);
-        // Pills over each other, each a little smaller, make an edge that fades.
-        double soft = _fontSize * Soft;
+        // Pills over each other, each a little smaller than the one before.
         for (int i = 0; i < GlowLayers; i++)
         {
-            var layer = pill.Inflate(soft * (1 - 2.0 * i / (GlowLayers - 1)));
-            if (layer.Width > 0 && layer.Height > 0) context.DrawRectangle(_layer, null, layer, layer.Height / 2, layer.Height / 2);
+            var layer = pill.Inflate(_fontSize * (Outside - (Outside + Inside) * i / (GlowLayers - 1)));
+            if (layer.Width > 0 && layer.Height > 0) context.DrawRectangle(_layers[i], null, layer, layer.Height / 2, layer.Height / 2);
         }
         double line = Math.Max(.75, _fontSize * .05), round = bar.Height / 2;
         context.DrawRectangle(_outline, null, bar.Inflate(line), round + line, round + line);

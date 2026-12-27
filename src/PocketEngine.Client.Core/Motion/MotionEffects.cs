@@ -46,8 +46,9 @@ public sealed record CoinEffect(string Color, double Height, int Turns);
 public sealed record ConditionEffect(string Color, double Tint, MarkerEntrance Enter, ConditionParts Parts, int Count);
 
 /// <summary>The colors and amounts of the match moments (Milestone 9 E2), from motion.json.</summary>
+/// <param name="Told">For how much of a hit or a heal its number is on the card, from 0 to 1. The HP changes after that.</param>
 /// <param name="Count">In how many steps a Pokémon's HP goes from one number to the other.</param>
-public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, int Count, ImmutableDictionary<StatusCondition, ConditionEffect> Conditions)
+public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, double Told, int Count, ImmutableDictionary<StatusCondition, ConditionEffect> Conditions)
 {
     internal static MotionEffects Parse(JsonElement root)
     {
@@ -60,8 +61,8 @@ public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, int Count, 
         foreach (var condition in Enum.GetValues<StatusCondition>())
             if (!conditions.ContainsKey(condition)) throw new InvalidDataException("Motion data has no effect for " + condition + ".");
         var read = new MotionEffects(new(Color(glow), glow.GetProperty("reach").GetDouble()), new(Color(coin), coin.GetProperty("height").GetDouble(), coin.GetProperty("turns").GetInt32()),
-            effects.GetProperty("count").GetInt32(), conditions.ToImmutable());
-        if (!(read.Glow.Reach is > 0 and <= 60 && read.Coin.Height is >= 0 and <= 300) || read.Coin.Turns is < 1 or > 10 || read.Count is < 1 or > 60
+            effects.GetProperty("told").GetDouble(), effects.GetProperty("count").GetInt32(), conditions.ToImmutable());
+        if (!(read.Glow.Reach is > 0 and <= 60 && read.Coin.Height is >= 0 and <= 300) || !(read.Told is > 0 and < 1) || read.Coin.Turns is < 1 or > 10 || read.Count is < 1 or > 60
             || read.Conditions.Values.Any(c => !(c.Tint is >= 0 and <= 1) || c.Count is < 1 or > 30)) throw new InvalidDataException("An amount of a motion effect is out of range.");
         return read;
     }

@@ -223,7 +223,7 @@ internal sealed partial class MotionScript
             case { Look: MotionLook.Shake }: Hit(step, index); return;
             case { Look: MotionLook.Stamp }: KnockOut(step, was, index); return;
             case { Look: MotionLook.Score }: Point(step, was, index); return;
-            case { Look: MotionLook.Mark }: foreach (string id in step.Cards) Mark(step, id); return;
+            case { Look: MotionLook.Mark }: foreach (string id in step.Cards) Mark(step, id, index); return;
             case { Look: MotionLook.Toss }: Toss(step, index); return;
             case { Look: MotionLook.Glow }: Ability(step, was, index); return;
             case { Look: MotionLook.Banner }: Turn(step); return;

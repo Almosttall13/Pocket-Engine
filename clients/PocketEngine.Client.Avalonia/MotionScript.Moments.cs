@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using PocketEngine.Presentation;
+using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace PocketEngine.Client.Avalonia;
 
@@ -42,7 +43,7 @@ internal sealed partial class MotionScript
             EndMark(place, step.Start);
             var time = _styles[MotionKind.Coins].Time; double whole = time.For(count), u = (Clear(step, index) - step.Rest) / whole;
             double flight = time.First * u, gap = count > 1 ? (whole - time.First) / (count - 1) * u : 0, landed = step.Start + whole * u;
-            var mark = Marker(moment, place);
+            var mark = Marker([moment], place);
             // Laid out now, because the coins have to land exactly where it has them.
             mark.Root.Measure(Size.Infinity); mark.Root.Arrange(new Rect(mark.Root.DesiredSize));
             var spots = mark.Content.GetVisualDescendants().OfType<Control>().Where(c => c.Name is "coin_heads" or "coin_tails").ToArray();
@@ -141,21 +142,42 @@ internal sealed partial class MotionScript
 
     // ----- HP -----
 
-    /// <summary>The HP on a card that is hit or healed goes from the old number to the new one, which its new picture would otherwise show at once.</summary>
+    /// <summary>When what a hit or a heal says on its card is gone. The HP changes after that, so that one thing is told at a time.</summary>
+    private double Told(MotionStep step, int index) => step.Start + Clear(step, index) * _styles.Effects.Told;
+
+    /// <summary>Sparkles and stars fly off a card that is healed to all sides, turning, and go out.</summary>
+    private void Sparkles(Rect slot, double at, double time)
+    {
+        const int count = 12;
+        for (int i = 0; i < count; i++)
+        {
+            bool star = i % 3 == 1;
+            var spark = Part(new Size(24, 24), new ShapePath { Data = HealBurst.Shape(star, new Point(12, 12), 11), Fill = ClientTheme.Brush(star ? "healStar" : "healSpark"), Stroke = ClientTheme.Brush("heal"), StrokeThickness = 1.3, StrokeJoin = PenLineJoin.Round });
+            spark.Content.Name = "heal_part";
+            double turn = 2 * Math.PI * (i + .5 * Spread(i, .3)) / count, far = .5 + .28 * Spread(i, .6), wide = slot.Width * (.12 + .1 * Spread(i, .2)), from = at + time * (.08 + .16 * Spread(i, .5)), until = at + time * (.8 + .2 * Spread(i, .1));
+            var there = slot.Center + new Point(Math.Cos(turn) * slot.Width * far, Math.Sin(turn) * slot.Height * far * 1.1);
+            spark.Appear(from, slot.Center + (there - slot.Center) * .35, wide * .3, 0).Fade(from, from + time * .08, 1)
+                .To(from + (until - from) * .6, slot.Center + (there - slot.Center) * .88, wide, new CubicEaseOut(), 50).To(until, there, wide * .25, new SineEaseInOut(), 90)
+                .Fade(until - time * .1, until, 0);
+        }
+    }
+
+    /// <summary>The HP on a card that is hit or healed goes from the old number to the new one, which its new picture would otherwise show at once. With reduced motion it changes at once, also after what is said on the card is gone.</summary>
     private void CountHp(MotionStep step, MotionBoard was, int index)
     {
-        if (_reduced || step.Kind is not (MotionKind.Hit or MotionKind.Heal) || step.Time <= 0) return;
+        if (step.Kind is not (MotionKind.Hit or MotionKind.Heal) || step.Time <= 0) return;
+        double end = step.Start + Clear(step, index) * .97, told = Told(step, index), from = told + (end - told) * .15;
         foreach (string id in step.Cards)
         {
             if (On(was, id) is not { MaxHp: { } maxBefore } before || On(step.After, id) is not { MaxHp: { } maxAfter } after || before.Damage == after.Damage
                 || !_cards.TryGetValue(id, out var mover) || FaceOf(mover.Shows(step.Start)) is not { } face || face.Card?.Damage != after.Damage) continue;
-            int from = Math.Max(0, maxBefore - before.Damage), to = Math.Max(0, maxAfter - after.Damage), steps = _styles.Effects.Count;
-            face.ShowHp(from, maxBefore);
+            int old = Math.Max(0, maxBefore - before.Damage), to = Math.Max(0, maxAfter - after.Damage), steps = _reduced ? 1 : _styles.Effects.Count;
+            face.ShowHp(old, maxBefore);
             for (int i = 1; i <= steps; i++)
             {
-                double share = i / (double)steps;
-                int hp = (int)Math.Round(from + (to - from) * share), most = i == steps ? maxAfter : maxBefore;
-                _cues.Add((step.Start + Clear(step, index) * .85 * share, () => face.ShowHp(hp, most)));
+                double share = i / (double)steps, time = _reduced ? from : from + (end - from) * share;
+                int hp = (int)Math.Round(old + (to - old) * share), most = i == steps ? maxAfter : maxBefore;
+                _cues.Add((time, () => face.ShowHp(hp, most)));
             }
         }
     }

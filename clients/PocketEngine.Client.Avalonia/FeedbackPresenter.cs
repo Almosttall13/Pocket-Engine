@@ -313,12 +313,12 @@ internal sealed class FeedbackPresenter
         _table.Spanish + ":" + string.Join(",", moments.Select(m => m.EventSequence.ToString(CultureInfo.InvariantCulture)));
 
     /// <summary>
-    /// A moment as card motion shows it in its place in a chain: the same pills as on a board at rest, in the middle of the control. The caller gives it
+    /// The moments of one card as card motion shows them in their place in a chain: the same as on a board at rest, in the middle of the control. The caller gives it
     /// the room they may need beside the card.
     /// </summary>
-    public Control Mark(CardMomentPresentation moment)
+    public Control Mark(IReadOnlyList<CardMomentPresentation> moments)
     {
-        var overlay = MomentOverlay([moment], fresh: false);
+        var overlay = MomentOverlay([.. moments], fresh: false);
         ((Grid)overlay).Children[^1].Margin = default;
         overlay.Transitions = null; overlay.IsHitTestVisible = false;
         return overlay;
@@ -356,17 +356,17 @@ internal sealed class FeedbackPresenter
         {
             int amount = hits.Sum(m => m.Amount);
             var last = hits[^1];
-            var number = SceneText.Number("−" + amount.ToString(CultureInfo.InvariantCulture), 22 * _table.TextScale);
-            number.Foreground = ClientTheme.Brush("hitInk"); number.TextTrimming = TextTrimming.None;
+            double size = 25 * _table.TextScale;
             // The HP it leaves is counted on the card itself.
-            pills.Children.Add(new HitBurst(number, 22 * _table.TextScale) { Name = "moment_hit", HorizontalAlignment = HorizontalAlignment.Center });
+            pills.Children.Add(new HitBurst(new MomentNumber("−" + amount.ToString(CultureInfo.InvariantCulture), size, "hitInk"), size) { Name = "moment_hit", HorizontalAlignment = HorizontalAlignment.Center });
             if (HitLabel(last) is { } label) pills.Children.Add(Pill("moment_reason", "momentNote", "momentNoteInk", label, 10, number: false));
             speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-hit-said"), amount, last.HpAfter?.ToString(CultureInfo.InvariantCulture) ?? "?"));
         }
         int healed = moments.Where(m => m.Kind == CardMomentKind.Heal).Sum(m => m.Amount);
         if (healed > 0)
         {
-            pills.Children.Add(Pill("moment_heal", "heal", "healInk", "+" + healed.ToString(CultureInfo.InvariantCulture), 18));
+            double size = 25 * _table.TextScale;
+            pills.Children.Add(new HealBurst(new MomentNumber("+" + healed.ToString(CultureInfo.InvariantCulture), size, "healInk"), size) { Name = "moment_heal", HorizontalAlignment = HorizontalAlignment.Center });
             speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-heal-said"), healed));
         }
         if (moments.LastOrDefault(m => m.Kind == CardMomentKind.Coins) is { } coins)

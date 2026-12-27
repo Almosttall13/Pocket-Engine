@@ -98,23 +98,33 @@ internal sealed partial class MotionScript
     private void Played(double time, CardMomentPresentation moment) => _cues.Add((time, () => _table.Feedback.Queue.Played(_next.SessionId, moment)));
 
     /// <summary>The damage, healing or coins of a step on a card.</summary>
-    private void Mark(MotionStep step, string id)
+    private void Mark(MotionStep step, string id, int index)
     {
         if (PlaceOf(step.After, id) is not { } place) return;
-        foreach (var moment in Moments(step).Where(m => m.InstanceId == id && m.Kind is CardMomentKind.Hit or CardMomentKind.Heal)) Mark(moment, place, Spot(place).Center, step.Start);
+        CardMomentPresentation[] moments = [.. Moments(step).Where(m => m.InstanceId == id && m.Kind is CardMomentKind.Hit or CardMomentKind.Heal)];
+        if (moments.Length == 0) return;
+        double at = step.Start, gone = Told(step, index), time = gone - at; var centre = Spot(place).Center;
+        EndMark(place, at);
+        var mover = Marker(moments, place); double width = mover.Content.Width;
+        if (_reduced) mover.Appear(at, centre, width, 0).Fade(at, at + time * .15, 1);
+        else mover.Appear(at, centre, width * .4, 0).Fade(at, at + time * .1, 1).To(at + time * .28, centre, width, new BackEaseOut()).Stay(at + time * .8).To(gone, centre, width * 1.12, new CubicEaseOut());
+        mover.Fade(at + time * .8, gone, 0);
+        if (!_reduced && moments.Any(m => m.Kind == CardMomentKind.Heal)) Sparkles(Spot(place), at, time);
+        // Shown to its end here: the board at rest does not repeat it.
+        foreach (var moment in moments) Played(at, moment);
     }
     private void Mark(CardMomentPresentation moment, MotionPlace place, Point centre, double at)
     {
         EndMark(place, at);
-        var mover = Marker(moment, place); double width = mover.Content.Width;
+        var mover = Marker([moment], place); double width = mover.Content.Width;
         if (_reduced) mover.Appear(at, centre, width, 0).Fade(at, at + 120, 1);
         else mover.Appear(at, centre, width * .6, 0).Fade(at, at + 90, 1).To(at + 220, centre, width, new BackEaseOut());
         Marked(mover, moment, place, at);
     }
-    private MotionMover Marker(CardMomentPresentation moment, MotionPlace place)
+    private MotionMover Marker(IReadOnlyList<CardMomentPresentation> moments, MotionPlace place)
     {
         double scale = _table.TextScale; var slot = Spot(place);
-        var mover = Add(new(_table.Feedback.Mark(moment), new Size(slot.Width + 2 * MarkSide * scale, slot.Height + 2 * MarkEnd * scale)) { LiesOnCard = true });
+        var mover = Add(new(_table.Feedback.Mark(moments), new Size(slot.Width + 2 * MarkSide * scale, slot.Height + 2 * MarkEnd * scale)) { LiesOnCard = true });
         mover.Root.ZIndex = 3;
         return mover;
     }
@@ -165,15 +175,15 @@ internal sealed partial class MotionScript
         Through(banner.Mover, new Point(Middle.X, Math.Min(y, Middle.Y * 2 - height * .6)), at + sets * u, 200 * u, at + leaves * u, Tilt);
     }
 
-    /// <summary>Each Pokémon that is hit shakes, with its new HP and the damage on it.</summary>
+    /// <summary>Each Pokémon that is hit shakes, with the damage on it. Its HP drops once that is gone.</summary>
     private void Hit(MotionStep step, int index)
     {
-        double time = Math.Min(Alone(index), step.Time * .9);
+        double time = (Told(step, index) - step.Start) * .55;
         foreach (string id in step.Cards)
         {
             if (CardAt(id, step.After) is not { } target || PlaceOf(step.After, id) is not { } place) continue;
             if (!_reduced) OnBoard(target, step.Start, Spot(place)).Shake(step.Start, time);
-            Mark(step, id);
+            Mark(step, id, index);
         }
     }
 

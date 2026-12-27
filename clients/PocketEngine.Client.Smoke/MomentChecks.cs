@@ -128,7 +128,7 @@ public static class MomentChecks
                 Require(overlays.Count > 0, "A moment is listed but nothing is drawn.");
                 var model = view.Presentation!;
                 string Text(string name) => string.Join(" ", overlays.SelectMany(o => o.GetVisualDescendants()).OfType<Decorator>().Where(b => b.Name == name)
-                    .Select(b => (b.Child as TextBlock)?.Text));
+                    .Select(b => (b.Child as TextBlock)?.Text ?? (b.Child as MomentNumber)?.Text));
                 switch (moment.Kind)
                 {
                     case CardMomentKind.Hit:

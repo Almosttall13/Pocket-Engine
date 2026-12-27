@@ -86,16 +86,16 @@ public static class SceneDecompositionTests
         Check.Eq(1, queue.Moments(new SessionId(2), [Moment(1)], live: true).Count, "another match starts over");
 
         // Moments that card motion showed on the way (M7 A3): the board at rest goes on with what is left of them, and tells none twice.
-        var third = new SessionId(3); var knockout = Moment(2) with { Kind = CardMomentKind.Knockout };
+        var third = new SessionId(3); CardMomentPresentation coins = Moment(1) with { Kind = CardMomentKind.Coins }, knockout = Moment(2) with { Kind = CardMomentKind.Knockout }, hit = Moment(5), late = Moment(3) with { Kind = CardMomentKind.Coins };
         long start = queue.Now;
-        queue.Played(third, Moment(1));
+        queue.Played(third, coins);
         clock.Advance(TimeSpan.FromMilliseconds(600)); queue.Played(third, knockout);
-        clock.Advance(TimeSpan.FromMilliseconds(400)); queue.Played(third, Moment(3));
+        clock.Advance(TimeSpan.FromMilliseconds(400)); queue.Played(third, late); queue.Played(third, hit);
         clock.Advance(TimeSpan.FromMilliseconds(500));
-        var rest = queue.Moments(third, [Moment(1), knockout, Moment(3), Moment(4)], live: true);
-        Check.Seq([(1, start), (3, start + 1000), (4, start + 1500)], rest.Select(m => (m.Moment.EventSequence, m.Start)), "a hit runs on, a Knock Out has been played out, and what was not shown starts now");
+        var rest = queue.Moments(third, [coins, knockout, late, Moment(4), hit], live: true);
+        Check.Seq([(1, start), (3, start + 1000), (4, start + 1500)], rest.Select(m => (m.Moment.EventSequence, m.Start)), "coins run on, a Knock Out and a hit have been played out, and what was not shown starts now");
         clock.Advance(TimeSpan.FromMilliseconds(300));
-        Check.Seq([3, 4], queue.Moments(third, [Moment(1), knockout, Moment(3), Moment(4)], live: true).Select(m => m.Moment.EventSequence));
+        Check.Seq([3, 4], queue.Moments(third, [coins, knockout, late, Moment(4), hit], live: true).Select(m => m.Moment.EventSequence));
     }
 
     private static void CheckBanners()

@@ -102,8 +102,8 @@ public static class MotionPlanTests
             var plan = watch.Plan!;
             Check.Eq(MotionOutcome.Play, plan.Outcome);
             Check.Seq([MotionKind.Attack, MotionKind.Hit, MotionKind.Knockout, MotionKind.Point, MotionKind.Promote, MotionKind.Turn, MotionKind.Draw], plan.Steps.Select(s => s.Kind));
-            // About 6 seconds (owner, 2026-12-24): nothing in it is played faster to fit.
-            Check.True(plan.Length is > 5000 and < 7500, "the chain takes " + plan.Length + " ms");
+            // About 7 seconds, since the HP waits for the damage to go (owner, 2026-12-27): nothing in it is played faster to fit.
+            Check.True(plan.Length is > 5000 and < 8000, "the chain takes " + plan.Length + " ms");
             Check.True(plan.Steps.All(s => s.Time == MotionWatch.Styles.Value[s.Kind].Of(opponent: s.Player != watch.Board!.Player.PlayerId).For(s.Moves.Length)), "each step takes its own time");
             Check.True(plan.Steps.Zip(plan.Steps.Skip(1)).All(p => p.Second.Start > p.First.Start && p.Second.Start <= p.First.End), "each step starts before the one before it ends");
             var knockout = plan.Steps[2];
@@ -334,7 +334,7 @@ public static class MotionPlanTests
         // Reduced motion: the same steps in the same order, none longer than a fade or, for a card that is shown and what has to be read, a look at it.
         var reduced = MotionPlanner.Plan(before, table.A.Board!, MotionWatch.Styles.Value.Reduced());
         Check.Seq(table.A.Plan.Steps.Select(s => s.Kind), reduced.Steps.Select(s => s.Kind));
-        Check.True(reduced.Steps.All(s => s.Time <= 240 || s.Time <= 900 && (s.Look == MotionLook.Show || s.Kind is MotionKind.Attack or MotionKind.Turn or MotionKind.Knockout or MotionKind.Point)) && reduced.Length < table.A.Plan.Length);
+        Check.True(reduced.Steps.All(s => s.Time <= 240 || s.Time <= 900 && (s.Look == MotionLook.Show || s.Kind is MotionKind.Attack or MotionKind.Hit or MotionKind.Turn or MotionKind.Knockout or MotionKind.Point)) && reduced.Length < table.A.Plan.Length);
         Check.Throws<ArgumentOutOfRangeException>(() => MotionWatch.Styles.Value.AtPace(0));
         Check.True(plan.Steps.All(s => s.Time > 0) && plan.Steps.Zip(plan.Steps.Skip(1)).All(p => p.First.Start < p.Second.Start));
     }
@@ -350,7 +350,7 @@ public static class MotionPlanTests
         Refused(d => d["longestAttack"] = 1);
         // Only what has an attack in it, or what follows from one, may take longer than any other chain.
         Check.Eq(styles.Longest, styles.LongestOf([MotionKind.Trainer, MotionKind.Draw, MotionKind.Discard]));
-        foreach (var kind in new[] { MotionKind.Attack, MotionKind.Status, MotionKind.Knockout, MotionKind.Point }) Check.Eq(styles.LongestAttack, styles.LongestOf([MotionKind.Hit, kind]));
+        foreach (var kind in new[] { MotionKind.Attack, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Knockout, MotionKind.Point }) Check.Eq(styles.LongestAttack, styles.LongestOf([MotionKind.Draw, kind]));
         Refused(d => d.AsObject().Remove("reduced"));
         Refused(d => d["reduced"]!["fade"] = 0);
         Refused(d => d["reduced"]!["show"] = 100);
