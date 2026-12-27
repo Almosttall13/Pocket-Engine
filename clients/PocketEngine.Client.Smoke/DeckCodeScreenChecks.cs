@@ -65,9 +65,9 @@ public static class DeckCodeScreenChecks
         Until(() => view.Stage?.MenuButton != null);
         string T(string key) => SceneText.T(spanish, key);
         DeckCodeScan next = new(null);
-        DeckCodeHost.Scan = camera ? texts => { Require(texts.Hint == T("deck-scan-hint"), "The camera is not told what to say."); return Task.FromResult(next); } : null;
+        DeckCodeHost.Scan = camera ? texts => { Require(texts.Hint == T("deck-scan-hint"), "The camera is not told what to say."); return Away(next); } : null;
         Func<Stream?> file = () => null;
-        DeckCodeHost.OpenPicture = (_, _) => Task.FromResult(file());
+        DeckCodeHost.OpenPicture = (_, _) => { var picture = file(); return camera ? Away(picture) : Task.FromResult(picture); };
 
         Tap("menu"); Until(() => Named<Button>("menu_decks") != null); Tap("menu_decks");
         Until(() => Named<Button>("deck_from_code") != null);
@@ -155,6 +155,15 @@ public static class DeckCodeScreenChecks
         host.Close(); Pump();
         var closing = session.CloseAsync(); Until(() => closing.IsCompleted); closing.GetAwaiter().GetResult();
 
+        // On a phone the camera and the picture dialog are screens of their own: the game shows its pause behind them, and hears the answer before it is back.
+        async Task<TAnswer> Away<TAnswer>(TAnswer answer)
+        {
+            PocketEngine.Client.Avalonia.App.SetSurfaceActive(false);
+            Require(!view.Decks!.IsAttachedToVisualTree(), "The game does not pause behind the camera.");
+            await Task.Yield();
+            Dispatcher.UIThread.Post(() => PocketEngine.Client.Avalonia.App.SetSurfaceActive(true), DispatcherPriority.Background);
+            return answer;
+        }
         void Picture(Func<Stream?> opened, string says)
         {
             file = opened; Tap("deck_picture");

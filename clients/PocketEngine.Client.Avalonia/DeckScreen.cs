@@ -109,7 +109,7 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
         fresh.Click += (_, _) => Edit(new DeckEditor(_session, _ruleset, new(FreeName(_table.T("deck-new-name")), [], [])), details: true);
         var scanned = ScreenParts.Button("deck_from_code", _table.T("deck-from-code"), _scale);
         scanned.MinHeight = 52; scanned.HorizontalAlignment = HorizontalAlignment.Stretch;
-        scanned.Click += (_, _) => Show(new DeckImportPage(_table, Imported, () => ShowList()));
+        scanned.Click += (_, _) => Import();
         SetColumn(scanned, 1);
         var make = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 6, Children = { fresh, scanned } };
         SetRow(make, 2); page.Children.Add(make);
@@ -170,6 +170,13 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
     private DeckCode? CodeOf(DeckOption deck, DeckContents? contents) => contents != null && deck.IsPlayableUnder(_ruleset) ? Codes.Write(contents) : null;
 
     private void Share(DeckOption deck, DeckCode code, Action back) { _shared = back; Show(new DeckCodePage(_table, deck, code, back)); }
+
+    private void Import()
+    {
+        DeckImportPage page = null!;
+        page = new(_table, code => { if (Importing == page) Imported(code); }, () => ShowList());
+        Show(page);
+    }
 
     /// <summary>A deck that was read opens in the editor, on Details when the code left its Energy out. It is saved when the editor is left, or with its first change.</summary>
     private void Imported(DeckCode code)

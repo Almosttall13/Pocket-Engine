@@ -16,7 +16,8 @@ internal sealed class DeckImportPage : Grid
     private readonly TextBlock _status;
     private readonly List<Button> _ways = [];
 
-    /// <param name="read">Takes the deck that was read.</param>
+    /// <param name="read">Takes the deck that was read, also when the player has left this page meanwhile. A page that is off the screen has not been left:
+    /// the phone's camera and picture dialog pause the game, and answer before it is back.</param>
     public DeckImportPage(TableContext table, Action<DeckCode> read, Action back)
     {
         _table = table; _read = read;
@@ -79,8 +80,6 @@ internal sealed class DeckImportPage : Grid
 
     private void Take(string text)
     {
-        // The player may have left while the picture was read.
-        if (TopLevel.GetTopLevel(this) == null) return;
         if (DeckCode.Parse(text) is { } code) _read(code); else Say(_table.T("deck-code-other"));
     }
 
