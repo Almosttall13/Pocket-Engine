@@ -31,6 +31,8 @@ public sealed record MotionRun(int Round, string Method, int Cards, long StartNs
 {
     /// <summary>What else the app did meanwhile: garbage collections by generation, and cards drawn.</summary>
     public int[]? Work { get; init; }
+    /// <summary>The processor time the app took meanwhile, on all its threads. It tells two ways of drawing apart where both keep up with the screen.</summary>
+    public double? CpuMs { get; init; }
 }
 
 /// <summary>
@@ -48,6 +50,8 @@ public sealed partial class MotionTrialHost : UserControl
         if (_current?.TryGetTarget(out var host) != true) return;
         if (command == "measure") _ = host!.MeasureAsync();
         if (command == "measure-moves") _ = host!.MeasureMovesAsync();
+        if (command == "measure-effects") _ = host!.MeasureEffectsAsync();
+        if (command == "measure-effect-moves") _ = host!.MeasureMovesAsync(effects: true);
         if (command == "measure-match") _ = host!.MeasureMatchAsync();
         if (command == "measure-opening") _ = host!.MeasureMatchAsync(opening: true);
         if (command == "measure-scroll") _ = host!.MeasureScrollAsync();
@@ -163,6 +167,7 @@ public sealed partial class MotionTrialHost : UserControl
         return done.Task;
     }
 
+    private static double Cpu() => Environment.CpuUsage.TotalTime.TotalMilliseconds;
     private static long Now() => (long)(Stopwatch.GetTimestamp() * (1_000_000_000.0 / Stopwatch.Frequency));
 
     /// <summary>The hand's and the table's cards, repeated as often as it takes.</summary>
@@ -298,6 +303,26 @@ public sealed partial class MotionTrialHost : UserControl
             visual.StartAnimation("Translation", move); visual.StartAnimation("Opacity", fade);
             _lift = lift;
         }
+        // What Energy does to the card: a glow around it, and white over it (Milestone 9 E0).
+        private Border? _white, _halo;
+        /// <summary>Gives the card a glow and a white cover for when Energy rushes into it. Neither is seen until then.</summary>
+        public Mover WithEnergy(Color color)
+        {
+            _halo = new Border { Margin = new Thickness(Edge + 2), CornerRadius = new CornerRadius(6), BoxShadow = new BoxShadows(new BoxShadow { Blur = 16, Spread = 5, Color = color }) };
+            _white = new Border { Margin = new Thickness(Edge), CornerRadius = new CornerRadius(5), Background = Brushes.White };
+            // The blur is drawn once: only the picture of it moves.
+            Root.Children.Insert(0, new Panel { Opacity = MotionMover.Unseen, Children = { new Panel { CacheMode = new BitmapCache(), Children = { _halo } } } });
+            Root.Children.Add(new Panel { Opacity = MotionMover.Unseen, Children = { _white } });
+            return this;
+        }
+        /// <summary>The card whites out, glowing, and gets its colors back.</summary>
+        public void Whiten(TimeSpan whitens, TimeSpan clears)
+        {
+            if (_white?.Parent is not Panel white || _halo?.Parent?.Parent is not Panel halo) return;
+            double full = whitens.TotalMilliseconds, total = full + clears.TotalMilliseconds; var linear = MotionMover.Linear;
+            foreach (var (part, begins) in new[] { (white, full * .35), (halo, 0d) })
+                if (ElementComposition.GetElementVisual(part) is { } visual) MotionMover.Scalars(visual, "Opacity", total, [(0, 0, linear), (begins, 0, linear), (full, 1, new CubicEaseIn()), (total, 0, new CubicEaseIn())]);
+        }
         private Vector3D At(Point centre) => new(centre.X - _home.X, centre.Y - _home.Y, 0);
         /// <summary>Shakes from side to side, less each time.</summary>
         public void Shake(TimeSpan time)
@@ -344,6 +369,7 @@ public sealed partial class MotionTrialHost : UserControl
             _controls.Children.Add(button);
         }
         foreach (var (label, factor) in Speeds) Choice(label, () => _speed == factor, () => _speed = factor);
+        foreach (var (label, method) in new (string, EffectMethod?)[] { ("No effects", null), ("Effects 1", EffectMethod.Pictures), ("Effects 2", EffectMethod.Painted) }) Choice(label, () => _effects == method, () => _effects = method);
         var cards = new Button { Name = "cards", Content = "Cards", FontSize = 12, MinHeight = 40, Margin = new Thickness(2) };
         cards.Click += async (_, _) => await BrowseAsync();
         _controls.Children.Add(cards);
