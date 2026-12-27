@@ -72,6 +72,22 @@ public static class DeckCodeTests
             Check.Eq(Lines(deck), Lines(saved.Contents!));
         });
 
+        yield return ("Deck codes (M8 B5): a deck with an Energy number that is not known is refused, not read without that Energy", () =>
+        {
+            // The sample ends with its Energy: how many types, then their numbers.
+            var cards = Convert.FromBase64String(Shared)[..^2];
+            string With(params byte[] energy) => Convert.ToBase64String([.. cards, (byte)energy.Length, .. energy]);
+            foreach (byte unknown in (byte[])[0, 9, 12, 255])
+            {
+                Check.True(DeckCode.Parse(With(unknown)) == null, unknown + " alone is read");
+                Check.True(DeckCode.Parse(With(6, unknown)) == null, unknown + " beside a known one is read");
+            }
+            var (_, codes) = Released.Value;
+            foreach (var (number, type) in DeckCode.EnergyNames)
+                Check.Seq([type], codes.Read(DeckCode.Parse(With((byte)number))!, "Deck").EnergyTypes);
+            Check.Eq(0, DeckCode.Parse(With())!.Energy.Count, "a code may leave the Energy out");
+        });
+
         yield return ("Deck codes (M8 B5): text that is no deck is refused, and a deck no code can hold has none", () =>
         {
             var bytes = Convert.FromBase64String(Shared);

@@ -8,10 +8,6 @@ namespace PocketEngine.Client.Core;
 /// <summary>Which card each number of a deck code is, from tools/deck-codes/card-map.json: turns a code into a deck and back.</summary>
 public sealed class DeckCodeCards
 {
-    private static readonly ImmutableDictionary<int, string> EnergyNames = new Dictionary<int, string>
-    {
-        [1] = "grass", [2] = "fire", [3] = "water", [4] = "lightning", [5] = "psychic", [6] = "fighting", [7] = "darkness", [8] = "metal", [10] = "dragon", [11] = "colorless",
-    }.ToImmutableDictionary();
     private readonly Dictionary<int, string[]> _prints = [];
     private readonly Dictionary<string, int> _numbers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _keys = new(StringComparer.OrdinalIgnoreCase);
@@ -48,7 +44,7 @@ public sealed class DeckCodeCards
             string missing = prints.Length > 0 ? prints[0] : "#" + copies.Key.ToString(CultureInfo.InvariantCulture);
             return new DeckCard((prints.Length > 0 ? missing[..missing.LastIndexOf('-')] : "?") + ":" + missing, missing, copies.Count(), Known: false);
         });
-        return new(name, [.. code.Energy.Where(EnergyNames.ContainsKey).Select(e => EnergyNames[e])], [.. cards]);
+        return new(name, [.. code.Energy.Select(e => DeckCode.EnergyNames[e])], [.. cards]);
     }
 
     /// <summary>The code of a finished deck. Null for one that no code can hold: too few or too many cards or Energy types, or a card without a number.</summary>
@@ -61,7 +57,7 @@ public sealed class DeckCodeCards
             if (!_numbers.TryGetValue(Print(card.Key), out int number) || card.Count is < 0 or > DeckCode.DeckSize) return null;
             numbers.AddRange(Enumerable.Repeat(number, card.Count));
         }
-        int[] energy = [.. deck.EnergyTypes.Select(type => EnergyNames.FirstOrDefault(e => e.Value == type).Key)];
+        int[] energy = [.. deck.EnergyTypes.Select(type => DeckCode.EnergyNames.FirstOrDefault(e => e.Value == type).Key)];
         if (numbers.Count != DeckCode.DeckSize || energy.Length > DeckCode.MaxEnergy || energy.Contains(0) || energy.Distinct().Count() != energy.Length) return null;
         return new([.. numbers.Where(n => n > DeckCode.TrainerOffset)], [.. numbers.Where(n => n < DeckCode.TrainerOffset)], energy);
     }

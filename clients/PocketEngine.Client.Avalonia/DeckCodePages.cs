@@ -51,7 +51,8 @@ internal sealed class DeckImportPage : Grid
                 _ways.ForEach(b => b.IsEnabled = false);
                 Say("");
                 try { await run(); }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Console.WriteLine("The picture could not be opened: " + error.GetType().Name); Say(table.T("deck-code-failed")); }
+                catch (InvalidDataException error) { Console.WriteLine(error.Message); Say(table.T("deck-picture-too-large")); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or OutOfMemoryException) { Console.WriteLine("The picture could not be opened: " + error.GetType().Name); Say(table.T("deck-code-failed")); }
                 catch (Exception error) { ClientErrors.Report("deck code", error); Say(table.T("deck-code-failed")); }
                 finally { _ways.ForEach(b => b.IsEnabled = true); }
             };

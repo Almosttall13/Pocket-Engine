@@ -1,15 +1,23 @@
+using System.Collections.Immutable;
+
 namespace PocketEngine.Client.Core;
 
 /// <summary>
 /// What a Pokémon TCG Pocket deck code carries (tools/deck-codes/README.md): a number for every copy of a card, Trainers first, and up to three Energy types. No name, and
 /// no artwork: every printing of a card has the same number.
 /// </summary>
-/// <param name="Energy">The game's numbers for the Energy types; <see cref="DeckCodeCards"/> says which they are.</param>
+/// <param name="Energy">The game's numbers for the Energy types (<see cref="EnergyNames"/>).</param>
 public sealed record DeckCode(IReadOnlyList<int> Trainers, IReadOnlyList<int> Pokemon, IReadOnlyList<int> Energy)
 {
     public const int DeckSize = 20, MaxEnergy = 3;
     /// <summary>Trainers are numbered from here, Pokémon below.</summary>
     public const int TrainerOffset = 10_000_000;
+
+    /// <summary>The Energy type of each number the game uses.</summary>
+    public static readonly ImmutableDictionary<int, string> EnergyNames = new Dictionary<int, string>
+    {
+        [1] = "grass", [2] = "fire", [3] = "water", [4] = "lightning", [5] = "psychic", [6] = "fighting", [7] = "darkness", [8] = "metal", [10] = "dragon", [11] = "colorless",
+    }.ToImmutableDictionary();
 
     /// <summary>The text the QR code holds: Base64 of a count and three bytes a card for each group, then a count and a byte a type.</summary>
     public string ToText()
@@ -25,7 +33,10 @@ public sealed record DeckCode(IReadOnlyList<int> Trainers, IReadOnlyList<int> Po
         return Convert.ToBase64String([.. bytes]);
     }
 
-    /// <summary>Null for any text that is not exactly one whole deck, such as another app's QR code.</summary>
+    /// <summary>
+    /// Null for any text that is not exactly one whole deck, such as another app's QR code. That includes a deck with an Energy number that is not known, as in the
+    /// import tool: without that Energy it would be another deck.
+    /// </summary>
     public static DeckCode? Parse(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -37,7 +48,7 @@ public sealed record DeckCode(IReadOnlyList<int> Trainers, IReadOnlyList<int> Po
         int types = bytes[offset++];
         if (types > MaxEnergy || offset + types != length) return null;
         int[] energy = [.. bytes[offset..length].Select(b => (int)b)];
-        return energy.Distinct().Count() == types ? new DeckCode(trainers, pokemon, energy) : null;
+        return energy.Distinct().Count() == types && energy.All(EnergyNames.ContainsKey) ? new DeckCode(trainers, pokemon, energy) : null;
 
         List<int>? Group(bool trainers)
         {

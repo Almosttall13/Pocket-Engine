@@ -40,37 +40,46 @@ public static class DeckCodeHost
         return file == null ? null : await file.OpenWriteAsync();
     };
 
-    /// <summary>The text of the QR code in a picture, or null when none can be read. Runs off the UI thread; a file that is no picture has no code.</summary>
+    /// <summary>The largest file that is opened. A photo of a phone's camera has some 5 to 15 MB.</summary>
+    internal const int MaxFileBytes = 32 * 1024 * 1024;
+    // Decoded whole, 24 million pixels take 96 MB for a moment. A camera's JPEG is made smaller while it is decoded, so it can have more.
+    private const long MaxPixels = 24_000_000, MaxSampledPixels = 220_000_000;
+    // A photo has far more pixels than a code needs.
+    private const int Longest = 2400;
+
+    /// <summary>
+    /// The text of the QR code in a picture, or null when none can be read; a file that is no picture has no code. Runs off the UI thread. Throws
+    /// <see cref="InvalidDataException"/> for a picture that is too large to open, before it is decoded.
+    /// </summary>
     internal static Task<string?> ReadAsync(Stream picture) => Task.Run(() =>
     {
-        using var bytes = new MemoryStream();
-        picture.CopyTo(bytes);
-        bytes.Position = 0;
+        using var bytes = Copy(picture);
         // An SVG is text, which Avalonia does not draw.
         if (bytes.Length < 2_000_000 && new StreamReader(bytes).ReadToEnd() is var text && text.Contains("<svg", StringComparison.OrdinalIgnoreCase)) return DeckCodeReader.ReadSvg(text);
         bytes.Position = 0;
-        try
+        PictureHeader header;
+        try { header = PictureHeader.Read(bytes); }
+        catch (Exception error) when (error is InvalidDataException or EndOfStreamException) { return null; }
+        if (header.PixelCount > (header.Sampled ? MaxSampledPixels : MaxPixels)) throw new InvalidDataException($"A picture of {header.Width} x {header.Height} is too large.");
+        return ArtworkCache.ReadOnce(bytes, header, Longest, bitmap =>
         {
-            return ArtworkCache.ReadOnce(bytes, Read);
-        }
-        // Avalonia says only this much of a file it cannot decode.
-        catch (Exception error) when (error is ArgumentException or InvalidOperationException or NotSupportedException or IOException) { return null; }
+            var (gray, width, height) = Gray(bitmap);
+            return DeckCodeReader.Read(gray, width, height).Text;
+        });
     });
 
-    private const int Longest = 2400;
-
-    private static string? Read(Bitmap bitmap)
+    /// <summary>The file in memory, read no further than the limit: a stream from another app may not know its length.</summary>
+    private static MemoryStream Copy(Stream picture)
     {
-        // A photo has far more pixels than a code needs.
-        double longest = Math.Max(bitmap.PixelSize.Width, bitmap.PixelSize.Height);
-        if (longest > Longest)
+        var bytes = new MemoryStream();
+        var part = new byte[81920];
+        for (int read; (read = picture.Read(part)) > 0;)
         {
-            var size = new global::Avalonia.PixelSize(Math.Max(1, (int)(bitmap.PixelSize.Width * Longest / longest)), Math.Max(1, (int)(bitmap.PixelSize.Height * Longest / longest)));
-            using var smaller = bitmap.CreateScaledBitmap(size, BitmapInterpolationMode.MediumQuality);
-            return Read(smaller);
+            if (bytes.Length + read > MaxFileBytes) throw new InvalidDataException("The file is too large.");
+            bytes.Write(part, 0, read);
         }
-        var (gray, width, height) = Gray(bitmap);
-        return DeckCodeReader.Read(gray, width, height).Text;
+        bytes.Position = 0;
+        return bytes;
     }
 
     /// <summary>A picture's brightness, one byte a pixel, on white where it is transparent.</summary>

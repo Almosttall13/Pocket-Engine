@@ -82,6 +82,8 @@ public static class DeckCodeScreenChecks
         Tap("deck_picture"); Require(page.Status.Length == 0 && screen.Importing == page, "A dialog that was closed says something.");
         Picture(() => new MemoryStream("junk"u8.ToArray()), "deck-code-none");
         Picture(() => Drawn("https://example.com"), "deck-code-other");
+        Picture(() => new MemoryStream(DeckCodeChecks.Png(30_000, 30_000)), "deck-picture-too-large");
+        Save(host, capture + "-too-large");
         Picture(() => throw new IOException("the check's own failure"), "deck-code-failed");
         if (camera)
         {
