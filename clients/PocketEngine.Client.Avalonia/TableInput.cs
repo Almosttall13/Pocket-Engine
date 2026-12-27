@@ -140,7 +140,10 @@ internal sealed class TableInput
             : e.Pointer.Type != PointerType.Mouse || properties.IsLeftButtonPressed ? PressButton.Primary : PressButton.Other;
         _movePointer = e.Pointer;
         if (MotionTap?.Invoke(e.Source as Visual) == true) { _finishing = e.Pointer.Id; e.Handled = true; return; }
-        if (Recognizer.Down(e.Pointer.Id, Kind(e.Pointer), Point(e), Resolve(e.Source as Visual), button)) e.Handled = true;
+        var target = Resolve(e.Source as Visual);
+        // The toolkit scrolls a row by touch and pen, with its inertia; only a mouse needs the table to drag it.
+        if (target.Kind == TargetKind.CardRow && e.Pointer.Type != PointerType.Mouse) target = new InputTarget(TargetKind.OverlayContent);
+        if (Recognizer.Down(e.Pointer.Id, Kind(e.Pointer), Point(e), target, button)) e.Handled = true;
     }
 
     private void Moved(object? sender, PointerEventArgs e)

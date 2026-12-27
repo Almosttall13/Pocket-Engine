@@ -23,6 +23,8 @@ internal sealed class TableInteraction : IIntentFacts
     private DisplayStamp? _dragStamp;
     private Point _dragPoint;
     private Control? _ghost;
+    /// <summary>The row of cards being dragged, and where it was when the drag began.</summary>
+    private (ScrollViewer List, double Offset)? _row;
     /// <summary>The translucent play zone shown while a card that plays without a board target is held; null for any other drag.</summary>
     private Border? _playZone;
     private ImmutableArray<ActionPresentation> _playOffers = [];
@@ -75,6 +77,13 @@ internal sealed class TableInteraction : IIntentFacts
 
     private bool OnGesture(Gesture gesture)
     {
+        // A row that is dragged follows the pointer, and letting it go means nothing more.
+        if (_row is { } row && gesture.Kind == GestureKind.DragMove)
+        {
+            row.List.Offset = row.List.Offset.WithX(Math.Clamp(row.Offset - (gesture.Point.X - gesture.Start.X), 0, Math.Max(0, row.List.Extent.Width - row.List.Viewport.Width)));
+            return true;
+        }
+        if (_row != null && gesture.Kind == GestureKind.Drop) { _row = null; return true; }
         if (gesture.Kind == GestureKind.DragMove)
         {
             _dragPoint = new Point(gesture.Point.X, gesture.Point.Y); MoveGhost();
@@ -173,6 +182,11 @@ internal sealed class TableInteraction : IIntentFacts
             case IntentKind.CarryPick:
             case IntentKind.CarryEnergy:
                 return BeginCarry(intent, gesture);
+            case IntentKind.DragRow:
+                if (_input.ControlOf(target) is not ScrollViewer list) return false;
+                _row = (list, list.Offset.X);
+                _input.CaptureCarry();
+                return true;
             case IntentKind.Submit:
                 if (_table.Session is { } submitting && _drop.Stamp is { } dropped) Run(intent, () => submitting.SubmitAsync(dropped, _drop.Targets[0].Id));
                 return true;
@@ -537,6 +551,7 @@ internal sealed class TableInteraction : IIntentFacts
     /// <summary>Cancels a carry without a drop; a card or Energy waiting for its target is deselected (a carried candidate selected nothing).</summary>
     public void CancelDrag()
     {
+        _row = null;
         var carry = _carry; var stamp = _dragStamp;
         if (carry == CarryKind.None) { _input.ReleaseCarry(); return; }
         EndCarry();

@@ -1,12 +1,16 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Threading;
 using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>The cards of the deck being changed, in one row that scrolls sideways: a tap adds a copy, the minus takes one out, and a hold opens the card to read.</summary>
+/// <summary>
+/// The cards of the deck being changed, in one row that scrolls sideways: a tap adds a copy, the minus takes one out, and a hold opens the card to read. A finger scrolls
+/// it as any list; a mouse turns its wheel over it, a card a notch, or drags it (<see cref="TargetKind.CardRow"/>), which the toolkit does not do for a row.
+/// </summary>
 internal sealed class DeckStrip : ScrollViewer
 {
     /// <summary>A card's width on a phone, and from the large scale's width on.</summary>
@@ -19,6 +23,7 @@ internal sealed class DeckStrip : ScrollViewer
         HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden; VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Content = _row = new Row(table) { Name = "deck_strip_cards" };
         CardTaps.Watch(_row, this, _row.Hit, tapped, held);
+        InputTargets.Set(this, new InputTarget(TargetKind.CardRow));
     }
 
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
@@ -40,9 +45,19 @@ internal sealed class DeckStrip : ScrollViewer
         return base.MeasureOverride(availableSize).WithHeight(_row.CardHeight);
     }
 
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        // A wheel that turns sideways has already scrolled the row.
+        if (e.Handled || e.Delta.Y == 0 || Extent.Width <= Viewport.Width) return;
+        double x = Offset.X - e.Delta.Y * (_row.CardWidth + Row.Gap);
+        Offset = new Vector(Math.Clamp(x, 0, Extent.Width - Viewport.Width), 0);
+        e.Handled = true;
+    }
+
     private sealed class Row : Panel
     {
-        private const double Gap = 6;
+        public const double Gap = 6;
         private readonly TableContext _table;
         private List<(LibraryCard Card, CardThumb Tile)> _tiles = [];
         private int _askPosted;

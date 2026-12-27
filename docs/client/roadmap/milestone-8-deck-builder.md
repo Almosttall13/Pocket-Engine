@@ -1,6 +1,6 @@
 # Milestone 8: deck builder and match setup
 
-**Status:** Direction chosen by the owner on 2026-12-26: the deck builder, with QR codes, match setup on the board and Retreat on the board. Merging this page accepts the plan.
+**Status:** Done on 2026-12-27. Direction chosen by the owner on 2026-12-26: the deck builder, with QR codes, match setup on the board and Retreat on the board.
 **Follows:** [Milestone 7: card animation](milestone-7-card-animation.md), closed 2026-12-26.
 
 ## Goal
@@ -63,7 +63,7 @@ The tray goes away. The opponent's cards stay face down until Start, the menu st
 | B3 Card browser | Phone trial, then search, filters and card reading | Large | – | Done ([PR 149](https://github.com/Almosttall13/Pocket-Engine/pull/149)) |
 | B4 Deck editor | Your decks, the editor, and choosing a deck in New match | Large | B2, B3 | Done ([PR 156](https://github.com/Almosttall13/Pocket-Engine/pull/156)) |
 | B5 QR codes | Camera trial, then scanning, opening pictures and sharing | Large | B2; its screens need B4 | Done 2026-12-27: camera trial ([PR 152](https://github.com/Almosttall13/Pocket-Engine/pull/152)), then the screens ([PR 157](https://github.com/Almosttall13/Pocket-Engine/pull/157)). On the Moto G Power all 18 of the owner's scans opened a deck, half of them within 2.0 s and the slowest in 5.8 s. Pokémon TCG Pocket accepts a code made by the app |
-| B6 Exit review | Targets measured, owner playtest | Small | All | Not started |
+| B6 Exit review | Targets measured, owner playtest | Small | All | Done 2026-12-27: targets measured, playtest passed on the phone and on Windows ([PR 158](https://github.com/Almosttall13/Pocket-Engine/pull/158)) |
 
 Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change. B0 to B3 and B5's camera trial can run side by side. If the milestone has to shrink, the stage and set filters go first.
 
@@ -96,6 +96,24 @@ Statuses are Not started, Started and Done. A phase is Done when every success c
 | Image memory held at once | Within the 128 MiB budget |
 | Startup on the Moto G Power | No worse than 4.38 s beyond normal variation |
 | Owner playtest | One deck built on the phone and one on Windows, one scanned, and a match with each |
+
+### Exit review (2026-12-27)
+
+Measured on main at `aad2301`, which holds every feature phase.
+
+| Measure | Result | Met |
+| --- | --- | --- |
+| Released cards that can be found and added | All 1,050, checked on every build: each is found by its name and filters in both languages, and can be added to a deck | Yes |
+| Decks lost or changed | 0 in the checks: every built-in deck copied and read again after a restart, twelve kinds of damaged file beside a whole deck, and a save cut short. The owner's own decks were still there after an app update on the phone | Yes |
+| Layout grid violations | 0: 272 tables and 13,524 surfaces at 17 sizes, in both languages and text sizes, with the new screens | Yes |
+| Frame time on the Moto G Power while scrolling cards | Two runs: median 16.6 ms; 95% within 32.9 and 33.0 ms in a drag, 33.2 and 33.3 ms in a flick. One pause of 133 ms, in one flick, during a full garbage collection | Yes, to the 33.5 ms that the script allows, as in Milestone 7 |
+| Image memory held at once | 28.2 MiB at most while scrolling | Yes |
+| Startup on the Moto G Power | 4.43 s to the start screen (median of 15 launches, 4.37–4.53 s), against 4.38 s. The first launch after the install took 6.07 s and is not counted | Yes: 50 ms more, taken as normal variation |
+| Owner playtest | Passed on the Moto G Power: a deck built and one scanned, a match with each, and a picture of a code opened. Passed on Windows but for the deck's row, below, which the owner tried again after the fix | Yes |
+
+**Found in the playtest, and fixed:** with a mouse, the deck's row in the editor did not scroll, so on Windows the cards past its edge could not be reached. The wheel now scrolls it, and so does dragging it, which the owner tried on Windows and liked. `DeckChecks` does both; before, it moved the row only in code. Nothing said that holding a card opens it to read once the deck had a card in it, so the editor now always says so (the owner's choice over a right-click or a preview under the mouse).
+
+**Still unexplained:** one freeze of at least 5 s after a scan, in an earlier build, while the phone was installing app updates. It has not come back. Slow deck saves are now logged.
 
 ## Owner decisions
 
