@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -10,8 +11,9 @@ using PocketEngine.Tests;
 namespace PocketEngine.Client.Smoke;
 
 /// <summary>
-/// Whole attacks on the drawn table (Milestone 7 A3): Weakness, Bench damage, a double Knock Out, coins, Poison and recovery coins at Checkup and the last point, as each player sees
-/// them. At every moment each card shows the damage it had then, the score and the result wait for their turn, and nothing is told twice. A tap at any point of
+/// Whole attacks and Abilities on the drawn table (Milestone 7 A3, Milestone 9 E2): Weakness, Bench damage, a double Knock Out, coins, Poison and recovery coins at Checkup and the last point, as each player sees
+/// them. At every moment each card shows the damage it had then, the score and the result wait for their turn, and nothing is told twice. Coins say nothing until they land,
+/// HP is counted from the old number to the new one, and banners name the Ability and whose turn it is. A tap at any point of
 /// one leaves the published board. With reduced motion the same is told in the same order, and nothing travels.
 /// </summary>
 public static partial class MotionChecks
@@ -30,7 +32,8 @@ public static partial class MotionChecks
                 var scene = MotionScenes.Play(name, viewer, cards, rules);
                 BattlefieldPresentation before = scene.Before with { SessionId = new(match) }, after = scene.After with { SessionId = new(match) };
                 string what = $"{name} as {viewer} sees it";
-                Begin(before, after, frames ? 1 : .6, what);
+                // Held at rest below, where the damage must still have time left.
+                Begin(before, after, frames ? 1 : name == "weakness" ? .45 : .6, what);
                 // On a phone the table's own pictures take a moment, and the cards of the motion lie over it until then.
                 bool held = name == "weakness"; if (held) table.View.Motion.MayRest = () => false;
                 if (frames) table.Film("scene-" + name + "-" + viewer); else Follow(before, after, what);
@@ -100,7 +103,8 @@ public static partial class MotionChecks
         void Follow(BattlefieldPresentation before, BattlefieldPresentation after, string what)
         {
             var view = table.View; var script = view.Motion.Script!; var plan = script.Plan;
-            var start = MotionBoard.Of(before); var seen = new HashSet<int>();
+            var start = MotionBoard.Of(before); var seen = new HashSet<int>(); var counted = new Dictionary<(int, string), List<int>>();
+            Moments(before, after, what);
             for (; table.Moving; Table.Wait(12))
             {
                 double now = view.Motion.Elapsed;
@@ -116,6 +120,18 @@ public static partial class MotionChecks
                         // What an attack did shows with the hit itself; what a step brings to a card shows when it has arrived.
                         bool atOnce = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status;
                         var expected = atOnce ? pokemon : was.Sides.SelectMany(s => s.Spots).FirstOrDefault(p => p?.Id == pokemon.Id) ?? pokemon;
+                        if (script.MoverOf(pokemon.Id, now) is { } counts && counts.Shows(now).GetSelfAndVisualDescendants().OfType<CardTile>().FirstOrDefault()?.Face.ShownHp is { } hp && expected.MaxHp is { } max && was.Sides.SelectMany(s => s.Spots).FirstOrDefault(p => p?.Id == pokemon.Id) is { MaxHp: { } maxWas } old)
+                        {
+                            int goes = Math.Max(0, max - expected.Damage), from = Math.Max(0, maxWas - old.Damage);
+                            if (!atOnce || script.Reduced) Require(hp == goes, $"{pokemon.DefinitionKey} says {hp} HP instead of {goes} during step {at}, {step.Kind}: {what}");
+                            else
+                            {
+                                Require(hp >= Math.Min(from, goes) && hp <= Math.Max(from, goes), $"{pokemon.DefinitionKey} says {hp} HP between {from} and {goes}: {what}");
+                                if (!counted.TryGetValue((at, pokemon.Id), out var numbers)) counted[(at, pokemon.Id)] = numbers = [];
+                                Require(numbers.Count == 0 || Math.Sign(hp - numbers[^1]) is var way && (way == 0 || way == Math.Sign(goes - from)), $"HP goes back from {numbers.LastOrDefault()} to {hp}: {what}");
+                                if (from != goes) numbers.Add(hp);
+                            }
+                        }
                         Require(shown?.Damage == expected.Damage, $"{pokemon.DefinitionKey} shows {shown?.Damage} damage instead of {expected.Damage} during step {at}, {step.Kind}: {what}");
                     }
                 foreach (var side in was.Sides) Require(Points(side.PlayerId) == side.Points, $"The score is {Points(side.PlayerId)} instead of {side.Points} during step {at}, {step.Kind}: {what}");
@@ -124,9 +140,47 @@ public static partial class MotionChecks
                     int deck = table.Deck(side.PlayerId), left = step.After.Side(side.PlayerId)!.DeckCount;
                     Require(deck <= Math.Max(side.DeckCount, left) && deck >= Math.Min(side.DeckCount, left), $"The deck of {side.PlayerId} shows {deck} instead of {side.DeckCount} to {left} during step {at}, {step.Kind}: {what}");
                 }
+                Coins(now, what);
                 Require(!view.ResultShown, "The result covers the attack: " + what);
             }
             Require(Enumerable.Range(0, plan.Steps.Length).Where(i => plan.Steps[i].Time > 250).All(seen.Contains), $"Only steps {string.Join(", ", seen)} were seen: {what}");
+            // The last step's numbers may still be on their way when the board is drawn.
+            if (!script.Reduced && counted.Values.FirstOrDefault(n => n.Count > 0) is { } count) Require(count.Distinct().Count() > 2, $"HP is not counted ({string.Join(", ", count)}): {what}");
+        }
+
+        // The banners a plan needs are there with the right words, and every coin ends exactly where the marker has it.
+        void Moments(BattlefieldPresentation before, BattlefieldPresentation after, string what)
+        {
+            var script = table.View.Motion.Script!; bool spanish = table.View.Settings.Spanish;
+            var said = script.Movers.Where(m => m.Content.Name == "motion_banner").Select(m => string.Join("|", m.Content.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text))).ToArray();
+            foreach (var step in script.Plan.Steps)
+            {
+                if (step.Kind == MotionKind.Turn) Require(said.Contains(SceneText.T(spanish, step.Player == after.ViewerId ? "turn-banner-you" : "turn-banner-opponent")), "No banner says whose turn it is: " + what);
+                if (step.Kind != MotionKind.Ability) continue;
+                var face = new[] { before.Player, before.Opponent }.Single(p => p.PlayerId == step.Player).Active.Pokemon!.Face!;
+                Require(said.Contains(face.Abilities.Single().Name + "|" + face.Name), $"No banner names {face.Abilities.Single().Name}: {what}");
+                Require(script.Movers.Any(m => m.Content.GetVisualDescendants().Any(v => v.Name == "motion_glow")), "The Pokémon does not glow: " + what);
+            }
+            if (script.Reduced) { Require(!script.Movers.Any(m => m.Content.Name == "motion_coin"), "Coins fly with reduced motion: " + what); return; }
+            var coins = script.Flipped.Select(f => f.Coin).ToArray();
+            int flipped = after.Events.Moments.Sum(m => m.Coins.Length);
+            Require(coins.Length == flipped, $"{coins.Length} coins fly instead of {flipped}: {what}");
+            var spots = script.Movers.Where(m => m.LiesOnCard).SelectMany(m => m.Content.GetVisualDescendants().OfType<Control>().Where(c => c.Name is "coin_heads" or "coin_tails").Select(c =>
+                (c.Name, At: m.Last.Centre + (c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), m.Root)!.Value - new Rect(m.Root.Bounds.Size).Center)))).ToArray();
+            foreach (var (coin, spot) in coins.Zip(spots))
+                Require(((Panel)coin.Content).Children[0].Name == spot.Name && Math.Abs(coin.Last.Centre.X - spot.At.X) < .6 && Math.Abs(coin.Last.Centre.Y - spot.At.Y) < .6, $"A coin lands at {coin.Last.Centre} and is then at {spot.At}: {what}");
+        }
+
+        // A coin shows its result only once it has landed, and the marker with the count comes after the last one.
+        void Coins(double now, string what)
+        {
+            foreach (var (coin, lands) in table.View.Motion.Script!.Flipped)
+            {
+                var sides = ((Panel)coin.Content).Children; bool landed = sides[0].Opacity == 1;
+                Require(landed ? sides[1].Opacity == 0 : sides[0].Opacity < .01 && sides[1].Opacity == 1, "A coin shows two sides: " + what);
+                Require(!landed || now >= lands - 1, $"A coin shows its result at {now}, before it lands at {lands}: {what}");
+                Require(landed || !coin.SeenAt(now) || now < lands + 60, $"A coin that landed at {lands} does not show its result at {now}: {what}");
+            }
         }
 
         // How much of the damage marker's red is on the table.

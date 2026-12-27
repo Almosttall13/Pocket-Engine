@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "How long each step of card motion takes, in milliseconds, and how it looks. A look is drawn the same for every card. The single moves (draw to promote) have the times the owner approved on the reference phone; so do attack, hit, knockout and point, which are a ninth longer here because the next step starts before their end and must not cut into them. Heal, status and coins were not in that trial. The rest are starting values from the Milestone 7 plan.",
+  "_comment": "How long each step of card motion takes, in milliseconds, and how it looks. A look is drawn the same for every card. The single moves (draw to promote) have the times the owner approved on the reference phone; so do attack, hit, knockout and point, which are a ninth longer here because the next step starts before their end and must not cut into them. Heal and status were not in that trial. Turn, ability and coins are the Milestone 9 times the owner accepted, to be tuned on the phone. The rest are starting values from the Milestone 7 plan.",
   "_each": "How long after a card the next one of the same step starts. A step has none when it is one movement however many cards take part.",
   "_opponent": "The times for the opponent's cards, when those are not shown up close.",
   "_overlap": "The next step starts this share of a step's time before it ends.",
@@ -10,11 +10,27 @@
   "longestAttack": 9000,
   "_reduced": "Reduced motion, from Settings or the device: a step takes no longer than a fade, and a card that is shown in the middle no longer than show.",
   "reduced": { "fade": 240, "show": 900 },
+  "_most": "The longest all the things of one step may take together, however many there are: many coins follow each other faster.",
+  "_rest": "How long what a step says on a card stays before a later step says something else on the same card.",
+  "_overlapOfItsOwn": "A step can have an overlap of its own. The first draw starts while the turn banner is still there.",
+  "_effects": "Colors and amounts of what is not a card. glow: around a Pokémon that uses an Ability, reach in dp. coin: the side it shows while it turns, how high it flies in dp at the normal text size and how often it turns. count: in how many steps the HP changes. conditions: the glow of each and how its marker comes in.",
+  "effects": {
+    "glow": { "color": "#FFE27A", "reach": 20 },
+    "coin": { "color": "#D9C48A", "height": 84, "turns": 3 },
+    "count": 10,
+    "conditions": {
+      "poisoned":  { "color": "#A64FD0", "enter": "swell" },
+      "burned":    { "color": "#F0642A", "enter": "flicker" },
+      "asleep":    { "color": "#5B8DE0", "enter": "rise" },
+      "paralyzed": { "color": "#F2C230", "enter": "jolt" },
+      "confused":  { "color": "#E07BB4", "enter": "spin" }
+    }
+  },
   "steps": {
     "deal":     { "time": 1000, "look": "slide" },
     "place":    { "time": 500, "each": 120, "look": "land" },
     "reveal":   { "time": 500, "look": "flip" },
-    "turn":     { "time": 150, "look": "none" },
+    "turn":     { "time": 700, "overlap": 0.4, "look": "banner" },
     "draw":     { "time": 1450, "each": 850, "look": "closeup", "opponent": { "time": 300, "each": 100 } },
     "return":   { "time": 300, "each": 60, "look": "slide" },
     "shuffle":  { "time": 400, "look": "shuffle" },
@@ -29,10 +45,11 @@
     "switch":   { "time": 950, "look": "trade" },
     "promote":  { "time": 950, "look": "trade" },
     "attack":   { "time": 1745, "look": "lunge" },
+    "ability":  { "time": 1000, "look": "glow" },
     "hit":      { "time": 390, "look": "shake" },
     "heal":     { "time": 450, "look": "mark" },
     "status":   { "time": 300, "look": "mark" },
-    "coins":    { "time": 1000, "look": "mark" },
+    "coins":    { "time": 600, "each": 250, "most": 2000, "rest": 400, "look": "toss" },
     "knockout": { "time": 1145, "look": "stamp" },
     "point":    { "time": 1520, "each": 410, "look": "score" },
     "settle":   { "time": 0, "look": "none" }

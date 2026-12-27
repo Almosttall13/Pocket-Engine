@@ -12,7 +12,7 @@ public enum TableEventKind
     TrainerPlayed, ToolPlayed, StadiumPlayed, TrainerReturned, StadiumReplaced, ToolAttached, ToolsReturned,
     PokemonPlayed, Evolved, Devolved, Retreated, Switched, Promoted, KnockedOut, PokemonDiscarded, PokemonReturned,
     EnergyAttached, EnergyDiscarded, EnergyMoved, EnergyChanged,
-    Attack, Hit, KnockoutAvoided, Healed, DamageMoved, Coins, StatusApplied, StatusRemoved,
+    Attack, Ability, Hit, KnockoutAvoided, Healed, DamageMoved, Coins, StatusApplied, StatusRemoved,
 }
 
 /// <summary>Where something that is not named by its card came from or goes to.</summary>
@@ -52,7 +52,7 @@ public sealed record TableEventPresentation(int EventSequence, TableEventKind Ki
     public TablePile? To { get; init; }
     /// <summary>An effect did it, not a play from the hand.</summary>
     public bool ByEffect { get; init; }
-    /// <summary>For an attack: the row it is on the attacker's face (<see cref="CardRowPresentation.AttackRowId"/>).</summary>
+    /// <summary>For an attack: the row it is on the attacker's face (<see cref="CardRowPresentation.AttackRowId"/>); for an Ability, its row on the Pokémon's (<see cref="CardRowPresentation.AbilityRowId"/>).</summary>
     public string? RowId { get; init; }
 }
 

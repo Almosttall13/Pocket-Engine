@@ -250,6 +250,8 @@
   "trait-mega-ex": "Mega ex",
   "try-again": "Reintentar",
   "turn": "Turno",
+  "turn-banner-opponent": "Turno del rival",
+  "turn-banner-you": "Tu turno",
   "turn-limit.FIRST_TURN_NO_ATTACK": "Sin atacar este turno",
   "turn-limit.FIRST_TURN_NO_DRAW": "Sin robar este turno",
   "turn-limit.FIRST_TURN_NO_ENERGY": "Sin Energía este turno",

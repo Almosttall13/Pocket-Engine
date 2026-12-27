@@ -1,0 +1,55 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Core;
+
+/// <summary>How the marker of a Special Condition comes in, in the time its step has.</summary>
+public enum MarkerEntrance
+{
+    /// <summary>Grows past its size and back.</summary>
+    Swell,
+    /// <summary>Stretches up and down like a flame.</summary>
+    Flicker,
+    /// <summary>Floats up to its place.</summary>
+    Rise,
+    /// <summary>Jumps from side to side.</summary>
+    Jolt,
+    /// <summary>Turns once.</summary>
+    Spin,
+}
+
+/// <param name="Color">As #RRGGBB.</param>
+/// <param name="Reach">How far it goes beyond the card, in dp.</param>
+public sealed record GlowEffect(string Color, double Reach);
+/// <param name="Color">The side a coin shows until it lands, which says nothing about its result, as #RRGGBB.</param>
+/// <param name="Height">How high it flies, in dp at the normal text size.</param>
+public sealed record CoinEffect(string Color, double Height, int Turns);
+/// <param name="Color">As #RRGGBB.</param>
+public sealed record ConditionEffect(string Color, MarkerEntrance Enter);
+
+/// <summary>The colors and amounts of the match moments (Milestone 9 E2), from motion.json.</summary>
+/// <param name="Count">In how many steps a Pokémon's HP goes from one number to the other.</param>
+public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, int Count, ImmutableDictionary<StatusCondition, ConditionEffect> Conditions)
+{
+    internal static MotionEffects Parse(JsonElement root)
+    {
+        if (!root.TryGetProperty("effects", out var effects)) throw new InvalidDataException("Motion data has no effects.");
+        JsonElement glow = effects.GetProperty("glow"), coin = effects.GetProperty("coin");
+        var conditions = ImmutableDictionary.CreateBuilder<StatusCondition, ConditionEffect>();
+        foreach (var condition in effects.GetProperty("conditions").EnumerateObject())
+            conditions[MotionStyles.Named<StatusCondition>(condition.Name)] = new(Color(condition.Value), MotionStyles.Named<MarkerEntrance>(condition.Value.GetProperty("enter").GetString()));
+        foreach (var condition in Enum.GetValues<StatusCondition>())
+            if (!conditions.ContainsKey(condition)) throw new InvalidDataException("Motion data has no effect for " + condition + ".");
+        var read = new MotionEffects(new(Color(glow), glow.GetProperty("reach").GetDouble()), new(Color(coin), coin.GetProperty("height").GetDouble(), coin.GetProperty("turns").GetInt32()),
+            effects.GetProperty("count").GetInt32(), conditions.ToImmutable());
+        if (!(read.Glow.Reach is > 0 and <= 60 && read.Coin.Height is >= 0 and <= 300) || read.Coin.Turns is < 1 or > 10 || read.Count is < 1 or > 60) throw new InvalidDataException("An amount of a motion effect is out of range.");
+        return read;
+    }
+
+    private static string Color(JsonElement of)
+    {
+        string color = of.GetProperty("color").GetString() ?? "";
+        return color.Length == 7 && color[0] == '#' && color.AsSpan(1).IndexOfAnyExcept("0123456789ABCDEFabcdef") < 0 ? color : throw new InvalidDataException("'" + color + "' is not a color of the form #RRGGBB.");
+    }
+}

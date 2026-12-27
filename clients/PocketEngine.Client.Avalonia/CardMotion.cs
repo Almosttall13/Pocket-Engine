@@ -26,10 +26,10 @@ internal sealed class CardMotion
     [
         MotionKind.Shuffle, MotionKind.Deal, MotionKind.Place, MotionKind.Reveal, MotionKind.Draw, MotionKind.Return, MotionKind.Discard, MotionKind.Play, MotionKind.Evolve, MotionKind.Devolve, MotionKind.Tool, MotionKind.Stadium,
         MotionKind.Trainer, MotionKind.Energy, MotionKind.Switch, MotionKind.Promote,
-        MotionKind.Attack, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Knockout, MotionKind.Point,
+        MotionKind.Turn, MotionKind.Attack, MotionKind.Ability, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Knockout, MotionKind.Point,
     ];
     /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
-    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Settle];
+    private static readonly HashSet<MotionKind> Still = [MotionKind.Settle];
     /// <summary>How long to wait for the pictures of the cards that move, and then for those of the table they landed on, in milliseconds.</summary>
     private const int Preparing = 800, Settling = 250;
     /// <summary>The same for the deal: nothing has been decoded or drawn yet for a new match, and its table with the full decks is there to look at.</summary>

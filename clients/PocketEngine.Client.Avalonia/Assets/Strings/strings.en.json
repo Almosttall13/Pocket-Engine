@@ -250,6 +250,8 @@
   "trait-mega-ex": "Mega ex",
   "try-again": "Try again",
   "turn": "Turn",
+  "turn-banner-opponent": "Opponent's turn",
+  "turn-banner-you": "Your turn",
   "turn-limit.FIRST_TURN_NO_ATTACK": "No attacking this turn",
   "turn-limit.FIRST_TURN_NO_DRAW": "No draw this turn",
   "turn-limit.FIRST_TURN_NO_ENERGY": "No Energy this turn",

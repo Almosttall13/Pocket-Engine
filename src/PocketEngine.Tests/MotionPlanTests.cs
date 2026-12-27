@@ -131,11 +131,24 @@ public static class MotionPlanTests
                     "double-knockout" => [MotionKind.Attack, MotionKind.Hit, .. knockOut, MotionKind.Hit, .. knockOut, .. next],
                     "coins" => [MotionKind.Attack, MotionKind.Coins, MotionKind.Hit, .. next],
                     "poison" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Status, MotionKind.Hit, .. next],
+                    "many-coins" => [MotionKind.Attack, MotionKind.Coins, MotionKind.Hit, .. knockOut],
+                    "ability-heal" => [MotionKind.Ability, MotionKind.Heal],
+                    "ability-coin" => [MotionKind.Ability, MotionKind.Coins, MotionKind.Status],
                     "recovery" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Hit, MotionKind.Coins, MotionKind.Status, MotionKind.Coins, MotionKind.Hit, MotionKind.Coins, .. next],
                     _ => (MotionKind[])[MotionKind.Attack, MotionKind.Hit, .. knockOut],
                 }, plan.Steps.Select(s => s.Kind).Where(k => k != MotionKind.Settle), name);
-                // The table finds the attack's name on the card by this.
-                Check.True(scene.After.Events.Table.Single(e => e.Kind == TableEventKind.Attack).RowId is { } row && scene.Before.Player.Active.Pokemon!.Face!.Attacks.Concat(scene.Before.Opponent.Active.Pokemon!.Face!.Attacks).Any(a => a.Id == row), name);
+                // The table finds the name of the attack or the Ability on the card by this.
+                Check.True(scene.After.Events.Table.Single(e => e.Kind is TableEventKind.Attack or TableEventKind.Ability).RowId is { } row
+                    && new[] { scene.Before.Player, scene.Before.Opponent }.Select(p => p.Active.Pokemon!.Face!).Any(f => f.Attacks.Concat(f.Abilities).Any(a => a.Id == row)), name);
+                // Many coins take no longer than the data allows, and what a coin says stays when the same card has more to say.
+                foreach (var coins in plan.Steps.Where(s => s.Kind == MotionKind.Coins))
+                {
+                    var style = MotionWatch.Styles.Value[MotionKind.Coins];
+                    int flipped = scene.After.Events.Moments.Where(m => coins.Events.Contains(m.EventSequence)).Sum(m => m.Coins.Length);
+                    Check.Eq(style.Time.For(flipped) + coins.Rest, coins.Time, name + ": " + flipped + " coins");
+                    Check.True(coins.Rest <= style.Rest && (name == "recovery" || coins.Rest == 0), name + " rests " + coins.Rest);
+                }
+                if (name == "recovery") Check.True(plan.Steps.Any(s => s.Rest > 0), "a recovery coin's result can be read before the next");
             }
     }
 
@@ -248,6 +261,7 @@ public static class MotionPlanTests
             Check.True(reveal.Moves.Length > 0 && reveal.Moves.All(m => m.Card?.DefinitionKey != null && m.From == m.To), "the opponent's cards turn over where they lie");
             Check.True(reveal.Moves.All(m => m.To.PlayerId != watch.Board!.Player.PlayerId));
             Check.True(MotionPlanner.BeforeDeal(watch.Board!) == null, "a match is dealt once");
+            Check.True(watch.Plan.Steps.Where(s => s.Kind == MotionKind.Turn).All(s => s.Time == 0), "the start of a match has banners of its own");
         }
     }
 
@@ -302,7 +316,7 @@ public static class MotionPlanTests
         var data = JsonNode.Parse(File.ReadAllText(MotionWatch.StylesPath))!;
         data["longest"] = 700; data["longestAttack"] = 700;
         foreach (var (_, step) in data["steps"]!.AsObject()) // no step may take longer than a whole plan
-            foreach (string time in new[] { "time", "each" }) if (step![time] is { } ms && ms.GetValue<int>() > 700) step[time] = 700;
+            foreach (string time in new[] { "time", "each", "most" }) if (step![time] is { } ms && ms.GetValue<int>() > 700) step[time] = 700;
         var plan = MotionPlanner.Plan(before, table.A.Board!, MotionStyles.Parse(data.ToJsonString()));
         Check.True(plan.Length is > 650 and <= 700, "it takes " + plan.Length + " ms");
         Check.Seq(table.A.Plan!.Steps.Select(s => s.Kind), plan.Steps.Select(s => s.Kind));
@@ -316,7 +330,7 @@ public static class MotionPlanTests
         // Reduced motion: the same steps in the same order, none longer than a fade or, for a card that is shown and what has to be read, a look at it.
         var reduced = MotionPlanner.Plan(before, table.A.Board!, MotionWatch.Styles.Value.Reduced());
         Check.Seq(table.A.Plan.Steps.Select(s => s.Kind), reduced.Steps.Select(s => s.Kind));
-        Check.True(reduced.Steps.All(s => s.Time <= 240 || s.Time <= 900 && (s.Look == MotionLook.Show || s.Kind is MotionKind.Attack or MotionKind.Coins or MotionKind.Knockout or MotionKind.Point)) && reduced.Length < table.A.Plan.Length);
+        Check.True(reduced.Steps.All(s => s.Time <= 240 || s.Time <= 900 && (s.Look == MotionLook.Show || s.Kind is MotionKind.Attack or MotionKind.Turn or MotionKind.Knockout or MotionKind.Point)) && reduced.Length < table.A.Plan.Length);
         Check.Throws<ArgumentOutOfRangeException>(() => MotionWatch.Styles.Value.AtPace(0));
         Check.True(plan.Steps.All(s => s.Time > 0) && plan.Steps.Zip(plan.Steps.Skip(1)).All(p => p.First.Start < p.Second.Start));
     }
@@ -342,6 +356,16 @@ public static class MotionPlanTests
         Refused(d => d["steps"]!["draw"]!["time"] = -1);
         Refused(d => d["steps"]!["draw"]!["time"] = 99999);
         Refused(d => d["steps"]!["draw"]!["each"] = -1);
+        Refused(d => d["steps"]!["coins"]!["most"] = 100);
+        Refused(d => d["steps"]!["coins"]!["rest"] = -1);
+        Refused(d => d["steps"]!["turn"]!["overlap"] = 1);
+        Refused(d => d.AsObject().Remove("effects"));
+        Refused(d => d["effects"]!["glow"]!["color"] = "yellow");
+        Refused(d => d["effects"]!["count"] = 0);
+        Refused(d => d["effects"]!["conditions"]!.AsObject().Remove("burned"));
+        Refused(d => d["effects"]!["conditions"]!["burned"]!["enter"] = "teleport");
+        var coins = styles[MotionKind.Coins].Time;
+        Check.Seq([coins.First, coins.First + coins.Each, coins.Most, coins.Most], new[] { 1, 2, 9, 40 }.Select(coins.For));
         Refused(d => d["steps"]!["draw"]!["opponent"]!["time"] = -1);
         // Each further card takes its own time, and the opponent's, which stay face down, take less.
         var draw = styles[MotionKind.Draw];

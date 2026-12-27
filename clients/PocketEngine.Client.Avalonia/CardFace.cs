@@ -27,6 +27,7 @@ public sealed class CardFace : Panel
     private readonly IBrush _frameInk;
     private readonly List<(TextBlock Text, double Size, double Min, bool TopRow)> _texts = [];
     private readonly List<(Layoutable Icon, double Size, double Min)> _icons = [];
+    private readonly Dictionary<StatusCondition, Control> _conditions = [];
     private readonly List<(StackPanel Panel, Layoutable Sample)> _overlaps = [];
     private RowsClip? _rows;
     private readonly FrameLayer _frameLayer;
@@ -159,8 +160,26 @@ public sealed class CardFace : Panel
             if (slot.Name == "more") control.Opacity = 0;
             control.SetValue(SlotProperty, slot);
             Children.Add(control);
+            if (slot.Name == "damage") _damage = _texts[^1].Text;
         }
     }
+
+    /// <summary>The marker of a Special Condition on this face, or null when it has none.</summary>
+    public Control? ConditionMarker(StatusCondition condition) => _conditions.GetValueOrDefault(condition);
+
+    /// <summary>
+    /// While its HP is counted: the numbers on it, which are otherwise those of <see cref="Card"/>. No damage yet is not written.
+    /// </summary>
+    public void ShowHp(int remaining, int damage)
+    {
+        if (_hp is { } hp) hp.Text.Text = hp.Before + remaining.ToString(CultureInfo.InvariantCulture);
+        if (_damage == null || SlotControl("damage") is not { } tag) return;
+        _damage.Text = "−" + damage.ToString(CultureInfo.InvariantCulture); tag.Opacity = damage > 0 ? 1 : 0;
+    }
+    /// <summary>The remaining HP this face says now; null when it says none.</summary>
+    public int? ShownHp => _hp is { } hp && int.TryParse(hp.Text.Text.AsSpan(hp.Before.Length), CultureInfo.InvariantCulture, out int remaining) ? remaining : null;
+    private (TextBlock Text, string Before)? _hp;
+    private TextBlock? _damage;
 
     /// <summary>The control drawn for a template slot ("name", "type", ...), or null when the face does not draw it.</summary>
     public Control? SlotControl(string name) => Children.FirstOrDefault(c => c.GetValue(SlotProperty)?.Name == name);
@@ -248,10 +267,13 @@ public sealed class CardFace : Panel
             string boxName = changed && _templates.Boxes.ContainsKey("badgeChanged") && slot.Box == "badge" ? "badgeChanged" : slot.Box;
             var block = NewText(slot.Role, remaining, new SolidColorBrush(_templates.Box(boxName).Ink));
             block.TextAlignment = TextAlignment.Center; block.TextTrimming = TextTrimming.None;
-            _texts.Add((block, slot.Size, slot.Min, true));
+            _texts.Add((block, slot.Size, slot.Min, true)); _hp = (block, "");
             return BoxFor(slot, block, boxName);
         }
-        return Text(slot, SceneText.T(spanish, "hp") + " " + remaining, changed ? new SolidColorBrush(_templates.Color("damage")) : null);
+        string before = SceneText.T(spanish, "hp") + " ";
+        var text = Text(slot, before + remaining, changed ? new SolidColorBrush(_templates.Color("damage")) : null);
+        _hp = (_texts[^1].Text, before);
+        return text;
     }
 
     /// <summary>A type symbol on its disc, filling the slot's square.</summary>
@@ -391,7 +413,7 @@ public sealed class CardFace : Panel
             {
                 var icon = SemanticIcons.Condition(condition, 1, cache, authorized);
                 icon.HorizontalAlignment = HorizontalAlignment.Right;
-                _icons.Add((icon, slot.Size, slot.Min)); column.Children.Add(icon);
+                _icons.Add((icon, slot.Size, slot.Min)); column.Children.Add(icon); _conditions[condition] = icon;
             }
         return column;
     }

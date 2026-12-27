@@ -15,9 +15,9 @@ A `MotionPlan` has ordered steps. Each has a kind, a start, a time, a look, what
 - **The published board is the end.** `End` is always that board.
 - **It jumps when it can't follow.** The plan has no steps and says why: no earlier board, another match or view, a publication the table did not show, a board that is not live, or an event it doesn't know. Resizing and going to the background are the table's part, in A2.
 - **It knows only what the player knows.** It is made from the player's own two boards and events. A card they may not see is a card back without an id.
-- **It fits the time.** Steps overlap by a tenth. A chain longer than `longest` in `motion.json` (2.5 seconds) plays faster, in the same order. A plan with an attack, a Knock Out or points has its own limit, `longestAttack` (9 seconds), because a whole attack plays in full. One with a Knock Out takes about 6 seconds, and one with two takes 8.7.
+- **It fits the time.** Steps overlap by a tenth, unless a step has an `overlap` of its own: the first draw starts while the turn banner is still there. A chain longer than `longest` in `motion.json` (2.5 seconds) plays faster, in the same order. A plan with an attack, a Knock Out or points has its own limit, `longestAttack` (9 seconds), because a whole attack plays in full. One with a Knock Out takes about 6 seconds, and one with two takes 8.7.
 
-Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `MotionStyles.AtPace` makes all of it faster or slower with one value, for Animation speed in Settings; `MotionStyles.Reduced` gives the times for reduced motion.
+Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `effects` in the same file has the colors and amounts of what is not a card. `MotionStyles.AtPace` makes all of it faster or slower with one value, for Animation speed in Settings; `MotionStyles.Reduced` gives the times for reduced motion.
 
 ## On the table
 
@@ -36,6 +36,22 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
 
 `ClientHost.MotionPace` makes it all faster or slower, on top of the player's own Animation speed. The checks set it to 0, which draws every board at once.
 
+### Match moments
+
+`MotionScript.Moments.cs` draws what Milestone 9 E2 added. All of it is in the plan like any other step, so a tap, a resize or the background ends it the same way.
+
+| Moment | How it is drawn |
+| --- | --- |
+| Coins | Each coin is a mover of its own. It shows a blank side until it lands, exactly where the marker on the card has it, and then its result. The marker with the count takes over when the last one is down. `each` and `most` in `motion.json` space many coins closer |
+| Ability | `AbilityUsed` reaches the table as `TableEventKind.Ability`, with the row of the Ability on the card. The Pokémon glows, and a banner below it, or above it where there is no room, names both. A Stadium's effect has no banner |
+| Turn | A banner across the table, blue for the player and dark for the opponent |
+| HP | The number and the damage on the card's new picture are counted in `count` steps (`CardFace.ShowHp`). The published board has the number itself |
+| Special Condition | The marker comes in on the card's new picture in its own way (`conditions`), with a glow in its color. One that ends fades on the old picture first |
+
+- **The start of the match has no turn banner.** "Boards revealed" and "Your first turn" are there instead, and two banners would lie over each other. The planner gives those turns no time.
+- **A coin's result can be read.** When the same card has more to say next, such as at the Checkup, the coins step is up to `rest` longer.
+- **Reduced motion:** coins and markers fade in with their result, the glow and the banners fade in and out in place, and HP changes at once.
+
 ### The deal
 
 A match that was just dealt has no board before it. `MotionPlanner.BeforeDeal` makes one: the same table with every card in its deck. The table draws that first, and the deal is then a plan like any other, with the same rules for ending it early. A match is dealt once: not again after a language change, the background, or when Android makes the activity again, even while the cards are still on their way (`ClientSession.HasDealt`).
@@ -48,7 +64,7 @@ Settings has **Motion** (Full or Reduced) and **Animation speed** (Fast 0.7, Nor
 
 - **The first value follows the device.** Until the player chooses, `ClientHost.DeviceReducesMotion` decides: "Remove animations" on Android and "Animation effects" on Windows. Linux desktops each keep their own setting, which the app does not read, so motion starts as Full there.
 - **The plan is the same, in the same order.** `MotionScript.Fade` draws it: a card fades out where it was and in where it goes. Nothing travels, turns or grows.
-- **It is short.** The times are `reduced` in `motion.json`: 0.24 seconds for a step, and 0.9 for a card that is shown in the middle, an attack's name, coins, a Knock Out and points. A shuffle takes none.
+- **It is short.** The times are `reduced` in `motion.json`: 0.24 seconds for a step, and 0.9 for a card that is shown in the middle, an attack's name, coins, an Ability, whose turn it is, a Knock Out and points. A shuffle takes none.
 
 ## The check
 

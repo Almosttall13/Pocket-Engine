@@ -39,7 +39,8 @@ public static class MotionPlanner
             if (after.Events.TableFrom != before.EventCursor) return Jump("a publication was not shown");
         }
         if (after.Events.Table.Any(e => e.Kind == TableEventKind.Unknown)) return Jump("an event the plan does not know");
-        return new Script(start, end, after.Events.Table, styles).Write();
+        return new Script(start, end, after.Events.Table, styles,
+            after.Events.Table.Any(e => e.Kind == TableEventKind.Revealed) || after.Turn.ActivePlayerId == after.ViewerId && !after.Turn.FirstTurnLimits.IsEmpty).Write();
     }
 
     /// <summary>
@@ -73,11 +74,13 @@ public static class MotionPlanner
         })],
     };
 
-    private sealed class Script(MotionBoard start, MotionBoard goal, ImmutableArray<TableEventPresentation> events, MotionStyles styles)
+    private sealed class Script(MotionBoard start, MotionBoard goal, ImmutableArray<TableEventPresentation> events, MotionStyles styles, bool opens)
     {
         private readonly List<MotionStep> _steps = [];
         private MotionBoard _now = start;
         private int _at;
+        /// <summary>The start of the match, or a first turn, whose own banner says whose turn it is: there is no other beside it.</summary>
+        private readonly bool _opens = opens;
         // What the events since the last search or discard already did, which that event counts again.
         private int _benched, _leftBoard;
         private string? _playedTool;
@@ -102,7 +105,9 @@ public static class MotionPlanner
 
         // ------------------------------------------------------------------ steps
 
-        private void Step(MotionKind kind, string? player, MotionBoard after, IEnumerable<MotionMove>? moves = null, params string?[] cards)
+        private void Step(MotionKind kind, string? player, MotionBoard after, IEnumerable<MotionMove>? moves = null, params string?[] cards) => Step(kind, player, after, moves, 0, cards);
+        /// <param name="count">How many things it shows one after another when they are not in its moves: coins.</param>
+        private void Step(MotionKind kind, string? player, MotionBoard after, IEnumerable<MotionMove>? moves, int count, string?[] cards)
         {
             _now = after;
             int[] numbers = _at < events.Length ? [events[_at].EventSequence] : [];
@@ -116,32 +121,42 @@ public static class MotionPlanner
                 _steps[^1] = last with { After = after, Time = TimeOf(kind, player, all), Moves = all, Cards = [.. last.Cards.Union(touched)], Events = [.. last.Events.Union(numbers)] };
                 return;
             }
-            _steps.Add(new(kind, player, 0, TimeOf(kind, player, moved), after) { Look = styles[kind].Look, Moves = moved, Cards = touched, Events = [.. numbers] });
+            _steps.Add(new(kind, player, 0, TimeOf(kind, player, moved, count), after) { Look = styles[kind].Look, Moves = moved, Cards = touched, Events = [.. numbers] });
         }
 
-        private int TimeOf(MotionKind kind, string? player, ImmutableArray<MotionMove> moves)
+        private int TimeOf(MotionKind kind, string? player, ImmutableArray<MotionMove> moves, int things = 0)
         {
             // A Trainer leaves the middle at the end of its own step, not in one more.
             int count = kind is MotionKind.Discard or MotionKind.Return ? moves.Count(m => m.From.Kind != MotionPlaceKind.Middle)
-                : kind == MotionKind.Point ? moves.Sum(m => m.Count) : moves.Length; // points that come together are counted one after another
+                : kind == MotionKind.Point ? moves.Sum(m => m.Count) : Math.Max(things, moves.Length); // points that come together are counted one after another
             if (count == 0 && moves.Length > 0) return 0;
             return styles[kind].Of(opponent: player != null && !Now(player).Own).For(count);
         }
 
         private ImmutableArray<MotionStep> Timed()
         {
+            for (int i = 0; i < _steps.Count; i++) if (RestOf(i) is int rest and > 0) _steps[i] = _steps[i] with { Time = _steps[i].Time + rest, Rest = rest };
             var timed = new List<MotionStep>();
             double at = 0, end = 0;
-            foreach (var step in _steps) { end = Math.Max(end, at + step.Time); at += step.Time * (1 - styles.Overlap); }
+            foreach (var step in _steps) { end = Math.Max(end, at + step.Time); at += step.Time * styles.Before(step.Kind); }
             int longest = styles.LongestOf(_steps.Select(s => s.Kind));
             double pace = end > longest ? (double)longest / end : 1;
             at = 0;
             foreach (var step in _steps)
             {
-                timed.Add(step with { Start = (int)(at * pace), Time = (int)(step.Time * pace) });
-                at += step.Time * (1 - styles.Overlap);
+                timed.Add(step with { Start = (int)(at * pace), Time = (int)(step.Time * pace), Rest = (int)(step.Rest * pace) });
+                at += step.Time * styles.Before(step.Kind);
             }
             return [.. timed];
+        }
+
+        /// <summary>How much longer a step has to stay so that what it says on a card can be read before a later step says something else there.</summary>
+        private int RestOf(int index)
+        {
+            int left = styles[_steps[index].Kind].Rest;
+            for (int i = index + 1; i < _steps.Count && left > 0; left -= _steps[i++].Time)
+                if (_steps[i].Kind is MotionKind.Coins or MotionKind.Hit or MotionKind.Heal or MotionKind.Knockout && _steps[i].Cards.Any(_steps[index].Cards.Contains)) return left;
+            return 0;
         }
 
         private MotionBoard With(MotionSide side) => _now with { Sides = [.. _now.Sides.Select(s => s.PlayerId == side.PlayerId ? side : s)] };
@@ -229,7 +244,7 @@ public static class MotionPlanner
                 case TableEventKind.Dealt: Deal(); break;
                 case TableEventKind.Placed: Place(e, player); break;
                 case TableEventKind.Revealed: Reveal(); break;
-                case TableEventKind.TurnStarted: Step(MotionKind.Turn, player, _now); break;
+                case TableEventKind.TurnStarted: Step(MotionKind.Turn, player, _now); if (_opens) _steps[^1] = _steps[^1] with { Time = 0 }; break;
                 case TableEventKind.TurnEnded or TableEventKind.MatchEnded: break;
                 case TableEventKind.Point:
                     int gained = e.Count - Now(player).Points;
@@ -291,7 +306,8 @@ public static class MotionPlanner
                     Change(MotionKind.Heal, e, e.OtherCardId, p => p with { Damage = Math.Max(0, p.Damage - e.Amount) });
                     Change(MotionKind.Hit, e, e.CardId, p => p with { Damage = p.Damage + e.Amount });
                     break;
-                case TableEventKind.Coins: Step(MotionKind.Coins, player, _now, null, e.CardId); break;
+                case TableEventKind.Coins: Step(MotionKind.Coins, player, _now, null, e.Count, [e.CardId]); break;
+                case TableEventKind.Ability: Step(MotionKind.Ability, player, _now, null, e.CardId); break;
                 case TableEventKind.StatusApplied: Change(MotionKind.Status, e, e.CardId, p => Follow(p with { Statuses = Applied(p.Statuses, e.Statuses) }, conditions: true)); break;
                 case TableEventKind.StatusRemoved: Change(MotionKind.Status, e, e.CardId, p => p with { Statuses = p.Statuses.RemoveRange(e.Statuses) }); break;
             }

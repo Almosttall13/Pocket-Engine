@@ -429,17 +429,19 @@ internal sealed class FeedbackPresenter
     private Control Coins(System.Collections.Immutable.ImmutableArray<bool> coins)
     {
         var row = new WrapPanel { Name = "moment_coins", HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 6 * 30 * _table.TextScale };
-        foreach (bool heads in coins)
-        {
-            double size = 26 * _table.TextScale;
-            var letter = SceneText.Number(_table.T(heads ? "moment-heads-letter" : "moment-tails-letter"), 14 * _table.TextScale);
-            letter.Foreground = ClientTheme.Brush("coinInk"); letter.HorizontalAlignment = HorizontalAlignment.Center; letter.VerticalAlignment = VerticalAlignment.Center;
-            row.Children.Add(new Grid
-            {
-                Name = heads ? "coin_heads" : "coin_tails", Width = size, Height = size, Margin = new Thickness(1),
-                Children = { new Ellipse { Fill = ClientTheme.Brush(heads ? "coinHeads" : "coinTails"), Stroke = ClientTheme.Brush("coinLine"), StrokeThickness = 1.5 }, letter },
-            });
-        }
+        foreach (bool heads in coins) { var coin = Coin(heads); coin.Margin = new Thickness(1); row.Children.Add(coin); }
         return row;
+    }
+    /// <summary>One coin that shows its result.</summary>
+    public Control Coin(bool heads)
+    {
+        double size = 26 * _table.TextScale;
+        var letter = SceneText.Number(_table.T(heads ? "moment-heads-letter" : "moment-tails-letter"), 14 * _table.TextScale);
+        letter.Foreground = ClientTheme.Brush("coinInk"); letter.HorizontalAlignment = HorizontalAlignment.Center; letter.VerticalAlignment = VerticalAlignment.Center;
+        return new Grid
+        {
+            Name = heads ? "coin_heads" : "coin_tails", Width = size, Height = size,
+            Children = { new Ellipse { Fill = ClientTheme.Brush(heads ? "coinHeads" : "coinTails"), Stroke = ClientTheme.Brush("coinLine"), StrokeThickness = 1.5 }, letter },
+        };
     }
 }
