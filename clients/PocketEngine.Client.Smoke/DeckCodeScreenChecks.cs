@@ -64,7 +64,7 @@ public static class DeckCodeScreenChecks
         var host = new Window { Width = width, Height = height, Content = view }; host.Show(); Pump();
         Until(() => view.Stage?.MenuButton != null);
         string T(string key) => SceneText.T(spanish, key);
-        DeckCodeScan next = new(null);
+        DeckCodeScan next = new(null); string? late = null;
         DeckCodeHost.Scan = camera ? texts => { Require(texts.Hint == T("deck-scan-hint"), "The camera is not told what to say."); return Away(next); } : null;
         Func<Stream?> file = () => null;
         DeckCodeHost.OpenPicture = (_, _) => { var picture = file(); return camera ? Away(picture) : Task.FromResult(picture); };
@@ -103,6 +103,12 @@ public static class DeckCodeScreenChecks
         Tap("deck_energy_grass");
         Require(session.Decks.Single(d => d.IsSaved).IsPlayableUnder(session.DefaultRulesetId) && Named<Button>("deck_share") is { IsEnabled: true }, "The deck with its Energy is not finished.");
         string id = session.Decks.Single(d => d.IsSaved).Id;
+        // The app may not come back from the background: a name being typed is kept when it goes there.
+        string given = editor.Deck.Contents.Name; var typed = Named<TextBox>("deck_rename")!;
+        typed.Text = "Kept"; PocketEngine.Client.Avalonia.App.SetSurfaceActive(false);
+        Require(session.Decks.Single(d => d.IsSaved).DisplayName == "Kept", "A name being typed is lost when the app goes to the background.");
+        PocketEngine.Client.Avalonia.App.SetSurfaceActive(true); Pump(); typed.Text = given; PocketEngine.Client.Avalonia.App.SetSurfaceActive(false); PocketEngine.Client.Avalonia.App.SetSurfaceActive(true); Pump();
+        Require(session.Decks.Single(d => d.IsSaved).DisplayName == given && screen.Editing == editor, "The editor did not stay open over the background.");
 
         // Shown as a code, and saved as a picture that reads as the same deck.
         Bring("deck_share"); Tap("deck_share");
@@ -152,16 +158,31 @@ public static class DeckCodeScreenChecks
         Bring("deck_row_honey-gather"); Tap("deck_row_honey-gather"); Tap("deck_share");
         Require(screen.Sharing != null, "A built-in deck has no code."); Back();
         Require(screen.Viewing != null, "Back from the code did not return to the built-in deck.");
+        Require(late == null, late!);
         host.Close(); Pump();
         var closing = session.CloseAsync(); Until(() => closing.IsCompleted); closing.GetAwaiter().GetResult();
 
-        // On a phone the camera and the picture dialog are screens of their own: the game shows its pause behind them, and hears the answer before it is back.
+        // On a phone the camera and the picture dialog are screens of their own: the game is paused behind them, and hears the answer before it is back. The decks stay as they are.
         async Task<TAnswer> Away<TAnswer>(TAnswer answer)
         {
+            var page0 = view.Decks!.Importing;
             PocketEngine.Client.Avalonia.App.SetSurfaceActive(false);
-            Require(!view.Decks!.IsAttachedToVisualTree(), "The game does not pause behind the camera.");
+            Require(view.Decks!.IsAttachedToVisualTree() && page0 == view.Decks.Importing, "The decks are taken down behind the camera.");
+            // Without a surface the phone's window is one pixel, and it can still be when the answer comes and the game is back.
+            string TextHeights() => string.Join(" ", view.Decks!.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Bounds.Height.ToString("0")));
+            string before = TextHeights();
+            view.Width = view.Height = .5; host.UpdateLayout();
+            Require(TextHeights() == before, "The decks are laid out for a window of one pixel.");
             await Task.Yield();
             Dispatcher.UIThread.Post(() => PocketEngine.Client.Avalonia.App.SetSurfaceActive(true), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(() =>
+            {
+                host.UpdateLayout();
+                // What was opened meanwhile is laid out for the screen as well.
+                before = TextHeights();
+                view.Width = view.Height = double.NaN; host.UpdateLayout();
+                if (TextHeights() != before) late = "A page that was opened without a surface is not laid out for the screen: " + before + " became " + TextHeights();
+            }, DispatcherPriority.Background);
             return answer;
         }
         void Picture(Func<Stream?> opened, string says)

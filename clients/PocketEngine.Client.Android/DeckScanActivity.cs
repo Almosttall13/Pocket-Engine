@@ -117,7 +117,7 @@ public sealed class DeckScanActivity : Activity, TextureView.ISurfaceTextureList
         if (_found) return;
         long began = _open.ElapsedMilliseconds;
         if (_frames == 0) _first = began;
-        var read = DeckCodeReader.Read(gray, side, side, quick: _frames++ % 4 != 3);
+        var read = DeckCodeReader.Read(gray, side, side, quick: _frames++ % 4 != 3, limit: TimeSpan.FromSeconds(1));
         bool deck = read.Text != null && DeckCode.Parse(read.Text) != null;
         _slowest = Math.Max(_slowest, _open.ElapsedMilliseconds - began);
         if (deck)

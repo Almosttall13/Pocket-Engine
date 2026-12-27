@@ -69,6 +69,8 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
         return true;
     }
 
+    public void Pause() => Editing?.Pause();
+
     private void Show(Control page)
     {
         if (_list != null) _listed = _list.Offset;

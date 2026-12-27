@@ -126,8 +126,22 @@ public sealed class BattlefieldView : UserControl
 
     // Avalonia keeps the system bars' room as the root view's padding; the table is laid out again when that changes.
     static BattlefieldView() => AffectsMeasure<BattlefieldView>(PaddingProperty);
-    protected override Size MeasureOverride(Size availableSize) => _scene.Diagnostics.Measure(() => { Follow(availableSize.Deflate(Padding)); return base.MeasureOverride(availableSize); });
-    protected override Size ArrangeOverride(Size finalSize) => _scene.Diagnostics.Arrange(() => base.ArrangeOverride(finalSize));
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        availableSize = OnScreen(availableSize, ref _measured);
+        return _scene.Diagnostics.Measure(() => { Follow(availableSize.Deflate(Padding)); return base.MeasureOverride(availableSize); });
+    }
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        finalSize = OnScreen(finalSize, ref _arranged);
+        return _scene.Diagnostics.Arrange(() => base.ArrangeOverride(finalSize));
+    }
+    private Size _measured, _arranged;
+    /// <summary>
+    /// The size to lay out for. Android's Avalonia host says one pixel while the app has no surface, and the surface can come back after the app does (a quarter of a second
+    /// late in some returns from the camera on the Moto G Power): laid out for that, texts stayed broken into a narrow column. No screen is that small, so the last size holds.
+    /// </summary>
+    private static Size OnScreen(Size size, ref Size last) => size.Width < 8 || size.Height < 8 ? last == default ? size : last : last = size;
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -184,6 +198,9 @@ public sealed class BattlefieldView : UserControl
     /// <summary>The surface is suspended: nothing is drawn and the caches let go of what they can.</summary>
     internal void ShowPaused()
     {
+        // The card browser and the decks show no match, so there is nothing to hide, and they stay: drawing them again after every use of the camera stopped the
+        // Moto G Power for half a second.
+        if (_table.Overlay.PauseScreen()) { StopMotion(); Artwork.CancelSpeculative(); return; }
         Replace(SceneText.Prose(_table.T("paused"), 20), keepStage: true);
         SceneTextBlock.ClearCache();
         Artwork.CancelSpeculative();

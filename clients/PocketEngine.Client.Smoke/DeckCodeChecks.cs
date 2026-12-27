@@ -38,6 +38,15 @@ internal static class DeckCodeChecks
             using var picture = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(junk));
             if (DeckCodeHost.ReadAsync(picture).GetAwaiter().GetResult() != null) throw new InvalidOperationException("A file that is no picture has a code.");
         }
+        // Whole codes whose contents make no text. The library throws on them, which ended the game during a scan (Moto G Power, 2026-12-27).
+        foreach (string packed in (string[])["f9M/6At2Vd0uqNtFdYOS4F/1B1gAXPO8NzB4AbYLjSGUlwH62J+sCJJ6XXG8ayF1DdAg5/2nMgE=", "f8g/aAp2ed0up9uFdYOm4F/1B9gA8NCIBCWRmXAXD5nPrAFG0V9NCJoJXR+mS1B2oYEgDvjHvgE="])
+        {
+            var bits = Convert.FromBase64String(packed);
+            var modules = new bool[21, 21];
+            for (int k = 0; k < 441; k++) modules[k / 21, k % 21] = (bits[k / 8] >> k % 8 & 1) != 0;
+            using var picture = new MemoryStream(DeckCodeWriter.Png(modules, 16));
+            if (DeckCodeHost.ReadAsync(picture).GetAwaiter().GetResult() != null) throw new InvalidOperationException("A code without text has one.");
+        }
         if (DeckCodeReader.Read(new byte[400 * 400], 400, 400).Stage != DeckCodeStage.NoMarks) throw new InvalidOperationException("A blank picture has a code.");
         Console.WriteLine($"Deck codes: all {all.Count} pictures in the repository read as decks, {files.Count} of them also at two angles; {dotted} by the dotted-code reader.");
     }

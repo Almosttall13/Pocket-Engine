@@ -42,4 +42,5 @@ internal sealed class CardBrowser : Grid, IOverlayScreen
     public CardInspection? Reading => _reader.Reading;
     public bool Fits(TableContext table) => _spanish == table.Spanish && _scale == table.TextScale;
     public bool Back() => _reader.Back() || _finder.Back();
+    public void Pause() { }
 }

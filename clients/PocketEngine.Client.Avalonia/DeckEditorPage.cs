@@ -99,6 +99,9 @@ internal sealed class DeckEditorPage : Grid
         return _finder.Back();
     }
 
+    /// <summary>The app goes to the background, and may not come back: a name being typed is kept.</summary>
+    public void Pause() => CommitName();
+
     /// <summary>The editor is left for the list: a deck from a code is saved even if nothing in it was changed.</summary>
     public void Leave() { CommitName(); if (_imported) Deck.Keep(); }
 
@@ -147,7 +150,7 @@ internal sealed class DeckEditorPage : Grid
     {
         if (_keyboard != null) _keyboard.StateChanged -= KeyboardChanged;
         _keyboard = null;
-        // The screen is left in any way, or the app goes to the background: a name being typed is a change like any other.
+        // The screen is left in any way: a name being typed is a change like any other.
         CommitName();
         base.OnDetachedFromVisualTree(e);
     }
