@@ -32,6 +32,10 @@ public sealed class DeckScanActivity : Activity, TextureView.ISurfaceTextureList
     private DeckCodeCamera? _camera;
     private int _frames;
     private bool _shown, _done;
+    // On the camera's thread: a deck was read, so the frames that still arrive are not.
+    private bool _found;
+    private readonly System.Diagnostics.Stopwatch _open = System.Diagnostics.Stopwatch.StartNew();
+    private long _first, _slowest;
 
     internal static Intent Ask(Context context, DeckCodeScanTexts texts) => new Intent(context, typeof(DeckScanActivity))
         .PutExtra(TitleText, texts.Title)!.PutExtra(HintText, texts.Hint)!.PutExtra(OtherText, texts.NoDeck)!.PutExtra(BackText, texts.Back)!;
@@ -106,11 +110,21 @@ public sealed class DeckScanActivity : Activity, TextureView.ISurfaceTextureList
 
     private void CloseCamera() { _camera?.Dispose(); _camera = null; }
 
-    // On the camera's thread. Two frames in three are searched at half size only, which is quicker and finds all but small codes.
+    // On the camera's thread. Most frames are searched at half size only, which is quicker and finds all but small codes. The first ones always are: the thorough search
+    // took 2 s of a scan on the Moto G Power, on a picture taken before the code was in view.
     private void OnFrame(byte[] gray, int side)
     {
-        var read = DeckCodeReader.Read(gray, side, side, quick: _frames++ % 3 != 0);
+        if (_found) return;
+        long began = _open.ElapsedMilliseconds;
+        if (_frames == 0) _first = began;
+        var read = DeckCodeReader.Read(gray, side, side, quick: _frames++ % 4 != 3);
         bool deck = read.Text != null && DeckCode.Parse(read.Text) != null;
+        _slowest = Math.Max(_slowest, _open.ElapsedMilliseconds - began);
+        if (deck)
+        {
+            _found = true;
+            global::Android.Util.Log.Info("PocketEngine", $"Deck code read after {_open.ElapsedMilliseconds} ms: first frame at {_first} ms, {_frames} frames, the slowest {_slowest} ms.");
+        }
         RunOnUiThread(() =>
         {
             if (_done) return;

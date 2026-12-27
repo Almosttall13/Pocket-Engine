@@ -181,8 +181,10 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
     /// <summary>A deck that was read opens in the editor, on Details when the code left its Energy out. It is saved when the editor is left, or with its first change.</summary>
     private void Imported(DeckCode code)
     {
+        long began = System.Diagnostics.Stopwatch.GetTimestamp();
         var editor = new DeckEditor(_session, _ruleset, Codes.Read(code, FreeName(_table.T("deck-code-name"))));
         Edit(editor, details: editor.Contents.EnergyTypes.IsEmpty, imported: true);
+        Console.WriteLine($"A deck from a code was opened in {System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds:0} ms.");
     }
 
     /// <summary>Saves a deck again under a name of its own, and opens it.</summary>

@@ -15,12 +15,14 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
     private readonly CameraManager _manager = (CameraManager)context.GetSystemService(Context.CameraService)!;
     private readonly HandlerThread _thread = new("deck-code-camera");
     private Handler? _handler;
-    private CameraDevice? _device;
-    private CameraCaptureSession? _session;
+    private volatile CameraDevice? _device;
+    private volatile CameraCaptureSession? _session;
     private ImageReader? _reader;
     private Surface? _preview;
     private byte[] _square = [];
     private volatile bool _closed;
+    // On the camera's thread: the system still owes an answer to OpenCamera.
+    private volatile bool _opening;
 
     /// <summary>Opens the camera. The permission has been given. The texture must be shown at 9:16 in portrait.</summary>
     public void Open(SurfaceTexture texture)
@@ -41,6 +43,7 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
         _preview = new Surface(texture);
         _reader = ImageReader.NewInstance(size.Width, size.Height, ImageFormatType.Yuv420888, 2);
         _reader.SetOnImageAvailableListener(new ImageListener(OnImage), _handler);
+        _opening = true;
         _manager.OpenCamera(id, new DeviceCallback(this, focus.Contains((int)ControlAFMode.ContinuousPicture)), _handler);
     }
 
@@ -85,16 +88,30 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
 #pragma warning restore CA1422, CS0618
     }
 
+    /// <summary>Lets go of the camera at once. The rest waits for a frame being read, on the camera's thread: waiting here would hold up the game.</summary>
     public void Dispose()
     {
         if (_closed) return;
         _closed = true;
         _session?.Close();
         _device?.Close();
+        if (_handler == null) return;
+        _handler.Post(() =>
+        {
+            _reader?.Close();
+            _preview?.Release();
+            if (!_opening) _thread.QuitSafely();
+        });
+    }
+
+    /// <summary>The camera answered. One that was left before that is closed here, and the thread that waited for it ends.</summary>
+    private bool Answered(CameraDevice camera)
+    {
+        _opening = false;
+        if (!_closed) return true;
+        camera.Close();
         _thread.QuitSafely();
-        _thread.Join();
-        _reader?.Close();
-        _preview?.Release();
+        return false;
     }
 
     private sealed class ImageListener(Action<ImageReader> arrived) : Java.Lang.Object, ImageReader.IOnImageAvailableListener
@@ -106,14 +123,13 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
     {
         public override void OnOpened(CameraDevice camera)
         {
-            if (owner._closed) camera.Close(); else owner.Try(() => owner.Start(camera, continuousFocus));
+            if (owner.Answered(camera)) owner.Try(() => owner.Start(camera, continuousFocus));
         }
         // Another app took the camera.
-        public override void OnDisconnected(CameraDevice camera) { camera.Close(); owner.Fail(); }
+        public override void OnDisconnected(CameraDevice camera) { if (owner.Answered(camera)) { camera.Close(); owner.Fail(); } }
         public override void OnError(CameraDevice camera, CameraError error)
         {
-            camera.Close();
-            owner.Fail();
+            if (owner.Answered(camera)) { camera.Close(); owner.Fail(); }
         }
     }
 

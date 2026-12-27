@@ -44,6 +44,7 @@ public sealed class SavedDeckFiles
     public bool Write(string id, string text)
     {
         if (_folder() is not { } folder) { _unsaved[id] = text; return true; }
+        long began = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             Directory.CreateDirectory(folder);
@@ -55,6 +56,9 @@ public sealed class SavedDeckFiles
                 stream.Flush(flushToDisk: true);
             }
             File.Move(next, path, overwrite: true);
+            // The game waits for this: on a busy or nearly full device the disk can take long.
+            double took = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+            if (took > 200) Console.WriteLine($"Saving a deck took {took:0} ms.");
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Console.WriteLine("The deck was not saved: " + error.GetType().Name); return false; }
