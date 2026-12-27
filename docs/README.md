@@ -82,6 +82,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Milestone 7: card animation](client/roadmap/milestone-7-card-animation.md)
 - [Milestone 7: how the animations should look](client/roadmap/milestone-7-animation-spec.md)
 - [Milestone 8: deck builder and match setup](client/roadmap/milestone-8-deck-builder.md)
+- [Milestone 9: energy effects and motion everywhere](client/roadmap/milestone-9-energy-effects-and-motion.md)
 - [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
 
 ## Simulation

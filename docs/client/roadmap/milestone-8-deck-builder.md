@@ -2,6 +2,7 @@
 
 **Status:** Done on 2026-12-27. Direction chosen by the owner on 2026-12-26: the deck builder, with QR codes, match setup on the board and Retreat on the board.
 **Follows:** [Milestone 7: card animation](milestone-7-card-animation.md), closed 2026-12-26.
+**Next:** [Milestone 9: energy effects and motion everywhere](milestone-9-energy-effects-and-motion.md).
 
 ## Goal
 
