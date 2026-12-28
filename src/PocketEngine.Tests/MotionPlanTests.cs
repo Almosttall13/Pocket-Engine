@@ -378,6 +378,12 @@ public static class MotionPlanTests
         Refused(d => d["effects"]!["conditions"]!["burned"]!["parts"] = "snow");
         Refused(d => d["effects"]!["conditions"]!["burned"]!["tint"] = 1.5);
         Refused(d => d["effects"]!["conditions"]!["burned"]!["count"] = 0);
+        Refused(d => d["effects"]!.AsObject().Remove("energy"));
+        Refused(d => d["effects"]!["energy"]!.AsObject().Remove("beam"));
+        Refused(d => d["effects"]!["energy"]!["burst"]!.AsObject().Remove("tool"));
+        Refused(d => d["effects"]!["energy"]!["land"]!["color"] = "blue");
+        Refused(d => d["effects"]!["energy"]!["rush"]!["count"] = 0);
+        Refused(d => d["effects"]!["energy"]!["attack"]!["time"] = 5000);
         var coins = styles[MotionKind.Coins].Time;
         Check.Seq([coins.First, coins.First + coins.Each, coins.Most, coins.Most], new[] { 1, 2, 9, 40 }.Select(coins.For));
         Refused(d => d["steps"]!["draw"]!["opponent"]!["time"] = -1);

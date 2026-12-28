@@ -58,6 +58,11 @@ public sealed record EventCuePresentation(ImmutableArray<string> History, string
     public ImmutableArray<CardMomentPresentation> Moments { get; init; } = [];
     /// <summary>What happened on the table in the events this publication added, in the engine's order: what a motion plan is made from. Only this publication's, like <see cref="Moments"/>.</summary>
     public ImmutableArray<TableEventPresentation> Table { get; init; } = [];
+    /// <summary>
+    /// The Trainers, Stadiums and Tools played in <see cref="Table"/>, as printed, one of each: they were seen by everybody, and may be on no board that a player can look
+    /// up (a Tool on a Pokemon, a card that went back to the opponent's hand). Their instance ids are not those of the cards that were played.
+    /// </summary>
+    public ImmutableArray<CardPresentation> Played { get; init; } = [];
     /// <summary>The cursor (<see cref="BattlefieldPresentation.EventCursor"/>) this publication's events start at. A table that shows an older board missed some of them.</summary>
     public int TableFrom { get; init; }
     /// <summary>The Item or Supporter whose effect is not over yet, if one is.</summary>

@@ -60,6 +60,24 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
   - Burned, red: flames climb the card and throw sparks.
 - **Reduced motion:** a new condition only tints the card. Coins and markers fade in with their result, the glow and the banners fade in and out in place, and HP changes at once after the number of a hit or a heal is gone.
 
+### Energy effects
+
+`MotionScript.Energy.cs` draws what Milestone 9 E1 added. The effects belong to steps that were there before, so the plan is the same; only Evolve got longer, by 0.34 seconds.
+
+| Step | Effect |
+| --- | --- |
+| Evolve | Streaks rush at the card while it hovers and it whites out. It gets its colors back as it drops, and streaks shoot up around it as it lands |
+| Trainer, Stadium, Tool | The card grows a little and fades into a burst: yellow, green or purple. A Stadium is then in its place, and a Tool on its Pokémon |
+| Attack | Streaks shoot from the sides of the card as it lands, before the target shakes |
+| Knock Out | A beam goes from the spot to the discard pile while the stamp fades |
+
+- **Colors, numbers and times are data:** `effects.energy` in `motion.json`. No effect knows a card, and the check looks at the color of every released attack. An attack takes the color of the first typed Energy in its cost, or of the Pokémon when there is none.
+- **A streak is a picture that the compositor moves** (`EnergyStreak`), as the [phone trial](../../../clients/README.md#motion-trial) decided. All streaks of a color share their pictures.
+- **Everything is drawn once before the move starts**, too faint to be seen: each streak turned and stretched, and a card that turns in perspective. The trial paused on the first play of some moves, and this is meant to prevent that. It has not been measured on a phone yet.
+- **The opponent's Tools and Stadiums** are found through `EventCuePresentation.Played`, because the card is on no board that the player has seen.
+- **Reduced motion** has none of the effects.
+- **Flashes:** `--motion-only --energy` plays every effect for both players and measures the brightness of the picture as it changes. More than three flashes in a second fail the build.
+
 ### The deal
 
 A match that was just dealt has no board before it. `MotionPlanner.BeforeDeal` makes one: the same table with every card in its deck. The table draws that first, and the deal is then a plan like any other, with the same rules for ending it early. A match is dealt once: not again after a language change, the background, or when Android makes the activity again, even while the cards are still on their way (`ClientSession.HasDealt`).

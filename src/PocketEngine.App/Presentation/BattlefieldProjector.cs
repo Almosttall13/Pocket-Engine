@@ -60,9 +60,16 @@ public sealed partial class BattlefieldProjector
 
     /// <summary>
     /// The cards that are not on the table to be looked up: those an effect showed the viewer, and a Knocked Out Pokemon, whose moment carries the card for the
-    /// table to show where it was. Both in this projection's language.
+    /// table to show where it was; and the Trainers that were played, for the table to show. All in this projection's language.
     /// </summary>
     private EventCuePresentation Moments(EventCuePresentation events) =>
+        Played(events) is { IsEmpty: false } played ? Shown(events) with { Played = played } : Shown(events);
+    private ImmutableArray<CardPresentation> Played(EventCuePresentation events) =>
+    [
+        .. events.Table.Select(e => e.Kind switch { TableEventKind.TrainerPlayed or TableEventKind.StadiumPlayed => e.DefinitionKey, TableEventKind.ToolAttached => e.OtherDefinitionKey, _ => null })
+            .OfType<string>().Where(cards.Has).Distinct(StringComparer.Ordinal).Select(key => Card("played:" + key, key)),
+    ];
+    private EventCuePresentation Shown(EventCuePresentation events) =>
         KnockedOut(events.Reveals.IsEmpty ? events : events with
         {
             Reveals = [.. events.Reveals.Select(r => r with { Cards = [.. r.Shown.Select(shown => Card(shown.InstanceId, shown.DefinitionKey))] })],

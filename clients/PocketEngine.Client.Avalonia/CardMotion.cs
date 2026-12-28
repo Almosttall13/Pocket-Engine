@@ -150,6 +150,7 @@ internal sealed class CardMotion
         _table.Table.Prebake(model);
         var script = _script = new MotionScript(_table, plan, shown, model, from, to, Styles, _table.ReducedMotion);
         foreach (var mover in script.Movers) Layer.Children.Add(mover.Root);
+        Layer.Children.AddRange(script.Streaks);
         // The choice or the notice that was answered is over. It is drawn again, or not, with the published board.
         _table.Feedback.StatusLayer.Opacity = 0;
         _table.Choice.Layer.Opacity = 0;
@@ -163,7 +164,7 @@ internal sealed class CardMotion
         void Tick()
         {
             if (number != _number) return;
-            if (script.Movers.All(m => m.AllReady)) { _ = RehearseAsync(script, number); return; }
+            if (script.Ready) { _ = RehearseAsync(script, number); return; }
             // The table needs the same pictures, and draws them as they come. A card does not travel without its own.
             if (_watch.ElapsedMilliseconds > patience) { Skip("pictures"); return; }
             DispatcherTimer.RunOnce(Tick, TimeSpan.FromMilliseconds(8));
@@ -173,7 +174,7 @@ internal sealed class CardMotion
     /// <summary>Every picture is drawn once before the first card leaves: one that is first drawn on its way holds up the frame that shows it.</summary>
     private async Task RehearseAsync(MotionScript script, int number)
     {
-        foreach (var mover in script.Movers) mover.Rehearse();
+        script.Rehearse();
         if (Compositor is { } compositor) await Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Starting));
         if (number == _number) Move(script, number);
     }
@@ -258,6 +259,7 @@ internal sealed class CardMotion
         if (!rested || script == null) return;
         int number = _number;
         _watch.Restart();
+        Layer.Children.RemoveAll(script.Streaks);
         Rest();
         void Rest()
         {

@@ -18,9 +18,13 @@ internal static class MotionScenes
 {
     public const string Bulbasaur = "A1:A1-001", Pinsir = "A1:A1-026", Charmander = "A1:A1-033", Squirtle = "A1:A1-053", ArticunoEx = "A1:A1-084", Pikachu = "A1:A1-094", Grimer = "A1:A1-174",
         Butterfree = "A1:A1-007", Hypno = "A1:A1-125", MegaMewtwoYEx = "P-C:P-C-002",
-        Pincurchin = "A1:A1-112", Kricketune = "A2:A2-014", Volcarona = "C2:C2-011", Greninja = "A1:A1-089";
+        Pincurchin = "A1:A1-112", Kricketune = "A2:A2-014", Volcarona = "C2:C2-011", Greninja = "A1:A1-089",
+        Ivysaur = "A1:A1-002", Research = "P-A:P-A-007", StartingPlains = "B2:B2-154", HeavyHelmet = "B1:B1-219";
 
     public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point", "recovery", "many-coins", "ability-heal", "ability-coin", "burn", "paralysis", "confusion", "ability-hit"];
+
+    /// <summary>The same for cards that player A plays from the hand: what the energy effects of Milestone 9 E1 belong to, beside attacks.</summary>
+    public static IReadOnlyList<string> Played { get; } = ["evolve", "evolve-bench", "trainer", "stadium", "tool"];
 
     public sealed record Scene(string Name, BattlefieldPresentation Before, BattlefieldPresentation After);
 
@@ -40,11 +44,11 @@ internal static class MotionScenes
             switch (zone) { case "hand": p.Hand.Add(card); break; case "deck": p.Deck.Add(card); break; case "bench": p.Bench.Add(card); break; default: p.Active = card; break; }
             return card;
         }
-        var attacker = Put("A", name switch { "weakness" or "recovery" => Pikachu, "coins" => Pinsir, "poison" => Grimer, "last-point" => Bulbasaur,
+        var attacker = Put("A", name switch { "weakness" or "recovery" => Pikachu, "coins" => Pinsir, "poison" => Grimer, "last-point" or "evolve" => Bulbasaur,
             "many-coins" => MegaMewtwoYEx, "ability-heal" => Butterfree, "ability-coin" => Hypno, "ability-hit" => Greninja, "burn" => Volcarona, "paralysis" => Pincurchin, "confusion" => Kricketune, _ => ArticunoEx }, "active");
         attacker.AttachedEnergy.AddRange(name switch { "weakness" or "recovery" => ["lightning"], "coins" => ["grass", "grass"], "poison" => ["darkness"], "last-point" => ["grass", "grass"],
-            "many-coins" => [.. Enumerable.Repeat("psychic", 8)], "ability-heal" or "ability-coin" or "ability-hit" => [], "burn" => ["fire", "fire"], "paralysis" => ["lightning", "lightning"], "confusion" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
-        Put("A", Squirtle, "bench");
+            "many-coins" => [.. Enumerable.Repeat("psychic", 8)], "ability-heal" or "ability-coin" or "ability-hit" or "evolve" => [], "burn" => ["fire", "fire"], "paralysis" => ["lightning", "lightning"], "confusion" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
+        var benched = Put("A", name == "evolve-bench" ? Bulbasaur : Squirtle, "bench");
         var target = Put("B", name is "weakness" ? Squirtle : name is "bench-damage" or "double-knockout" or "last-point" or "many-coins" ? ArticunoEx : Charmander, "active");
         target.AttachedEnergy.Add("fire");
         var first = Put("B", Squirtle, "bench"); var second = Put("B", Pikachu, "bench");
@@ -62,6 +66,7 @@ internal static class MotionScenes
             for (int i = 0; i < 5; i++) Put(player, Pikachu, "deck");
             Put(player, Bulbasaur, "hand"); Put(player, Charmander, "hand");
         }
+        var played = name switch { "evolve" or "evolve-bench" => Put("A", Ivysaur, "hand"), "trainer" => Put("A", Research, "hand"), "stadium" => Put("A", StartingPlains, "hand"), "tool" => Put("A", HeavyHelmet, "hand"), _ => null };
         var s = engine.State;
         s.Status = GameStatus.InProgress; s.Phase = TurnPhase.Action; s.TurnNumber = 7; s.ActivePlayerId = "A";
         engine.RebaselineInvariants();
@@ -79,7 +84,15 @@ internal static class MotionScenes
         }
         var before = Publish();
         var actions = engine.GenerateLegalActions("A");
-        engine.PerformAction(name.StartsWith("ability", StringComparison.Ordinal) ? actions.OfType<UseAbilityAction>().Last() : actions.OfType<AttackAction>().Last());
+        engine.PerformAction(name switch
+        {
+            "evolve" => new EvolvePokemonAction("A", attacker.InstanceId, played!.InstanceId), "evolve-bench" => new EvolvePokemonAction("A", benched.InstanceId, played!.InstanceId),
+            _ when played != null => actions.OfType<PlayTrainerAction>().First(a => a.HandCardInstanceId == played.InstanceId),
+            _ when name.StartsWith("ability", StringComparison.Ordinal) => actions.OfType<UseAbilityAction>().Last(),
+            _ => actions.OfType<AttackAction>().Last(),
+        });
+        // A Tool asks for its Pokémon.
+        if (name == "tool" && engine.State.PendingChoice is { } host) engine.PerformAction(new SubmitChoiceAction("A", ChoiceResponse.ForSelected(host.ContextId, [host.Candidates[0]])));
         // Water Shuriken asks for its target after it is used: a Pokémon on the Bench.
         if (name == "ability-hit") { var asked = engine.State.PendingChoice!; engine.PerformAction(new SubmitChoiceAction("A", ChoiceResponse.ForSelected(asked.ContextId, [asked.Candidates.Single(c => c.Id.EndsWith(second.InstanceId, StringComparison.Ordinal))]))); }
         return new(name, before, Publish());

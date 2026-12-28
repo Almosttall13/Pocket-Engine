@@ -10,9 +10,7 @@ param(
     # match: the moves of a real match on the real table (A2). opening: the start of a real match, from the deal to the first draw (A4).
     # finish: the moves of a real match, each finished on its way as a tap does; how long the published board takes from there (A5).
     # scroll: every released card that has art in one list, scrolled slowly and fast (Milestone 8 B3).
-    # effects: each energy effect over and over while a card moves, drawn both ways, as designed and with three times the streaks (Milestone 9 E0).
-    # effect-moves: the moves that have an energy effect, with it, drawn both ways.
-    [ValidateSet('cards','moves','match','opening','finish','scroll','effects','effect-moves')][string]$Workload='cards',
+    [ValidateSet('cards','moves','match','opening','finish','scroll')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -77,9 +75,9 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}'scroll'{'measure-scroll'}'effects'{'measure-effects'}'effect-moves'{'measure-effect-moves'}default{'measure'}}) | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}'scroll'{'measure-scroll'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
-WaitFor 'done' $(if($Workload -in 'match','finish','scroll','effects','effect-moves'){600}else{240}) {
+WaitFor 'done' $(if($Workload -in 'match','finish','scroll'){600}else{240}) {
     foreach($line in @(& $adb -s $device shell $latency)){
         if($line -match '^\s*(\d+)\s+(\d+)\s+(\d+)\s*$'){
             $present=[long]$Matches[2]
@@ -118,8 +116,6 @@ $runs=@(MotionLines | Where-Object Event -eq 'run' | ForEach-Object {
         FirstFrameMs=$(if($times.Count){[Math]::Round(($times[0]-$run.StartNs)/1000000.0,2)}else{$null})
         Covered=$(if($times.Count){[Math]::Round(($times[-1]-$times[0])/($run.EndNs-$run.StartNs),3)}else{0})
         Work=($run.Work -join '/')
-        # Processor time of the app's threads together, as a share of one core.
-        CpuPercent=$(if($null -ne $run.CpuMs){[Math]::Round(100*$run.CpuMs*1000000/($run.EndNs-$run.StartNs),1)}else{$null})
         Scroll=$scroll
         # How far into the run each pause ended, and how long it was: a card is seen to stop.
         Pauses=@(for($i=1;$i -lt $times.Count;$i++){if($times[$i]-$times[$i-1] -gt 60000000){'{0:0}:{1:0}' -f (($times[$i]-$run.StartNs)/1000000.0),(($times[$i]-$times[$i-1])/1000000.0)}})
@@ -134,7 +130,6 @@ $summary=@($kept | Group-Object Method,Cards | ForEach-Object {
     $median=Percentile $all .5; $p95=Percentile $all .95
     [pscustomobject]@{Method=$first.Method;Cards=$first.Cards;Frames=$all.Count;MedianMs=$median;P95Ms=$p95;WorstMs=(Percentile $all 1);Over33=@($all|Where-Object {$_ -gt 33.5}).Count
         FirstFrameMs=(Percentile @($_.Group|ForEach-Object {$_.FirstFrameMs}) .5);WorstFirstFrameMs=(Percentile @($_.Group|ForEach-Object {$_.FirstFrameMs}) 1)
-        CpuPercent=$(if($null -ne $first.CpuPercent){Percentile @($_.Group|ForEach-Object {$_.CpuPercent}) .5}else{$null})
         PrepareMs=(Percentile @($_.Group|ForEach-Object {$_.PrepareMs}) .5);LeastCovered=$covered
         MeetsTarget=($median -le 20 -and $p95 -le 33.5 -and $covered -ge .9)}
 })
@@ -144,7 +139,7 @@ $result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=
     Method='SurfaceFlinger actual-present intervals of the app surface between the start and end each run logged; round 1 left out as warm-up. Target: median 20 ms or less, 95% within 33 ms (two 60 Hz frames, 33.5 allowed for clock rounding), presents covering at least 90% of each run.'
     Summary=$summary;Runs=$runs}
 [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),($result|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
-$summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,CpuPercent,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
+$summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
 if($Workload -in 'match','opening'){
     # Work is garbage collections of generation 0, 1 and 2, and cards drawn, during the run.
     $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output

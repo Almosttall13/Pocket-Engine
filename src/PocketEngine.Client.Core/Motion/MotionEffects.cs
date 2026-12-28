@@ -45,10 +45,22 @@ public sealed record CoinEffect(string Color, double Height, int Turns);
 /// <param name="Count">How many of its parts come off the card.</param>
 public sealed record ConditionEffect(string Color, double Tint, MarkerEntrance Enter, ConditionParts Parts, int Count);
 
-/// <summary>The colors and amounts of the match moments (Milestone 9 E2), from motion.json.</summary>
+/// <param name="Color">As #RRGGBB.</param>
+/// <param name="Count">How many streaks.</param>
+/// <param name="Time">How long they are seen at Normal speed, in milliseconds.</param>
+public sealed record StreakEffect(string Color, int Count, int Time);
+/// <summary>The energy effects (Milestone 9 E1).</summary>
+/// <param name="Rush">Toward a card that evolves, which whites out meanwhile.</param>
+/// <param name="Land">Out of a card that has evolved, once it lands.</param>
+/// <param name="Burst">A Trainer explodes; a Stadium and a Tool do in colors of their own.</param>
+/// <param name="Attack">From the sides of an attacker as it lands. Its color is that of the attack's Energy; the one here is for Colorless, whose own is as light as the table.</param>
+/// <param name="Beam">From a Knocked Out card to where it goes.</param>
+public sealed record EnergyEffects(StreakEffect Rush, StreakEffect Land, StreakEffect Burst, string Stadium, string Tool, StreakEffect Attack, StreakEffect Beam);
+
+/// <summary>The colors and amounts of the match moments (Milestone 9 E2) and the energy effects (E1), from motion.json.</summary>
 /// <param name="Told">For how much of a hit or a heal its number is on the card, from 0 to 1. The HP changes after that.</param>
 /// <param name="Count">In how many steps a Pokémon's HP goes from one number to the other.</param>
-public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, double Told, int Count, ImmutableDictionary<StatusCondition, ConditionEffect> Conditions)
+public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, double Told, int Count, ImmutableDictionary<StatusCondition, ConditionEffect> Conditions, EnergyEffects Energy)
 {
     internal static MotionEffects Parse(JsonElement root)
     {
@@ -61,15 +73,27 @@ public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, double Told
         foreach (var condition in Enum.GetValues<StatusCondition>())
             if (!conditions.ContainsKey(condition)) throw new InvalidDataException("Motion data has no effect for " + condition + ".");
         var read = new MotionEffects(new(Color(glow), glow.GetProperty("reach").GetDouble()), new(Color(coin), coin.GetProperty("height").GetDouble(), coin.GetProperty("turns").GetInt32()),
-            effects.GetProperty("told").GetDouble(), effects.GetProperty("count").GetInt32(), conditions.ToImmutable());
+            effects.GetProperty("told").GetDouble(), effects.GetProperty("count").GetInt32(), conditions.ToImmutable(), Streaks(effects));
         if (!(read.Glow.Reach is > 0 and <= 60 && read.Coin.Height is >= 0 and <= 300) || !(read.Told is > 0 and < 1) || read.Coin.Turns is < 1 or > 10 || read.Count is < 1 or > 60
             || read.Conditions.Values.Any(c => !(c.Tint is >= 0 and <= 1) || c.Count is < 1 or > 30)) throw new InvalidDataException("An amount of a motion effect is out of range.");
         return read;
     }
 
-    private static string Color(JsonElement of)
+    private static EnergyEffects Streaks(JsonElement effects)
     {
-        string color = of.GetProperty("color").GetString() ?? "";
+        if (!effects.TryGetProperty("energy", out var energy)) throw new InvalidDataException("Motion data has no energy effects.");
+        StreakEffect Read(string name, string color = "color")
+        {
+            if (!energy.TryGetProperty(name, out var of)) throw new InvalidDataException("Motion data has no energy effect '" + name + "'.");
+            var read = new StreakEffect(Color(of, color), of.GetProperty("count").GetInt32(), of.GetProperty("time").GetInt32());
+            return read.Count is >= 1 and <= 60 && read.Time is >= 100 and <= 1000 ? read : throw new InvalidDataException("An amount of the energy effect '" + name + "' is out of range.");
+        }
+        return new(Read("rush"), Read("land"), Read("burst"), Color(energy.GetProperty("burst"), "stadium"), Color(energy.GetProperty("burst"), "tool"), Read("attack", "colorless"), Read("beam"));
+    }
+
+    private static string Color(JsonElement of, string name = "color")
+    {
+        string color = (of.TryGetProperty(name, out var given) ? given.GetString() : null) ?? "";
         return color.Length == 7 && color[0] == '#' && color.AsSpan(1).IndexOfAnyExcept("0123456789ABCDEFabcdef") < 0 ? color : throw new InvalidDataException("'" + color + "' is not a color of the form #RRGGBB.");
     }
 }

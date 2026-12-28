@@ -21,6 +21,8 @@ internal sealed partial class MotionScript
     private const double MarkFade = 250;
     /// <summary>How the attack's banner slopes, in degrees: its left side is lower.</summary>
     private const double Tilt = -5;
+    /// <summary>How much time an attacker that nothing follows leaves for its energy, in milliseconds.</summary>
+    private const double AfterLanding = 250;
 
     /// <summary>What the picture of each Pokémon that moves shows, by instance id.</summary>
     private readonly Dictionary<string, MotionPokemon> _looks = new(StringComparer.Ordinal);
@@ -150,8 +152,11 @@ internal sealed partial class MotionScript
     private void Attack(MotionStep step, MotionBoard was, int index)
     {
         if (step.Cards.FirstOrDefault() is not { } id || CardAt(id, was) is not { } attacker || PlaceOf(was, id) is not { } place) return;
-        double at = step.Start, u = Alone(index) / 1570, landing = at + Alone(index);
+        double at = step.Start, landing = at + Alone(index), pace = Alone(index) / 1570;
         for (int i = index + 1; i < _plan.Steps.Length && _plan.Steps[i].Kind == MotionKind.Coins && !Moments(_plan.Steps[i]).Any(m => m.RecoveryFrom != null); i++) landing = _plan.Steps[i].Start + Alone(i);
+        // With nothing after it, it lands early enough for its energy to be seen.
+        if (!_reduced) landing = Math.Min(landing, Length - AfterLanding * pace);
+        double u = Math.Min(Alone(index), landing - at) / 1570;
         var slot = Spot(place); var raised = slot.Center - new Point(0, 16); double wide = slot.Width * 1.35, falls = landing - 150 * u;
         if (!_reduced)
         {
@@ -166,6 +171,7 @@ internal sealed partial class MotionScript
 
         string? row = _next.Events.Table.FirstOrDefault(e => step.Events.Contains(e.EventSequence))?.RowId;
         var attack = attacker.Face is { } face ? face.Attacks.Concat(face.GrantedAttacks).FirstOrDefault(a => a.Id == row) : null;
+        if (!_reduced) FromSides(slot, ColorOf(attack, attacker, Power), landing, Power.Attack.Time * pace);
         string name = attacker.Face?.Name ?? attacker.Name;
         double height = 36 + 48 * Large, across = Middle.X * 2; var size = new Size(across * 1.1, height);
         var banner = Add(new(AttackBanner.Create(attack?.Name, name, AttackBanner.TypeOf(attacker), size, across), size));
@@ -206,6 +212,7 @@ internal sealed partial class MotionScript
         // Where its cards went: the event says so, and a hand is not a pile.
         bool own = move.To.Kind == MotionPlaceKind.Hand && !Theirs(move.To.PlayerId);
         var (pile, width) = own && InHand(_to, id) is { } hand ? (hand.Centre, hand.Width) : Place(move.To);
+        Beam(slot, pile, at + 630 * u, Power.Beam.Time * u);
         double above = move.To.Kind == MotionPlaceKind.Hand && !own ? -26 : 26;
         card.To(at + 780 * u, pile - new Point(0, above), slot.Width * .8).Fade(at + 780 * u, at + 820 * u, 1).To(at + 1030 * u, pile, width, new CubicEaseIn()).Fade(at + 1000 * u, at + 1030 * u, 0);
     }
