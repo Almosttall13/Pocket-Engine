@@ -10,23 +10,27 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+  actions: read   # for the results of an earlier run
 jobs:
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
       runs: ${{ steps.read.outputs.runs }}
+      same_as: ${{ steps.read.outputs.same_as }}
     steps:
       - uses: actions/checkout@v4
       - id: read
-        run: echo "runs=$(jq -c '.runs' tools/ai-test/request.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "runs=$(jq -c '.runs' tools/ai-test/request.json)" >> "$GITHUB_OUTPUT"
+          echo "same_as=$(jq -r '.sameAs // empty' tools/ai-test/request.json)" >> "$GITHUB_OUTPUT"
   play:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 12   # leaves room for the ordinary checks
+      max-parallel: 16   # leaves room for the ordinary checks
       matrix:
         run: ${{ fromJSON(needs.plan.outputs.runs) }}
         part: [1, 2, 3, 4, 5, 6]
@@ -53,7 +57,7 @@ jobs:
           path: parts
           retention-days: 7
   report:
-    needs: play
+    needs: [plan, play]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -70,7 +74,19 @@ jobs:
             name=$(basename "$run")
             dotnet run --no-build -c Release --project src/PocketEngine.Cli -- tournament merge "results/$name" "$run"*/
             dotnet run --no-build -c Release --project src/PocketEngine.Cli -- tournament report "results/$name" | tee "results/$name.md" >> "$GITHUB_STEP_SUMMARY"
-            head -30 "results/$name.md"
+            cat "results/$name.md"
+          done
+      # "sameAs" in the request is the id of an earlier workflow run: runs of the same name must hold the same games, decision for decision.
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.same_as != ''
+        with: { name: results, path: earlier, run-id: '${{ needs.plan.outputs.same_as }}', github-token: '${{ github.token }}' }
+      - name: Compare with the earlier run
+        if: needs.plan.outputs.same_as != ''
+        run: |
+          set -euo pipefail
+          for run in earlier/*/; do
+            name=$(basename "$run")
+            if [ -d "results/$name" ]; then python3 tools/compare-runs/compare_runs.py "$run" "results/$name" | tee -a "$GITHUB_STEP_SUMMARY"; fi
           done
       - uses: actions/upload-artifact@v4
         if: always()

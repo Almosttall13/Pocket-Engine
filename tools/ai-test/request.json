@@ -1,6 +1,10 @@
 {
+  "sameAs": "52364080924",
   "runs": [
     { "name": "c0-tuning", "candidate": "mcts-200-prior-choices", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 10 },
-    { "name": "c0-held-out", "candidate": "mcts-200-prior-choices", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 10 }
+    { "name": "c0-held-out", "candidate": "mcts-200-prior-choices", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 10 },
+    { "name": "normal-16", "candidate": "mcts-16-prior-choices", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 11 },
+    { "name": "normal-40", "candidate": "mcts-40-prior-choices", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 11 },
+    { "name": "hard-800", "candidate": "mcts-800-prior-choices", "against": "mcts-200-prior-choices", "deckSet": "tuning", "pairs": 3, "seed": 12 }
   ]
 }
