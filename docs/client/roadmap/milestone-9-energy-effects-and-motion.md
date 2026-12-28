@@ -30,7 +30,7 @@ Cards already travel, and attacks play in order. These parts do not move yet, as
 | Evolutions | 4.3 | Room for a richer effect |
 | Abilities | 3.7, both players together | Room for a short banner |
 | Coin flips | 1.8, and 92% have three coins or fewer | Coins can land one by one |
-| Special Conditions | 0.2 | Rare, so these effects stay simple |
+| Special Conditions | 0.2 | Rare. The owner asked for an effect of its own for each (2026-12-27) |
 
 ## What gets animated
 
@@ -50,10 +50,10 @@ The energy effects are the owner's, from the [animation description](milestone-7
 | Where | Motion | Time |
 | --- | --- | --- |
 | Coins | Each coin flips in the air and lands on its result, one after another | 0.6 s, plus 0.25 s for each further coin, 2 s at most |
-| Ability | The Pokémon glows, and a banner names the Ability and the Pokémon | 1 s |
+| Ability | The Pokémon glows, and a plaque that looks like the Ability on its card comes out of it, so that it is not taken for an attack | 1 s |
 | Turn change | A banner says "Your turn" or "Opponent's turn" | 0.7 s |
 | HP | The number counts down or up during the hit or the healing | None |
-| Special Condition | Its marker pops in with a small effect of its own, and fades when it ends | 0.3 s |
+| Special Condition | The card is tinted in its color, and Zs, electricity, bubbles, spirals or flames come off it (owner, 2026-12-27). Its marker fades when it ends | 1.4 s, 0.3 s when it ends |
 
 ### Setup and hand
 

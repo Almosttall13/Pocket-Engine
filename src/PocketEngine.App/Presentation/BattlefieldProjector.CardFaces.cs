@@ -17,7 +17,7 @@ public sealed partial class BattlefieldProjector
             pokemon?.EvolvesFrom, pokemon?.Weakness is { } weakness ? PresentationAdapter.ToView(EnergyTypes.Parse(weakness)) : null, pokemon?.RetreatCost,
             pokemon?.Attacks.Select(attack => AttackRow(attack, instance)).ToImmutableArray() ?? [],
             (pokemon?.Abilities ?? []).Concat(trainer?.Ability is { } ability ? [ability] : [])
-                .Select(ability => new CardRowPresentation("ability:" + ability.Id, Resolve(ability.Name),
+                .Select(ability => new CardRowPresentation(CardRowPresentation.AbilityRowId(ability.Id), Resolve(ability.Name),
                     Resolve(ability.Text, ability.Description ?? ""), [], null)).ToImmutableArray(),
             Resolve(trainer?.Text), instance?.AttachedTools.Select(tool =>
             {

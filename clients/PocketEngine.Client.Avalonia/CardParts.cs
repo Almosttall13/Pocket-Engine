@@ -134,7 +134,7 @@ public sealed class CardParts
         texts: ["megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "trainerType", "trainerSuper",
             "trainerName", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage"],
         boxes: ["type", "rows", "trainerArt", "trainerEffect", "trainerRule"]);
-    /// <summary>The board card prints only the shared elements: its HP, Energy, damage and markers are live layers (card-templates.json).</summary>
+    /// <summary>The board card prints only the shared elements: its HP, Energy and markers are live layers (card-templates.json).</summary>
     public static CardPartRequirements BoardRequirements { get; } = SharedRequirements;
 
     /// <summary>True for the simplified board card's construction (see <see cref="Board"/>).</summary>

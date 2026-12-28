@@ -68,13 +68,13 @@ public sealed class FeedbackQueue
 
     /// <summary>
     /// A moment that card motion shows now, in its place in the chain (Milestone 7 A3). The board the cards come to rest on shows it for the time it has left, and not
-    /// from the start again. A Knock Out has been played out by then: its card is gone.
+    /// from the start again. A Knock Out, a hit and a heal have been played out by then.
     /// </summary>
     public void Played(SessionId session, CardMomentPresentation moment)
     {
         if (_ledger.Enter(session)) _moments.Clear();
         var (start, first) = _ledger.Show(session, moment.EventSequence);
-        if (first && moment.Kind != CardMomentKind.Knockout) _moments.Add((moment, start));
+        if (first && moment.Kind is not (CardMomentKind.Knockout or CardMomentKind.Hit or CardMomentKind.Heal)) _moments.Add((moment, start));
     }
 
     /// <summary>Milliseconds a moment first shown at <paramref name="start"/> has left on screen (0 once it is over).</summary>

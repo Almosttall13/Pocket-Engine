@@ -313,12 +313,12 @@ internal sealed class FeedbackPresenter
         _table.Spanish + ":" + string.Join(",", moments.Select(m => m.EventSequence.ToString(CultureInfo.InvariantCulture)));
 
     /// <summary>
-    /// A moment as card motion shows it in its place in a chain: the same pills as on a board at rest, in the middle of the control. The caller gives it
+    /// The moments of one card as card motion shows them in their place in a chain: the same as on a board at rest, in the middle of the control. The caller gives it
     /// the room they may need beside the card.
     /// </summary>
-    public Control Mark(CardMomentPresentation moment)
+    public Control Mark(IReadOnlyList<CardMomentPresentation> moments)
     {
-        var overlay = MomentOverlay([moment], fresh: false);
+        var overlay = MomentOverlay([.. moments], fresh: false);
         ((Grid)overlay).Children[^1].Margin = default;
         overlay.Transitions = null; overlay.IsHitTestVisible = false;
         return overlay;
@@ -342,8 +342,8 @@ internal sealed class FeedbackPresenter
             speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-knockout-said"), knockout.Card?.Face?.Name ?? knockout.Card?.Name ?? ""));
         }
         var pills = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        // One line per kind, so a slot stays readable however much happened to it: the KO stamp, then every hit as one (their total, from the HP before the first to
-        // the HP after the last, labelled as the last), the heals as one, and the latest coins.
+        // One line per kind, so a slot stays readable however much happened to it: the KO stamp, then every hit as one (their total, labelled as the
+        // last), the heals as one, and the latest coins.
         if (moments.LastOrDefault(m => m.Kind == CardMomentKind.Knockout) is { } ko)
         {
             pills.Children.Add(Pill("moment_ko", "knockout", "knockoutInk", _table.T("moment-ko"), 22));
@@ -356,17 +356,17 @@ internal sealed class FeedbackPresenter
         {
             int amount = hits.Sum(m => m.Amount);
             var last = hits[^1];
-            pills.Children.Add(Pill("moment_hit", "hit", "hitInk", "−" + amount.ToString(CultureInfo.InvariantCulture), 20));
-            if (hits[0].HpBefore is int before && last.HpAfter is int after)
-                pills.Children.Add(Pill("moment_hp", "momentNote", "momentNoteInk",
-                    string.Format(CultureInfo.InvariantCulture, _table.T("moment-hp"), before, after), 11, number: false));
+            double size = 25 * _table.TextScale;
+            // The HP it leaves is counted on the card itself.
+            pills.Children.Add(new HitBurst(new MomentNumber("−" + amount.ToString(CultureInfo.InvariantCulture), size, "hitInk"), size) { Name = "moment_hit", HorizontalAlignment = HorizontalAlignment.Center });
             if (HitLabel(last) is { } label) pills.Children.Add(Pill("moment_reason", "momentNote", "momentNoteInk", label, 10, number: false));
             speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-hit-said"), amount, last.HpAfter?.ToString(CultureInfo.InvariantCulture) ?? "?"));
         }
         int healed = moments.Where(m => m.Kind == CardMomentKind.Heal).Sum(m => m.Amount);
         if (healed > 0)
         {
-            pills.Children.Add(Pill("moment_heal", "heal", "healInk", "+" + healed.ToString(CultureInfo.InvariantCulture), 18));
+            double size = 25 * _table.TextScale;
+            pills.Children.Add(new HealBurst(new MomentNumber("+" + healed.ToString(CultureInfo.InvariantCulture), size, "healInk"), size) { Name = "moment_heal", HorizontalAlignment = HorizontalAlignment.Center });
             speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-heal-said"), healed));
         }
         if (moments.LastOrDefault(m => m.Kind == CardMomentKind.Coins) is { } coins)
@@ -429,17 +429,19 @@ internal sealed class FeedbackPresenter
     private Control Coins(System.Collections.Immutable.ImmutableArray<bool> coins)
     {
         var row = new WrapPanel { Name = "moment_coins", HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 6 * 30 * _table.TextScale };
-        foreach (bool heads in coins)
-        {
-            double size = 26 * _table.TextScale;
-            var letter = SceneText.Number(_table.T(heads ? "moment-heads-letter" : "moment-tails-letter"), 14 * _table.TextScale);
-            letter.Foreground = ClientTheme.Brush("coinInk"); letter.HorizontalAlignment = HorizontalAlignment.Center; letter.VerticalAlignment = VerticalAlignment.Center;
-            row.Children.Add(new Grid
-            {
-                Name = heads ? "coin_heads" : "coin_tails", Width = size, Height = size, Margin = new Thickness(1),
-                Children = { new Ellipse { Fill = ClientTheme.Brush(heads ? "coinHeads" : "coinTails"), Stroke = ClientTheme.Brush("coinLine"), StrokeThickness = 1.5 }, letter },
-            });
-        }
+        foreach (bool heads in coins) { var coin = Coin(heads); coin.Margin = new Thickness(1); row.Children.Add(coin); }
         return row;
+    }
+    /// <summary>One coin that shows its result.</summary>
+    public Control Coin(bool heads)
+    {
+        double size = 26 * _table.TextScale;
+        var letter = SceneText.Number(_table.T(heads ? "moment-heads-letter" : "moment-tails-letter"), 14 * _table.TextScale);
+        letter.Foreground = ClientTheme.Brush("coinInk"); letter.HorizontalAlignment = HorizontalAlignment.Center; letter.VerticalAlignment = VerticalAlignment.Center;
+        return new Grid
+        {
+            Name = heads ? "coin_heads" : "coin_tails", Width = size, Height = size,
+            Children = { new Ellipse { Fill = ClientTheme.Brush(heads ? "coinHeads" : "coinTails"), Stroke = ClientTheme.Brush("coinLine"), StrokeThickness = 1.5 }, letter },
+        };
     }
 }

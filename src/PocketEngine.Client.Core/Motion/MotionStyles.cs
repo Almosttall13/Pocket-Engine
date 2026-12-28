@@ -7,7 +7,12 @@ namespace PocketEngine.Client.Core;
 public enum MotionKind
 {
     Deal, Place, Reveal, Turn, Draw, Return, Shuffle, Discard, Play, Evolve, Devolve, Tool, Stadium, Trainer,
-    Energy, Switch, Promote, Attack, Hit, Heal, Status, Coins, Knockout, Point,
+    Energy, Switch, Promote, Attack, Ability, Hit, Heal,
+    /// <summary>A Pokémon gets a Special Condition.</summary>
+    Status,
+    /// <summary>A Special Condition ends.</summary>
+    Cure,
+    Coins, Knockout, Point,
     /// <summary>What no event told: it changes together with the last step.</summary>
     Settle,
 }
@@ -30,26 +35,35 @@ public enum MotionLook
     Show,
     /// <summary>The attacker jumps up while a banner names its attack, and falls back onto its place.</summary>
     Lunge,
-    /// <summary>The Pokémon shakes as its HP drops, with the damage on it.</summary>
+    /// <summary>The Pokémon shakes with the damage on it, and then its HP drops.</summary>
     Shake,
     /// <summary>The KO stamp comes down on the card, which shrinks away and falls onto the discard pile.</summary>
     Stamp,
     /// <summary>A banner with the player's points, in which the new ones are filled one after another.</summary>
     Score,
-    /// <summary>What happened to a card is said on it: healing, a condition, coins.</summary>
+    /// <summary>What happened to a card is said on it: healing, a condition.</summary>
     Mark,
+    /// <summary>Each coin flips in the air and lands on its result, one after another.</summary>
+    Toss,
+    /// <summary>The Pokémon glows, and a banner names its Ability.</summary>
+    Glow,
+    /// <summary>A banner goes through that says whose turn it is.</summary>
+    Banner,
     Flip, Shuffle, Fade,
 }
 
 /// <summary>How long one card takes and how long after it the next one of the same step starts, in milliseconds.</summary>
-public readonly record struct MotionTime(int First, int Each = 0)
+/// <param name="Most">The longest all of them may take together; 0 for no limit. Beyond it they follow each other faster.</param>
+public readonly record struct MotionTime(int First, int Each = 0, int Most = 0)
 {
-    public int For(int count) => First + Each * Math.Max(0, count - 1);
+    public int For(int count) => First + Each * Math.Max(0, count - 1) is var all && Most > 0 ? Math.Min(all, Most) : all;
 }
 
 /// <param name="Time">How long the step takes.</param>
 /// <param name="Opponent">The same for the opponent's cards, when that is shorter: the player does not see them up close.</param>
-public readonly record struct MotionStyle(MotionTime Time, MotionLook Look, MotionTime? Opponent = null)
+/// <param name="Overlap">How much of its time the next step starts before its end, when that is not the same as for every other step.</param>
+/// <param name="Rest">How long what it says stays at least before something else is said on the same card, in milliseconds.</param>
+public readonly record struct MotionStyle(MotionTime Time, MotionLook Look, MotionTime? Opponent = null, double? Overlap = null, int Rest = 0)
 {
     public MotionTime Of(bool opponent) => opponent && Opponent is { } theirs ? theirs : Time;
 }
@@ -73,26 +87,30 @@ public sealed class MotionStyles
     public double Overlap { get; }
     /// <summary>The longest a plan may take, in milliseconds. A longer chain plays faster.</summary>
     public int Longest { get; }
-    /// <summary>The same for a plan with an attack, a Knock Out or points in it, which is a story told in parts: it plays in full (owner, 2026-12-24).</summary>
+    /// <summary>The same for a plan with an attack, a hit, a heal, a Knock Out or points in it, which is a story told in parts: it plays in full (owner, 2026-12-24).</summary>
     public int LongestAttack { get; }
     /// <summary>The longest a plan with these steps may take, in milliseconds.</summary>
-    public int LongestOf(IEnumerable<MotionKind> steps) => steps.Any(s => s is MotionKind.Attack or MotionKind.Knockout or MotionKind.Point) ? LongestAttack : Longest;
+    public int LongestOf(IEnumerable<MotionKind> steps) => steps.Any(s => s is MotionKind.Attack or MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Knockout or MotionKind.Point) ? LongestAttack : Longest;
     /// <summary>With reduced motion: how long a fade takes at most, and how long a card that is shown to the player stays, in milliseconds.</summary>
     private readonly int _fade, _show;
     public GlideTimes Glides { get; private init; }
     public MotionStyle this[MotionKind kind] => _styles[kind];
+    /// <summary>The colors and amounts of what is not a card.</summary>
+    public MotionEffects Effects { get; }
+    /// <summary>How long after its start the step after one of this kind starts, as a share of its time.</summary>
+    public double Before(MotionKind kind) => 1 - (_styles[kind].Overlap ?? Overlap);
 
-    private MotionStyles(ImmutableDictionary<MotionKind, MotionStyle> styles, double overlap, int longest, int longestAttack, int fade, int show) { _styles = styles; Overlap = overlap; Longest = longest; LongestAttack = longestAttack; _fade = fade; _show = show; }
+    private MotionStyles(ImmutableDictionary<MotionKind, MotionStyle> styles, double overlap, int longest, int longestAttack, int fade, int show, MotionEffects effects) { Effects = effects; _styles = styles; Overlap = overlap; Longest = longest; LongestAttack = longestAttack; _fade = fade; _show = show; }
 
     /// <summary>
     /// The times for reduced motion: the same steps in the same order, each a short fade however many cards take part. A card that is shown to the player,
-    /// an attack's name, coins, a Knock Out and points stay long enough to be recognised. A shuffle is nothing but movement, so it takes no time.
+    /// the name of an attack or an Ability, whose turn it is, coins, hits, heals, a new Special Condition, a Knock Out and points stay long enough to be recognised. A shuffle is nothing but movement, so it takes no time.
     /// </summary>
     public MotionStyles Reduced()
     {
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show) { Glides = Glides.Each(time => Math.Min(time, _fade)) };
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show, Effects) { Glides = Glides.Each(time => Math.Min(time, _fade)) };
         MotionTime Short(MotionTime time, MotionKind kind) => new(_styles[kind].Look == MotionLook.Shuffle ? 0
-            : Math.Min(time.First, _styles[kind].Look == MotionLook.Show || kind is MotionKind.Attack or MotionKind.Coins or MotionKind.Knockout or MotionKind.Point ? _show : _fade));
+            : Math.Min(time.First, _styles[kind].Look == MotionLook.Show || kind is MotionKind.Attack or MotionKind.Hit or MotionKind.Heal or MotionKind.Ability or MotionKind.Turn or MotionKind.Coins or MotionKind.Status or MotionKind.Knockout or MotionKind.Point ? _show : _fade));
     }
 
     /// <summary>
@@ -102,13 +120,13 @@ public sealed class MotionStyles
     public MotionStyles AtPace(double pace)
     {
         if (!(pace > 0 && double.IsFinite(pace))) throw new ArgumentOutOfRangeException(nameof(pace));
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace), (int)Math.Round(_fade * pace), (int)Math.Round(_show * pace)) { Glides = Glides.Each(time => (int)Math.Round(time * pace)) };
-        MotionTime At(MotionTime time) => new((int)Math.Round(time.First * pace), (int)Math.Round(time.Each * pace));
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null, Rest = (int)Math.Round(s.Value.Rest * pace) }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace), (int)Math.Round(_fade * pace), (int)Math.Round(_show * pace), Effects) { Glides = Glides.Each(time => (int)Math.Round(time * pace)) };
+        MotionTime At(MotionTime time) => new((int)Math.Round(time.First * pace), (int)Math.Round(time.Each * pace), (int)Math.Round(time.Most * pace));
     }
 
     /// <summary>The same, with no time for the steps that are not among <paramref name="drawn"/>: a table that cannot show them does not wait for them.</summary>
     public MotionStyles Only(IReadOnlySet<MotionKind> drawn) =>
-        new(_styles.ToImmutableDictionary(s => s.Key, s => drawn.Contains(s.Key) ? s.Value : new MotionStyle(default, s.Value.Look)), Overlap, Longest, LongestAttack, _fade, _show) { Glides = Glides };
+        new(_styles.ToImmutableDictionary(s => s.Key, s => drawn.Contains(s.Key) ? s.Value : new MotionStyle(default, s.Value.Look)), Overlap, Longest, LongestAttack, _fade, _show, Effects) { Glides = Glides };
 
     public static MotionStyles Parse(string json)
     {
@@ -131,19 +149,22 @@ public sealed class MotionStyles
             var kind = Named<MotionKind>(step.Name);
             MotionTime Time(JsonElement of)
             {
-                var time = new MotionTime(of.GetProperty("time").GetInt32(), of.TryGetProperty("each", out var each) ? each.GetInt32() : 0);
-                return time.First >= 0 && time.First <= longest && time.Each >= 0 && time.Each <= longest ? time : throw new InvalidDataException("The time of motion step '" + step.Name + "' is out of range.");
+                var time = new MotionTime(of.GetProperty("time").GetInt32(), of.TryGetProperty("each", out var each) ? each.GetInt32() : 0, of.TryGetProperty("most", out var most) ? most.GetInt32() : 0);
+                return time.First >= 0 && time.First <= longest && time.Each >= 0 && time.Each <= longest && (time.Most == 0 || time.Most >= time.First && time.Most <= longest) ? time : throw new InvalidDataException("The time of motion step '" + step.Name + "' is out of range.");
             }
             MotionTime? opponent = step.Value.TryGetProperty("opponent", out var theirs) ? Time(theirs) : null;
-            if (!styles.TryAdd(kind, new(Time(step.Value), Named<MotionLook>(step.Value.GetProperty("look").GetString()), opponent))) throw new InvalidDataException("Motion step '" + step.Name + "' is given twice.");
+            double? over = step.Value.TryGetProperty("overlap", out var share) ? share.GetDouble() : null;
+            int rest = step.Value.TryGetProperty("rest", out var stays) ? stays.GetInt32() : 0;
+            if (over is { } o && !(o >= 0 && o < 1) || rest < 0 || rest > longest) throw new InvalidDataException("The overlap or rest of motion step '" + step.Name + "' is out of range.");
+            if (!styles.TryAdd(kind, new(Time(step.Value), Named<MotionLook>(step.Value.GetProperty("look").GetString()), opponent, over, rest))) throw new InvalidDataException("Motion step '" + step.Name + "' is given twice.");
         }
         foreach (var kind in Enum.GetValues<MotionKind>())
             if (!styles.ContainsKey(kind)) throw new InvalidDataException("Motion data has no step '" + Name(kind) + "'.");
-        return new(styles.ToImmutable(), overlap, longest, longestAttack, fade, show) { Glides = glides };
+        return new(styles.ToImmutable(), overlap, longest, longestAttack, fade, show, MotionEffects.Parse(root)) { Glides = glides };
     }
 
     private static string Name<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
-    private static T Named<T>(string? name) where T : struct, Enum
+    internal static T Named<T>(string? name) where T : struct, Enum
     {
         foreach (var value in Enum.GetValues<T>()) if (Name(value) == name) return value;
         throw new InvalidDataException("Motion data names an unknown " + typeof(T).Name + " '" + name + "'.");

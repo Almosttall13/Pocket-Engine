@@ -62,6 +62,8 @@ public sealed record CardRowPresentation(string Id, string Name, string Text,
     /// the Pokémon evolved from, so the two never share an id. Action rows, offers (<c>ActionPresentation.DisplayRowId</c>) and refusals (<c>UnavailableRowPresentation.RowId</c>) all use it.
     /// </summary>
     public static string AttackRowId(string attackId, string? fromCardKey) => fromCardKey == null ? "attack:" + attackId : "attack:" + fromCardKey + "/" + attackId;
+    /// <summary>The row id of an Ability on the card's face.</summary>
+    public static string AbilityRowId(string abilityId) => "ability:" + abilityId;
 }
 
 public sealed record ToolFacePresentation(string DefinitionKey, string Name, string Text);

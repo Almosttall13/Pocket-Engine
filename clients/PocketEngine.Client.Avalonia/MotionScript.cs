@@ -52,7 +52,8 @@ internal sealed partial class MotionScript
         {
             var step = plan.Steps[i];
             Write(step, was, i);
-            Refresh(step, was);
+            Refresh(step, was, i);
+            CountHp(step, was, i);
             Count(step, was, i);
             was = step.After;
         }
@@ -66,6 +67,8 @@ internal sealed partial class MotionScript
     public IReadOnlyList<MotionMover> Movers => _movers;
     public double Length { get; }
     public MotionPlan Plan => _plan;
+    /// <summary>Cards fade where they would travel.</summary>
+    public bool Reduced => _reduced;
     /// <summary>What moves for the card with this id, last; for checks.</summary>
     public MotionMover? MoverOf(string id) => _cards.GetValueOrDefault(id);
     /// <summary>What shows the card with this id over the table at a time; for checks.</summary>
@@ -92,6 +95,7 @@ internal sealed partial class MotionScript
         foreach (var mover in _movers) mover.Turn(time);
         foreach (var (control, from, until) in _fading)
             if (time >= from) { _hidden.Add(control); control.Opacity = Math.Clamp((until - time) / (until - from), 0, 1); }
+        MoveMarkers(time);
     }
     /// <summary>The table as it was, for the published board to be drawn on.</summary>
     public void Restore()
@@ -213,7 +217,10 @@ internal sealed partial class MotionScript
             case { Look: MotionLook.Shake }: Hit(step, index); return;
             case { Look: MotionLook.Stamp }: KnockOut(step, was, index); return;
             case { Look: MotionLook.Score }: Point(step, was, index); return;
-            case { Look: MotionLook.Mark }: foreach (string id in step.Cards) Mark(step, id); if (step.Kind == MotionKind.Coins) Coins(step); return;
+            case { Look: MotionLook.Mark }: foreach (string id in step.Cards) Mark(step, id, index); return;
+            case { Look: MotionLook.Toss }: Toss(step, index); return;
+            case { Look: MotionLook.Glow }: Ability(step, was, index); return;
+            case { Look: MotionLook.Banner }: Turn(step); return;
             case var _ when _reduced: Fade(step); return;
             case { Look: MotionLook.Shuffle }: Shuffle(step); return;
             case { Look: MotionLook.Flip }: Reveal(step); return;

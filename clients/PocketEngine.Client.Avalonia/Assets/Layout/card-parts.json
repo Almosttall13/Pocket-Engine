@@ -87,7 +87,7 @@
   },
   "bake": { "budgetBytes": 25165824, "widthStep": 32 },
   "artWell": "#FFFFFF",
-  "_board": "The simplified card a Pokémon shows on the board, from the owner's simplified construction file (745 x 634). It is built like the Full card from the same kind of parts, with its own background and card frame: the stage on its plate, the name (an ex or Mega ex drops its 'ex' for its icon, as on the Full card), the art in the art box under the art frame, and the weakness and retreat bars with their labels and icons. It has no type symbol, HP, rows or credit: HP, Energy, damage and markers are drawn live over it by the board's template (card-templates.json). Types, plate ink, pieces and the bake budget are shared with the Full card.",
+  "_board": "The simplified card a Pokémon shows on the board, from the owner's simplified construction file (745 x 634). It is built like the Full card from the same kind of parts, with its own background and card frame: the stage on its plate, the name (an ex or Mega ex drops its 'ex' for its icon, as on the Full card), the art in the art box under the art frame, and the weakness and retreat bars with their labels and icons. It has no type symbol, HP, rows or credit: HP, Energy and markers are drawn live over it by the board's template (card-templates.json). Types, plate ink, pieces and the bake budget are shared with the Full card.",
   "board": {
     "size": [745, 634],
     "layers": [

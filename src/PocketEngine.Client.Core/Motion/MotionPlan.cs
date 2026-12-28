@@ -38,6 +38,8 @@ public sealed record MotionStep(MotionKind Kind, string? Player, int Start, int 
     public ImmutableArray<string> Cards { get; init; } = [];
     /// <summary>The engine's events it shows. A <see cref="CardMomentPresentation"/> with one of these numbers belongs to this step.</summary>
     public ImmutableArray<int> Events { get; init; } = [];
+    /// <summary>How much of its time at its end shows nothing new: what it says stays that long because the same card has more to say next.</summary>
+    public int Rest { get; init; }
     public int End => Start + Time;
 }
 
