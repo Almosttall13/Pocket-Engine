@@ -117,11 +117,23 @@ Thinking less, against Easy:
 | 40 (`mcts-40-prior-choices`) | 341-120-7 | 73.6% (69.4–77.4) |
 | 200 (`mcts-200-prior-choices`, the first Hard) | 369-94-5 | 79.4% (75.5–82.8) |
 
-These are with the first Hard's settings. Normal now has the better habits too, and its number of tries is being measured again.
+These are with the first Hard's settings. Normal now has the better habits too, and 8 tries: see the final settings below.
 
 **A crash these games found:** the search takes two boards that differ only in which Bench slot is empty for one position, but playing a Basic names the slot. In 4 of about 150 games with 800 tries a decision, that stopped the game. It is fixed, and a test plays such a game.
 
 **Better habits (C3).** `tactical` is a second rule-based player: it puts Energy where it completes an attack, retreats when that gains something, takes Knock Outs first and holds Trainer cards that would be wasted. Without thinking ahead it scores 63.3% (61.9–64.6) against Easy over 4,680 games. The search can use its habits in its playouts and first guesses (`mcts-200-tactical`) or in its playouts only (`mcts-200-tactical-playouts`). Easy does not change.
+
+**Final settings (C5).** Workflow run 52391707323, 468 games each on the tuning decks. The first three are against `mcts-200-tactical`.
+
+| Change | Won, lost, drawn | Score (95% range) | Time per decision | Result |
+| --- | --- | --- | --- | --- |
+| Playouts half as long (`mcts-200-tactical-short`) | 237-229-2 | 50.9% (46.3–55.4) | 0.72 times | Kept, for the time |
+| First guesses trusted twice as much (`mcts-200-tactical-firm`) | 235-232-1 | 50.3% (45.8–54.8) | The same | Left off |
+| Better habits in the first guesses only (`mcts-200-tactical-guess`) | 212-254-2 | 45.5% (41.1–50.0) | 0.92 times | Left off |
+| 16 tries, against Easy (`mcts-16-tactical`) | 331-133-4 | 71.2% (66.9–75.1) | | Too strong for Normal |
+| 8 tries, against Easy (`mcts-8-tactical`) | 300-162-6 | 64.7% (60.3–68.9) | | Kept for Normal |
+
+Shorter playouts do not pass the strength test: they are not stronger. They are kept because Hard has to fit in 3 seconds on the phone, and the games show no loss of strength for 28% less time. The final Hard is therefore measured again against the first Hard and against Easy, and so is Normal with the shorter playouts.
 
 ## Thinking time on a phone
 

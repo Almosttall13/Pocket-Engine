@@ -1,0 +1,16 @@
+{
+  "id": "mcts-8-tactical-short",
+  "kind": "mcts",
+  "description": "mcts-200-tactical-short with 8 tries for each decision: the Normal level.",
+  "mcts": {
+    "iterations": 8,
+    "determinizations": 8,
+    "depth": 20,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}
