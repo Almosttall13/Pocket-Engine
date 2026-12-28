@@ -695,6 +695,7 @@ public sealed class CardFace : Panel
         }
         else if (_bake == null && _standIn != null)
         {
+            if (_growing) return;
             _ready ??= () => { if (VisualRoot != null) InvalidateArrange(); };
             next = PrintedCards.TryLease(Card, _spanish, width, _artist, board: false, _ready);
             if (next == null) return;
@@ -716,8 +717,14 @@ public sealed class CardFace : Panel
     {
         if (_standIn is { } before) { _standIn = null; Children.Remove(before); before.Release(); _printedArt!.Opacity = 1; }
         if (small == null || !_printed || _board) return;
+        _growing = true;
         _standIn = small; Children.Add(small); _printedArt!.Opacity = 0; // its art is asked for meanwhile
     }
+
+    /// <summary>The bake takes the UI thread for so long that the card would stop on its way, so it waits until the card is there.</summary>
+    private bool _growing;
+    /// <summary>The card is where it is read: the bake can be made.</summary>
+    internal void Sharpen() { if (_growing) { _growing = false; InvalidateArrange(); } }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

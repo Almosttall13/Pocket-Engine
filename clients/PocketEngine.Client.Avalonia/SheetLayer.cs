@@ -77,7 +77,7 @@ internal sealed class SheetLayer : Grid
         Children.Add(child); IsVisible = true; IsHitTestVisible = true;
         if (styles == null || again) { _rides.Return(_scrim); return; }
         Hold();
-        if (dimmed < 1) _rides.Start(_scrim, new(default, Opacity: dimmed), SeenAs.Resting, time ?? styles.Sheet, fresh: dimmed == 0);
+        if (dimmed < 1) _rides.Start(_scrim, new(default, Opacity: dimmed), SeenAs.Resting, time ?? styles.Sheet, waits: false); // at once: it says that the tap was heard
         // Its place is known once it is laid out, which is before it is drawn for the first time.
         var shown = _shown;
         void LaidOut(object? sender, EventArgs e)
@@ -98,12 +98,13 @@ internal sealed class SheetLayer : Grid
         Arrived(); IsHitTestVisible = false;
         if (_shown is { } shown) { _shown = null; if (styles == null) Remove(shown.Child); else Leave(shown, fades ? SheetWay.Fade : shown.Way, styles); }
         if (styles == null) { Settle(); return; }
+        if (_dimmed) Hold(); // the table may have been made anew under it
         if (_dimmed) _rides.Start(_scrim, _rides.Now(_scrim), new(default, Opacity: 0), styles.Leave, over: Gone, stays: true);
         _dimmed = false;
     }
 
     /// <summary>Whatever moves is where it goes, and what was leaving is gone.</summary>
-    public void Settle() { Arrived(); Drop(); _rides.Stop(); Gone(); }
+    public void Settle() { Arrived(); Drop(); _rides.Stop(); (_shown?.Sheet as CardInspection)?.Face.Sharpen(); Gone(); }
 
     private MenuStyles? Menus => TopLevel.GetTopLevel(this) == null ? null : _table.Glides.Styles?.Menus;
 
@@ -114,7 +115,7 @@ internal sealed class SheetLayer : Grid
         // A tap beside a surface closes it, but not one where it is about to be.
         Children.Insert(Children.IndexOf(surface.Child), _room = new Border { Name = "arriving", Background = Brushes.Transparent, Width = sheet.Bounds.Width, Height = sheet.Bounds.Height,
             Margin = new Thickness(corner.X, corner.Y, 0, 0), HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top });
-        void There() { if (ReferenceEquals(_shown, surface)) Arrived(); }
+        void There() { if (ReferenceEquals(_shown, surface)) Arrived(); (sheet as CardInspection)?.Face.Sharpen(); }
         if (way == SheetWay.Card && sheet is CardInspection card)
         {
             if (Away(card, surface.Place) is var (small, about))
@@ -191,13 +192,14 @@ internal sealed class SheetLayer : Grid
 
     /// <summary>
     /// While something lies over the table, the table is shown as a picture of itself. Whatever moves over it, and the dimming, would draw all of it again for every
-    /// frame, which takes a phone two frames or more. The picture is made again only when something on the table changes.
+    /// frame, which takes a phone two frames or more. The picture is made again only when something on the table changes. One picture, and not one for each part:
+    /// a phone needs a good part of a frame to lay a picture of this size on the screen.
     /// </summary>
     private void Hold()
     {
         IEnumerable<Control> under = _screen != null ? (_screen() as Panel)?.Children.TakeWhile(c => !ReferenceEquals(c, this) && !c.IsVisualAncestorOf(this)) ?? [] : (Parent as Panel)?.Children.TakeWhile(c => !ReferenceEquals(c, this)) ?? [];
         foreach (var control in under)
-            if (control.IsVisible && control.CacheMode == null) { control.CacheMode = new BitmapCache(); _behind.Add(control); }
+            if (control.IsVisible && control.CacheMode == null && control is not Panel { Children.Count: 0 }) { control.CacheMode = new BitmapCache(); _behind.Add(control); }
     }
     /// <summary>The table is drawn itself again.</summary>
     internal void Release() { foreach (var control in _behind) SurfaceRides.Redraw(control); _behind.Clear(); }

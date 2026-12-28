@@ -70,7 +70,7 @@ internal sealed class DeckStrip : ScrollViewer
             else if (was.Copies != thumb.Copies) Rides.Start(thumb, from, SeenAs.Resting, styles.Row, peak: styles.Pop);
             else if (Math.Abs(from.By.X) > .5) Rides.Start(thumb, from, SeenAs.Resting, styles.Row);
         }
-        if (tile != null && !before.ContainsKey(tile)) Rides.Start(tile, new(default, reduced ? 1 : .4, Opacity: 0), SeenAs.Resting, styles.Row, peak: reduced ? null : styles.Pop);
+        if (tile != null && !before.ContainsKey(tile)) Rides.Start(tile, new(default, reduced ? 1 : .4, Opacity: 0), SeenAs.Resting, styles.Row, peak: reduced ? null : styles.Pop, fresh: true);
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

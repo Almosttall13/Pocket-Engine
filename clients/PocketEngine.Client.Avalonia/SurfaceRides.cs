@@ -22,8 +22,8 @@ internal readonly record struct SeenAs(Vector By, double Scale = 1, double Angle
 /// Moves controls that are laid out already (Milestone 9 E4): menus, screens and cards that are read, and the cards of the deck's row. As with <see cref="TableGlides"/>,
 /// a control has its place and takes input at once, and is only seen to come there; the compositor does the moving. A control that is sent somewhere else on its way
 /// goes on from where it is seen.
-/// A phone takes several frames to draw a sheet or a card for the first time, so one that is new is drawn once, too faint to be seen, before it starts, and what is
-/// large is moved as a picture of itself.
+/// A phone takes several frames to draw a sheet or a card for the first time, so everything is drawn once before it starts: what is new too faint to be seen, and the
+/// rest where it is. What is large is moved as a picture of itself.
 /// </summary>
 internal sealed class SurfaceRides
 {
@@ -63,9 +63,11 @@ internal sealed class SurfaceRides
     /// <param name="peak">The size it passes through on the way, for its own.</param>
     /// <param name="stays">It stays as it is then: it is about to be taken away.</param>
     /// <param name="large">It is moved as a picture that is made once, because drawing it again for every frame takes longer than a frame.</param>
-    /// <param name="fresh">It has not been drawn yet: it is drawn before it starts.</param>
-    public void Start(Control control, SeenAs from, SeenAs to, double time, Point? about = null, double holds = 0, Action? over = null, bool stays = false, double? peak = null, bool large = false, bool fresh = false)
+    /// <param name="fresh">It has not been on screen yet.</param>
+    /// <param name="waits">It is drawn before it starts. What is on its way already goes on from there at once.</param>
+    public void Start(Control control, SeenAs from, SeenAs to, double time, Point? about = null, double holds = 0, Action? over = null, bool stays = false, double? peak = null, bool large = false, bool fresh = false, bool waits = true)
     {
+        bool moving = _rides.TryGetValue(control, out var was) && was.Clock.IsRunning;
         _rides.Remove(control);
         if (time < 1 || ElementComposition.GetElementVisual(control) is not { } visual) { if (!stays) Rest(control); over?.Invoke(); return; }
         var middle = about ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2);
@@ -73,8 +75,18 @@ internal sealed class SurfaceRides
         Count++;
         if (large) control.CacheMode ??= new BitmapCache();
         bool Current() => _rides.TryGetValue(control, out var last) && ReferenceEquals(last, ride);
-        if (!fresh) { Go(); return; }
-        MotionMover.Scalars(visual, "Opacity", 60_000, [(0, MotionMover.Unseen, MotionMover.Linear), (60_000, MotionMover.Unseen, MotionMover.Linear)]);
+        if (!waits || moving) { Go(); return; }
+        visual.CenterPoint = new Vector3D(middle.X, middle.Y, 0);
+        const double Held = 60_000;
+        if (fresh) MotionMover.Scalars(visual, "Opacity", Held, [(0, MotionMover.Unseen, MotionMover.Linear), (Held, MotionMover.Unseen, MotionMover.Linear)]);
+        else
+        {
+            if (from.Opacity != 1) MotionMover.Scalars(visual, "Opacity", Held, [(0, Faint(from.Opacity), MotionMover.Linear), (Held, Faint(from.Opacity), MotionMover.Linear)]);
+            var (by, size) = (new Vector3D(from.By.X, from.By.Y, 0), new Vector3D(from.Scale, from.Scale, 1));
+            if (from.By != default) MotionMover.Vectors(visual, "Translation", Held, [(0, by, MotionMover.Linear), (Held, by, MotionMover.Linear)]);
+            if (from.Scale != 1) MotionMover.Vectors(visual, "Scale", Held, [(0, size, MotionMover.Linear), (Held, size, MotionMover.Linear)]);
+            if (from.Angle != 0) MotionMover.Scalars(visual, "RotationAngle", Held, [(0, from.Angle * Math.PI / 180, MotionMover.Linear), (Held, from.Angle * Math.PI / 180, MotionMover.Linear)]);
+        }
         OnceDrawn(visual, _ => { if (Current()) Go(); });
 
         void Go()
