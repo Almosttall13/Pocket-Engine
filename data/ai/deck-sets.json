@@ -1,0 +1,9 @@
+{
+  "tuning": [
+    "charizard-ex-moltres-ex", "dragapult", "honey-gather", "jolteon-ex", "mega-greninja-ex", "mega-gyarados-ex",
+    "mega-mewtwo-x-ex", "mega-tyranitar-ex", "melmetal-ex", "pikachu-ex", "rabbit-jumping", "venusaur-ex-exeggutor-ex"
+  ],
+  "held-out": [
+    "blastoise-lapras", "Gengar-Umbreon", "giratina-ex", "hariyama-hala", "mega-altaria-ex", "mega-blaziken-ex"
+  ]
+}

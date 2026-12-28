@@ -42,6 +42,31 @@ public sealed class RunStore
         return new RunStore(directory);
     }
 
+    /// <summary>
+    /// Joins parts of one run, each played in a directory of its own (`--shard`), into a new run in `directory`. Parts of different runs (another schedule, agent, deck, card or rule) are refused,
+    /// and so is a game that two parts hold or that is not in the schedule. Search logs are joined too. The parts are left as they are.
+    /// </summary>
+    public static RunStore Merge(string directory, IReadOnlyList<RunStore> parts)
+    {
+        if (parts.Count == 0) throw new ArgumentException("There are no parts to join", nameof(parts));
+        var manifest = parts[0].ReadManifest();
+        foreach (var part in parts)
+            if (part.ReadManifest().Fingerprint != manifest.Fingerprint) throw new InvalidDataException($"{part.Directory} is not a part of the same run as {parts[0].Directory}");
+        var planned = manifest.ToSchedule().Games().ToDictionary(g => g.Id);
+        var records = new Dictionary<string, GameRecord>();
+        foreach (var part in parts)
+            foreach (var r in part.ReadRecords())
+            {
+                if (!planned.TryGetValue(r.Id, out var game) || !r.Matches(game)) throw new InvalidDataException($"{part.GamesPath}: '{r.Id}' is not a game of this run's schedule");
+                if (!records.TryAdd(r.Id, r)) throw new InvalidDataException($"{part.GamesPath}: another part already holds '{r.Id}'");
+            }
+        var store = Create(directory, manifest);
+        using (var games = store.OpenAppender()) games.AppendLines(planned.Keys.Where(records.ContainsKey).Select(id => records[id].ToJsonLine()));
+        var log = parts.SelectMany(p => p.ReadSearchLog()).ToList();
+        if (log.Count > 0) { using var search = store.OpenSearchLogAppender(); search.AppendLines(log.Select(l => l.ToJsonLine())); }
+        return store;
+    }
+
     public RunManifest ReadManifest() => RunManifest.Parse(File.ReadAllText(ManifestPath), ManifestPath);
 
     /// <summary>

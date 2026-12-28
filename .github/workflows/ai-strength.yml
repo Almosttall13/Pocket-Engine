@@ -1,0 +1,80 @@
+name: ai-strength
+# Plays the test games of the search players (docs/client/roadmap/milestone-10-stronger-opponent.md) split over several machines.
+# It starts when a pushed commit on a working branch changes tools/ai-test/request.json, which says who plays whom. It reports and never gates.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/ai-test/request.json']
+concurrency:
+  group: ai-strength-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      runs: ${{ steps.read.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "runs=$(jq -c '.runs' tools/ai-test/request.json)" >> "$GITHUB_OUTPUT"
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 12   # leaves room for the ordinary checks
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+        part: [1, 2, 3, 4, 5, 6]
+    name: play (${{ matrix.run.name }}, ${{ matrix.part }}/6)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - name: Play this part
+        env:
+          NAME: ${{ matrix.run.name }}
+          CANDIDATE: ${{ matrix.run.candidate }}
+          AGAINST: ${{ matrix.run.against }}
+          DECK_SET: ${{ matrix.run.deckSet }}
+          PAIRS: ${{ matrix.run.pairs }}
+          GAME_SEED: ${{ matrix.run.seed }}
+          PART: ${{ matrix.part }}
+        run: |
+          dotnet run -c Release --project src/PocketEngine.Cli -- tournament run --gauntlet "$CANDIDATE" --agents "$AGAINST" \
+            --deck-set "$DECK_SET" --pairs "$PAIRS" --seed "$GAME_SEED" --ruleset pocket-v4 --shard "$PART/6" --search-log --out "parts/$NAME/$PART"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.run.name }}-${{ matrix.part }}
+          path: parts
+          retention-days: 7
+  report:
+    needs: play
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: actions/download-artifact@v4
+        with: { path: parts, merge-multiple: true }
+      - name: Join the parts and report
+        run: |
+          set -euo pipefail
+          dotnet build -c Release src/PocketEngine.Cli --nologo
+          for run in parts/*/; do
+            name=$(basename "$run")
+            dotnet run --no-build -c Release --project src/PocketEngine.Cli -- tournament merge "results/$name" "$run"*/
+            dotnet run --no-build -c Release --project src/PocketEngine.Cli -- tournament report "results/$name" | tee "results/$name.md" >> "$GITHUB_STEP_SUMMARY"
+            head -30 "results/$name.md"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results
+          retention-days: 90

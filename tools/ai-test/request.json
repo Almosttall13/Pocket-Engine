@@ -1,0 +1,6 @@
+{
+  "runs": [
+    { "name": "c0-tuning", "candidate": "mcts-200-prior-choices", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 10 },
+    { "name": "c0-held-out", "candidate": "mcts-200-prior-choices", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 10 }
+  ]
+}
