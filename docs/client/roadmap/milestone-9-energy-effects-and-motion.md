@@ -77,7 +77,7 @@ The energy effects are the owner's, from the [animation description](milestone-7
 | E1 Energy effects | All effects in the first table play in real matches | Large | E0 | Built: every build checks each effect for both players, and the flashes. [How they are drawn](../architecture/motion-plan.md#energy-effects). The pauses on first play still have to be measured on the phone |
 | E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | – | Done: [how they are drawn](../architecture/motion-plan.md) |
 | E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | – | Done: [how it works](../architecture/motion-plan.md#what-the-player-does-before-the-engine-hears-of-it) |
-| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | – | Built: every build closes each of them halfway through. [How it works](../architecture/motion-plan.md#menus-decks-and-the-result). Its looks wait for the owner, and its frame times still have to be measured on the phone |
+| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | – | Built: every build closes each of them halfway through. [How it works](../architecture/motion-plan.md#menus-decks-and-the-result). The owner accepted its looks on 2026-12-27. Its frame times still have to be measured on the phone |
 | E5 Polish and exit review | The owner's list, then measurements and playtest | Small | All | Not started |
 
 E0, E2 and E3 can start side by side. E4 is best after E3, because both need the same small motion helper. The Ability's glow and the win burst start plain and take their effect from E1. If the milestone has to shrink, E4 goes first.
