@@ -26,12 +26,12 @@ The first Hard is `mcts-200-prior-choices`. It won 62.6% of 420 games against `m
 | Phase | Result | Size | Status |
 | --- | --- | --- | --- |
 | C0 Fair test | 12 decks for tuning and 6 kept aside, under `pocket-v4`, the rules the game uses; the baseline | Small | Done |
-| C1 Levels | Easy, Normal and Hard in New match | Small | Started |
+| C1 Levels | Easy, Normal and Hard in New match | Small | Done |
 | C2 Faster thinking | The same decisions in less time, on more than one core | Medium | Done |
 | C3 Better judgment | Attackers that are nearly ready, Knock Outs worth more points, threats to the Active Pokémon | Medium | Done: better habits kept, the new judgment left off |
 | C4 Better choices | More options for choices such as which Energy to discard; a sensible opening | Medium | Done: nothing passed, so nothing kept |
-| C5 Tuning | Simulated games against looking further ahead; final settings for each level | Small | Started |
-| C6 Exit review | Every target below measured, and a playtest | Small | Not started |
+| C5 Tuning | Simulated games against looking further ahead; final settings for each level | Small | Done |
+| C6 Exit review | Every target below measured, and a playtest | Small | Started |
 
 C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because each is measured against the one before. If the milestone has to shrink, C5 goes first.
 
@@ -59,11 +59,11 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 
 | Measure | Now | Target |
 | --- | --- | --- |
-| Hard against Easy, at least 400 games on the tuning decks | 78.2% with 200 tries; 260 are being measured | At least 80% |
+| Hard against Easy, at least 400 games on the tuning decks | 80.3% (77.7–82.8) | At least 80% |
 | The same on the decks kept aside | 81.8% | At least 75% |
 | Final Hard against the first Hard, at least 400 games | 55.1% (50.6–59.6) | Low end of the 95% range above 50% |
 | Normal against Easy | 64.3% | 60 to 70% |
-| Hard's thinking time on the Moto G Power | 3.5 s, before the last speed-up | 3 s or less for 95% of decisions |
+| Hard's thinking time on the Moto G Power | 2.5 s | 3 s or less for 95% of decisions |
 | Startup on the Moto G Power | Milestone 9's final result | No worse beyond normal variation |
 | Owner playtest | – | One match at each level on the phone and on Windows |
 
@@ -142,7 +142,13 @@ Shorter playouts do not pass the strength test: they are not stronger. They are 
 | `mcts-200-tactical-short` | Easy | `held-out` | 342-75-3 | 81.8% (77.8–85.2) |
 | `mcts-8-tactical-short`, the final Normal | Easy | `tuning` | 299-165-4 | 64.3% (59.9–68.5) |
 
-Normal is settled. Hard beats the first Hard but falls just short of 80% against Easy on the tuning decks, so it now spends part of the time it saved on 260 tries, and is measured over twice as many new games.
+Normal is settled. Hard beats the first Hard but falls just short of 80% against Easy on the tuning decks, so it now spends part of the time it saved on 260 tries. Measured again on new games (workflow run 52397791497):
+
+| Player | Against | Games | Won, lost, drawn | Score (95% range) | Result |
+| --- | --- | --- | --- | --- | --- |
+| `mcts-260-tactical-short` | Easy | 936 | 751-183-2 | 80.3% (77.7–82.8) | **The final Hard** |
+| The same with 4 possible deals instead of 8 (`…-deals4`) | The final Hard | 468 | 237-230-1 | 50.7% (46.2–55.3) | Left off |
+| The same with sharper first guesses (`…-sharp`) | The final Hard | 468 | 209-259-0 | 44.7% (40.2–49.2) | Left off |
 
 ## Thinking time on a phone
 
@@ -155,7 +161,18 @@ On the Moto G Power on 2026-12-28, three matches at each level (build 2d28fed, b
 | Hard (200 tries) | 97 | 2.6 s | 3.5 s | 5.1 s |
 | Normal (16 tries) | 114 | 0.3 s | 0.4 s | 2.2 s |
 
-Hard misses its 3-second target here. It is timed again once its final settings are chosen.
+Hard missed its 3-second target there. With the settings chosen since (build c723369, the same day, three matches at each level):
+
+| Level | Decisions | Median | 95% within | Longest |
+| --- | --- | --- | --- | --- |
+| Hard (260 tries, shorter playouts) | 89 | 2.0 s | 2.5 s | 3.7 s |
+| Normal (8 tries, shorter playouts) | 78 | 0.1 s | 0.2 s | 2.2 s |
+
+Hard meets the target. The matches differ from the first ones and the phone started 2.5 °C cooler, so the gain is approximate. The longest decision at each level is the first one of a match.
+
+## Levels on Windows and the emulator (C1)
+
+Checked on the owner's PC on 2026-12-28, at commit 0fd22f5. On the Android emulator (Android 12, two cores) each level played three whole matches inside the app without a failure. On Windows the new match checks passed, a whole Normal match was played in the trial host, and the desktop app opened and closed cleanly. A match at each level in the Windows app itself is part of the owner's playtest.
 
 ## Owner decisions
 
