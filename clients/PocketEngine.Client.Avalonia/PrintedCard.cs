@@ -26,8 +26,8 @@ public sealed class PrintedCard : Panel
     private readonly List<(Control Child, Rect Rect)> _placed = [];
     private readonly IBrush _ink, _plateInk;
     /// <summary>
-    /// A Mega ex prints its text black with a white outline, everywhere but its name, weakness and retreat: HP, "evolves from", the
-    /// Ability, the attacks and the credit.
+    /// A Mega ex, and a card with a tag that asks for it (Ancient, Future), prints its text black with a white outline, everywhere but its
+    /// weakness and retreat: HP, "evolves from", the Ability, the attacks and the credit; a Mega ex's name has its own colours.
     /// </summary>
     private readonly bool _outlined;
 
@@ -45,7 +45,8 @@ public sealed class PrintedCard : Panel
         var face = card.Face ?? throw new ArgumentException("A printed card needs a card face.", nameof(card));
         Type = face.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless;
         var look = _parts.Types[Type];
-        _outlined = face.Traits.Contains("mega-ex");
+        var tags = Tags(face, _parts);
+        _outlined = face.Traits.Contains("mega-ex") || tags.Any(t => t.Outlined);
         _ink = _outlined ? Brushes.Black : new SolidColorBrush(look.Ink);
         _plateInk = new SolidColorBrush(_parts.PlateInk);
         Width = _parts.Size.Width; Height = _parts.Size.Height;
@@ -66,6 +67,11 @@ public sealed class PrintedCard : Panel
                 part.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(at.Size)),
                     new RectangleGeometry(hole.Translate(new Vector(-at.X, -at.Y))));
             Place(part, at);
+            // A tag's own background (Ancient, Future) fades in over the type's toward the card's right.
+            if (layer.Tint)
+                foreach (var tag in tags)
+                    if ((_parts.IsBoard ? tag.BoardBackground : tag.Background) is { } file)
+                        Place(new PartLayer(_parts.Part(file)) { Name = "part_tag_background", Clip = part.Clip, OpacityMask = Fade(tag) }, at);
             // A dual-type Pokémon (Mega Delphox ex: Fire and Psychic) is split by the construction file's dividing line: the first type's
             // background on its left, the second type's on its right.
             if (layer.Tint && dual is { } second)
@@ -140,10 +146,27 @@ public sealed class PrintedCard : Panel
             Fit(rule + "Label", SceneText.T(spanish, key + "-label"), name: "printed_rule_label");
             Fit(rule + "Text", SceneText.T(spanish, key + "-text"), name: "printed_rule_text");
         }
+        // A tag's label lies over the art's top right.
+        foreach (var tag in tags)
+        {
+            var label = _parts.Part(tag.File);
+            Place(new PartLayer(label) { Name = "part_tag" }, new Rect(tag.At.X, tag.At.Y, label.PixelSize.Width, label.PixelSize.Height));
+        }
         if (!string.IsNullOrWhiteSpace(artist)) Credit(artist, spanish);
 
         FitRows(face, spanish);
     }
+
+    /// <summary>What the card's tags add to it, in the card's order.</summary>
+    private static CardPartTag[] Tags(CardFacePresentation face, CardParts parts) =>
+        [.. face.Traits.Select(trait => parts.Tags.GetValueOrDefault(trait)).OfType<CardPartTag>()];
+
+    /// <summary>Nothing of a layer left of the tag's blend, all of it right of the blend.</summary>
+    private static LinearGradientBrush Fade(CardPartTag tag) => new()
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+        GradientStops = { new GradientStop(Colors.Transparent, tag.BlendFrom), new GradientStop(Colors.White, tag.BlendTo) },
+    };
 
     // ---- Trainers ----
 
@@ -335,7 +358,9 @@ public sealed class PrintedCard : Panel
     {
         var slot = _parts.Texts[slotName];
         var typeface = new Typeface(ClientFonts.Names, slot.Italic ? FontStyle.Italic : FontStyle.Normal, slot.Bold ? FontWeight.Bold : ClientFonts.NamesWeight);
-        Place(new NameText(text, typeface, Ink(slot), slot.Outline.IsEmpty ? null : OutlineBrush(slot), slot.Outline.IsEmpty ? 0 : slot.OutlineWidth) { Name = "printed_name" }, slot.Rect);
+        // On an outlined card a name without an outline of its own takes the white one of the rest of its text.
+        bool own = !slot.Outline.IsEmpty;
+        Place(new NameText(text, typeface, Ink(slot), own ? OutlineBrush(slot) : _outlined ? Brushes.White : null, own ? slot.OutlineWidth : _outlined ? 3 : 0) { Name = "printed_name" }, slot.Rect);
     }
 
     /// <summary>
@@ -539,7 +564,7 @@ public sealed class PrintedCard : Panel
         TextBlock Slot(string slotName, string text, double width, string? name = null)
         {
             var slot = _parts.Texts[slotName];
-            var block = NewText(slot.Role, text, _outlined ? Brushes.Black : Ink(slot), slot.Size);
+            var block = NewText(slot.Role, text, _outlined && slotName != "abilityTag" ? Brushes.Black : Ink(slot), slot.Size);
             if (name != null) block.Name = name;
             if (slot.Italic) block.FontStyle = FontStyle.Italic;
             if (slot.Bold) block.FontWeight = FontWeight.Bold;
@@ -701,6 +726,7 @@ public sealed class PrintedCard : Panel
         string stageKey = "stage-" + face.Stage.ToLowerInvariant();
         string stage = ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage;
         lines.Add(face.Name + ". " + stage + ". " + SceneText.T(spanish, "hp") + " " + (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
+        foreach (var tag in face.Traits.Where(CardParts.Default.Tags.ContainsKey)) lines.Add(SceneText.T(spanish, "tag-" + tag) + ".");
         if (face.EvolvesFrom is { Length: > 0 } from) lines.Add(SceneText.T(spanish, "evolves-from") + from + ".");
         foreach (var ability in face.Abilities) lines.Add(SceneText.T(spanish, "ability") + ": " + ability.Name + ". " + CardMarkup.Plain(ability.Text));
         foreach (var attack in face.Attacks)
