@@ -43,6 +43,7 @@ public sealed class BattlefieldView : UserControl
         _table.Table = new TableRenderer(_table);
         _table.Interaction = new TableInteraction(_table);
         _table.Motion = new CardMotion(_table, host);
+        _table.Glides = new TableGlides(_table, host);
         Background = ClientTheme.Brush("table");
         Content = new TextBlock { Text = "Pocket Engine", Foreground = ClientTheme.Brush("ink"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 24,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -166,7 +167,9 @@ public sealed class BattlefieldView : UserControl
     internal TableGeometry? GeometryFor(BattlefieldPresentation model) => _table.Table.GeometryFor(model);
     /// <summary>The table is drawn, laid out and on screen, so cards can move on it.</summary>
     internal bool CanMove => _root != null && ReferenceEquals(Content, _root) && IsArranged && _scene.Machine.Surface == SurfaceState.Ready && (_preview != null || _table.Started);
-    internal void StopMotion() => _table.Motion.Stop();
+    internal void StopMotion() { _table.Motion.Stop(); _table.Glides.Stop(); }
+    /// <summary>What glides on the board on screen, for checks.</summary>
+    internal TableGlides Glides => _table.Glides;
     internal bool IsArranged => Stage?.IsArrangeValid == true;
     /// <summary>The surface left Ready or another match came: a carry is cancelled and presses and hovers end (invariant 2).</summary>
     internal void CancelGestures() { _table.Interaction.Input.Interrupt(); _table.Interaction.CancelDrag(); }

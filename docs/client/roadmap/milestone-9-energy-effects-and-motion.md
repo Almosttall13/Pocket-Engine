@@ -1,6 +1,6 @@
 # Milestone 9: energy effects and motion everywhere
 
-**Status:** Not started. Accepted by the owner on 2026-12-27.
+**Status:** Started. Accepted by the owner on 2026-12-27.
 **Follows:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md), closed 2026-12-27.
 
 ## Goal

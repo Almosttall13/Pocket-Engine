@@ -96,9 +96,11 @@ internal sealed class TableInteraction : IIntentFacts
             _recentIntents.Add(intent);
             if (_recentIntents.Count > 64) _recentIntents.RemoveAt(0);
         }
+        // A card that will wait at the edge goes there, not back.
+        if (intent.Kind == IntentKind.Park) { _parkedFrom = At(_released); ClearReleased(); }
         bool done = Execute(intent, gesture);
-        // What was let go stays under the finger while the engine plays it. Anything else puts it back.
-        if (gesture.Kind == GestureKind.Drop && intent.Kind is not (IntentKind.Submit or IntentKind.Play)) ClearReleased();
+        // What was let go stays under the finger while the engine plays it. Anything else goes back, or on to its spot in setup, from there.
+        if (gesture.Kind == GestureKind.Drop && intent.Kind is not (IntentKind.Submit or IntentKind.Play)) SendOn();
         return done;
     }
 
@@ -120,7 +122,7 @@ internal sealed class TableInteraction : IIntentFacts
         var slot = carry == CarryKind.Pick ? PickSlotAt(new Point(gesture.Point.X, gesture.Point.Y)) : null;
         _drop = (targets, plays, card, slot, stamp);
         var released = _ghost;
-        if (released != null && carry != CarryKind.Pick) _released = (released, card?.InstanceId, _dragPoint);
+        if (released != null) _released = (released, card?.InstanceId, _dragPoint);
         EndCarry(keep: _released?.Ghost);
         return new DropHit(carry, admitted, inside, targets.Length, inZone, plays.Length, slot != null);
     }
@@ -206,7 +208,7 @@ internal sealed class TableInteraction : IIntentFacts
                 _table.View.RenderInteraction(); // the drag ghost gives way to the parked draft's visible card
                 return true;
             case IntentKind.CancelGesture:
-                CancelDrag();
+                CancelDrag(back: true);
                 return true;
             case IntentKind.Back:
                 Back();
@@ -276,7 +278,8 @@ internal sealed class TableInteraction : IIntentFacts
     {
         _input.Interrupt();
         ClearPreview();
-        if (_table.Session is not { Busy: true }) ClearReleased();
+        // The engine did not take what was let go: the board is still the one it was let go on.
+        if (_table.Session is not { Busy: true }) { if (_released != null && _drop.Stamp == _table.Stamp) SendOn(); else ClearReleased(); }
         if (_carry != CarryKind.None) { if (rebuilt) DrawGhost(); }
         RefreshParked(rebuilt);
     }
@@ -289,7 +292,11 @@ internal sealed class TableInteraction : IIntentFacts
         CardPresentation? source = _carry == CarryKind.None && session?.IsTargeting == true && session.TargetingCard is { } id
             ? model?.Hand.Cards.FirstOrDefault(c => c.InstanceId == id) : null;
         if (!rebuilt && _parked is CardTile kept && source != null && CardEquality.Same(kept.Card, source)) return;
+        // Its target was not chosen: it goes back to the hand.
+        if (!rebuilt && _parked is CardTile { IsVisible: true, Bounds.Width: > 0 } waited && source == null && _carry == CarryKind.None && session is { Busy: false })
+            _table.Glides.LetGo(waited.Card.InstanceId, new(waited.Bounds.Center, waited.Bounds.Width));
         ParkedLayer.Children.Clear(); _parked = null;
+        if (source == null) _parkedFrom = null;
         if (source == null || model == null || _table.Scenes == null) return;
         var stamp = DisplayStamp.Of(model);
         _parked = new CardTile(source, true, _table.TextScale, _table.Artwork, _table.Art(source),
@@ -321,7 +328,7 @@ internal sealed class TableInteraction : IIntentFacts
         ClearPreview();
         switch (_table.Machine.Back(gesture: Gesturing, overlay: Closable, choicePending: _table.Model?.Decision?.Choice != null))
         {
-            case BackStep.CancelGesture: CancelDrag(); return;
+            case BackStep.CancelGesture: CancelDrag(back: true); return;
             case BackStep.CloseOverlay: CloseTop(); return;
             case BackStep.CancelTargeting: if (_table.Session is { } session) Run(IntentKind.CancelTargeting, session.CancelTargetAsync); _table.Overlay.Close(); return;
             case BackStep.LeavePeek: _table.Session?.Peek(false); return;
@@ -371,6 +378,9 @@ internal sealed class TableInteraction : IIntentFacts
         var point = _table.Table.Stage.TranslatePoint(new Point(0, top), _table.View);
         if (point == null) return;
         _parked.Margin = new Thickness(Math.Max(0, point.Value.X), Math.Max(0, point.Value.Y), 0, 0); _parked.IsVisible = true;
+        // It is laid out there on the next pass; until then it is not anywhere else either.
+        if (_parkedFrom is not { } from || _parked.Bounds.Width <= 0 || Math.Abs(_parked.Bounds.X - _parked.Margin.Left) > 1 || Math.Abs(_parked.Bounds.Y - _parked.Margin.Top) > 1) return;
+        _parkedFrom = null; _table.Glides.Come("parked", _parked, from);
     }
     /// <summary>
     /// The read-only Full card for a hover or hold (board B): over the half of the board that does not hold the card, with no dim,
@@ -542,6 +552,18 @@ internal sealed class TableInteraction : IIntentFacts
     /// What was let go over a target and is being played, until the table shows it played: the card, or null for Energy, where its middle is and how wide it is.
     /// </summary>
     public (string? Card, Point Centre, double Width)? Released => _released is { } released ? (released.Card, released.At, released.Ghost.Width) : null;
+    private static TableGlides.Pose? At((Control Ghost, string? Card, Point At)? released) => released is { } it ? new(it.At, it.Ghost.Width) : null;
+    /// <summary>Where the card that waits for its target was let go, until it is seen to go to the edge from there.</summary>
+    private TableGlides.Pose? _parkedFrom;
+    /// <summary>What was let go is drawn where it belongs again, and is seen to go there from the finger.</summary>
+    private void SendOn()
+    {
+        if (_released is not { } released || At(_released) is not { } from) return;
+        ClearReleased();
+        if (released.Card == null) _table.Glides.Come("energy", _table.Table.Stage?.EnergyDiscOf(_table.Model?.Player.PlayerId), from);
+        else if (_table.Choice.Candidates.FirstOrDefault(t => t.Card.InstanceId == released.Card) is { } candidate) { if (!_table.Choice.IsPicked(released.Card)) _table.Glides.Come("candidate", candidate, from); }
+        else _table.Glides.LetGo(released.Card, from);
+    }
     /// <summary>What was let go is no longer drawn where it was: it moves on, or it was not played.</summary>
     public void ClearReleased()
     {
@@ -549,11 +571,13 @@ internal sealed class TableInteraction : IIntentFacts
         _released = null; DragLayer.Children.Remove(released.Ghost);
     }
     /// <summary>Cancels a carry without a drop; a card or Energy waiting for its target is deselected (a carried candidate selected nothing).</summary>
-    public void CancelDrag()
+    /// <param name="back">The player put it down: it is seen to go back.</param>
+    public void CancelDrag(bool back = false)
     {
         _row = null;
         var carry = _carry; var stamp = _dragStamp;
         if (carry == CarryKind.None) { _input.ReleaseCarry(); return; }
+        if (back && _ghost != null) { _released = (_ghost, _dragCard?.InstanceId, _dragPoint); SendOn(); }
         EndCarry();
         if (carry != CarryKind.Pick && stamp.HasValue && _table.Session?.Project(_table.Spanish)?.Scope == stamp.Value.Scope) Run(IntentKind.CancelTargeting, _table.Session.CancelTargetAsync);
     }

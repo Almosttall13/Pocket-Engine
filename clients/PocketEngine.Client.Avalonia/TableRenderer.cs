@@ -37,6 +37,7 @@ internal sealed class TableRenderer(TableContext table)
     public Control Build(Grid columns)
     {
         _build.Revoke();
+        table.Glides.Forget();
         var build = _build = table.Machine.SurfaceToken.Child();
         bool Authorized() => build.IsLive;
         var session = table.Session;
@@ -152,6 +153,7 @@ internal sealed class TableRenderer(TableContext table)
         // The hand reaches up over the stage's bottom edge, so it stands higher without taking room from the board.
         HandArea.Margin = new Thickness(0, -geometry.HandLap, 0, 0);
         Stage.Follow(geometry); _hand.Follow(geometry);
+        table.Glides.Follow(geometry, () => TableGeometry.Create(PackagedLayout.Default, input with { HandExpanded = false, HandPillHeight = 0 }), size, _handExpanded);
         return geometry;
     }
 

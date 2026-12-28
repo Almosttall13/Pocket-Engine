@@ -10,6 +10,8 @@
   "longestAttack": 9000,
   "_reduced": "Reduced motion, from Settings or the device: a step takes no longer than a fade, and a card that is shown in the middle no longer than show.",
   "reduced": { "fade": 240, "show": 900 },
+  "_glides": "What the player does on the table before the engine hears of it: a card placed in setup or taken back, what is let go where it can't go, and the hand opening, closing or filling a gap. The table takes input meanwhile.",
+  "glides": { "place": 260, "back": 220, "hand": 200 },
   "steps": {
     "deal":     { "time": 1000, "look": "slide" },
     "place":    { "time": 500, "each": 120, "look": "land" },
