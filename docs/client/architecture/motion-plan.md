@@ -96,6 +96,18 @@ Placing a Pokémon in setup, taking it back, opening the hand and letting a card
 
 Its times are `glides` in `motion.json`. With reduced motion a placed card fades in, and the rest is in its place at once.
 
+### Menus, decks and the result
+
+Milestone 9 E4 added this motion. It is not in the plan, because it shows no board. Every surface is laid out in its place at once and takes input from its first frame. The compositor only shows it on its way.
+
+- **One layer.** `SheetLayer` holds whatever lies over the table, and dims the table behind it. A sheet that is closed gives the input back at once and is only seen to go. A tap where a sheet is about to be does not count as a tap beside it.
+- **Where things come from:** the menu and the Battle Log from the left, Settings, match status and the match history from the right, New match from the bottom. Screens fade in and rise a little.
+- **A card that is read** grows from its place, on the table or in a card list, and goes back to where that place is by then. While its large picture is still being made, the small one stands in for it.
+- **The deck's row:** `DeckStrip` lets an added card pop in and a removed one shrink away, and the others close up. The deck itself has changed before any of it is seen.
+- **The result:** `ResultSheet` counts its numbers up once for each match, line after line. Any tap or key ends the count and still does what it does. A win has a gold burst behind the text. A loss or a draw fades in.
+- **What ends it:** a resize, the background or a new publication puts everything where it belongs, as for a match. With reduced motion everything only fades, and there is no burst and no count.
+- **Looks and times** are `menus` and `result` in `motion.json`. A menu time above 0.2 seconds is refused.
+
 ### Reduced motion
 
 Settings has **Motion** (Full or Reduced) and **Animation speed** (Fast 0.7, Normal 1, Slow 1.5). Both are kept in `settings.json` and change the next motion.

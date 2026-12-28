@@ -40,6 +40,8 @@ internal sealed class CardBrowser : Grid, IOverlayScreen
     public bool FiltersShown => _finder.FiltersShown;
     /// <summary>The card being read, or null.</summary>
     public CardInspection? Reading => _reader.Reading;
+    /// <summary>Where it is read.</summary>
+    internal SheetLayer Reader => _reader.Layer;
     public bool Fits(TableContext table) => _spanish == table.Spanish && _scale == table.TextScale;
     public bool Back() => _reader.Back() || _finder.Back();
     public void Pause() { }

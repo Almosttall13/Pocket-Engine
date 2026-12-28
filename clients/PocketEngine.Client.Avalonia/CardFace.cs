@@ -669,6 +669,11 @@ public sealed class CardFace : Panel
         var parts = Parts;
         Rect On(Rect box) { var f = parts.Fraction(box); return new(f.X * size.Width, f.Y * size.Height, f.Width * size.Width, f.Height * size.Height); }
         _baked!.Arrange(new Rect(size));
+        if (_standIn is { } small)
+        {
+            small.Arrange(new Rect(0, 0, small.Width, small.Height));
+            small.RenderTransformOrigin = RelativePoint.TopLeft; small.RenderTransform = new ScaleTransform(size.Width / small.Width, size.Height / small.Height);
+        }
         if (Card == null) return;
         var artBox = PrintedCard.ArtBox(Card, parts);
         // A Pokémon's art lies under the bake's hole: two construction pixels larger on each side, so no seam opens at the hole's scaled edge.
@@ -688,6 +693,13 @@ public sealed class CardFace : Panel
             next = PrintedCards.TryLease(Card, _spanish, width, _artist, board: true, _ready);
             if (next == null) return;
         }
+        else if (_bake == null && _standIn != null)
+        {
+            _ready ??= () => { if (VisualRoot != null) InvalidateArrange(); };
+            next = PrintedCards.TryLease(Card, _spanish, width, _artist, board: false, _ready);
+            if (next == null) return;
+            StandIn(null);
+        }
         else next = PrintedCards.Lease(Card, _spanish, width, _artist);
         var previous = _bake;
         _bake = next; _bakeWidth = width;
@@ -695,6 +707,17 @@ public sealed class CardFace : Panel
         _baked.InvalidateVisual();
     }
     private Action? _ready;
+    private CardThumb? _standIn;
+    /// <summary>
+    /// A small picture of the card, laid out at its own size, that is shown as large as this face until its bake is there. The bake is then made in the next idle moment
+    /// instead of during layout. Set before the face is laid out; null takes it away.
+    /// </summary>
+    internal void StandIn(CardThumb? small)
+    {
+        if (_standIn is { } before) { _standIn = null; Children.Remove(before); before.Release(); _printedArt!.Opacity = 1; }
+        if (small == null || !_printed || _board) return;
+        _standIn = small; Children.Add(small); _printedArt!.Opacity = 0; // its art is asked for meanwhile
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

@@ -38,6 +38,8 @@ public static partial class MotionChecks
         if (args.Contains("--reduced", StringComparer.Ordinal)) { Console.WriteLine("Reduced: " + string.Join(", ", Match(scenes, frames, reduced: true).Order())); return; }
         if (args.Contains("--returned", StringComparer.Ordinal)) { Returned(scenes, frames); return; }
         if (args.Contains("--glides", StringComparer.Ordinal)) { int part = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Glides(scenes, frames, part < 0 ? null : args[part][^1] - '0') + " placements glide and end as they should"); return; }
+        if (args.Contains("--menu-film", StringComparer.Ordinal)) { MenuFilm(scenes, args); return; }
+        if (args.Contains("--menus", StringComparer.Ordinal)) { Console.WriteLine(Menus(scenes, args.FirstOrDefault(a => a.StartsWith("--part=", StringComparison.Ordinal))?[7..]) + " ways through the menus, decks and results"); return; }
         if (args.Contains("--settings", StringComparer.Ordinal)) { MotionSettings(scenes, frames); return; }
         var played = Match(scenes, frames);
         if (args.Contains("--match", StringComparer.Ordinal)) { Console.WriteLine(string.Join(", ", played.Order())); return; }
@@ -51,10 +53,12 @@ public static partial class MotionChecks
         Late(scenes);
         int glides = Glides(scenes, frames);
         int cuts = Interrupted(scenes);
+        int menus = Menus(scenes);
         Console.WriteLine($"Motion: {string.Join(", ", played.Order())} play to the published board; a tap, a resize, the background and a concede in the middle of a move leave it too, "
             + $"at {LayoutRules.Sizes.Length} sizes ({cuts} moves cut short); a dropped card and Energy go on from the finger, a frame or picture that is too late shows the board at once, and no input is taken on the way. "
             + $"The energy effects play for both players and flash three times a second at the most ({effects} plays). "
-            + $"Cards placed in setup and the hand glide at every size in both languages ({glides} placements), take input meanwhile and leave the right board.");
+            + $"Cards placed in setup and the hand glide at every size in both languages ({glides} placements), take input meanwhile and leave the right board. "
+            + $"Menus, screens, cards that are read, the deck's row and the result take input from their first frame and leave nothing behind, however they are closed ({menus} times).");
     }
 
     /// <summary>A match played through, taking whatever the engine offers first of the moves not seen yet.</summary>
@@ -260,7 +264,7 @@ public static partial class MotionChecks
         {
             var model = View.Presentation!;
             Require(!View.Moving && (!live || DisplayStamp.Of(model) == Session.CurrentStamp), "The table does not show the published board: " + what);
-            Until(() => !View.Motion.Layer.Children.Any(), what: what);
+            Until(() => !View.Motion.Layer.Children.Any() && !View.ResultCounting && View.Sheets.All(l => !l.Rides.Any), what: what); // the result has counted up
             Require(View.Hand!.Children.OfType<CardTile>().Select(t => t.Card.InstanceId).SequenceEqual(model.Hand.Cards.Select(c => c.InstanceId)), "The hand is not the published one: " + what);
             foreach (var card in new[] { model.Player, model.Opponent }.SelectMany(b => b.Bench.Select(s => s.Pokemon).Prepend(b.Active.Pokemon)).OfType<CardPresentation>())
                 Require(View.Stage!.TileOf(card.InstanceId) != null, card.Name + " is not on the table: " + what);

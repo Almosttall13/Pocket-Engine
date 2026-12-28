@@ -201,6 +201,15 @@ internal sealed class TableRenderer(TableContext table)
     public Point? TileCenter(string id, Visual relative) =>
         Stage?.TileOf(id) is { } tile ? tile.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), relative) : null;
 
+    /// <summary>Where a card on the table, or on the sheet of shown cards over it, is seen in a visual's coordinates; null when it is nowhere.</summary>
+    public TableGlides.Pose? PlaceOf(string id, Visual relative)
+    {
+        bool shown = table.Cards.Visible;
+        var tile = shown ? table.Cards.TileOf(id) : Hand?.Children.OfType<CardTile>().FirstOrDefault(t => t.Card.InstanceId == id) ?? Stage?.TileOf(id);
+        if (tile is not { IsEffectivelyVisible: true, Bounds.Width: > 0 } || tile.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), relative) is not { } centre) return null;
+        return new(centre, tile.Bounds.Width, tile.Parent is HandFan ? table.Glides.Place(id)?.Angle ?? 0 : 0);
+    }
+
     /// <summary>
     /// Bakes the printed cards of every Pokémon in view while the app is idle. The simplified board card comes first, for the Pokémon in
     /// play and the ones in your hand (which may be played to the Bench), at each width a board card is shown at here

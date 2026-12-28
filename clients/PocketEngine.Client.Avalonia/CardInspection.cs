@@ -58,6 +58,9 @@ public sealed class CardInspection : Panel
     public IReadOnlyList<Button> ActionRows { get; }
     /// <summary>The card's rectangle (the face alone, without rows that run past its bottom) in this control's coordinates after the last arrange.</summary>
     public Rect CardBounds { get; private set; }
+    /// <summary>The card with what lies over it, and what is below it: they come in and go in ways of their own.</summary>
+    internal Control CardOnly => _host;
+    internal IEnumerable<Control> Beside => _buttons == null ? [_notes] : [_notes, _buttons];
 
     public CardInspection(CardPresentation card, bool spanish, double scale, ArtworkCache cache, ArtworkSource? art,
         Func<bool> authorized, Action close, IEnumerable<Control>? actions = null, bool passive = false, IReadOnlyList<CardActionRow>? rows = null,

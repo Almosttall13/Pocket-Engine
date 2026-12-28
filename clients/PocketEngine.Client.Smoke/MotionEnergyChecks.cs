@@ -92,47 +92,55 @@ public static partial class MotionChecks
             table.RequireBoard(what, live: false);
         }
 
-        // By the general rule for flashes (WCAG 2.3.1): brighter and darker again by a tenth, where the darker is under .8, over an area. Here a twentieth of the table is
-        // an area: on a phone held close, that is about the area the rule allows. It is played slower and judged as the fastest speed would show it, so that enough
-        // frames are seen on a slow computer. What comes after the effect is not judged: large cards drawn one after another, dark on one side and bright on the other,
-        // change the table as often without any effect.
+        // It is played slower and judged as the fastest speed would show it, so that enough frames are seen on a slow computer. What comes after the effect is not judged:
+        // large cards drawn one after another, dark on one side and bright on the other, change the table as often without any effect.
         void Flashes(string what, double share, double until)
         {
-            const int across = 12, down = 20; var seen = new List<(double Time, double[] Light)>();
-            for (; view.Moving && view.Motion.Elapsed <= until; Table.Wait(1)) if (view.Motion.Synchronized) seen.Add((view.Motion.Elapsed * share, Light()));
-            Require(seen.Count > 20, $"Only {seen.Count} frames were seen: {what}");
-            var ends = new List<double>[across * down];
-            for (int cell = 0; cell < ends.Length; cell++)
-            {
-                ends[cell] = []; double low = seen[0].Light[cell], high = low; int way = 0;
-                foreach (var (time, light) in seen)
-                {
-                    double now = light[cell];
-                    if (way >= 0 && now > high) high = now; if (way <= 0 && now < low) low = now;
-                    // Each change of direction is half a flash.
-                    if (way <= 0 && now - low >= .1 && low < .8) { way = 1; high = now; ends[cell].Add(time); }
-                    else if (way >= 0 && high - now >= .1 && now < .8) { way = -1; low = now; ends[cell].Add(time); }
-                }
-            }
-            int most = 0;
-            foreach (var (from, _) in seen) most = Math.Max(most, ends.Count(e => e.Count(t => t >= from && t < from + 1000) > 6));
-            Require(most < across * down / 20, $"{most} of {across * down} places flash more than three times in a second: {what}");
-
-            double[] Light()
-            {
-                using var frame = table.Window.CaptureRenderedFrame()!; using var pixels = frame.Lock();
-                var all = new byte[pixels.RowBytes * pixels.Size.Height]; System.Runtime.InteropServices.Marshal.Copy(pixels.Address, all, 0, all.Length);
-                var light = new double[across * down]; var count = new int[light.Length]; bool rgba = pixels.Format == global::Avalonia.Platform.PixelFormat.Rgba8888;
-                for (int y = 0; y < pixels.Size.Height; y += 4)
-                    for (int x = 0; x < pixels.Size.Width; x += 4)
-                    {
-                        int at = y * pixels.RowBytes + x * 4, cell = y * down / pixels.Size.Height * across + x * across / pixels.Size.Width;
-                        light[cell] += .2126 * Linear(all[at + (rgba ? 0 : 2)]) + .7152 * Linear(all[at + 1]) + .0722 * Linear(all[at + (rgba ? 2 : 0)]); count[cell]++;
-                    }
-                for (int i = 0; i < light.Length; i++) light[i] /= count[i];
-                return light;
-            }
-            static double Linear(byte value) => value / 255.0 is var v && v <= .04045 ? v / 12.92 : Math.Pow((v + .055) / 1.055, 2.4);
+            var seen = new List<(double Time, double[] Light)>();
+            for (; view.Moving && view.Motion.Elapsed <= until; Table.Wait(1)) if (view.Motion.Synchronized) seen.Add((view.Motion.Elapsed * share, LightOf(table)));
+            FewFlashes(seen, what);
         }
+    }
+
+    private const int Across = 12, Down = 20;
+    /// <summary>
+    /// By the general rule for flashes (WCAG 2.3.1): brighter and darker again by a tenth, where the darker is under .8, over an area. Here a twentieth of the table is
+    /// an area: on a phone held close, that is about the area the rule allows.
+    /// </summary>
+    private static void FewFlashes(List<(double Time, double[] Light)> seen, string what)
+    {
+        Require(seen.Count > 20, $"Only {seen.Count} frames were seen: {what}");
+        var ends = new List<double>[Across * Down];
+        for (int cell = 0; cell < ends.Length; cell++)
+        {
+            ends[cell] = []; double low = seen[0].Light[cell], high = low; int way = 0;
+            foreach (var (time, light) in seen)
+            {
+                double now = light[cell];
+                if (way >= 0 && now > high) high = now; if (way <= 0 && now < low) low = now;
+                // Each change of direction is half a flash.
+                if (way <= 0 && now - low >= .1 && low < .8) { way = 1; high = now; ends[cell].Add(time); }
+                else if (way >= 0 && high - now >= .1 && now < .8) { way = -1; low = now; ends[cell].Add(time); }
+            }
+        }
+        int most = 0;
+        foreach (var (from, _) in seen) most = Math.Max(most, ends.Count(e => e.Count(t => t >= from && t < from + 1000) > 6));
+        Require(most < Across * Down / 20, $"{most} of {Across * Down} places flash more than three times in a second: {what}");
+    }
+    /// <summary>The brightness of the window as it is seen, place for place.</summary>
+    private static double[] LightOf(Table table)
+    {
+        using var frame = table.Window.CaptureRenderedFrame()!; using var pixels = frame.Lock();
+        var all = new byte[pixels.RowBytes * pixels.Size.Height]; System.Runtime.InteropServices.Marshal.Copy(pixels.Address, all, 0, all.Length);
+        var light = new double[Across * Down]; var count = new int[light.Length]; bool rgba = pixels.Format == global::Avalonia.Platform.PixelFormat.Rgba8888;
+        for (int y = 0; y < pixels.Size.Height; y += 4)
+            for (int x = 0; x < pixels.Size.Width; x += 4)
+            {
+                int at = y * pixels.RowBytes + x * 4, cell = y * Down / pixels.Size.Height * Across + x * Across / pixels.Size.Width;
+                light[cell] += .2126 * Linear(all[at + (rgba ? 0 : 2)]) + .7152 * Linear(all[at + 1]) + .0722 * Linear(all[at + (rgba ? 2 : 0)]); count[cell]++;
+            }
+        for (int i = 0; i < light.Length; i++) light[i] /= count[i];
+        return light;
+        static double Linear(byte value) => value / 255.0 is var v && v <= .04045 ? v / 12.92 : Math.Pow((v + .055) / 1.055, 2.4);
     }
 }

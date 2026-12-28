@@ -75,10 +75,23 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
     {
         if (_list != null) _listed = _list.Offset;
         _list = null;
-        if (_page != null) Children.Remove(_page);
+        bool first = _page == null;
+        if (_page != null) { Rides.Stop(); Children.Remove(_page); }
         _page = page; page.Margin = new Thickness(8);
         Children.Insert(0, page);
+        // The first page comes with the screen. Another one comes in as a screen does, and takes input meanwhile.
+        if (first || _table.Glides.Styles?.Menus is not { } styles) return;
+        page.LayoutUpdated += LaidOut;
+        void LaidOut(object? sender, EventArgs e)
+        {
+            page.LayoutUpdated -= LaidOut;
+            if (_page == page) Rides.Start(page, new(new(0, _table.ReducedMotion ? 0 : styles.Rise), Opacity: 0), SeenAs.Resting, styles.Screen);
+        }
     }
+    /// <summary>What moves here, for checks.</summary>
+    internal SurfaceRides Rides { get; } = new();
+    /// <summary>Where a card is read.</summary>
+    internal SheetLayer Reader => _reader.Layer;
 
     // ---- The list ----
 

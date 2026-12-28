@@ -167,7 +167,15 @@ public sealed class BattlefieldView : UserControl
     internal TableGeometry? GeometryFor(BattlefieldPresentation model) => _table.Table.GeometryFor(model);
     /// <summary>The table is drawn, laid out and on screen, so cards can move on it.</summary>
     internal bool CanMove => _root != null && ReferenceEquals(Content, _root) && IsArranged && _scene.Machine.Surface == SurfaceState.Ready && (_preview != null || _table.Started);
-    internal void StopMotion() { _table.Motion.Stop(); _table.Glides.Stop(); }
+    internal void StopMotion() { _table.Motion.Stop(); _table.Glides.Stop(); _table.Results.Settle(); _table.Cards.Layer.Settle(); _table.Overlay.Settle(); }
+    /// <summary>What shows sheets, screens and cards over the table, from the bottom; for checks.</summary>
+    internal SheetLayer[] Sheets => [_table.Results.Layer, _table.Cards.Layer, _table.Overlay.Layer, .. _table.Overlay.Reader is { } reader ? new[] { reader } : []];
+    /// <summary>Where a card on the table grows from when it is read, for checks.</summary>
+    internal TableGlides.Pose? PlaceOf(string id) => _table.Table.PlaceOf(id, _table.Overlay.Layer);
+    /// <summary>The result still counts its numbers up, for checks.</summary>
+    internal bool ResultCounting => _table.Results.Counting;
+    /// <summary>Checks only: opens the result, as if it had not been seen yet or as End Turn does on the final board.</summary>
+    internal void ShowResult(bool asNew) { _table.Results.LookAtBoard(); _table.Results.Settle(); _table.Results.Open(asNew); }
     /// <summary>What glides on the board on screen, for checks.</summary>
     internal TableGlides Glides => _table.Glides;
     internal bool IsArranged => Stage?.IsArrangeValid == true;

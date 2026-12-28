@@ -49,6 +49,8 @@ internal sealed class TableGlides(TableContext table, ClientHost host)
 
     private double Pace => host.MotionPace * table.AnimationPace;
     private bool Off => Pace <= 0 || table.Motion.Playing;
+    /// <summary>The times and looks of motion as the player has set them, or null when nothing moves.</summary>
+    public MotionStyles? Styles => Pace <= 0 ? null : CardMotion.StylesFor(table.ReducedMotion, Pace);
     private GlideTimes Times => CardMotion.StylesFor(table.ReducedMotion, Pace).Glides;
 
     /// <summary>How many glides have begun, and what is on its way now; for checks.</summary>

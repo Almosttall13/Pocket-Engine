@@ -40,8 +40,7 @@ internal sealed class OverlayHost
         History = new ResultHistorySheet(table, this);
         Offers = new OfferActions(table, this);
         // A tap on the scrim itself closes a drawer or inspection, or steps back out of targeting (the table's input and router).
-        Layer = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
-        InputTargets.Set(Layer, new InputTarget(TargetKind.Backdrop));
+        Layer = new SheetLayer(table);
         Grid.SetRowSpan(Layer, 2);
     }
 
@@ -50,7 +49,7 @@ internal sealed class OverlayHost
     public ResultHistorySheet History { get; }
     public OfferActions Offers { get; }
     /// <summary>The overlay's layer, over everything else on the table.</summary>
-    public Grid Layer { get; }
+    public SheetLayer Layer { get; }
     /// <summary>The inspected card's view while one is open.</summary>
     public CardInspection? Inspection { get; private set; }
     /// <summary>The screen over the table while one is open: the card browser or the decks.</summary>
@@ -62,7 +61,7 @@ internal sealed class OverlayHost
     /// <summary>The open drawer's scroller, so a redraw of New match keeps where it was scrolled to.</summary>
     public ScrollViewer? DrawerScroll { get; private set; }
     public DrawerKind Drawer => _open?.Drawer ?? DrawerKind.None;
-    public bool Visible => Layer.IsVisible;
+    public bool Visible => Layer.IsOpen;
     /// <summary>Whether Back or a tap on the scrim closes what is open (a drawer or an inspected card; the offer chooser cancels targeting instead).</summary>
     public bool Closable => Inspection != null || Drawer != DrawerKind.None || _open?.FromInspection == true;
     public bool NewMatchShown => Drawer == DrawerKind.NewMatch && Visible;
@@ -76,31 +75,42 @@ internal sealed class OverlayHost
         // Such a screen shows no match, so nothing a match does closes it.
         if (_screen?.Fits(_table) == true) return;
         var open = _open;
-        Forget();
+        bool again = change == PublicationChange.Same;
+        // Drawn again, it is not seen to come in again. What a new publication closes was not put away by the player.
+        if (again && open != null) Unhold(); else Forget(over: true);
         if (change != PublicationChange.Same && open?.Drawer is not (DrawerKind.Library or DrawerKind.Decks) || open == null) return;
-        if (open.Card != null) Inspect(open.Card);
-        else if (open.Drawer != DrawerKind.None) Open(open.Drawer);
-        else if (!open.Offers.IsEmpty && open.Stamp == _table.Stamp && open.Stamp is { } stamp) ShowOffers(open.Offers, stamp, open.FromInspection);
+        _again = again;
+        try
+        {
+            if (open.Card != null) Inspect(open.Card);
+            else if (open.Drawer != DrawerKind.None) Open(open.Drawer);
+            else if (!open.Offers.IsEmpty && open.Stamp == _table.Stamp && open.Stamp is { } stamp) ShowOffers(open.Offers, stamp, open.FromInspection);
+        }
+        finally { _again = false; }
+        if (_open == null) Forget(over: true); // it is no longer there to be opened
     }
+    /// <summary>What is open is drawn again.</summary>
+    private bool _again;
 
     /// <summary>Drops what was open without drawing (another match, or the table is drawn from scratch).</summary>
-    public void Forget()
+    /// <param name="over">It ends by itself: it fades where it is.</param>
+    public void Forget(bool over = false) { Unhold(); Layer.Close(over); }
+    private void Unhold()
     {
         _open = null; Inspection = null; _screen = null; _placed = null;
         _table.ClearAdmissions(this);
-        // Closed, the layer is hidden and empty, and back on the drawers' scrim (an inspection lightened it).
-        Layer.Children.Clear(); Layer.IsVisible = false; Layer.Background = ClientTheme.Brush("scrim");
     }
 
     public void Open(DrawerKind drawer)
     {
         _table.Interaction.HidePreviewAndParked();
+        bool again = _again || Visible && _open?.Drawer == drawer;
         _open = OverlayEntry.Of(drawer);
         _table.ClearAdmissions(this);
         _returnFocus ??= _table.TopLevel?.FocusManager?.GetFocusedElement() as Control;
         Inspection = null; _screen = null;
-        if (drawer == DrawerKind.Library) { ShowScreen("card_browser_sheet", new CardBrowser(_table, Close)); return; }
-        if (drawer == DrawerKind.Decks) { if (_table.Session is { } session) ShowScreen("deck_sheet", new DeckScreen(_table, session, NewMatch.Ruleset(session), _request, LeaveDecks)); return; }
+        if (drawer == DrawerKind.Library) { ShowScreen("card_browser_sheet", new CardBrowser(_table, Close), again); return; }
+        if (drawer == DrawerKind.Decks) { if (_table.Session is { } session) ShowScreen("deck_sheet", new DeckScreen(_table, session, NewMatch.Ruleset(session), _request, LeaveDecks), again); return; }
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
         var close = new Button { Content = SceneText.Prose(_table.T("close"), 15), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close(); root.Children.Add(close);
@@ -121,22 +131,27 @@ internal sealed class OverlayHost
         }
         // The Battle Log opens at its newest line.
         if (drawer == DrawerKind.History) SidePanels.ScrollToEndOnce(scroll);
-        Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
         // New match is a sheet from the bottom edge, only as tall as its list needs.
         var surface = drawer switch { DrawerKind.Menu or DrawerKind.Concede or DrawerKind.ClearResults => OverlaySurface.Menu, DrawerKind.NewMatch => OverlaySurface.NewMatch, _ => OverlaySurface.Drawer };
-        Layer.Children.Add(Placed(surface, new Border { Name = drawer == DrawerKind.NewMatch ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"),
-            CornerRadius = new CornerRadius(14), Padding = new Thickness(6), Child = root }));
-        Layer.IsVisible = true; close.Focus();
+        var sheet = Placed(surface, new Border { Name = drawer == DrawerKind.NewMatch ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"),
+            CornerRadius = new CornerRadius(14), Padding = new Thickness(6), Child = root });
+        // Each comes from an edge of its own: the menu and the Battle Log from the left, where their buttons are, and New match from the bottom, where it stays.
+        Layer.Show(sheet, sheet, drawer switch { DrawerKind.NewMatch => SheetWay.Bottom, DrawerKind.Settings or DrawerKind.Status or DrawerKind.Results => SheetWay.Right, _ => SheetWay.Left }, again: again);
+        close.Focus();
     }
 
-    private void ShowScreen<T>(string name, T screen) where T : Control, IOverlayScreen
+    private void ShowScreen<T>(string name, T screen, bool again) where T : Control, IOverlayScreen
     {
         _screen = screen;
-        Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
-        Layer.Children.Add(Placed(OverlaySurface.Library, new Border { Name = name, Background = ClientTheme.Brush("surface"), Child = screen }));
-        Layer.IsVisible = true;
+        var sheet = Placed(OverlaySurface.Library, new Border { Name = name, Background = ClientTheme.Brush("surface"), Child = screen });
+        Layer.Show(sheet, sheet, SheetWay.Rise, again: again);
     }
+
+    /// <summary>Where a card is read on the screen that is open.</summary>
+    internal SheetLayer? Reader => Library?.Reader ?? Decks?.Reader;
+    /// <summary>Whatever moves over the table is where it goes.</summary>
+    public void Settle() { Layer.Settle(); Reader?.Settle(); Decks?.Rides.Stop(); }
 
     /// <summary>The app goes to the background: true when such a screen is open, which stays.</summary>
     public bool PauseScreen() { _screen?.Pause(); return _screen != null; }
@@ -204,8 +219,7 @@ internal sealed class OverlayHost
         string id = card.InstanceId;
         bool inPlace = rows != null && model.Player.Active.Pokemon?.InstanceId == id;
         var anchor = new AnchorPanel(Inspection, inPlace ? () => _table.Table.TileCenter(id, Layer) : null) { Name = "inspection_anchor" };
-        Layer.Background = ClientTheme.Brush("scrimLight");
-        Layer.Children.Clear(); Layer.Children.Add(anchor); Layer.IsVisible = true;
+        Layer.Show(anchor, Inspection, SheetWay.Card, "scrimLight", _again, () => _table.Table.PlaceOf(id, Layer));
     }
 
     /// <summary>Asks which of several offers to carry out (several plays of one card, or two targets under one drop).</summary>
@@ -215,10 +229,9 @@ internal sealed class OverlayHost
         _open = OverlayEntry.Choosing(actions, stamp, fromInspection ?? (Inspection != null || _open?.FromInspection == true));
         _table.ClearAdmissions(this);
         Inspection = null;
-        Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
-        Layer.Children.Add(Placed(OverlaySurface.Offers, new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14),
-            Child = new ScrollViewer { Content = Offers.Chooser(actions, stamp) } }));
-        Layer.IsVisible = true;
+        var sheet = Placed(OverlaySurface.Offers, new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14),
+            Child = new ScrollViewer { Content = Offers.Chooser(actions, stamp) } });
+        Layer.Show(sheet, sheet, SheetWay.Rise, again: _again);
     }
 
     /// <summary>An offer was carried out from the overlay: what was open is forgotten (the next publication closes it).</summary>

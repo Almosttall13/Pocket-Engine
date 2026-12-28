@@ -358,6 +358,16 @@ public static class MotionPlanTests
         Refused(d => d["glides"]!.AsObject().Remove("place"));
         Refused(d => d["glides"]!["hand"] = 0);
         Refused(d => d["glides"]!["back"] = 5000);
+        Refused(d => d.AsObject().Remove("menus"));
+        Refused(d => d["menus"]!.AsObject().Remove("card"));
+        Refused(d => d["menus"]!["sheet"] = 201); // menus never make the player wait
+        Refused(d => d["menus"]!["pop"] = 3);
+        Refused(d => d.AsObject().Remove("result"));
+        Refused(d => d["result"]!["count"] = 0);
+        Refused(d => d["result"]!["burst"]!["color"] = "gold");
+        Refused(d => d["result"]!.AsObject().Remove("burst"));
+        Check.True(styles.AtPace(2) is var slow && slow.Menus.Sheet == styles.Menus.Sheet * 2 && slow.Menus.Rise == styles.Menus.Rise && slow.Result.Burst.Time == styles.Result.Burst.Time * 2);
+        Check.True(styles.Reduced() is var less && less.Menus.Sheet <= 240 && less.Result.Fade <= 240);
         // What the player does on the table follows Animation speed and reduced motion like the rest.
         Check.Eq(styles.Glides.Place * 2, styles.AtPace(2).Glides.Place);
         Check.True(styles.Reduced().Glides is var fades && fades.Place <= styles.Glides.Place && fades.Place <= 240 && fades.Hand > 0);
