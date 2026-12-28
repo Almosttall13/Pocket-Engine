@@ -1,6 +1,6 @@
 # Milestone 9: energy effects and motion everywhere
 
-**Status:** Not started. Accepted by the owner on 2026-12-27.
+**Status:** In progress. Accepted by the owner on 2026-12-27.
 **Follows:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md), closed 2026-12-27.
 
 ## Goal
@@ -73,7 +73,7 @@ The energy effects are the owner's, from the [animation description](milestone-7
 
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
-| E0 Phone trial | Bursts, streaks, a glow and a beam run on the Moto G Power, and one way of drawing them is chosen | Small | The phone | Built and [compared on the emulator](../../../clients/README.md#motion-trial); the phone measurement is still to come |
+| E0 Phone trial | Bursts, streaks, a glow and a beam run on the Moto G Power, and one way of drawing them is chosen | Small | The phone | Done: every effect meets the target, and [each streak is a picture moved by the compositor](../../../clients/README.md#motion-trial) |
 | E1 Energy effects | All effects in the first table play in real matches | Large | E0 | Not started |
 | E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | – | Not started |
 | E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | – | Not started |

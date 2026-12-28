@@ -39,16 +39,21 @@ The Milestone 7 A0 trial (`MotionTrialHost` in `PocketEngine.Client.ResourceProb
 
 For Milestone 9 E0 it also draws the [energy effects](../docs/client/roadmap/milestone-7-animation-spec.md#energy-effects-for-a-later-milestone) in two ways, from the same small pictures: each streak a control of its own that the compositor moves (`Pictures`, "Effects 1" by hand), or all of them painted by one visual on every frame (`Painted`, "Effects 2"). `-Workload effects` repeats each effect while a card crosses the table, as designed and with three times the streaks. `-Workload effect-moves` plays the moves with their effects. `CpuPercent` is the app's processor time as a share of one core; it compares the two ways also on the emulator, where the frame times say nothing about a phone.
 
-**How the energy effects are drawn, so far** (reference emulator, Android 12, 2026-12-27, FullAot build of `7cec3ab2`; two runs of three counted rounds each). The emulator uses the PC's processor and graphics card, so this compares the two ways and does not show that the Moto G Power keeps up. Every row had a median of about 16.7 ms and 95% of frames within 23 ms. The app's processor time, as a share of one core, run 1 / run 2:
+**How the energy effects are drawn** (Moto G Power, 2026-12-27, FullAot build of `7cec3ab2`, 60 Hz; two runs of three counted rounds). Every effect met the target of a median of 20 ms and 95% of frames within 33.5 ms, drawn either way and also with three times the streaks. Each effect over and over while a card moves, run 1 / run 2:
 
-| Repeated while a card moves | `Pictures` | `Painted` | `Pictures`, 3 times the streaks | `Painted`, 3 times |
+| Effect (pieces) | `Pictures`, 95% within | `Painted`, 95% within | `Pictures`, frames shown | `Painted`, frames shown |
 |---|---|---|---|---|
-| Evolve (41 pieces) | 42 / 44% | 49 / 50% | 51 / 53% | 53 / 54% |
-| Trainer (29) | 42 / 44% | 47 / 47% | 51 / 52% | 50 / 51% |
-| Attack (22) | 33 / 35% | 49 / 50% | 37 / 38% | 51 / 52% |
-| Knock Out (16) | 31 / 34% | 49 / 50% | 35 / 35% | 49 / 52% |
+| Card alone | 17.0 / 17.1 ms | | 352 / 352 | |
+| Evolve (41) | 18.0 / 17.0 ms | 33.4 / 33.3 ms | 342 / 347 | 263 / 264 |
+| Trainer (29) | 33.3 / 33.2 ms | 33.4 / 33.3 ms | 304 / 303 | 272 / 274 |
+| Attack (22) | 17.1 / 17.2 ms | 33.3 / 33.4 ms | 347 / 347 | 274 / 271 |
+| Knock Out (16) | 17.1 / 17.2 ms | 33.2 / 33.3 ms | 348 / 350 | 272 / 269 |
 
-The card alone took 32 / 31%. Inside the real moves, the two ways are within about 6 points of each other. Both look the same. `Pictures` is the likely choice, and the phone decides.
+- **`Pictures` is the way to draw them:** it drops far fewer frames, except in the Trainer's burst, where it is only a little better. Both ways look the same.
+- **In the real moves the two are close**, and every move met the target: 95% of frames within 17.2–33.4 ms.
+- **The first play is rougher.** In round 1 of the moves, `Pictures` paused for 84–100 ms in Evolve and Trainer in both runs, and in Attack in one. `Painted` did not, but it always played second, so this may be the move's own first cost. All but one pause came before the effect began. E1 has to look at it.
+- The streaks of an attack and of a landed evolution were made smaller and shorter after this was measured.
+- On the reference emulator `Pictures` also took less processor time for most effects: 31–44% of a core against 47–50% as designed.
 
 **How the card list is drawn** (Moto G Power, 2026-12-26, FullAot; the target is a median of 20 ms and 95% of frames within 33.5 ms, over two runs of three counted rounds). A slow drag and a fast flick, 95% within:
 

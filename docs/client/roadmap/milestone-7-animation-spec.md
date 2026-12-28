@@ -35,7 +35,7 @@
 
 **Trainer**
 1. The card appears over the Active Spot and rises toward the camera to fill the screen.
-2. With that, it slowly turns over a quarter of the way.
+2. With that, it slowly turns until it faces the player, and stays that way.
 3. After a short pause, it explodes in a burst of yellow energy.
 
 **Switch**
@@ -45,7 +45,7 @@
 
 **Attack**
 1. The attacker jumps up and slowly turns a quarter of the way.
-2. Then a banner with the attack's name shoots in from the left, with a smaller line under it that names the attacking Pokémon. It lies just below the raised card and on a slight diagonal, its left side lower, so that the card stays in view.
+2. Then a banner with the attack's name shoots in from the left, in the color of the attacker's type on the top three quarters, and the attacking Pokémon's name on gray on the bottom quarter. Nothing shows through either part. It lies just below the raised card and on a slight diagonal, its left side lower, so that the card stays in view.
 3. After a moment, the banner shoots off to the right.
 4. Then the card falls back down, and energy shoots out from its sides as it lands.
 
@@ -75,6 +75,7 @@ Confirmed by the owner on 2026-12-24, except the rows marked *assumed*, which st
 | Stadium and Tool cards | The same as a Trainer, with a green burst for a Stadium and a purple one for a Tool |
 | Two or more points at once | The banner stays, and the spaces fill one after another |
 | Lift and drop | After trying the moves on the phone, the owner asked for a real lift and drop in Switch, in a Benched Pokémon taking the Active Spot, and in Play: up, across while high, then straight down. A shadow under the card shows its height, and it gives a little as it lands. *Assumed:* Evolve drops the same way |
+| Trainer turn, attack banner and streaks | Changed by the owner on 2026-12-27 after seeing the [energy effects](#energy-effects-for-a-later-milestone) play: the Trainer stops when its face is parallel to the screen, the banner has two parts, and the streaks of an attack and of a landed evolution are smaller and stay nearer to the card |
 | Flashes | Never more than three in a second, for players who are sensitive to flashing light |
 | Length | Everything plays in full for both players, about 6 seconds for a whole attack (an estimate). A tap finishes it at once |
 | After the burst | *Assumed:* a Stadium or Tool is then in its place on the table, and any other Trainer is in the discard pile |

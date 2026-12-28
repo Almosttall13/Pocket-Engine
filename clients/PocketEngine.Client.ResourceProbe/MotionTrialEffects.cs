@@ -54,7 +54,7 @@ public sealed partial class MotionTrialHost
         {
             double angle = -165 + 150.0 * i / Math.Max(1, count - 1) + random.NextDouble() * 8;
             var start = Away(card.Center, angle, card.Width * .4);
-            return Streak(Evolving, random.NextDouble() * time * .25, time * .75, start, Away(start, angle, 150 + random.NextDouble() * 110), 45, 8, new CubicEaseOut(), 2.4);
+            return Streak(Evolving, random.NextDouble() * time * .25, time * .75, start, Away(start, angle, 80 + random.NextDouble() * 55), 32, 6, new CubicEaseOut(), 1.6);
         })];
     }
     /// <summary>A card explodes: a glow as wide as the table, and streaks to all sides.</summary>
@@ -77,8 +77,8 @@ public sealed partial class MotionTrialHost
             return Enumerable.Range(0, count).Select(i =>
             {
                 double tilt = -38 + 60.0 * i / Math.Max(1, count - 1) + random.NextDouble() * 6, angle = side > 0 ? tilt : 180 - tilt;
-                return Streak(color, random.NextDouble() * time * .2, time * .8, edge, Away(edge, angle, 70 + random.NextDouble() * 70), 45, 10, new CubicEaseOut(), 1.7);
-            }).Prepend(Glow(color, 0, time * .8, edge, 30, 110));
+                return Streak(color, random.NextDouble() * time * .2, time * .8, edge, Away(edge, angle, 38 + random.NextDouble() * 36), 30, 7, new CubicEaseOut(), 1.4);
+            }).Prepend(Glow(color, 0, time * .8, edge, 24, 76));
         })];
     }
     /// <summary>A beam from a Knocked Out card to its pile, with sparks along it and a glow where it ends.</summary>
@@ -98,7 +98,7 @@ public sealed partial class MotionTrialHost
     private static Color AttackColor(CardPresentation attacker)
     {
         var typed = attacker.Face?.Attacks.FirstOrDefault()?.Cost.Where(e => e != EnergyType.Colorless).ToArray() ?? [];
-        var type = typed.Length > 0 ? typed[0] : attacker.Face?.Types.FirstOrDefault() ?? EnergyType.Colorless;
+        var type = typed.Length > 0 ? typed[0] : AttackBanner.TypeOf(attacker);
         // Colorless Energy is as light as the table: nothing of it would be seen.
         return type == EnergyType.Colorless ? Color.FromRgb(128, 124, 136) : Color.Parse(ClientContent.EnergyTypes[type].Fill);
     }
