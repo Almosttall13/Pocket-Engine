@@ -85,7 +85,7 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
         void LaidOut(object? sender, EventArgs e)
         {
             page.LayoutUpdated -= LaidOut;
-            if (_page == page) Rides.Start(page, new(new(0, _table.ReducedMotion ? 0 : styles.Rise), Opacity: 0), SeenAs.Resting, styles.Screen);
+            if (_page == page) Rides.Start(page, new(new(0, _table.ReducedMotion ? 0 : styles.Rise), Opacity: 0), SeenAs.Resting, styles.Screen, large: true, fresh: true);
         }
     }
     /// <summary>What moves here, for checks.</summary>

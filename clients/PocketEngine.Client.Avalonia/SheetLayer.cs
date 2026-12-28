@@ -35,12 +35,15 @@ internal sealed class SheetLayer : Grid
     private Surface? _shown;
     private Action? _undoArrival;
     private Border? _room;
+    private readonly Func<Control?>? _screen;
+    private readonly List<Control> _behind = [];
     /// <summary>The table is dimmed, or about to be.</summary>
     private bool _dimmed;
 
-    public SheetLayer(TableContext table)
+    /// <param name="screen">The screen this lies over, when it is not what stands before it in its panel.</param>
+    public SheetLayer(TableContext table, Func<Control?>? screen = null)
     {
-        _table = table; IsVisible = false;
+        _table = table; _screen = screen; IsVisible = false;
         Background = Brushes.Transparent; // it takes the taps beside the surface
         InputTargets.Set(this, new InputTarget(TargetKind.Backdrop));
         Children.Add(_scrim);
@@ -73,7 +76,8 @@ internal sealed class SheetLayer : Grid
         _dimmed = true;
         Children.Add(child); IsVisible = true; IsHitTestVisible = true;
         if (styles == null || again) { _rides.Return(_scrim); return; }
-        if (dimmed < 1) _rides.Start(_scrim, new(default, Opacity: dimmed), SeenAs.Resting, time ?? styles.Sheet);
+        Hold();
+        if (dimmed < 1) _rides.Start(_scrim, new(default, Opacity: dimmed), SeenAs.Resting, time ?? styles.Sheet, fresh: dimmed == 0);
         // Its place is known once it is laid out, which is before it is drawn for the first time.
         var shown = _shown;
         void LaidOut(object? sender, EventArgs e)
@@ -115,13 +119,13 @@ internal sealed class SheetLayer : Grid
         {
             if (Away(card, surface.Place) is var (small, about))
             {
-                _rides.Start(card.CardOnly, small, SeenAs.Resting, styles.Card, about, over: There);
-                foreach (var part in card.Beside) _rides.Start(part, new(default, Opacity: 0), SeenAs.Resting, styles.Card, holds: .4);
+                _rides.Start(card.CardOnly, small, SeenAs.Resting, styles.Card, about, over: There, large: true, fresh: true);
+                foreach (var part in card.Beside) _rides.Start(part, new(default, Opacity: 0), SeenAs.Resting, styles.Card, holds: .4, fresh: true);
                 return;
             }
             way = SheetWay.Rise;
         }
-        _rides.Start(sheet, Off(sheet, corner, way, styles), SeenAs.Resting, surface.Time ?? (way is SheetWay.Rise or SheetWay.Fade ? styles.Screen : styles.Sheet), over: There);
+        _rides.Start(sheet, Off(sheet, corner, way, styles), SeenAs.Resting, surface.Time ?? (way is SheetWay.Rise or SheetWay.Fade ? styles.Screen : styles.Sheet), over: There, large: true, fresh: true);
     }
 
     private void Leave(Surface surface, SheetWay way, MenuStyles styles)
@@ -138,7 +142,7 @@ internal sealed class SheetLayer : Grid
             if (Away(card, surface.Place) is var (small, about))
             {
                 foreach (var part in card.Beside) _rides.Start(part, _rides.Now(part), new(default, Opacity: 0), styles.Card * .4, stays: true);
-                _rides.Start(card.CardOnly, _rides.Now(card.CardOnly), small with { Opacity = 0 }, styles.Card, about, holds: .6, over: Over, stays: true);
+                _rides.Start(card.CardOnly, _rides.Now(card.CardOnly), small with { Opacity = 0 }, styles.Card, about, holds: .6, over: Over, stays: true, large: true);
                 return;
             }
             // Its place has gone: it goes where it is. Its own way in may not be over yet.
@@ -147,7 +151,7 @@ internal sealed class SheetLayer : Grid
             return;
         }
         var corner = sheet.TranslatePoint(default, this) ?? default;
-        _rides.Start(sheet, _rides.Now(sheet), Off(sheet, corner, way, styles), styles.Leave, over: Over, stays: true);
+        _rides.Start(sheet, _rides.Now(sheet), Off(sheet, corner, way, styles), styles.Leave, over: Over, stays: true, large: true);
     }
 
     /// <summary>
@@ -183,11 +187,25 @@ internal sealed class SheetLayer : Grid
     }
     private void Remove(Control child) { _rides.StopIn(child); Children.Remove(child); }
     private void Drop() { foreach (var child in _leaving.ToArray()) Remove(child); _leaving.Clear(); }
-    private void Gone() { if (_shown == null && _leaving.Count == 0 && !_rides.Has(_scrim)) { _rides.Return(_scrim); _dimmed = false; IsVisible = false; } }
+    private void Gone() { if (_shown == null && _leaving.Count == 0 && !_rides.Has(_scrim)) { _rides.Return(_scrim); _dimmed = false; IsVisible = false; Release(); } }
+
+    /// <summary>
+    /// While something lies over the table, the table is shown as a picture of itself. Whatever moves over it, and the dimming, would draw all of it again for every
+    /// frame, which takes a phone two frames or more. The picture is made again only when something on the table changes.
+    /// </summary>
+    private void Hold()
+    {
+        IEnumerable<Control> under = _screen != null ? (_screen() as Panel)?.Children.TakeWhile(c => !ReferenceEquals(c, this) && !c.IsVisualAncestorOf(this)) ?? [] : (Parent as Panel)?.Children.TakeWhile(c => !ReferenceEquals(c, this)) ?? [];
+        foreach (var control in under)
+            if (control.IsVisible && control.CacheMode == null) { control.CacheMode = new BitmapCache(); _behind.Add(control); }
+    }
+    private void Release() { foreach (var control in _behind) control.CacheMode = null; _behind.Clear(); }
+
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        Release();
         // Not now: the children are being detached too.
         if (_leaving.Count > 0 || _rides.Any) Dispatcher.UIThread.Post(Settle, DispatcherPriority.Send);
     }

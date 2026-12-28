@@ -58,7 +58,7 @@ internal sealed class CardReader : Panel
     public CardReader(TableContext table)
     {
         _table = table;
-        Children.Add(_layer = new SheetLayer(table) { Name = "cards_reader" });
+        Children.Add(_layer = new SheetLayer(table, () => _screen) { Name = "cards_reader" });
     }
     internal SheetLayer Layer => _layer;
 

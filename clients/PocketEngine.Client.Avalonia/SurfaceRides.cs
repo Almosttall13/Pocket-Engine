@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Rendering.Composition;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -21,6 +22,8 @@ internal readonly record struct SeenAs(Vector By, double Scale = 1, double Angle
 /// Moves controls that are laid out already (Milestone 9 E4): menus, screens and cards that are read, and the cards of the deck's row. As with <see cref="TableGlides"/>,
 /// a control has its place and takes input at once, and is only seen to come there; the compositor does the moving. A control that is sent somewhere else on its way
 /// goes on from where it is seen.
+/// A phone takes several frames to draw a sheet or a card for the first time, so one that is new is drawn once, too faint to be seen, before it starts, and what is
+/// large is moved as a picture of itself.
 /// </summary>
 internal sealed class SurfaceRides
 {
@@ -44,6 +47,8 @@ internal sealed class SurfaceRides
     private static readonly Easing Easing = new CubicEaseOut();
     private readonly Dictionary<Control, Ride> _rides = [];
 
+    /// <summary>Told when the first frame of a ride was drawn, for measuring.</summary>
+    internal static Action<long>? Begun { get; set; }
     /// <summary>How many have begun; for checks.</summary>
     public int Count { get; private set; }
     /// <summary>Whether something is on its way.</summary>
@@ -57,29 +62,55 @@ internal sealed class SurfaceRides
     /// <param name="over">What to do once it is there. Not called when it is sent elsewhere before.</param>
     /// <param name="peak">The size it passes through on the way, for its own.</param>
     /// <param name="stays">It stays as it is then: it is about to be taken away.</param>
-    public void Start(Control control, SeenAs from, SeenAs to, double time, Point? about = null, double holds = 0, Action? over = null, bool stays = false, double? peak = null)
+    /// <param name="large">It is moved as a picture that is made once, because drawing it again for every frame takes longer than a frame.</param>
+    /// <param name="fresh">It has not been drawn yet: it is drawn before it starts.</param>
+    public void Start(Control control, SeenAs from, SeenAs to, double time, Point? about = null, double holds = 0, Action? over = null, bool stays = false, double? peak = null, bool large = false, bool fresh = false)
     {
         _rides.Remove(control);
         if (time < 1 || ElementComposition.GetElementVisual(control) is not { } visual) { if (!stays) Rest(control); over?.Invoke(); return; }
         var middle = about ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2);
-        var ride = _rides[control] = new(from, to, time, middle, holds, peak, Stopwatch.StartNew());
+        var ride = _rides[control] = new(from, to, time, middle, holds, peak, new Stopwatch());
         Count++;
-        visual.CenterPoint = new Vector3D(middle.X, middle.Y, 0);
-        if (from.By != to.By || from.By != default) MotionMover.Vectors(visual, "Translation", time, [(0, new Vector3D(from.By.X, from.By.Y, 0), Easing), (time, new Vector3D(to.By.X, to.By.Y, 0), Easing)]);
-        if (peak is { } most) MotionMover.Vectors(visual, "Scale", time, [(0, new Vector3D(from.Scale, from.Scale, 1), Easing), (time * Peaks, new Vector3D(most, most, 1), Easing), (time, new Vector3D(to.Scale, to.Scale, 1), Easing)]);
-        else if (from.Scale != to.Scale || from.Scale != 1) MotionMover.Vectors(visual, "Scale", time, [(0, new Vector3D(from.Scale, from.Scale, 1), Easing), (time, new Vector3D(to.Scale, to.Scale, 1), Easing)]);
-        if (from.Angle != to.Angle || from.Angle != 0) MotionMover.Scalars(visual, "RotationAngle", time, [(0, from.Angle * Math.PI / 180, Easing), (time, to.Angle * Math.PI / 180, Easing)]);
-        // Opacity goes evenly, so that a fade can be seen for all of its time.
-        if (from.Opacity != to.Opacity || from.Opacity != 1)
-            MotionMover.Scalars(visual, "Opacity", time, [(0, Faint(from.Opacity), MotionMover.Linear), (time * holds, Faint(from.Opacity), MotionMover.Linear), (time, to.Opacity, MotionMover.Linear)]);
-        // Frames can stop coming when nothing is shown; it gets there all the same.
-        DispatcherTimer.RunOnce(() =>
+        if (large) control.CacheMode ??= new BitmapCache();
+        bool Current() => _rides.TryGetValue(control, out var last) && ReferenceEquals(last, ride);
+        if (!fresh) { Go(); return; }
+        MotionMover.Scalars(visual, "Opacity", 60_000, [(0, MotionMover.Unseen, MotionMover.Linear), (60_000, MotionMover.Unseen, MotionMover.Linear)]);
+        OnceDrawn(visual, _ => { if (Current()) Go(); });
+
+        void Go()
         {
-            if (!_rides.TryGetValue(control, out var last) || !ReferenceEquals(last, ride)) return;
-            _rides.Remove(control);
-            if (!stays) Rest(control);
-            over?.Invoke();
-        }, TimeSpan.FromMilliseconds(time + 34));
+            visual.CenterPoint = new Vector3D(middle.X, middle.Y, 0);
+            if (from.By != to.By || from.By != default) MotionMover.Vectors(visual, "Translation", time, [(0, new Vector3D(from.By.X, from.By.Y, 0), Easing), (time, new Vector3D(to.By.X, to.By.Y, 0), Easing)]);
+            if (peak is { } most) MotionMover.Vectors(visual, "Scale", time, [(0, new Vector3D(from.Scale, from.Scale, 1), Easing), (time * Peaks, new Vector3D(most, most, 1), Easing), (time, new Vector3D(to.Scale, to.Scale, 1), Easing)]);
+            else if (from.Scale != to.Scale || from.Scale != 1) MotionMover.Vectors(visual, "Scale", time, [(0, new Vector3D(from.Scale, from.Scale, 1), Easing), (time, new Vector3D(to.Scale, to.Scale, 1), Easing)]);
+            if (from.Angle != to.Angle || from.Angle != 0) MotionMover.Scalars(visual, "RotationAngle", time, [(0, from.Angle * Math.PI / 180, Easing), (time, to.Angle * Math.PI / 180, Easing)]);
+            // Opacity goes evenly, so that a fade can be seen for all of its time.
+            if (fresh || from.Opacity != to.Opacity || from.Opacity != 1)
+                MotionMover.Scalars(visual, "Opacity", time, [(0, Faint(from.Opacity), MotionMover.Linear), (time * holds, Faint(from.Opacity), MotionMover.Linear), (time, to.Opacity, MotionMover.Linear)]);
+            // The compositor counts from the first frame it draws, which can come late.
+            OnceDrawn(visual, drawn =>
+            {
+                if (!Current()) return;
+                ride.Clock.Start(); Begun?.Invoke(drawn);
+                DispatcherTimer.RunOnce(() =>
+                {
+                    if (!Current()) return;
+                    _rides.Remove(control);
+                    if (!stays) Rest(control);
+                    over?.Invoke();
+                }, TimeSpan.FromMilliseconds(time + 34));
+            });
+        }
+    }
+    /// <summary>Goes on once all that is there now has been drawn. Frames can stop coming when nothing is shown; it goes on all the same.</summary>
+    /// <param name="then">Told when that was, by <see cref="Stopwatch.GetTimestamp"/>: the UI thread may be at something else by then.</param>
+    private static void OnceDrawn(CompositionVisual visual, Action<long> then)
+    {
+        bool done = false;
+        void Once(long drawn) { if (done) return; done = true; then(drawn); }
+        visual.Compositor.RequestCompositionBatchCommitAsync().Rendered.ContinueWith(_ => { long drawn = Stopwatch.GetTimestamp(); Dispatcher.UIThread.Post(() => Once(drawn), DispatcherPriority.Send); },
+            CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        DispatcherTimer.RunOnce(() => Once(Stopwatch.GetTimestamp()), TimeSpan.FromMilliseconds(1000));
     }
     private static double Faint(double opacity) => Math.Max(opacity, MotionMover.Unseen);
 
@@ -94,7 +125,7 @@ internal sealed class SurfaceRides
 
     private static void Rest(Control control)
     {
-        TableGlides.Rest(control);
+        TableGlides.Rest(control); control.CacheMode = null;
         if (ElementComposition.GetElementVisual(control) is not { } visual) return;
         // As there: the compositor does not know where an animation has left it.
         visual.StopAnimation("Opacity"); visual.Opacity = .5f; visual.Opacity = (float)control.Opacity;

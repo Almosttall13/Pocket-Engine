@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
 using PocketEngine.Presentation;
@@ -77,10 +76,11 @@ public sealed partial class MotionTrialHost
             {
                 await Task.Delay(_rest); host.MotionPace = pace;
                 var before = Work(); long tapped = Now();
-                act();
-                // The time is taken where the frame is reported: the UI thread may be at something else by then.
-                long start = await ElementComposition.GetElementVisual(view)!.Compositor.RequestCompositionBatchCommitAsync().Rendered
-                    .ContinueWith(_ => Now(), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                var begun = new TaskCompletionSource<long>();
+                SurfaceRides.Begun = drawn => begun.TrySetResult(Nanoseconds(drawn));
+                try { act(); await UntilAsync(() => begun.Task.IsCompleted); }
+                finally { SurfaceRides.Begun = null; }
+                long start = await begun.Task;
                 await UntilAsync(() => !Riding());
                 var run = new MotionRun(round, method, 1, start, Now(), Math.Round((start - tapped) / 1e6, 1), TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) { Work = [.. Work().Zip(before, (now, then) => now - then)] };
                 _runs.Add(run); Log(new { Event = "run", Run = run });
