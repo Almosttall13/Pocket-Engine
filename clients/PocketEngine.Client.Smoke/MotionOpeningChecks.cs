@@ -177,6 +177,8 @@ public static partial class MotionChecks
             var view = table.View; ClientSettings? kept = null; view.SettingsChanged += s => kept = s;
             bool asks = true; ClientHost.DeviceReducesMotion = () => asks;
             table.Start(() => table.Session.StartAsync("01-card-energy"));
+            // A tap goes to where a control is seen, and these go to where it is laid out.
+            void Came() { Table.Wait(2); table.Until(() => view.Sheets.All(s => !s.Rides.Any), what: "a sheet in its place"); }
             double Next(string what)
             {
                 table.Submit(view.Presentation!.Decision!.Actions.First(a => a.Role is ActionRole.AttachEnergy or ActionRole.Bench or ActionRole.EndTurn).Id);
@@ -193,17 +195,17 @@ public static partial class MotionChecks
             {
                 view.SetLanguage(spanish); Table.Wait(30); table.Settle("the language");
                 table.Tap(view.Stage!.MenuButton!); table.Until(() => view.GetVisualDescendants().Any(v => v.Name == "menu_settings"));
-                Table.Wait(1); table.Tap(table.Find(spanish ? "Ajustes" : "Settings")); Table.Wait(30);
+                Came(); table.Tap(table.Find(spanish ? "Ajustes" : "Settings")); Came();
                 table.Tap(table.Find(spanish ? "Reducido" : "Reduced")); Table.Wait(30);
                 Require(kept is { Motion: ClientSettings.ReducedMotion } && kept.Spanish == spanish, "Reduced is not kept: " + kept);
                 table.Tap(table.Find(spanish ? "Lenta" : "Slow")); Table.Wait(30);
                 Require(kept is { AnimationPace: ClientSettings.SlowPace, Motion: ClientSettings.ReducedMotion }, "Slow is not kept: " + kept);
                 table.Save("motion-settings-" + (spanish ? "es" : "en"));
-                view.CloseOverlay(); Table.Wait(10);
+                view.CloseOverlay(); Came();
                 Require(Math.Abs(Next("a slow fade") - 1.5 * faded) <= 2, "Slow does not make a fade longer.");
-                table.Tap(view.Stage!.MenuButton!); Table.Wait(30); table.Tap(table.Find(spanish ? "Ajustes" : "Settings")); Table.Wait(30);
+                table.Tap(view.Stage!.MenuButton!); Came(); table.Tap(table.Find(spanish ? "Ajustes" : "Settings")); Came();
                 table.Tap(table.Find(spanish ? "Completo" : "Full")); Table.Wait(30); table.Tap(table.Find(spanish ? "Rápida" : "Fast")); Table.Wait(30);
-                view.CloseOverlay(); Table.Wait(10);
+                view.CloseOverlay(); Came();
                 Require(Math.Abs(Next("a fast move") - .7 * full) <= 3, "Fast does not make a move shorter.");
             }
         }

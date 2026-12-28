@@ -35,8 +35,7 @@ internal sealed class ResultSheet
     {
         _table = table;
         Layer = new SheetLayer(table) { Name = "result_layer" };
-        // Whatever is pressed does what it does at any time; the numbers are only there at once.
-        Layer.AddHandler(InputElement.PointerPressedEvent, (_, _) => Counted(), RoutingStrategies.Tunnel);
+        // Whatever is pressed does what it does at any time; the numbers are only there at once. TableInput tells of a tap.
         Layer.AddHandler(InputElement.KeyDownEvent, (_, _) => Counted(), RoutingStrategies.Tunnel);
     }
 
@@ -188,7 +187,8 @@ internal sealed class ResultSheet
     private Action? _counting;
     /// <summary>Whether the numbers still count, for checks.</summary>
     internal bool Counting => _counting != null;
-    private void Counted() { var end = _counting; _counting = null; end?.Invoke(); }
+    /// <summary>Ends the count: its numbers are there.</summary>
+    internal void Counted() { var end = _counting; _counting = null; end?.Invoke(); }
     /// <summary>The numbers are there and the sheet is in its place.</summary>
     public void Settle() { Counted(); Layer.Settle(); }
 

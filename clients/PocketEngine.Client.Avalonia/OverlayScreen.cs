@@ -54,8 +54,6 @@ internal sealed class CardReader : Panel
 {
     private readonly TableContext _table;
     private readonly SheetLayer _layer;
-    /// <summary>Where the screen was last pressed: a deck shows some cards twice, and the one that was pressed is the one that opens.</summary>
-    private Point _pressed;
     private Control? _screen;
     public CardReader(TableContext table)
     {
@@ -79,8 +77,9 @@ internal sealed class CardReader : Panel
                 ? new(centre, from.Bounds.Width) : null);
     }
 
+    /// <summary>The card in the screen's lists. A deck shows some cards twice, and the one that was pressed is the one that opens.</summary>
     private CardThumb? Listed(LibraryCard card) => (_screen?.GetVisualDescendants() ?? []).OfType<CardThumb>().Where(t => ReferenceEquals(t.Card, card.Card) && !_layer.IsVisualAncestorOf(t) && t.IsEffectivelyVisible && InView(t))
-        .MinBy(t => t.TranslatePoint(new Point(t.Bounds.Width / 2, t.Bounds.Height / 2), _screen!) is { } at ? Point.Distance(at, _pressed) : double.MaxValue);
+        .MinBy(t => t.TranslatePoint(new Point(t.Bounds.Width / 2, t.Bounds.Height / 2), _table.View) is { } at ? Point.Distance(at, _table.Interaction.LastPress) : double.MaxValue);
     /// <summary>Whether a card of a list that scrolls is on screen.</summary>
     private static bool InView(CardThumb thumb) => thumb.FindAncestorOfType<ScrollViewer>() is not { } list
         || thumb.TranslatePoint(default, list) is { } corner && new Rect(list.Bounds.Size).Intersects(new Rect(corner, thumb.Bounds.Size));
@@ -89,14 +88,12 @@ internal sealed class CardReader : Panel
     {
         base.OnAttachedToVisualTree(e);
         _screen = this.GetVisualParent() as Control;
-        _screen?.AddHandler(PointerPressedEvent, Pressed, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _screen?.RemoveHandler(PointerPressedEvent, Pressed); _screen = null;
+        _screen = null;
         base.OnDetachedFromVisualTree(e);
     }
-    private void Pressed(object? sender, PointerPressedEventArgs e) => _pressed = e.GetPosition(_screen);
 
     /// <summary>Closes the card; false when there is none.</summary>
     public bool Back()

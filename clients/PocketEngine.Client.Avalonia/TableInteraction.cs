@@ -49,6 +49,7 @@ internal sealed class TableInteraction : IIntentFacts
         _table = table;
         _input = new TableInput(table.View, OnGesture)
         {
+            AnyPress = () => _table.Results.Counted(),
             // A tap while cards move ends the motion and does nothing else, so nothing is done on a board the player has not seen. The menu opens all the same.
             MotionTap = under =>
             {
@@ -66,6 +67,8 @@ internal sealed class TableInteraction : IIntentFacts
     /// <summary>A card that plays without a board target is held over the play zone's table.</summary>
     public bool CarryingPlay => _carry != CarryKind.None && !_playOffers.IsEmpty;
     /// <summary>A carry is in progress.</summary>
+    /// <summary>Where the table, or a screen over it, was last pressed.</summary>
+    public global::Avalonia.Point LastPress => _input.LastPress;
     public bool Carrying => _carry != CarryKind.None;
     /// <summary>Tiles drawn for the carry and the parked card, which take cues like the table's.</summary>
     public IEnumerable<CardTile> CueTiles => new[] { _parked as CardTile, _ghost as CardTile }.OfType<CardTile>();

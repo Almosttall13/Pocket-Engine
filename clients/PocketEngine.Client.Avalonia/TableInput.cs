@@ -60,6 +60,8 @@ internal sealed class TableInput
     private int? _finishing;
     /// <summary>A press on what is under the pointer: true when it only ended the cards' motion, and does nothing else until it is lifted.</summary>
     public Func<Visual?, bool>? MotionTap { get; init; }
+    /// <summary>Something was pressed, wherever it is; the press still does what it does.</summary>
+    public Action? AnyPress { get; init; }
 
     public TableInput(Control view, Func<Gesture, bool> gestures)
     {
@@ -75,6 +77,8 @@ internal sealed class TableInput
 
     public PointerRecognizer Recognizer { get; }
     public bool Carrying => Recognizer.Carrying;
+    /// <summary>Where the table, or a screen over it, was last pressed.</summary>
+    public Point LastPress { get; private set; }
 
     /// <summary>The control a target was last seen on (for a preview's placement, or focus).</summary>
     public Control? ControlOf(InputTarget target) => _controls.GetValueOrDefault(target);
@@ -138,7 +142,7 @@ internal sealed class TableInput
         var properties = e.GetCurrentPoint(_view).Properties;
         var button = properties.IsRightButtonPressed ? PressButton.Secondary
             : e.Pointer.Type != PointerType.Mouse || properties.IsLeftButtonPressed ? PressButton.Primary : PressButton.Other;
-        _movePointer = e.Pointer;
+        _movePointer = e.Pointer; LastPress = e.GetPosition(_view); AnyPress?.Invoke();
         if (MotionTap?.Invoke(e.Source as Visual) == true) { _finishing = e.Pointer.Id; e.Handled = true; return; }
         var target = Resolve(e.Source as Visual);
         // The toolkit scrolls a row by touch and pen, with its inertia; only a mouse needs the table to drag it.
