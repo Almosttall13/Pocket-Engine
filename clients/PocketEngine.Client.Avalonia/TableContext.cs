@@ -50,6 +50,7 @@ internal sealed class TableContext
     public TableRenderer Table { get; set; } = null!;
     public TableInteraction Interaction { get; set; } = null!;
     public CardMotion Motion { get; set; } = null!;
+    public TableGlides Glides { get; set; } = null!;
 
     public string T(string key) => SceneText.T(Spanish, key);
     public ArtworkSource? Art(CardPresentation card) => Art(card.ArtworkKey);

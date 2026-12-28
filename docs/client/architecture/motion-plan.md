@@ -42,6 +42,18 @@ A match that was just dealt has no board before it. `MotionPlanner.BeforeDeal` m
 
 The deal waits up to 1.5 seconds for its cards' pictures, instead of 0.8, because nothing has been decoded yet when a match starts. The full decks are on screen meanwhile.
 
+### What the player does before the engine hears of it
+
+Placing a Pokémon in setup, taking it back, opening the hand and letting a card go where it can't go change no publication, so they have no plan. `TableGlides` (Avalonia) moves them the other way round from `CardMotion`:
+
+- **The table is drawn at once, and takes input at once.** What has another place on it is then moved by the compositor from where it was seen to where it is. Nothing is copied, hidden or waited for.
+- **It reads two layouts.** `TableRenderer.Measure` gives it every new `TableGeometry`. On the same board at the same size, whatever has another place glides there: the placed card, the hand closing the gap, and the whole board when the open hand takes room from it.
+- **What is let go comes from the finger.** `TableGlides.LetGo` says where a card was let go, and the next layout takes it from there to its spot, or back.
+- **A second tap turns it round where it is.** A gliding card is tapped where it is seen.
+- **It ends by leaving everything where it is.** Another window size, the background, a publication or a motion does that.
+
+Its times are `glides` in `motion.json`. With reduced motion a placed card fades in, and the rest is in its place at once.
+
 ### Reduced motion
 
 Settings has **Motion** (Full or Reduced) and **Animation speed** (Fast 0.7, Normal 1, Slow 1.5). Both are kept in `settings.json` and change the next motion.

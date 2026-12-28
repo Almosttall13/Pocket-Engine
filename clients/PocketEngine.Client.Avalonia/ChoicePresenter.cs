@@ -51,6 +51,8 @@ internal sealed class ChoicePresenter
     public StageFit Fit { get; }
     /// <summary>The choice's draft while one is drawn.</summary>
     public ChoiceDraft? Draft => _choiceDraft;
+    /// <summary>Whether the pending choice has the card among its picks.</summary>
+    public bool IsPicked(string card) => _choiceDraft?.Entries.Any(e => e.CardId == card && _choiceDraft.IsSelected(e.Id)) == true;
     /// <summary>Whether the card is one the pending choice or the opening can pick.</summary>
     public bool IsCandidate(string card) => _choiceTargets.Contains(card);
     /// <summary>The confirmation and the right panel's text list of answers.</summary>
