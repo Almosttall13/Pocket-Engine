@@ -60,8 +60,8 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 | Measure | Now | Target |
 | --- | --- | --- |
 | Hard against Easy, at least 400 games on the tuning decks | 80.3% (77.7–82.8) | At least 80% |
-| The same on the decks kept aside | 81.8% | At least 75% |
-| Final Hard against the first Hard, at least 400 games | 55.1% (50.6–59.6) | Low end of the 95% range above 50% |
+| The same on the decks kept aside | 83.9% (80.1–87.1) | At least 75% |
+| Final Hard against the first Hard, at least 400 games | 56.4% (51.9–60.8) | Low end of the 95% range above 50% |
 | Normal against Easy | 64.3% | 60 to 70% |
 | Hard's thinking time on the Moto G Power | 2.5 s | 3 s or less for 95% of decisions |
 | Startup on the Moto G Power | Milestone 9's final result | No worse beyond normal variation |
@@ -149,6 +149,8 @@ Normal is settled. Hard beats the first Hard but falls just short of 80% against
 | `mcts-260-tactical-short` | Easy | 936 | 751-183-2 | 80.3% (77.7–82.8) | **The final Hard** |
 | The same with 4 possible deals instead of 8 (`…-deals4`) | The final Hard | 468 | 237-230-1 | 50.7% (46.2–55.3) | Left off |
 | The same with sharper first guesses (`…-sharp`) | The final Hard | 468 | 209-259-0 | 44.7% (40.2–49.2) | Left off |
+
+The final Hard's exit games (workflow run 52400731658): 56.4% (51.9–60.8) against the first Hard over 468 games on the tuning decks (263-203-2), and 83.9% (80.1–87.1) against Easy over 420 on the decks kept aside (352-67-1). It takes 1.06 times as long per decision as the first Hard on the same machines, with no failed searches.
 
 ## Thinking time on a phone
 
