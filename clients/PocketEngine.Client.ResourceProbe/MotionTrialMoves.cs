@@ -11,8 +11,8 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.ResourceProbe;
 
 /// <summary>
-/// The moves as the owner described them (docs/client/roadmap/milestone-7-animation-spec.md), without the energy effects, which are for a later
-/// milestone. A move first gets everything it shows ready, so that only its motion is timed.
+/// The moves as the owner described them (docs/client/roadmap/milestone-7-animation-spec.md), with the energy effects of
+/// <see cref="Effects"/> when they are on. A move first gets everything it shows ready, so that only its motion is timed.
 /// </summary>
 public sealed partial class MotionTrialHost
 {
@@ -25,23 +25,25 @@ public sealed partial class MotionTrialHost
     /// Plays every move <c>rounds</c> times and logs when each ran. A dot in the corner keeps moving meanwhile, so the phone shows a frame every
     /// refresh even while a card hovers, and a gap between frames is a late frame and not a pause of the move.
     /// </summary>
-    public async Task MeasureMovesAsync(double speed = 1)
+    /// <param name="effects">Only the moves that have an energy effect, with it, drawn each way (Milestone 9 E0).</param>
+    public async Task MeasureMovesAsync(double speed = 1, bool effects = false)
     {
         if (_busy || !Ready) { Log(new { Event = "not-ready" }); return; }
-        _busy = true; _runs.Clear(); _controls.IsVisible = false; double chosen = _speed; _speed = speed;
+        _busy = true; _runs.Clear(); _controls.IsVisible = false; double chosen = _speed; var drawn = _effects; _speed = speed;
         try
         {
             await Task.Delay(_rest * 2);
             for (int round = 1; round <= _rounds; round++)
-                foreach (string move in Moves)
+                foreach (var (move, method) in effects ? Effects.SelectMany(m => Enum.GetValues<EffectMethod>().Select(e => (m, (EffectMethod?)e))) : Moves.Select(m => (m, (EffectMethod?)null)))
                 {
+                    _effects = method;
                     var run = await StageAsync(move, async (play, prepared) =>
                     {
                         var dot = Add(new Border { Background = ClientTheme.Brush("table") }, new Size(2, 2));
                         dot.Place(default); dot.Shuttle(new Vector(0, 40), TimeSpan.FromSeconds(.5));
                         await Task.Delay(_rest);
-                        long start = Now(); await play(); long end = Now();
-                        return new MotionRun(round, move, 1, start, end, prepared, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
+                        double cpu = Cpu(); long start = Now(); await play(); long end = Now(); cpu = Cpu() - cpu;
+                        return new MotionRun(round, method == null ? move : $"{move}, {method}", 1, start, end, prepared, TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) { CpuMs = Math.Round(cpu, 1) };
                     });
                     _runs.Add(run); Log(new { Event = "run", Run = run });
                     await Task.Delay(_rest);
@@ -49,7 +51,7 @@ public sealed partial class MotionTrialHost
             Log(new { Event = "done", Runs = _runs.Count });
         }
         catch (Exception error) { Fail(error); }
-        finally { _controls.IsVisible = true; _speed = chosen; _busy = false; }
+        finally { _controls.IsVisible = true; _speed = chosen; _effects = drawn; _busy = false; }
     }
 
     /// <summary>Plays one move at the chosen speed; the table is as it was afterwards.</summary>
@@ -149,15 +151,21 @@ public sealed partial class MotionTrialHost
         {
             var held = await Held(active); var landed = await Board(active, slot);
             var hand = slot.Center + new Point(26, 34);
+            // Energy rushes to the card while it is up; the white hides that it becomes the board's picture.
+            const double Rushing = .5; bool energy = hover > 0 && _effects != null; double up = energy ? Rushing : hover;
+            if (energy) { held.WithEnergy(Evolving); landed.WithEnergy(Evolving); }
+            Action rush = energy ? await WithEffectAsync(() => Rush(slot.Center - new Point(0, 24), Time(Rushing).TotalMilliseconds, 1)) : () => { };
+            Action shoot = energy ? await WithEffectAsync(() => ShootUp(slot, Time(.45).TotalMilliseconds, 1)) : () => { };
             return async () =>
             {
                 var above = slot.Center - new Point(0, 24); double high = Math.Max(slot.Width, handWidth) * 1.4;
                 held.Show(hand, handWidth); await Wait(.1);
-                held.Lift(1, Time(.2)); held.To(above, high * .8, Time(.2), new CubicEaseOut()); await Wait(.2 + hover);
+                held.Lift(1, Time(.2)); held.To(above, high * .8, Time(.2), new CubicEaseOut()); await Wait(.2);
+                rush(); held.Whiten(Time(Rushing), Time(.2)); await Wait(up);
                 // It becomes the board's picture while it is still high, so that nothing but the fall is seen as it falls.
                 landed.Show(above, high * .85); landed.Lift(1, TimeSpan.FromMilliseconds(1)); landed.To(above, high, Time(.1), new CubicEaseOut());
-                landed.Fade(0, 1, Time(.08)); held.Fade(1, 0, Time(.1)); held.Lift(0, Time(.06)); await Wait(.14);
-                landed.Drop(slot.Center, slot.Width, Time(.3)); await Wait(.3);
+                landed.Fade(0, 1, Time(.08)); held.Fade(1, 0, Time(.1)); held.Lift(0, Time(.06)); landed.Whiten(TimeSpan.FromMilliseconds(1), Time(.4)); await Wait(.14);
+                landed.Drop(slot.Center, slot.Width, Time(.3)); await Wait(.3 * .62); shoot(); await Wait(.3 * .38 + (energy ? .3 : 0));
             };
         }
         async Task<Play> EnergyAsync()
@@ -176,12 +184,13 @@ public sealed partial class MotionTrialHost
         async Task<Play> TrainerAsync()
         {
             var card = tiles.Select(t => t.Card).FirstOrDefault(c => c.Face?.PrintedHp == null) ?? tiles[^1].Card;
-            var (face, _, _) = await CloseUp(card);
+            var (face, _, _) = await CloseUp(card); bool energy = _effects != null;
+            var burst = await WithEffectAsync(() => Burst(middle, _layer.Bounds.Width, Time(.45).TotalMilliseconds, Bursting, 1));
             return async () =>
             {
                 face.Show(mine.Center, handWidth); face.To(middle, full, Time(.4), new CubicEaseOut());
                 await face.TurnAsync(-16, 16, Time(1));
-                // The burst is for a later milestone: the card goes to the discard pile instead.
+                if (energy) { burst(); face.To(middle, full * 1.08, Time(.12)); face.Fade(1, 0, Time(.12)); await Wait(.45); return; }
                 face.To(discard.Center, discard.Width * .8, Time(.3), new CubicEaseIn()); _ = face.TurnAsync(16, 0, Time(.25)); await Wait(.3); face.Root.IsVisible = false;
             };
         }
@@ -207,6 +216,7 @@ public sealed partial class MotionTrialHost
             const double Tilt = -5; var raised = mine.Center - new Point(0, 16); double wide = mine.Width * 1.35;
             var under = new Point(middle.X, raised.Y + mine.Height * 1.35 / 2 + Math.Tan(-Tilt * Math.PI / 180) * wide / 2 + BannerHeight / 2);
             var banner = Banner(Tilt, Line(name, 26, "hudInk"), Line(active.Face?.Name ?? active.Name, 14, "hudMuted"));
+            var sides = await WithEffectAsync(() => FromSides(mine, Time(.35).TotalMilliseconds, AttackColor(active), 1));
             await UntilAsync(() => banner.Root.Bounds.Width > 0);
             return async () =>
             {
@@ -215,7 +225,7 @@ public sealed partial class MotionTrialHost
                 await Through(banner, under, Tilt, .8);
                 await turning; _ = attacker.TurnAsync(14, 0, Time(.12));
                 attacker.To(mine.Center, mine.Width, Time(.15), new CubicEaseIn()); await Wait(.15);
-                target!.Shake(Time(.35)); await Wait(.35);
+                sides(); target!.Shake(Time(.35)); await Wait(.35);
             };
         }
         async Task<Play> KnockOutAsync()
@@ -223,11 +233,12 @@ public sealed partial class MotionTrialHost
             var stamp = Add(new Border { Background = ClientTheme.Brush("knockout"), CornerRadius = new CornerRadius(6), Child = Line("KO", 20, "knockoutInk") }, new Size(56, 30));
             await UntilAsync(() => stamp.Root.Bounds.Width > 0);
             var pile = Spot(they + ":discard");
+            var beam = await WithEffectAsync(() => Beam(theirs.Center, pile.Center, Time(.35).TotalMilliseconds, 1));
             return async () =>
             {
                 stamp.Show(theirs.Center, 150); stamp.To(theirs.Center, 56, Time(.18), new CubicEaseIn()); await Wait(.18 + .25);
                 target!.To(theirs.Center, 1, Time(.2), new CubicEaseIn()); await Wait(.2); target.Root.IsVisible = false;
-                stamp.Fade(1, 0, Time(.15)); await Wait(.15);
+                beam(); stamp.Fade(1, 0, Time(.15)); await Wait(.15);
                 target.Show(pile.Center - new Point(0, 26), theirs.Width * .8); target.Root.IsVisible = true;
                 target.To(pile.Center, pile.Width, Time(.25), new CubicEaseIn()); await Wait(.25); target.Root.IsVisible = false;
             };
