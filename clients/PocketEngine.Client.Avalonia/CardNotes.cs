@@ -82,7 +82,7 @@ internal static class CardNotes
 
     public static TextBlock Wrapped(string text, double size)
     {
-        var block = SceneText.Prose(text, size); block.TextWrapping = TextWrapping.Wrap; block.TextTrimming = TextTrimming.None;
+        var block = SceneText.Prose("", size); EnergyText.SetWords(block, text); block.TextWrapping = TextWrapping.Wrap; block.TextTrimming = TextTrimming.None;
         return block;
     }
 }

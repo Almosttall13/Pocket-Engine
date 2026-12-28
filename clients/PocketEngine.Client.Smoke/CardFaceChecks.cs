@@ -75,6 +75,7 @@ public static class CardFaceChecks
         }
         BoardGalleries(scenes, cases, goldens, updateGoldens, compare, failures);
         CheckInspection(scenes, cases.Single(c => c.Id == "long-text-es-150").Card);
+        CheckItalics(cases.Single(c => c.Id == "supporter").Card, cases.Single(c => c.Id == "stage2").Card);
         ToolMarkers(scenes);
         CheckModified(cases.Single(c => c.Id == "modified").Card, cases.Single(c => c.Id == "stage2").Card);
         if (failures.Count > 0) throw new InvalidOperationException("Card faces differ from their golden images (artifacts/card-*.png):\n" + string.Join("\n", failures));
@@ -685,6 +686,48 @@ public static class CardFaceChecks
         var bench = Show(basis with { Face = face with { Tools = [.. tools] } }, [new CardActionRow("ability", new CardRowPresentation("ability:a", "Static Field", "Once during your turn, you may attach a Lightning Energy.", [], null), none)], "bench");
         double frameBottom = bench.CardBounds.Y + bench.CardBounds.Height * 532 / 1040, under = Box(bench.ActionRows[0], bench).Y - frameBottom;
         Require(under is >= 0 and < 8, $"A Benched Pokémon's ability is {under:0.#} dp below the art frame.");
+    }
+
+    /// <summary>
+    /// Text a card marks as italic (Sabrina, Alolan Muk) is drawn in italics with no tags left: on the printed card, on the template face, on an
+    /// action plate and in the notes, and the words a screen reader gets have no tags either. Saved as artifacts/card-italics.png.
+    /// </summary>
+    private static void CheckItalics(CardPresentation trainer, CardPresentation pokemon)
+    {
+        const string Reminder = "(Your opponent chooses the new Active Pokémon.)";
+        const string Marked = "Switch out your opponent's Active Pokémon to the Bench. <i>" + Reminder + "</i>";
+        const string Both = "(both yours and your opponent’s)";
+        void Check(Control root, string reminder, string where)
+        {
+            var blocks = root.GetVisualDescendants().OfType<TextBlock>().ToArray();
+            var runs = blocks.SelectMany(b => b.Inlines?.OfType<global::Avalonia.Controls.Documents.Run>() ?? []).ToArray();
+            Require(!blocks.Any(b => b.Text?.Contains("<i>", StringComparison.Ordinal) == true) && !runs.Any(r => r.Text?.Contains('<') == true), where + " shows an italics tag.");
+            Require(runs.Any(r => r.Text == reminder && r.FontStyle == FontStyle.Italic), where + " does not draw the reminder text in italics.");
+            Require(runs.Any(r => r.Text != reminder && r.FontStyle == FontStyle.Normal), where + " draws all of the text in italics.");
+        }
+        var sabrina = trainer with { InstanceId = "italics-sabrina", DefinitionKey = "italics:sabrina", Name = "Sabrina", Face = trainer.Face! with { Name = "Sabrina", RulesText = Marked } };
+        var muk = pokemon with { InstanceId = "italics-muk", DefinitionKey = "italics:muk", Face = pokemon.Face! with { Abilities =
+            [pokemon.Face.Abilities[0] with { Text = "Basic Pokémon in play <i>" + Both + "</i> have no Abilities." }] } };
+        Check(Printed(sabrina, false), Reminder, "The printed Trainer");
+        Check(Printed(muk, false), Both, "The printed ability");
+        Require(!PrintedCard.Describe(sabrina, false).Contains('<') && PrintedCard.Describe(sabrina, false).Contains(Reminder, StringComparison.Ordinal), "The spoken Trainer text has tags.");
+        Require(!PrintedCard.Describe(muk, false).Contains('<'), "The spoken ability text has tags.");
+        Check(new Border { Child = CardNotes.Wrapped(Marked, 14) }, Reminder, "The notes");
+
+        using var cache = new ArtworkCache();
+        var plate = new CardInspection(muk, false, 1, cache, null, () => true, () => { },
+            rows: [new CardActionRow("ability", muk.Face.Abilities[0], [])]);
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Margin = new Thickness(12), Background = ClientTheme.Brush("table"), Children =
+        {
+            new Viewbox { Width = 360, Child = Printed(sabrina, false) }, new Viewbox { Width = 360, Child = Printed(muk, false) },
+            new Border { Width = 360, Height = 640, Child = plate },
+        } };
+        var host = new Window { Width = 1140, Height = 680, Content = panel };
+        host.Show(); Pump();
+        Check(plate, Both, "The ability plate");
+        using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered italics frame."))
+            frame.Save(Path.Combine("artifacts", "card-italics.png"), PngBitmapEncoderOptions.Default);
+        host.Close(); Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>Text the Full face cannot hold is reachable in the inspection's scrollable details.</summary>

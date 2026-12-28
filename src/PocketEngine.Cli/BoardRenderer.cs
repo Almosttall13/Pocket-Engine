@@ -1,6 +1,7 @@
 using System.Text;
 using PocketEngine.Engine;
 using PocketEngine.Model;
+using CardMarkup = PocketEngine.Presentation.CardMarkup;
 
 namespace PocketEngine.Cli;
 
@@ -143,19 +144,19 @@ public sealed class BoardRenderer
             foreach (var ability in pokemon.Abilities)
             {
                 sb.AppendLine($"  Ability: {_style.Bold(ability.Name.English)}{(ability.Usage == AbilityUsage.Passive ? " (always on)" : ability.Usage == AbilityUsage.OnceEachTurn ? " (once per turn)" : "")}");
-                if (ability.Text?.English is { Length: > 0 } t) sb.AppendLine($"      {t}");
+                if (ability.Text?.English is { Length: > 0 } t) sb.AppendLine($"      {CardMarkup.Plain(t)}");
             }
             foreach (var attack in pokemon.Attacks)
             {
                 sb.AppendLine($"  Attack: {_style.Bold(attack.Name.English)}  [{AttackCost(attack)}]  {(attack.Damage is { } d ? d.ToString() : "-")}");
-                if (attack.Text?.English is { Length: > 0 } t) sb.AppendLine($"      {t}");
+                if (attack.Text?.English is { Length: > 0 } t) sb.AppendLine($"      {CardMarkup.Plain(t)}");
             }
-            if (def.Trainer?.Text?.English is { Length: > 0 } fossilText) sb.AppendLine($"  {fossilText}");
+            if (def.Trainer?.Text?.English is { Length: > 0 } fossilText) sb.AppendLine($"  {CardMarkup.Plain(fossilText)}");
         }
         else if (def.Trainer != null)
         {
             sb.AppendLine($"{_style.Bold(def.Name)}  -  {Text.Cap(def.Trainer.Kind.Wire())}");
-            if (def.Trainer.Text?.English is { Length: > 0 } t) sb.AppendLine($"  {t}");
+            if (def.Trainer.Text?.English is { Length: > 0 } t) sb.AppendLine($"  {CardMarkup.Plain(t)}");
         }
 
         if (c.AttachedEnergy.Count > 0 || c.Damage > 0 || c.StatusConditions.Count > 0 || c.AttachedTools.Count > 0)
@@ -185,7 +186,7 @@ public sealed class BoardRenderer
             string summary = def.Pokemon is { } p
                 ? $"{(p.Stage == PokemonStage.Basic ? "Basic" : p.Stage == PokemonStage.Stage1 ? "Stage 1" : "Stage 2")} {string.Join("/", p.Types.Select(Text.Cap))}, {p.Hp} HP" + (p.EvolvesFrom != null ? $", from {p.EvolvesFrom}" : "")
                 : $"{Text.Cap((def.Trainer?.Kind ?? TrainerKind.Item).Wire())}" + (def.Trainer?.PlayAsPokemon != null ? $" (Fossil, {def.Trainer.PlayAsPokemon.Hp} HP)" : "");
-            string text = def.Trainer?.Text?.English is { Length: > 0 } t ? "  " + _style.Dim(t) : "";
+            string text = def.Trainer?.Text?.English is { Length: > 0 } t ? "  " + _style.Dim(CardMarkup.Plain(t)) : "";
             var reason = why(c);
             sb.AppendLine($"  {_style.Cyan($"H{i + 1}".PadRight(3))} {_style.Bold(def.Name)}  ({summary}){text}" + (reason != null ? _style.Dim($"  [can't play now: {reason}]") : ""));
         }

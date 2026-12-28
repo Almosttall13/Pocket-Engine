@@ -431,7 +431,8 @@ public sealed class CardFace : Panel
         var ink = Kind == "pokemon" ? _frameInk : prose;
         TextBlock Add(string? role, string text, double size, double min, IBrush brush, bool wrap)
         {
-            var block = NewText(role, text, brush);
+            var block = NewText(role, "", brush);
+            EnergyText.SetWords(block, text);
             block.TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
             block.TextTrimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis;
             _texts.Add((block, size, min, false));

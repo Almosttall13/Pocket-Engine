@@ -694,7 +694,7 @@ public sealed class PrintedCard : Panel
         if (TrainerKind(face) is { } kind)
         {
             lines.Add(face.Name + ". " + SceneText.T(spanish, "trainer-label-" + kind) + ". " + SceneText.T(spanish, "trainer-supertype") + ".");
-            if (!string.IsNullOrWhiteSpace(face.RulesText)) lines.Add(face.RulesText);
+            if (!string.IsNullOrWhiteSpace(face.RulesText)) lines.Add(CardMarkup.Plain(face.RulesText));
             lines.Add(SceneText.T(spanish, "trainer-rule-" + kind));
             return string.Join("\n", lines.Select(l => l.Trim()));
         }
@@ -702,9 +702,9 @@ public sealed class PrintedCard : Panel
         string stage = ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage;
         lines.Add(face.Name + ". " + stage + ". " + SceneText.T(spanish, "hp") + " " + (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
         if (face.EvolvesFrom is { Length: > 0 } from) lines.Add(SceneText.T(spanish, "evolves-from") + from + ".");
-        foreach (var ability in face.Abilities) lines.Add(SceneText.T(spanish, "ability") + ": " + ability.Name + ". " + ability.Text);
+        foreach (var ability in face.Abilities) lines.Add(SceneText.T(spanish, "ability") + ": " + ability.Name + ". " + CardMarkup.Plain(ability.Text));
         foreach (var attack in face.Attacks)
-            lines.Add(attack.Name + (attack.PrintedDamageText is { } damage ? " " + damage : "") + ". " + attack.Text);
+            lines.Add(attack.Name + (attack.PrintedDamageText is { } damage ? " " + damage : "") + ". " + CardMarkup.Plain(attack.Text));
         if (face.Weakness is { } weak) lines.Add(SceneText.T(spanish, "weakness-short") + ": " + SceneText.Energy(weak, spanish)
             + (face.WeaknessBonus is { } bonus ? " +" + bonus.ToString(CultureInfo.InvariantCulture) : "") + ".");
         lines.Add(SceneText.T(spanish, "retreat-short") + ": " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture) + ".");

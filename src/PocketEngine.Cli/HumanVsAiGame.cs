@@ -5,6 +5,7 @@ using PocketEngine.Events;
 using PocketEngine.Model;
 using PocketEngine.Targeting;
 using PocketEngine.Util;
+using CardMarkup = PocketEngine.Presentation.CardMarkup;
 
 namespace PocketEngine.Cli;
 
@@ -664,7 +665,7 @@ public sealed class HumanVsAiGame
             Say(found.Attack == null
                 ? $"  {(i + 1).ToString().PadLeft(2)}) {attackId}"
                 : $"  {(i + 1).ToString().PadLeft(2)}) {found.Attack.Name.English} (from {found.Card.Name})  [{_render.AttackCost(found.Attack)}]  {(found.Attack.Damage is { } d ? d + " damage" : "effect only")}"
-                  + (found.Attack.Text?.English is { Length: > 0 } t ? $"\n        {t}" : ""));
+                  + (found.Attack.Text?.English is { Length: > 0 } t ? $"\n        {CardMarkup.Plain(t)}" : ""));
         }
         while (true)
         {
