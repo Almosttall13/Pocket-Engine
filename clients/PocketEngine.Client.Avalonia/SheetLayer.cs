@@ -199,7 +199,7 @@ internal sealed class SheetLayer : Grid
     {
         IEnumerable<Control> under = _screen != null ? (_screen() as Panel)?.Children.TakeWhile(c => !ReferenceEquals(c, this) && !c.IsVisualAncestorOf(this)) ?? [] : (Parent as Panel)?.Children.TakeWhile(c => !ReferenceEquals(c, this)) ?? [];
         foreach (var control in under)
-            if (control.IsVisible && control.CacheMode == null && control is not Panel { Children.Count: 0 }) { control.CacheMode = new BitmapCache(); _behind.Add(control); }
+            if (control.IsVisible && control.CacheMode == null && control is not Panel { Children.Count: 0 }) { SurfaceRides.Picture(control); _behind.Add(control); }
     }
     /// <summary>The table is drawn itself again.</summary>
     internal void Release() { foreach (var control in _behind) SurfaceRides.Redraw(control); _behind.Clear(); }

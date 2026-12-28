@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
 using PocketEngine.Client.Core;
@@ -88,7 +90,7 @@ public static partial class MotionChecks
         table.Host.MotionPace = 1;
         foreach (var (open, what) in new (Action, string)[] { (view.OpenNewMatch, "a sheet that is there"), (() => view.Inspect(view.Presentation!.Hand.Cards[0]), "a card that is being read") })
         {
-            open(); Table.Wait(30); table.Until(() => view.Sheets.All(l => !l.Rides.Any && l.Leaving == 0), what: what); table.RequireBoard(what); view.CloseOverlay(); Clear(table, what);
+            Table.Wait(60); open(); Table.Wait(30); Pictures(table, what); table.Until(() => view.Sheets.All(l => !l.Rides.Any && l.Leaving == 0), what: what); table.RequireBoard(what); view.CloseOverlay(); Clear(table, what);
         }
         // Reduced motion: it only fades.
         view.SetMotion(ClientSettings.ReducedMotion); table.Host.MotionPace = Watched; view.OpenNewMatch(); view.UpdateLayout();
@@ -99,6 +101,21 @@ public static partial class MotionChecks
         table.Submit(view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.EndTurn).Id);
         table.Until(() => !Over(table).IsOpen, what: "a publication"); table.Host.MotionPace = 0; view.StopMotion(); view.CloseOverlay(); table.Settle(); Clear(table, "a publication");
         return seen;
+    }
+    /// <summary>
+    /// The table and what lies over it are drawn as pictures while something moves. A control that is told to be one can go on being drawn part by part, which looks the
+    /// same and takes a phone two frames, so this asks the compositor's own side.
+    /// </summary>
+    private static void Pictures(Table table, string what)
+    {
+        var told = table.View.GetVisualDescendants().OfType<Control>().Where(c => c.CacheMode != null && c.IsEffectivelyVisible).ToArray();
+        Require(table.View.Sheets.Any(s => s.Rides.Any) && told.Length >= 2, "The table is not a picture while something comes in: " + what);
+        const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        foreach (var control in told)
+        {
+            object server = typeof(CompositionObject).GetProperty("Server", Any)!.GetValue(ElementComposition.GetElementVisual(control))!;
+            Require(server.GetType().GetProperty("Cache", Any)!.GetValue(server) != null, $"{control.GetType().Name} is still drawn part by part: {what}");
+        }
     }
     private static bool BackKey(Table table)
     {

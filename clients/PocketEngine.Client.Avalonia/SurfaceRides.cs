@@ -47,7 +47,7 @@ internal sealed class SurfaceRides
     private static readonly Easing Easing = new CubicEaseOut();
     private readonly Dictionary<Control, Ride> _rides = [];
 
-    /// <summary>Told when the first frame of a ride was drawn, for measuring.</summary>
+    /// <summary>Told when the first frame of a ride was drawn, for measuring. Not of the dimming, which begins while the sheet is still being drawn for the first time.</summary>
     internal static Action<long>? Begun { get; set; }
     /// <summary>How many have begun; for checks.</summary>
     public int Count { get; private set; }
@@ -73,7 +73,7 @@ internal sealed class SurfaceRides
         var middle = about ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2);
         var ride = _rides[control] = new(from, to, time, middle, holds, peak, new Stopwatch());
         Count++;
-        if (large) control.CacheMode ??= new BitmapCache();
+        if (large) Picture(control);
         bool Current() => _rides.TryGetValue(control, out var last) && ReferenceEquals(last, ride);
         if (!waits || moving) { Go(); return; }
         visual.CenterPoint = new Vector3D(middle.X, middle.Y, 0);
@@ -103,7 +103,7 @@ internal sealed class SurfaceRides
             OnceDrawn(visual, drawn =>
             {
                 if (!Current()) return;
-                ride.Clock.Start(); Begun?.Invoke(drawn);
+                ride.Clock.Start(); if (waits) Begun?.Invoke(drawn);
                 DispatcherTimer.RunOnce(() =>
                 {
                     if (!Current()) return;
@@ -135,6 +135,12 @@ internal sealed class SurfaceRides
     public void StopIn(Control root) { foreach (var control in _rides.Keys.Where(c => ReferenceEquals(c, root) || root.IsVisualAncestorOf(c)).ToArray()) Stop(control); }
     public void Stop() { foreach (var control in _rides.Keys.ToArray()) Stop(control); }
 
+    /// <summary>A control is shown as a picture of itself from the next frame. The compositor is told of that only with something else that changes in it, and would go on drawing all of it.</summary>
+    internal static void Picture(Control control)
+    {
+        if (control.CacheMode != null) return;
+        control.CacheMode = new BitmapCache(); control.InvalidateVisual();
+    }
     /// <summary>A control that was shown as a picture is drawn itself again. The compositor does not see that as a change, and would leave the picture on screen, a part of a pixel off.</summary>
     internal static void Redraw(Control control)
     {
