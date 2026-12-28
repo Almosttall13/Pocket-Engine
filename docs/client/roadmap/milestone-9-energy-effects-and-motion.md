@@ -1,6 +1,6 @@
 # Milestone 9: energy effects and motion everywhere
 
-**Status:** Started. Accepted by the owner on 2026-12-27. E0 to E4 are done. E5 is built; its measurements on the phone and the playtest are left.
+**Status:** Done on 2026-12-28. Accepted by the owner on 2026-12-27.
 **Follows:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md), closed 2026-12-27.
 
 ## Goal
@@ -77,8 +77,8 @@ The energy effects are the owner's, from the [animation description](milestone-7
 | E1 Energy effects | All effects in the first table play in real matches | Large | E0 | Done: every build checks each effect for both players, and the flashes. [How they are drawn](../architecture/motion-plan.md#energy-effects). On the phone no move paused for more than 60 ms, the first time included ([measurements](../../../clients/README.md#motion-trial)) |
 | E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | – | Done: [how they are drawn](../architecture/motion-plan.md) |
 | E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | – | Done: [how it works](../architecture/motion-plan.md#what-the-player-does-before-the-engine-hears-of-it) |
-| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | – | Built: every build closes each of them halfway through. [How it works](../architecture/motion-plan.md#menus-decks-and-the-result). The owner accepted its looks on 2026-12-27. On the Moto G it runs at 60 frames a second, with one late frame as the menu, New match or a card that is read starts ([measured](../../../clients/README.md#motion-trial)) |
-| E5 Polish and exit review | The owner's list, then measurements and playtest | Small | All | Built: whole moves stay within three flashes a second, also at Fast (a Trainer that draws two cards broke that at every speed before), and the phone trial can measure coins, Special Conditions, setup and what closed cards leave in memory. On the phone, all but the glides of setup and the hand meet the frame target ([measured](../../../clients/README.md#motion-trial)); those have the median, but some have late frames. Left: the playtest |
+| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | – | Done: every build closes each of them halfway through. [How it works](../architecture/motion-plan.md#menus-decks-and-the-result). The owner accepted its looks on 2026-12-27. On the Moto G it runs at 60 frames a second, with one late frame as the menu, New match or a card that is read starts ([measured](../../../clients/README.md#motion-trial)) |
+| E5 Polish and exit review | The owner's list, then measurements and playtest | Small | All | Done: whole moves stay within three flashes a second, also at Fast (a Trainer that draws two cards broke that at every speed before), and the phone trial can measure coins, Special Conditions, setup and what closed cards leave in memory. On the phone, all but the glides of setup and the hand meet the frame target ([measured](../../../clients/README.md#motion-trial)); those have the median, but some have late frames. The owner's playtest passed on 2026-12-28 |
 
 E0, E2 and E3 can start side by side. E4 is best after E3, because both need the same small motion helper. The Ability's glow and the win burst start plain and take their effect from E1. If the milestone has to shrink, E4 goes first.
 
@@ -111,7 +111,14 @@ E0, E2 and E3 can start side by side. E4 is best after E3, because both need the
 | Time until every card is in place after a tap | 51–57 ms (median), 95% within 88–101 ms | Under 100 ms |
 | Startup on the Moto G Power | 4.49 s, against 4.47 s for the Milestone 8 build in the same sitting (medians of 16 launches each). It was 0.17 s slower before the start screen stopped waiting for `motion.json` | No worse than 4.43 s beyond normal variation |
 | Flashes in any second | 3 at most in every prepared move, from start to end at Fast speed. Checked on every build | 3 at most, checked on every build |
-| Owner playtest | – | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
+| Owner playtest | Passed on Windows and the Moto G (2026-12-28, build of `2909631`) | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
+
+**Exit review (2026-12-28):** every target has a measured result. Two are missed. The owner was told of both before the playtest, and passed it:
+
+- **Setup and the hand** have some late frames: 95% are within 33–50 ms, where the target is 33.5.
+- **An ordinary Knock Out attack** takes 6.6 s, where the plan aims at about 6.
+
+A tap also takes 101 ms instead of 100 for 95% of moves in one of two runs; its median is 51–57.
 
 ## Risks
 
