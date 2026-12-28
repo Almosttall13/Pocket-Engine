@@ -737,6 +737,8 @@ public sealed class CardFace : Panel
         base.OnDetachedFromVisualTree(e);
         if (_bake != null) { PrintedCards.Release(_bake); _bake = null; _bakeWidth = 0; }
         if (_ready != null) PrintedCards.CancelWait(_ready);
+        // Closed before its bake was there: nothing else lets go of the small picture's art.
+        _standIn?.Release(); _growing = false;
     }
 
     /// <summary>The art window less the Evolves From piece's cover, in the window's own coordinates at its size.</summary>

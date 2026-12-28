@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
+using PocketEngine.Client.Core;
 using PocketEngine.Client.ResourceProbe;
 using ClientApp = PocketEngine.Client.Avalonia.App;
 
@@ -75,6 +76,8 @@ public static class MotionTrialChecks
             Require(trial.Runs.Any(r => r.Method == surface && r.EndNs > r.StartNs), "Not measured: " + surface);
         Console.WriteLine("Menus: " + string.Join(", ", trial.Runs.Select(r => $"{r.Method} {(r.EndNs - r.StartNs) / 1e6:0} ms")));
         window.Close(); Pump();
+        long left = ResourceManager.Snapshot()[ResourceOwner.Artwork].HeldBytes;
+        Require(left == 0, $"Something that was closed still holds {left} bytes of art.");
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }
     /// <summary>The Milestone 8 B3 trial: the released cards in one list, at each speed.</summary>

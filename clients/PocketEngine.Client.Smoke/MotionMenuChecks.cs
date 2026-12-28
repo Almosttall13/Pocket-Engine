@@ -22,10 +22,13 @@ public static partial class MotionChecks
     private static int Menus(PreparedScenes scenes, string? only = null)
     {
         int seen = 0;
-        if (only is null or "sheets") seen += Sheets(scenes);
-        if (only is null or "read") seen += Read(scenes);
-        if (only is null or "decks") seen += Decks(scenes);
-        if (only is null or "results") seen += Results(scenes);
+        foreach (var (name, check) in new (string, Func<PreparedScenes, int>)[] { ("sheets", Sheets), ("read", Read), ("decks", Decks), ("results", Results) })
+        {
+            if (only != null && only != name) continue;
+            long held = Art(); seen += check(scenes);
+            Require(Art() <= held, $"What was closed still holds {Art() - held} bytes of art: {name}");
+        }
+        static long Art() => ResourceManager.Snapshot()[ResourceOwner.Artwork].HeldBytes;
         return seen;
     }
 
@@ -163,11 +166,12 @@ public static partial class MotionChecks
             var open = view.CardBrowser.Reading ?? throw new InvalidOperationException("A tap does not open " + what);
             if (open.Face.IsPrinted && open.Face.Bake == null) Require(open.Face.GetVisualDescendants().OfType<CardThumb>().Any(t => ReferenceEquals(t.Card, thumb.Card)), "Nothing is seen until the card is drawn: " + what);
             From(reader, open, new(at, thumb.Bounds.Width), what);
-            PrintedCards.Stalled = false; if (seen % 2 == 0) { table.Until(() => !open.Face.IsPrinted || open.Face.Bake != null, 5000, "the sharp card: " + what); Table.Wait(1); Require(!open.Face.GetVisualDescendants().OfType<CardThumb>().Any(), "The small card stays over the sharp one: " + what); }
+            // Every other one is closed before its large picture was made.
+            if (seen % 2 == 0) { PrintedCards.Stalled = false; table.Until(() => !open.Face.IsPrinted || open.Face.Bake != null, 5000, "the sharp card: " + what); Table.Wait(1); Require(!open.Face.GetVisualDescendants().OfType<CardThumb>().Any(), "The small card stays over the sharp one: " + what); }
             Require(BackKey(table) && view.CardBrowser.Reading == null && !reader.IsOpen && Over(table).IsOpen, "Back does not close the card alone: " + what);
             Require(!reader.IsHitTestVisible, "The list has not the input: " + what);
             if (seen % 3 == 0) grid.FindAncestorOfType<ScrollViewer>()!.Offset = new Vector(0, 30); // its place moves meanwhile
-            table.Until(() => !reader.IsVisible, 5000, what); Require(reader.Leaving == 0 && reader.Children.Count == 1, "Something is left of " + what); grid.FindAncestorOfType<ScrollViewer>()!.Offset = default; Table.Wait(350); seen++;
+            table.Until(() => !reader.IsVisible, 5000, what); Require(reader.Leaving == 0 && reader.Children.Count == 1, "Something is left of " + what); PrintedCards.Stalled = false; grid.FindAncestorOfType<ScrollViewer>()!.Offset = default; Table.Wait(350); seen++;
         }
         view.CloseOverlay(); Clear(table, "the card browser");
         return seen;

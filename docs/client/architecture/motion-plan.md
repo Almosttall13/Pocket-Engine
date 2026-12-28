@@ -105,6 +105,7 @@ Milestone 9 E4 added this motion. It is not in the plan, because it shows no boa
 - **A card that is read** grows from its place, on the table or in a card list, and goes back to where that place is by then. While its large picture is still being made, the small one stands in for it.
 - **The deck's row:** `DeckStrip` lets an added card pop in and a removed one shrink away, and the others close up. The deck itself has changed before any of it is seen.
 - **The result:** `ResultSheet` counts its numbers up once for each match, line after line. Any tap or key ends the count and still does what it does. A win has a gold burst behind the text. A loss or a draw fades in.
+- **What a phone has to draw:** while something lies over the table, the table is one picture (`SheetLayer.Hold`), and so is each sheet or card that moves. Everything is drawn once, unseen, before it starts. A control's `CacheMode` reaches the compositor only with another change in that control, so `SurfaceRides.Picture` and `Redraw` make one. Without it everything looks the same and is drawn part by part for every frame.
 - **What ends it:** a resize, the background or a new publication puts everything where it belongs, as for a match. With reduced motion everything only fades, and there is no burst and no count.
 - **Looks and times** are `menus` and `result` in `motion.json`. A menu time above 0.2 seconds is refused.
 

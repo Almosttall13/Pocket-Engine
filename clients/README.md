@@ -62,6 +62,13 @@ For Milestone 9 E0 it also drew the [energy effects](../docs/client/roadmap/mile
 - **The longest preparation of a match move was 555 ms**, for Evolve. The deal took 832 ms, within the 1.5 seconds it may take.
 - Coins, Special Conditions and the glides of setup and the hand are not in these workloads and have not been measured.
 
+**Menus, decks and results** (Moto G Power, 2026-12-28, FullAot build of `593f6286`, 60 Hz; `menus`, two runs of three counted rounds, 162 moves):
+
+- **Every one has a median of 16.5–16.6 ms.** Between a move's first and last frame, 95% are within 17.8 ms.
+- **A pause over 60 ms was left in 24 of 162 moves,** in 23 of them the frame in which the menu, New match or a card that is read starts to move: 66–100 ms. The phone draws it for the first time then. With that frame counted, those miss the target of 33.5 ms for 95% of frames, and Decks misses it by 0.1 ms in one run. All others meet it in both runs.
+- **From the tap to the first frame that moves** takes 60–90 ms to close something, 130–300 ms to open most, and 580 ms for Decks.
+- **What made it smooth:** the table is one picture while something moves over it. Before that was so on the compositor's side, openings had a median of about 33 ms. The pictures take 36 MiB more graphics memory; the app's total stayed at 380 MiB.
+
 **How the card list is drawn** (Moto G Power, 2026-12-26, FullAot; the target is a median of 20 ms and 95% of frames within 33.5 ms, over two runs of three counted rounds). A slow drag and a fast flick, 95% within:
 
 | Card | Drag | Flick |
