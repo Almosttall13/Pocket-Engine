@@ -225,6 +225,8 @@ internal sealed partial class MotionScript
         void Score(double time) => _cues.Add((time, () => _table.Table.Stage?.ShowPoints(player, after.Points, target, theirs)));
         if (gained <= 0) { Score(step.Start); return; }
         double at = step.Start, u = Alone(index) / (1000 + 370 * gained), filled = at + (200 + 370 * gained) * u, leaves = filled + 600 * u;
+        // The turn banner comes in behind this one. The bright table seen between two dark banners, for less than a tenth of a second, would be a flash.
+        if (!_reduced && index + 1 < _plan.Steps.Length && _plan.Steps[index + 1] is { Kind: MotionKind.Turn, Time: > 0 } turn) leaves = Math.Max(leaves, turn.Start);
         // As on the score bar: more than ten spaces, or none, are a number.
         var pips = new StackPanel { Name = "motion_points", Orientation = Orientation.Horizontal, Spacing = 14, HorizontalAlignment = HorizontalAlignment.Center };
         if (target is > 0 and <= 10)
@@ -253,7 +255,7 @@ internal sealed partial class MotionScript
         if (_reduced) plus.Appear(filled, over, wide, 0).Fade(filled, filled + 150 * u, 1).Fade(leaves, leaves + 200 * u, 0);
         else plus.Appear(filled, over, wide * .4, 0).Fade(filled, filled + 80 * u, 1).To(filled + 150 * u, over, wide, new BackEaseOut()).Stay(leaves)
             .To(leaves + 200 * u, over + new Point(Middle.X * 2, 0), wide, new CubicEaseIn());
-        Score(leaves + 200 * u);
+        Score(filled + 800 * u); // also when the banner stays for the next one: the bar has it when that one is there
     }
 
     // ----- Banners -----

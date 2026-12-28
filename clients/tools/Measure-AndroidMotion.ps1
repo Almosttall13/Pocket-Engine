@@ -11,7 +11,10 @@ param(
     # finish: the moves of a real match, each finished on its way as a tap does; how long the published board takes from there (A5).
     # scroll: every released card that has art in one list, scrolled slowly and fast (Milestone 8 B3).
     # menus: cards that are read, menus, the card browser, the deck editor and the result, each opened and closed (Milestone 9 E4).
-    [ValidateSet('cards','moves','match','opening','finish','scroll','menus')][string]$Workload='cards',
+    # moments: prepared moves with coins, Special Conditions, an Ability and an Evolve; each coin flip and condition is also measured by itself (Milestone 9 E5).
+    # setup: Basics placed for the opening and taken back, a card let go where it can't go, and the hand opened and closed (E5).
+    # memory: cards of the hand opened and closed at once, over and over, and what is still held after that (E5).
+    [ValidateSet('cards','moves','match','opening','finish','scroll','menus','moments','setup','memory')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -76,15 +79,23 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}'scroll'{'measure-scroll'}'menus'{'measure-menus'}default{'measure'}}) | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}'scroll'{'measure-scroll'}'menus'{'measure-menus'}'moments'{'measure-moments'}'setup'{'measure-setup'}'memory'{'measure-memory'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
-WaitFor 'done' $(if($Workload -in 'match','finish','scroll','menus'){600}else{240}) {
+WaitFor 'done' $(if($Workload -in 'match','finish','scroll','menus','moments','setup'){600}else{240}) {
     foreach($line in @(& $adb -s $device shell $latency)){
         if($line -match '^\s*(\d+)\s+(\d+)\s+(\d+)\s*$'){
             $present=[long]$Matches[2]
             if($present -gt 0 -and $present -lt [long]::MaxValue){[void]$frames.Add($present)}
         }
     }
+}
+if($Workload -eq 'memory'){
+    $memory=@(MotionLines | Where-Object Event -eq 'memory')[-1].Memory
+    [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),([ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=$Workload;APK=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Model=(Property 'ro.product.model');Memory=$memory}|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
+    $memory | Format-List | Out-String -Width 200 | Write-Output
+    Write-Output "$($memory.Closed) cards opened and closed. Pictures in use: $($memory.InUseBefore) before, $($memory.InUseAfter) after. Art held: $($memory.ArtBefore) bytes before, $($memory.ArtAfter) after. Target: the same."
+    Write-Output "Results: artifacts/$Tag.json."
+    return
 }
 if($Workload -eq 'finish'){
     # From the tap to the first frame the phone presented with every card where it ends (ShownMs), once the app had drawn the board under them, and once the board had all its pictures.
@@ -113,10 +124,15 @@ if($Workload -eq 'finish'){
 $runs=@(MotionLines | Where-Object Event -eq 'run' | ForEach-Object {
     $scroll=$_.Scroll; $run=$_.Run; $from=[long]$run.StartNs; $to=[long]$run.EndNs
     # These runs are only a few frames long: from the frame before to the one after, so that a pause at either end counts too.
-    if($Workload -eq 'menus'){$first=@($frames|Where-Object {$_ -le $from})[-1];$last=$frames.GetViewBetween($to,[long]::MaxValue).Min;if($first){$from=$first};if($last){$to=$last}}
+    $first=$(if($frames.Count -and $frames.Min -le $from){$frames.GetViewBetween($frames.Min,$from).Max}else{$null})
+    $next=$(if($frames.Count -and $frames.Max -gt $from){$frames.GetViewBetween($from+1,$frames.Max).Min}else{$null})
+    $lead=$(if($first -and $next){[Math]::Round(($next-$first)/1000000.0,1)}else{$null})
+    if($Workload -in 'menus','setup' -or $run.Method -match '^(Coins|Status|Cure), '){$last=$frames.GetViewBetween($to,[long]::MaxValue).Min;if($first){$from=$first};if($last){$to=$last}}
     $times=@($frames.GetViewBetween($from,$to))
     $intervals=@(for($i=1;$i -lt $times.Count;$i++){($times[$i]-$times[$i-1])/1000000.0})
     [pscustomobject]@{Round=$run.Round;Method=$run.Method;Cards=$run.Cards;PrepareMs=$run.PrepareMs;Frames=$times.Count
+        # How long the last frame before the start stayed on screen. Nothing moves in it yet, so a long one is a late start and not a card that stops.
+        LeadMs=$lead;Prepared=$run.Prepared
         FirstFrameMs=$(if($times.Count){[Math]::Round(($times[0]-$run.StartNs)/1000000.0,2)}else{$null})
         Covered=$(if($times.Count){[Math]::Round(($times[-1]-$times[0])/($run.EndNs-$run.StartNs),3)}else{0})
         Work=($run.Work -join '/')
@@ -134,7 +150,7 @@ $summary=@($kept | Group-Object Method,Cards | ForEach-Object {
     $median=Percentile $all .5; $p95=Percentile $all .95
     [pscustomobject]@{Method=$first.Method;Cards=$first.Cards;Frames=$all.Count;MedianMs=$median;P95Ms=$p95;WorstMs=(Percentile $all 1);Over33=@($all|Where-Object {$_ -gt 33.5}).Count
         FirstFrameMs=(Percentile @($_.Group|ForEach-Object {$_.FirstFrameMs}) .5);WorstFirstFrameMs=(Percentile @($_.Group|ForEach-Object {$_.FirstFrameMs}) 1)
-        PrepareMs=(Percentile @($_.Group|ForEach-Object {$_.PrepareMs}) .5);LeastCovered=$covered
+        PrepareMs=(Percentile @($_.Group|ForEach-Object {$_.PrepareMs}) .5);LeadMs=(Percentile @($_.Group|ForEach-Object {[double]$_.LeadMs}) .5);LeastCovered=$covered
         MeetsTarget=($median -le 20 -and $p95 -le 33.5 -and $covered -ge .9)}
 })
 $result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=$Workload;APK=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Model=(Property 'ro.product.model');OS=(Property 'ro.build.version.release')
@@ -143,13 +159,18 @@ $result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=
     Method='SurfaceFlinger actual-present intervals of the app surface between the start and end each run logged; round 1 left out as warm-up. Target: median 20 ms or less, 95% within 33 ms (two 60 Hz frames, 33.5 allowed for clock rounding), presents covering at least 90% of each run.'
     Summary=$summary;Runs=$runs}
 [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),($result|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
-$summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
-if($Workload -in 'match','opening','menus'){
+$summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,LeadMs,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
+if($Workload -in 'match','opening','menus','moments','setup'){
     # Work is garbage collections of generation 0, 1 and 2, and cards drawn, during the run.
     $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
     $paused=@($kept|Where-Object {$_.Pauses.Count}).Count; Write-Output "Moves with a pause over 60 ms: $paused of $($kept.Count)."
     # A move whose pictures or first frame came too late goes straight to the board. Round 1 counts here too.
     $skipped=@(MotionLines | Where-Object Event -eq 'skipped'); Write-Output "Moves that were skipped: $($skipped.Count)."; $skipped | ForEach-Object {Write-Output "  round $($_.Round) $($_.Method): $($_.Why)"}
+    $parts=@($runs|Where-Object {$_.Prepared})
+    if($parts.Count){
+        # What the wait before a move is made of: its controls (Built), their pictures, and all of it drawn once (Rehearsed). Bakes: printed cards made in that time. Round 1 counts here too.
+        $parts | Sort-Object PrepareMs -Descending | Select-Object -First 25 | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;WaitMs=[Math]::Round($_.Prepared[0]+$_.PrepareMs,1);Built=$_.Prepared[0];Pictures=$_.Prepared[1];Rehearsed=$_.Prepared[2];Bakes=$_.Prepared[3]}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
+    }
     Write-Output "Longest preparation: $(($runs|Measure-Object PrepareMs -Maximum).Maximum) ms."
 }
 if($Workload -eq 'scroll'){

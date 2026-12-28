@@ -278,9 +278,9 @@ internal sealed partial class MotionScript
             .To(at + 750 * u, Middle, full, new CubicEaseOut())
             .Stay(at + 1100 * u)
             .To(at + time, home.Centre, home.Width, new CubicEaseIn(), home.Angle);
-        // The back until it is edge on, then the face.
-        mover.Turned(at + 250 * u, at + 450 * u, 0, 90).Turned(at + 450 * u, at + 750 * u, -90, 0);
-        _cues.Add((at + 450 * u, () => { back.Opacity = 0; face.Opacity = 1; }));
+        // The back until it is edge on, then the face. It turns over while it is small, and slowly from there: a dark back or a quick turn as large as the table flashes.
+        mover.Turned(at, at + 230 * u, 0, 90).Turned(at + 230 * u, at + 950 * u, -90, 0);
+        _cues.Add((at + 230 * u, () => { back.Opacity = 0; face.Opacity = 1; }));
         HandMoves(at + 1100 * u);
         _cards[card.InstanceId] = mover;
     }

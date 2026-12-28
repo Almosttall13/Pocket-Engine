@@ -34,6 +34,8 @@ public static class MotionPlanTests
         yield return ("Motion plan: a table that cannot follow shows the published board at once", CheckJumps);
         yield return ("Motion plan: a change no event told is reported, and only the number of a Pokémon's maximum HP is quiet", CheckUntold);
         yield return ("Motion plan: a long chain plays faster and keeps its order", CheckPace);
+        yield return ("Motion plan: at Fast speed the player's own drawn cards stay as long as at Normal, and nothing else does", CheckFastest);
+        yield return ("Motion plan: an ordinary Knock Out attack takes less than 7 seconds at Normal speed, until the turn banner is over", CheckAttackLength);
         yield return ("Motion data: wrong or missing times and looks are refused", CheckStyles);
         yield return ("Motion plan: every publication of a real match follows the one before it", () => CheckLiveMatch().WaitAsync(TimeSpan.FromSeconds(90)).GetAwaiter().GetResult());
     }
@@ -339,6 +341,38 @@ public static class MotionPlanTests
         Check.True(plan.Steps.All(s => s.Time > 0) && plan.Steps.Zip(plan.Steps.Skip(1)).All(p => p.First.Start < p.Second.Start));
     }
 
+    /// <summary>Two large cards in the same second flash more often than three times (docs/client/architecture/motion-plan.md).</summary>
+    private static void CheckFastest()
+    {
+        var styles = MotionWatch.Styles.Value; const double speed = ClientSettings.FastPace; var fast = styles.AtPace(speed); // Fast in Settings
+        Check.Eq(styles[MotionKind.Draw].Time, fast[MotionKind.Draw].Time);
+        Check.Eq((int)Math.Round(styles[MotionKind.Draw].Opponent!.Value.First * speed), fast[MotionKind.Draw].Opponent!.Value.First);
+        Check.Eq((int)Math.Round(styles[MotionKind.Trainer].Time.First * speed), fast[MotionKind.Trainer].Time.First);
+        Check.Eq(styles[MotionKind.Draw].Time.First * 2, styles.AtPace(2)[MotionKind.Draw].Time.First, "a slower speed is not held back");
+        Check.True(styles.Reduced().AtPace(speed)[MotionKind.Draw].Time.First < styles.Reduced()[MotionKind.Draw].Time.First, "reduced motion has no large cards");
+        Check.True(fast.Stretched(.5)[MotionKind.Draw].Time.First == fast[MotionKind.Draw].Time.First / 2, "a check can play all of it faster");
+        foreach (string viewer in new[] { "A", "B" })
+        {
+            var scene = MotionScenes.Play("trainer", viewer, GameplayCoverage.Db, GameplayCoverage.RulesV4.Value);
+            var normal = MotionPlanner.Plan(scene.Before, scene.After, styles); var quick = MotionPlanner.Plan(scene.Before, scene.After, fast);
+            double Of(MotionPlan plan, MotionKind kind) => plan.Steps.First(s => s.Kind == kind).Time;
+            Check.True(Math.Abs(Of(quick, MotionKind.Draw) - Of(normal, MotionKind.Draw) * (viewer == "A" ? 1 : speed)) <= 2, $"{viewer} sees the drawn cards for {Of(quick, MotionKind.Draw)} ms, and {Of(normal, MotionKind.Draw)} at Normal");
+            Check.True(Math.Abs(Of(quick, MotionKind.Trainer) - Of(normal, MotionKind.Trainer) * speed) <= 2, $"{viewer} sees the Trainer for {Of(quick, MotionKind.Trainer)} ms, and {Of(normal, MotionKind.Trainer)} at Normal");
+        }
+    }
+
+    /// <summary>The Milestone 9 plan aims at about 6 seconds, the turn banner included. With its promotion it is 6.6; Milestone 7 had 5.6.</summary>
+    private static void CheckAttackLength()
+    {
+        var table = Fight();
+        table.Attack();
+        foreach (var plan in new[] { table.A.Plan!, table.B.Plan! })
+        {
+            var turn = plan.Steps.Single(s => s.Kind == MotionKind.Turn);
+            Check.True(turn.End is > 5000 and < 7000, $"the turn banner is over after {turn.End} ms: " + string.Join(", ", plan.Steps.Select(s => $"{s.Kind} {s.Start:0}-{s.End:0}")));
+        }
+    }
+
     private static void CheckStyles()
     {
         string file = File.ReadAllText(MotionWatch.StylesPath);
@@ -372,6 +406,8 @@ public static class MotionPlanTests
         Check.Eq(styles.Glides.Place * 2, styles.AtPace(2).Glides.Place);
         Check.True(styles.Reduced().Glides is var fades && fades.Place <= styles.Glides.Place && fades.Place <= 240 && fades.Hand > 0);
         Refused(d => d["steps"]!.AsObject().Remove("draw"));
+        Refused(d => d["steps"]!["draw"]!["fastest"] = 1.5);
+        Refused(d => d["steps"]!["draw"]!["fastest"] = -1);
         Refused(d => d["steps"]!["teleport"] = new JsonObject { ["time"] = 1, ["look"] = "slide" });
         Refused(d => d["steps"]!["draw"]!["look"] = "explode");
         Refused(d => d["steps"]!["draw"]!["time"] = -1);

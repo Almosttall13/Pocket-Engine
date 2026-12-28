@@ -75,10 +75,28 @@ public static class MotionTrialChecks
         foreach (string surface in new[] { "Read card, hand", "Read card, list", "Settings", "Battle Log", "New match", "Cards", "Deck editor", "Add a card", "Remove a card", "Win", "Loss" })
             Require(trial.Runs.Any(r => r.Method == surface && r.EndNs > r.StartNs), "Not measured: " + surface);
         Console.WriteLine("Menus: " + string.Join(", ", trial.Runs.Select(r => $"{r.Method} {(r.EndNs - r.StartNs) / 1e6:0} ms")));
+        Finish(trial.MeasureMomentsAsync(pace: .3), 90, "the coins and conditions");
+        foreach (string part in MotionTrialHost.MomentScenes.Concat(["Coins, coins", "Coins, many-coins", "Status, poison", "Status, burn", "Status, paralysis", "Status, confusion", "Cure, recovery"]))
+            Require(trial.Runs.Any(r => r.Method == part && r.EndNs > r.StartNs), "Not measured: " + part);
+        Console.WriteLine("Moments: " + string.Join(", ", trial.Runs.Select(r => $"{r.Method} {(r.EndNs - r.StartNs) / 1e6:0} ms")));
+        Finish(trial.MeasureSetupAsync(), 60, "setup and the hand");
+        foreach (string part in new[] { "Place, Active Spot", "Place, Bench", "Take back, Bench", "Take back, Active Spot", "Failed drop", "Open the hand", "Close the hand" })
+            Require(trial.Runs.Any(r => r.Method == part && r.EndNs > r.StartNs), "Not measured: " + part);
+        Console.WriteLine("Setup: " + string.Join(", ", trial.Runs.Select(r => $"{r.Method} {(r.EndNs - r.StartNs) / 1e6:0} ms")));
+        Finish(trial.MeasureMemoryAsync(), 60, "what closed cards leave");
+        Require(trial.Memory is { Closed: > 0 } memory && memory.InUseAfter == memory.InUseBefore && memory.ArtAfter == memory.ArtBefore, "Cards that were closed still hold their art: " + trial.Memory);
+        Console.WriteLine("Memory: " + trial.Memory);
         window.Close(); Pump();
         long left = ResourceManager.Snapshot()[ResourceOwner.Artwork].HeldBytes;
         Require(left == 0, $"Something that was closed still holds {left} bytes of art.");
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
+
+        void Finish(Task measuring, int seconds, string what)
+        {
+            var clock = Stopwatch.StartNew();
+            while (!measuring.IsCompleted) { Pump(); Require(clock.Elapsed < TimeSpan.FromSeconds(seconds), "Measuring " + what + " did not finish."); }
+            measuring.GetAwaiter().GetResult(); Require(trial.Failure == null, "Measuring " + what + ": " + trial.Failure);
+        }
     }
     /// <summary>The Milestone 8 B3 trial: the released cards in one list, at each speed.</summary>
     public static void RunScroll()
