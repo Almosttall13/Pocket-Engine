@@ -150,7 +150,7 @@ internal sealed class SurfaceRides
 
     private static void Rest(Control control)
     {
-        TableGlides.Rest(control); Redraw(control);
+        TableGlides.Rest(control);
         if (ElementComposition.GetElementVisual(control) is not { } visual) return;
         // As there: the compositor does not know where an animation has left it.
         visual.StopAnimation("Opacity"); visual.Opacity = .5f; visual.Opacity = (float)control.Opacity;

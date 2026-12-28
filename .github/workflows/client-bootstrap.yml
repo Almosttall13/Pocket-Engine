@@ -134,7 +134,26 @@ jobs:
             10.0.404
       - name: Check the moves and energy effects
         working-directory: clients
-        run: dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --motion-only
+        run: dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --motion-only --without-flashes
+  # Every prepared move, frame by frame and slowed down, for each player.
+  desktop-flashes:
+    if: github.event.pull_request.draft != true
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [0, 1]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - name: Check that no move flashes more than three times a second
+        working-directory: clients
+        run: dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --motion-only --flashes --half=${{ matrix.half }}
   android:
     if: github.event.pull_request.draft != true
     name: android (${{ matrix.mode }}, ${{ matrix.abi }}, ${{ matrix.role }})

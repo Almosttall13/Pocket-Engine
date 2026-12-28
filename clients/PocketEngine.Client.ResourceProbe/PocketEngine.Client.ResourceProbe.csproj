@@ -6,4 +6,8 @@
     <Using Include="PocketEngine.Client.Core" />
     <ProjectReference Include="../PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The prepared matches with coins and Special Conditions, which the checks play too: a real match has too few of them to measure. -->
+    <Compile Include="../../src/PocketEngine.Tests/MotionScenes.cs" Link="MotionScenes.cs" />
+  </ItemGroup>
 </Project>

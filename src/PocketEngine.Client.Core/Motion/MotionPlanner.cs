@@ -138,7 +138,8 @@ public static class MotionPlanner
             for (int i = 0; i < _steps.Count; i++) if (RestOf(i) is int rest and > 0) _steps[i] = _steps[i] with { Time = _steps[i].Time + rest, Rest = rest };
             var timed = new List<MotionStep>();
             double at = 0, end = 0;
-            foreach (var step in _steps) { end = Math.Max(end, at + step.Time); at += step.Time * styles.Before(step.Kind); }
+            // What is held back to a slower speed than the rest takes that time on top: it does not make the others, or itself, play faster.
+            foreach (var step in _steps) { double time = step.Time / HeldOf(step); end = Math.Max(end, at + time); at += time * styles.Before(step.Kind); }
             int longest = styles.LongestOf(_steps.Select(s => s.Kind));
             double pace = end > longest ? (double)longest / end : 1;
             at = 0;
@@ -149,6 +150,8 @@ public static class MotionPlanner
             }
             return [.. timed];
         }
+
+        private double HeldOf(MotionStep step) => step.Player != null && !Now(step.Player).Own && styles[step.Kind].Opponent != null ? 1 : styles[step.Kind].Held;
 
         /// <summary>How much longer a step has to stay so that what it says on a card can be read before a later step says something else there.</summary>
         private int RestOf(int index)

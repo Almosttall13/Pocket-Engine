@@ -28,6 +28,7 @@ public static partial class MotionChecks
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
         bool frames = args.Contains("--frames", StringComparer.Ordinal);
         Require(FeedbackTimings.Default.WaitingDelay >= 2 * PocketEngine.Client.Avalonia.App.OpponentPacing, "The rest between two moves of the opponent can show that the table waits for them.");
+        StartsWithoutMotion(scenes);
         // One part of it alone, to look into or to run beside the others.
         if (args.Contains("--opening", StringComparer.Ordinal)) { Opening(scenes, frames); return; }
         if (args.Contains("--dropped", StringComparer.Ordinal)) { Dropped(scenes, frames); return; }
@@ -35,6 +36,7 @@ public static partial class MotionChecks
         if (args.Contains("--cut", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Interrupted(scenes, only < 0 ? null : args[only][^1] - '0') + " moves cut short"); return; }
         if (args.Contains("--scenes", StringComparer.Ordinal)) { Prepared(scenes, frames, args.FirstOrDefault(a => a.StartsWith("--scene=", StringComparison.Ordinal))?[8..]); Console.WriteLine("The prepared attacks play in the engine's order, for both players."); return; }
         if (args.Contains("--energy", StringComparer.Ordinal)) { Console.WriteLine(Energy(scenes, frames) + " energy effects play"); return; }
+        if (args.Contains("--flashes", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Flashing(scenes, only < 0 ? null : args[only][^1] - '0') + " moves flash no more than three times a second"); return; }
         if (args.Contains("--reduced", StringComparer.Ordinal)) { Console.WriteLine("Reduced: " + string.Join(", ", Match(scenes, frames, reduced: true).Order())); return; }
         if (args.Contains("--returned", StringComparer.Ordinal)) { Returned(scenes, frames); return; }
         if (args.Contains("--glides", StringComparer.Ordinal)) { int part = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Glides(scenes, frames, part < 0 ? null : args[part][^1] - '0') + " placements glide and end as they should"); return; }
@@ -50,13 +52,15 @@ public static partial class MotionChecks
         Dropped(scenes, frames);
         Prepared(scenes, frames);
         int effects = Energy(scenes, frames);
+        // It takes minutes, so the build runs it beside this.
+        int flashes = args.Contains("--without-flashes", StringComparer.Ordinal) ? 0 : Flashing(scenes);
         Late(scenes);
         int glides = Glides(scenes, frames);
         int cuts = Interrupted(scenes);
         int menus = Menus(scenes);
         Console.WriteLine($"Motion: {string.Join(", ", played.Order())} play to the published board; a tap, a resize, the background and a concede in the middle of a move leave it too, "
             + $"at {LayoutRules.Sizes.Length} sizes ({cuts} moves cut short); a dropped card and Energy go on from the finger, a frame or picture that is too late shows the board at once, and no input is taken on the way. "
-            + $"The energy effects play for both players and flash three times a second at the most ({effects} plays). "
+            + $"The energy effects play for both players ({effects} plays). " + (flashes > 0 ? $"No move flashes more than three times a second ({flashes} plays). " : "")
             + $"Cards placed in setup and the hand glide at every size in both languages ({glides} placements), take input meanwhile and leave the right board. "
             + $"Menus, screens, cards that are read, the deck's row and the result take input from their first frame and leave nothing behind, however they are closed ({menus} times).");
     }
@@ -103,6 +107,17 @@ public static partial class MotionChecks
         foreach (var kind in new[] { MotionKind.Draw, MotionKind.Play, MotionKind.Evolve, MotionKind.Energy, MotionKind.Trainer, MotionKind.Discard, MotionKind.Switch, MotionKind.Attack, MotionKind.Hit })
             Require(seen.Contains(kind), "No " + kind + " was seen to move: " + string.Join(", ", seen));
         return seen;
+    }
+
+    /// <summary>The start screen is drawn without anything from motion.json, which is read soon after, before anything moves.</summary>
+    private static void StartsWithoutMotion(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 1, pace: 1);
+        table.Until(() => table.View.Stage is { Bounds.Width: > 0 } && CardMotion.Read, what: "the start screen, and motion.json after it");
+        // The app draws it once its content is there, in a window that is already up. Here that is so only for another drawing of it.
+        int asked = CardMotion.Asked;
+        table.View.SetLanguage(true); table.View.UpdateLayout(); Table.Wait(1);
+        Require(CardMotion.Asked == asked, "The start screen waits for motion.json, though nothing on it moves.");
     }
 
     /// <summary>A card and the Energy let go over the board move on from the finger: what is held does not go back to where it came from first.</summary>
@@ -279,8 +294,9 @@ public static partial class MotionChecks
                 int stale = pictured.Zip(after).Select((p, i) => (Pixel: i / 4, Off: Math.Abs(p.First - p.Second) > 40)).Where(p => p.Off).Select(p => p.Pixel).Distinct().Count();
                 Require(stale <= after.Length / 4 / 1000, $"The picture of the table is not the table ({stale} pixels differ): {what}");
             }
-            // Where the renderer draws only a part of the window again, a turned card can differ in single pixels along that part's edge. The same table drawn again whole has none of them.
-            foreach (var tile in View.GetVisualDescendants().OfType<CardTile>()) tile.InvalidateVisual();
+            // Where the renderer draws only a part of the window again, a turned card or a letter can differ in single pixels along that part's edge. The same table drawn again whole has none of them.
+            // Everything is told, because the view itself draws nothing and what only lies in it would be left as it is.
+            foreach (var control in View.GetVisualDescendants().OfType<Control>()) control.InvalidateVisual();
             View.InvalidateVisual(); var whole = Picture();
             View.SetLanguage(View.Settings.Spanish); var fresh = Picture();
             int Wrong(byte[] picture) => picture.Zip(fresh).Select((p, i) => (Pixel: i / 4, Off: Math.Abs(p.First - p.Second) > 40)).Where(p => p.Off).Select(p => p.Pixel).Distinct().Count(); // a letter's edge may differ by less than can be seen

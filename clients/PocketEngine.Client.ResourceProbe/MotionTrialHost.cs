@@ -31,6 +31,8 @@ public sealed record MotionRun(int Round, string Method, int Cards, long StartNs
 {
     /// <summary>What else the app did meanwhile: garbage collections by generation, and cards drawn.</summary>
     public int[]? Work { get; init; }
+    /// <summary>What <paramref name="PrepareMs"/> went into, for a move of the game: milliseconds for its controls (not part of it), for their pictures and for drawing all of it once, and the cards drawn by then.</summary>
+    public double[]? Prepared { get; init; }
 }
 
 /// <summary>
@@ -53,6 +55,9 @@ public sealed partial class MotionTrialHost : UserControl
         if (command == "measure-scroll") _ = host!.MeasureScrollAsync();
         if (command == "measure-menus") _ = host!.MeasureMenusAsync();
         if (command.StartsWith("measure-thinking-", StringComparison.Ordinal)) _ = host!.MeasureThinkingAsync(command["measure-thinking-".Length..]);
+        if (command == "measure-moments") _ = host!.MeasureMomentsAsync();
+        if (command == "measure-setup") _ = host!.MeasureSetupAsync();
+        if (command == "measure-memory") _ = host!.MeasureMemoryAsync();
         if (command == "measure-finish") _ = host!.MeasureMatchAsync(finish: true);
     }
 

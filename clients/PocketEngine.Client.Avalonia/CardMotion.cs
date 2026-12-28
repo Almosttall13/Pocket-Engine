@@ -43,13 +43,24 @@ internal sealed class CardMotion
         using var reader = new StreamReader(input);
         return MotionStyles.Parse(reader.ReadToEnd()).Only(Drawn);
     });
+    /// <summary>Whether motion.json has been read, and how often something asked for what is in it; for checks.</summary>
+    internal static bool Read => Packaged.IsValueCreated;
+    internal static int Asked { get; private set; }
+    /// <summary>Reads motion.json beside the UI thread, once the start screen is up, so that neither the start nor the first thing that moves waits for it.</summary>
+    internal static void Prepare() { if (!Read) _ = Task.Run(() => Packaged.Value); }
 
     private readonly TableContext _table;
     private readonly ClientHost _host;
     /// <summary>How many times as long as the data says every motion takes, by the player's setting; 0 for none at all.</summary>
     private double Pace => _host.MotionPace * _table.AnimationPace;
-    private MotionStyles Styles => StylesFor(_table.ReducedMotion, Pace);
-    internal static MotionStyles StylesFor(bool reduced, double pace) => (reduced ? Packaged.Value.Reduced() : Packaged.Value).AtPace(pace);
+    private MotionStyles Styles => StylesFor(_table.ReducedMotion, _table.AnimationPace, _host.MotionPace);
+    /// <param name="speed">The player's Animation speed.</param>
+    /// <param name="stretched">How many times as long all of it takes then, for checks and measurements.</param>
+    internal static MotionStyles StylesFor(bool reduced, double speed, double stretched = 1)
+    {
+        Asked++;
+        return (reduced ? Packaged.Value.Reduced() : Packaged.Value).AtPace(speed).Stretched(stretched);
+    }
     private MotionScript? _script;
     private BattlefieldPresentation? _next;
     private DisplayStamp? _landed;
@@ -62,6 +73,8 @@ internal sealed class CardMotion
     private double _preparing;
     /// <summary>A motion played to its end: its steps, when the cards left (a <see cref="Stopwatch"/> timestamp), and how long getting them ready took, in milliseconds. For measuring.</summary>
     public event Action<IEnumerable<MotionKind>, long, double>? Played;
+    /// <summary>What the time before the cards left went into, in milliseconds: making the script and its controls, waiting for their pictures, and drawing all of it once; and how many printed cards were made meanwhile. For measuring.</summary>
+    internal (double Built, double Pictures, double Rehearsed, int Bakes) Preparation { get; private set; }
     /// <summary>A motion that was not played, because its pictures or its first frame came too late. For measuring.</summary>
     public event Action<IEnumerable<MotionKind>, string>? Skipped;
     /// <summary>After a tap, a frame has shown every card where it ends; the board is drawn next. For measuring.</summary>
@@ -143,7 +156,7 @@ internal sealed class CardMotion
         _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
         _table.Glides.Stop();
         _table.Feedback.Queue.Waiting(false);
-        int number = ++_number;
+        int number = ++_number, bakes = PrintedCards.BakeCount; long asked = Stopwatch.GetTimestamp();
         if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);
         _table.View.UpdateLayout();
         if (number != _number || _table.Table.Geometry is not { } from || _table.Table.GeometryFor(model) is not { } to) { Stop(); return; }
@@ -159,12 +172,13 @@ internal sealed class CardMotion
         if (deals) _table.Session?.DealStarted(model.SessionId);
         int patience = deals ? Dealing : Preparing;
         _table.Session?.Underway(TimeSpan.FromMilliseconds(patience + 2 * Starting + script.Length));
+        double built = Stopwatch.GetElapsedTime(asked).TotalMilliseconds;
         _watch.Restart();
         Tick();
         void Tick()
         {
             if (number != _number) return;
-            if (script.Ready) { _ = RehearseAsync(script, number); return; }
+            if (script.Ready) { Preparation = (built, _watch.Elapsed.TotalMilliseconds, 0, PrintedCards.BakeCount - bakes); _ = RehearseAsync(script, number); return; }
             // The table needs the same pictures, and draws them as they come. A card does not travel without its own.
             if (_watch.ElapsedMilliseconds > patience) { Skip("pictures"); return; }
             DispatcherTimer.RunOnce(Tick, TimeSpan.FromMilliseconds(8));
@@ -182,7 +196,7 @@ internal sealed class CardMotion
 
     private void Move(MotionScript script, int number)
     {
-        _started = true; _synchronized = _hurried = false; _preparing = _watch.Elapsed.TotalMilliseconds; Count = (Count.Started + 1, Count.Ended);
+        _started = true; _synchronized = _hurried = false; _preparing = _watch.Elapsed.TotalMilliseconds; Preparation = Preparation with { Rehearsed = _preparing - Preparation.Pictures }; Count = (Count.Started + 1, Count.Ended);
         _table.Interaction.ClearReleased(); _table.Interaction.HidePreviewAndParked();
         _watch.Restart(); _from = Stopwatch.GetTimestamp();
         Left?.Invoke();

@@ -221,6 +221,7 @@ internal sealed class TableRenderer(TableContext table)
     {
         var inPlay = model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon)
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon)).OfType<CardPresentation>().ToArray();
+        PrintedCards.PrebakeAnew();
         Func<CardPresentation, string?> artist = card => PrintedCards.Artist(table.Art(card));
         foreach (int boardWidth in PrintedCards.BoardWidths.ToArray())
             PrintedCards.Prebake(inPlay.Concat(model.Hand.Cards), table.Spanish, boardWidth, artist, board: true);

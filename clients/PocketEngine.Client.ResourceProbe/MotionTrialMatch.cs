@@ -39,7 +39,7 @@ public sealed partial class MotionTrialHost
             int[] before = []; view.Motion.Left += () => before = Work();
             view.Motion.Played += (kinds, from, prepared) =>
             {
-                var run = new MotionRun(round, string.Join("+", kinds), 1, Nanoseconds(from), Now(), Math.Round(prepared, 1), TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) { Work = [.. Work().Zip(before, (now, then) => now - then)] };
+                var run = new MotionRun(round, string.Join("+", kinds), 1, Nanoseconds(from), Now(), Math.Round(prepared, 1), TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) { Work = [.. Work().Zip(before, (now, then) => now - then)], Prepared = PreparedOf(view) };
                 _runs.Add(run); Log(new { Event = "run", Run = run });
             };
             view.Motion.Skipped += (kinds, why) => Log(new { Event = "skipped", Round = round, Method = string.Join("+", kinds), Why = why });
@@ -130,6 +130,7 @@ public sealed partial class MotionTrialHost
     public IReadOnlyList<MotionFinish> Finishes => _finishes;
     private readonly List<MotionFinish> _finishes = [];
 
+    private static double[] PreparedOf(BattlefieldView view) { var (built, pictures, rehearsed, bakes) = view.Motion.Preparation; return [Math.Round(built, 1), Math.Round(pictures, 1), Math.Round(rehearsed, 1), bakes]; }
     private static int[] Work() => [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2), PrintedCards.BakeCount];
     private static long Nanoseconds(long timestamp) => (long)(timestamp * (1e9 / Stopwatch.Frequency));
 }
