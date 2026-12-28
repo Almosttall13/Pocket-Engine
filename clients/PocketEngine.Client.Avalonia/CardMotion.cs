@@ -43,6 +43,11 @@ internal sealed class CardMotion
         using var reader = new StreamReader(input);
         return MotionStyles.Parse(reader.ReadToEnd()).Only(Drawn);
     });
+    /// <summary>Whether motion.json has been read, and how often something asked for what is in it; for checks.</summary>
+    internal static bool Read => Packaged.IsValueCreated;
+    internal static int Asked { get; private set; }
+    /// <summary>Reads motion.json beside the UI thread, once the start screen is up, so that neither the start nor the first thing that moves waits for it.</summary>
+    internal static void Prepare() { if (!Read) _ = Task.Run(() => Packaged.Value); }
 
     private readonly TableContext _table;
     private readonly ClientHost _host;
@@ -51,7 +56,11 @@ internal sealed class CardMotion
     private MotionStyles Styles => StylesFor(_table.ReducedMotion, _table.AnimationPace, _host.MotionPace);
     /// <param name="speed">The player's Animation speed.</param>
     /// <param name="stretched">How many times as long all of it takes then, for checks and measurements.</param>
-    internal static MotionStyles StylesFor(bool reduced, double speed, double stretched = 1) => (reduced ? Packaged.Value.Reduced() : Packaged.Value).AtPace(speed).Stretched(stretched);
+    internal static MotionStyles StylesFor(bool reduced, double speed, double stretched = 1)
+    {
+        Asked++;
+        return (reduced ? Packaged.Value.Reduced() : Packaged.Value).AtPace(speed).Stretched(stretched);
+    }
     private MotionScript? _script;
     private BattlefieldPresentation? _next;
     private DisplayStamp? _landed;

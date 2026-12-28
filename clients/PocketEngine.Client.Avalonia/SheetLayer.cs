@@ -94,6 +94,8 @@ internal sealed class SheetLayer : Grid
     /// <param name="fades">It is not put away by the player, but over: it fades instead of going back where it came from.</param>
     public void Close(bool fades = false)
     {
+        // Every new publication closes what is open, the start screen too: nothing is, and the start would wait while motion.json is read for it.
+        if (_shown == null && !_dimmed && _leaving.Count == 0 && !_rides.Has(_scrim)) { Arrived(); IsHitTestVisible = false; return; }
         var styles = Menus;
         Arrived(); IsHitTestVisible = false;
         if (_shown is { } shown) { _shown = null; if (styles == null) Remove(shown.Child); else Leave(shown, fades ? SheetWay.Fade : shown.Way, styles); }

@@ -28,6 +28,7 @@ public static partial class MotionChecks
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
         bool frames = args.Contains("--frames", StringComparer.Ordinal);
         Require(FeedbackTimings.Default.WaitingDelay >= 2 * PocketEngine.Client.Avalonia.App.OpponentPacing, "The rest between two moves of the opponent can show that the table waits for them.");
+        StartsWithoutMotion(scenes);
         // One part of it alone, to look into or to run beside the others.
         if (args.Contains("--opening", StringComparer.Ordinal)) { Opening(scenes, frames); return; }
         if (args.Contains("--dropped", StringComparer.Ordinal)) { Dropped(scenes, frames); return; }
@@ -106,6 +107,17 @@ public static partial class MotionChecks
         foreach (var kind in new[] { MotionKind.Draw, MotionKind.Play, MotionKind.Evolve, MotionKind.Energy, MotionKind.Trainer, MotionKind.Discard, MotionKind.Switch, MotionKind.Attack, MotionKind.Hit })
             Require(seen.Contains(kind), "No " + kind + " was seen to move: " + string.Join(", ", seen));
         return seen;
+    }
+
+    /// <summary>The start screen is drawn without anything from motion.json, which is read soon after, before anything moves.</summary>
+    private static void StartsWithoutMotion(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 1, pace: 1);
+        table.Until(() => table.View.Stage is { Bounds.Width: > 0 } && CardMotion.Read, what: "the start screen, and motion.json after it");
+        // The app draws it once its content is there, in a window that is already up. Here that is so only for another drawing of it.
+        int asked = CardMotion.Asked;
+        table.View.SetLanguage(true); table.View.UpdateLayout(); Table.Wait(1);
+        Require(CardMotion.Asked == asked, "The start screen waits for motion.json, though nothing on it moves.");
     }
 
     /// <summary>A card and the Energy let go over the board move on from the finger: what is held does not go back to where it came from first.</summary>
