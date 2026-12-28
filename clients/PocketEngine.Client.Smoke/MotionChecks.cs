@@ -270,7 +270,15 @@ public static partial class MotionChecks
                 Require(View.Stage!.TileOf(card.InstanceId) != null, card.Name + " is not on the table: " + what);
             var hidden = View.GetVisualDescendants().OfType<CardTile>().FirstOrDefault(t => t.IsEffectivelyVisible && t.GetSelfAndVisualAncestors().Any(v => v.Opacity == 0));
             Require(hidden == null, hidden?.Card.Name + " is still hidden: " + what);
+            // Under a sheet the table is shown as a picture of itself, in which the edges of a few letters differ. Then without it, to the pixel.
+            var pictured = View.Sheets.Any(l => l.IsOpen) ? Picture() : null;
+            foreach (var layer in View.Sheets) layer.Release();
             var after = Picture(); Save("motion-wrong");
+            if (pictured != null)
+            {
+                int stale = pictured.Zip(after).Select((p, i) => (Pixel: i / 4, Off: Math.Abs(p.First - p.Second) > 40)).Where(p => p.Off).Select(p => p.Pixel).Distinct().Count();
+                Require(stale <= after.Length / 4 / 1000, $"The picture of the table is not the table ({stale} pixels differ): {what}");
+            }
             // Where the renderer draws only a part of the window again, a turned card can differ in single pixels along that part's edge. The same table drawn again whole has none of them.
             foreach (var tile in View.GetVisualDescendants().OfType<CardTile>()) tile.InvalidateVisual();
             View.InvalidateVisual(); var whole = Picture();

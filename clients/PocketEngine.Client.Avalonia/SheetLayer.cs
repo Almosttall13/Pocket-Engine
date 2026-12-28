@@ -199,7 +199,8 @@ internal sealed class SheetLayer : Grid
         foreach (var control in under)
             if (control.IsVisible && control.CacheMode == null) { control.CacheMode = new BitmapCache(); _behind.Add(control); }
     }
-    private void Release() { foreach (var control in _behind) control.CacheMode = null; _behind.Clear(); }
+    /// <summary>The table is drawn itself again.</summary>
+    internal void Release() { foreach (var control in _behind) SurfaceRides.Redraw(control); _behind.Clear(); }
 
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

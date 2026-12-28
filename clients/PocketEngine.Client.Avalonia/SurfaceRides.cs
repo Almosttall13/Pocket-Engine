@@ -123,9 +123,16 @@ internal sealed class SurfaceRides
     public void StopIn(Control root) { foreach (var control in _rides.Keys.Where(c => ReferenceEquals(c, root) || root.IsVisualAncestorOf(c)).ToArray()) Stop(control); }
     public void Stop() { foreach (var control in _rides.Keys.ToArray()) Stop(control); }
 
+    /// <summary>A control that was shown as a picture is drawn itself again. The compositor does not see that as a change, and would leave the picture on screen, a part of a pixel off.</summary>
+    internal static void Redraw(Control control)
+    {
+        if (control.CacheMode == null) return;
+        control.CacheMode = null; control.InvalidateVisual();
+    }
+
     private static void Rest(Control control)
     {
-        TableGlides.Rest(control); control.CacheMode = null;
+        TableGlides.Rest(control); Redraw(control);
         if (ElementComposition.GetElementVisual(control) is not { } visual) return;
         // As there: the compositor does not know where an animation has left it.
         visual.StopAnimation("Opacity"); visual.Opacity = .5f; visual.Opacity = (float)control.Opacity;

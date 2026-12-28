@@ -84,6 +84,12 @@ public static partial class MotionChecks
                 seen++;
             }
         }
+        // It moved as a picture; once it is there it is drawn itself again, to the pixel.
+        table.Host.MotionPace = 1;
+        foreach (var (open, what) in new (Action, string)[] { (view.OpenNewMatch, "a sheet that is there"), (() => view.Inspect(view.Presentation!.Hand.Cards[0]), "a card that is being read") })
+        {
+            open(); Table.Wait(30); table.Until(() => view.Sheets.All(l => !l.Rides.Any && l.Leaving == 0), what: what); table.RequireBoard(what); view.CloseOverlay(); Clear(table, what);
+        }
         // Reduced motion: it only fades.
         view.SetMotion(ClientSettings.ReducedMotion); table.Host.MotionPace = Watched; view.OpenNewMatch(); view.UpdateLayout();
         var sheet = SheetOf(table); Require(Over(table).Rides.Has(sheet) && Over(table).Rides.Now(sheet) is { Scale: 1, Opacity: < 1 } fades && fades.By == default, "With reduced motion a sheet travels.");
