@@ -76,7 +76,7 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
 - **Everything is drawn once before the move starts**, too faint to be seen: each streak turned and stretched, and a card that turns in perspective. The trial paused on the first play of some moves, and this is meant to prevent that. It has not been measured on a phone yet.
 - **The opponent's Tools and Stadiums** are found through `EventCuePresentation.Played`, because the card is on no board that the player has seen.
 - **Reduced motion** has none of the effects.
-- **Flashes:** `--motion-only --energy` plays every effect for both players and measures the brightness of the picture as it changes. More than three flashes in a second fail the build.
+- **Flashes:** `--motion-only --energy` plays every effect for both players and measures the brightness of the picture as it changes, up to the end of the effect. More than three flashes in a second over a twentieth of the table fail the build. Card motion after an effect is not judged. At Fast, two large cards drawn one after another go over that limit on about 7% of the table, with or without an effect; E5 has to look at it.
 
 ### The deal
 

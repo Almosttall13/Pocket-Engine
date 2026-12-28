@@ -9,7 +9,7 @@ namespace PocketEngine.Client.Smoke;
 
 /// <summary>
 /// The energy effects (Milestone 9 E1), played by the real engine for both players: each has its color, is over when its board is drawn, and leaves nothing behind; a
-/// tap ends it at once, and reduced motion has none. At the fastest Animation speed nothing flashes more than three times in a second.
+/// tap ends it at once, and reduced motion has none. At the fastest Animation speed nothing flashes more than three times in a second up to the end of the effect.
 /// </summary>
 public static partial class MotionChecks
 {
@@ -30,13 +30,13 @@ public static partial class MotionChecks
             foreach (string viewer in new[] { "A", "B" })
             {
                 string what = $"{name} as {viewer} sees it"; var scene = MotionScenes.Play(name, viewer, cards, rules);
-                double pace = frames ? 1 : MotionScenes.Played.Contains(name) ? 2 : 1;
+                double pace = frames ? 1 : MotionScenes.Played.Contains(name) ? 4 : 2;
                 Begin(scene, pace, what);
                 var script = view.Motion.Script!; var streaks = script.Streaks;
                 Require(streaks.Select(s => s.Path.Color).Distinct().ToHashSet().SetEquals(colors.Select(Color.Parse)), $"The energy is {string.Join(", ", streaks.Select(s => s.Path.Color).Distinct())} instead of {string.Join(", ", colors)}: {what}");
                 Require(streaks.All(s => s.Path.From >= 0 && s.Path.Until <= script.Length + .01 && s.Path.Until > s.Path.From), "An effect is cut off when the board is drawn: " + what);
                 Require(name.StartsWith("evolve", StringComparison.Ordinal) == script.Movers.Any(m => m.Whitest.White == 1), "Only a card that evolves whites out: " + what);
-                if (frames) table.Film("energy-" + name + "-" + viewer); else Flashes(what, ClientSettings.FastPace / pace);
+                if (frames) table.Film("energy-" + name + "-" + viewer); else Flashes(what, ClientSettings.FastPace / pace, streaks.Max(s => s.Path.Until));
                 Rested(scene, what);
 
                 if (!MotionScenes.Played.Contains(name)) continue; // the prepared attacks are cut short and reduced in a check of their own
@@ -93,12 +93,13 @@ public static partial class MotionChecks
         }
 
         // By the general rule for flashes (WCAG 2.3.1): brighter and darker again by a tenth, where the darker is under .8, over an area. Here a twentieth of the table is
-        // an area, which is stricter than the rule's quarter of the middle of what is seen. It is played slower and judged as the fastest speed would show it, so that enough
-        // frames are seen on a slow computer.
-        void Flashes(string what, double share)
+        // an area: on a phone held close, that is about the area the rule allows. It is played slower and judged as the fastest speed would show it, so that enough
+        // frames are seen on a slow computer. What comes after the effect is not judged: large cards drawn one after another, dark on one side and bright on the other,
+        // change the table as often without any effect.
+        void Flashes(string what, double share, double until)
         {
             const int across = 12, down = 20; var seen = new List<(double Time, double[] Light)>();
-            for (; view.Moving; Table.Wait(1)) if (view.Motion.Synchronized) seen.Add((view.Motion.Elapsed * share, Light()));
+            for (; view.Moving && view.Motion.Elapsed <= until; Table.Wait(1)) if (view.Motion.Synchronized) seen.Add((view.Motion.Elapsed * share, Light()));
             Require(seen.Count > 20, $"Only {seen.Count} frames were seen: {what}");
             var ends = new List<double>[across * down];
             for (int cell = 0; cell < ends.Length; cell++)

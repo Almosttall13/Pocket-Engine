@@ -110,7 +110,7 @@ E0, E2 and E3 can start side by side. E4 is best after E3, because both need the
 | Ordinary Knock Out attack at Normal speed | 5.6 s | About 6 s, turn banner included |
 | Time until every card is in place after a tap | 42 ms (median) | Under 100 ms |
 | Startup on the Moto G Power | 4.43 s | No worse beyond normal variation |
-| Flashes in any second | 3 at most, checked on every build since E1 | 3 at most, checked on every build |
+| Flashes in any second | Effects: 3 at most, checked on every build since E1. Two cards drawn one after another at Fast go over it on about 7% of the table | 3 at most, checked on every build |
 | Owner playtest | – | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
 
 ## Risks
