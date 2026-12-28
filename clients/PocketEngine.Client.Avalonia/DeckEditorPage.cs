@@ -110,7 +110,7 @@ internal sealed class DeckEditorPage : Grid
 
     // ---- The cards ----
 
-    private void CardTapped(LibraryCard card, bool minus)
+    internal void CardTapped(LibraryCard card, bool minus)
     {
         string? refused = null;
         if (minus) Deck.Remove(card.Key);

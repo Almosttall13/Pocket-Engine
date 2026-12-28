@@ -10,7 +10,8 @@ param(
     # match: the moves of a real match on the real table (A2). opening: the start of a real match, from the deal to the first draw (A4).
     # finish: the moves of a real match, each finished on its way as a tap does; how long the published board takes from there (A5).
     # scroll: every released card that has art in one list, scrolled slowly and fast (Milestone 8 B3).
-    [ValidateSet('cards','moves','match','opening','finish','scroll')][string]$Workload='cards',
+    # menus: cards that are read, menus, the card browser, the deck editor and the result, each opened and closed (Milestone 9 E4).
+    [ValidateSet('cards','moves','match','opening','finish','scroll','menus')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -75,9 +76,9 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}'scroll'{'measure-scroll'}default{'measure'}}) | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}'scroll'{'measure-scroll'}'menus'{'measure-menus'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
-WaitFor 'done' $(if($Workload -in 'match','finish','scroll'){600}else{240}) {
+WaitFor 'done' $(if($Workload -in 'match','finish','scroll','menus'){600}else{240}) {
     foreach($line in @(& $adb -s $device shell $latency)){
         if($line -match '^\s*(\d+)\s+(\d+)\s+(\d+)\s*$'){
             $present=[long]$Matches[2]
@@ -110,7 +111,10 @@ if($Workload -eq 'finish'){
     return
 }
 $runs=@(MotionLines | Where-Object Event -eq 'run' | ForEach-Object {
-    $scroll=$_.Scroll; $run=$_.Run; $times=@($frames | Where-Object {$_ -ge $run.StartNs -and $_ -le $run.EndNs})
+    $scroll=$_.Scroll; $run=$_.Run; $from=[long]$run.StartNs; $to=[long]$run.EndNs
+    # These runs are only a few frames long: from the frame before to the one after, so that a pause at either end counts too.
+    if($Workload -eq 'menus'){$first=@($frames|Where-Object {$_ -le $from})[-1];$last=$frames.GetViewBetween($to,[long]::MaxValue).Min;if($first){$from=$first};if($last){$to=$last}}
+    $times=@($frames.GetViewBetween($from,$to))
     $intervals=@(for($i=1;$i -lt $times.Count;$i++){($times[$i]-$times[$i-1])/1000000.0})
     [pscustomobject]@{Round=$run.Round;Method=$run.Method;Cards=$run.Cards;PrepareMs=$run.PrepareMs;Frames=$times.Count
         FirstFrameMs=$(if($times.Count){[Math]::Round(($times[0]-$run.StartNs)/1000000.0,2)}else{$null})
@@ -140,7 +144,7 @@ $result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=
     Summary=$summary;Runs=$runs}
 [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),($result|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
 $summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
-if($Workload -in 'match','opening'){
+if($Workload -in 'match','opening','menus'){
     # Work is garbage collections of generation 0, 1 and 2, and cards drawn, during the run.
     $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
     $paused=@($kept|Where-Object {$_.Pauses.Count}).Count; Write-Output "Moves with a pause over 60 ms: $paused of $($kept.Count)."

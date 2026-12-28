@@ -51,6 +51,7 @@ public sealed partial class MotionTrialHost : UserControl
         if (command == "measure-match") _ = host!.MeasureMatchAsync();
         if (command == "measure-opening") _ = host!.MeasureMatchAsync(opening: true);
         if (command == "measure-scroll") _ = host!.MeasureScrollAsync();
+        if (command == "measure-menus") _ = host!.MeasureMenusAsync();
         if (command == "measure-finish") _ = host!.MeasureMatchAsync(finish: true);
     }
 
