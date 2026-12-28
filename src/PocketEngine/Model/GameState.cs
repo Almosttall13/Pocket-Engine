@@ -214,13 +214,27 @@ public sealed class PlayerState
         return all;
     }
 
+    /// <summary>This player's Pokemon in play with this id, or null. It builds no list: the rules look a Pokemon up many times in every action.</summary>
+    public CardInstance? OnBoard(string? instanceId)
+    {
+        if (instanceId == null) return null;
+        if (Active is { } active && active.InstanceId == instanceId) return active;
+        foreach (var benched in Bench)
+            if (benched.InstanceId == instanceId) return benched;
+        return null;
+    }
+
     public CardInstance? FindInstance(string? instanceId)
     {
         if (instanceId == null) return null;
-        return AllBoardPokemon().FirstOrDefault(p => p.InstanceId == instanceId)
-               ?? Hand.FirstOrDefault(c => c.InstanceId == instanceId)
-               ?? Discard.FirstOrDefault(c => c.InstanceId == instanceId)
-               ?? Deck.FirstOrDefault(c => c.InstanceId == instanceId);
+        return OnBoard(instanceId) ?? In(Hand) ?? In(Discard) ?? In(Deck);
+
+        CardInstance? In(List<CardInstance> cards)
+        {
+            foreach (var card in cards)
+                if (card.InstanceId == instanceId) return card;
+            return null;
+        }
     }
 }
 
@@ -327,4 +341,12 @@ public sealed class GameState
         Players.Values.First(p => p.PlayerId != playerId);
 
     public PlayerState Player(string playerId) => Players[playerId];
+
+    /// <summary>The Pokemon in play with this id, on either side of the table, or null.</summary>
+    public CardInstance? OnBoard(string? instanceId)
+    {
+        foreach (var player in Players.Values)
+            if (player.OnBoard(instanceId) is { } found) return found;
+        return null;
+    }
 }

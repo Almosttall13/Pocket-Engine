@@ -236,7 +236,7 @@ internal static class PokemonEffects
         var me = ctx.State.Player(ctx.ActingPlayerId);
         if (EffectTargets.SideOf(effect.Target, "self") == "opponent") return true; // (the loader refuses it; no opinion)
         bool isSelf = effect.Target == null || effect.Target.Keyword == "self";
-        var self = isSelf ? me.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ctx.SourceInstanceId) : null;
+        var self = isSelf ? me.OnBoard(ctx.SourceInstanceId) : null;
         if (isSelf && self == null) return true; // not known from here (a card played rather than an ability): no opinion
         var pool = self != null ? new List<CardInstance> { self } : me.AllBoardPokemon().ToList();
         return pool.Any(p => EvolutionsInDeck(ctx, me, p, effect).Count > 0);

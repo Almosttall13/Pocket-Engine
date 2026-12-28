@@ -76,10 +76,7 @@ public sealed class HeuristicAgent : IAgent
     public PlayerAction? DecideAction(GameView view, IReadOnlyList<PlayerAction> legal)
     {
         var best = _scorer.Best(view, _playerId, legal, out var tier);
-        // A Potion played because the Active is hurt is aimed at it.
-        if (tier == ActionTier.PotionOnHurtActive && best is PlayTrainerAction potion && view.Player(_playerId).Active is { } active)
-            return potion with { Choice = new ChoiceData { TargetInstanceId = active.InstanceId } };
-        return best; // null: nothing else appealing -> EndTurn (always legal; the engine offers it too)
+        return best == null ? null : ActionScorer.Aimed(view, _playerId, best, tier); // null: nothing else appealing -> EndTurn (always legal; the engine offers it too)
     }
 
     // The same decisions for code that holds the live GameState (tests in this assembly's friends): the agent only ever sees its own player's view of it.

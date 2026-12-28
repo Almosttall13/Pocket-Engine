@@ -135,6 +135,15 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         return _fault != null ? Array.Empty<PlayerAction>() : _generator.GenerateLegalActions(playerId);
     }
 
+    /// <summary>What `playerId` might do on their turn, before admission: everything legal is in it, in the order <see cref="GenerateLegalActions(string)"/> lists it, among things that are not. For a playout,
+    /// which tries the action it likes best and only goes on to the next when the engine refuses it, instead of asking about every one first. Empty when it is not their turn to act.</summary>
+    internal IReadOnlyList<PlayerAction> TurnCandidates(string playerId)
+    {
+        RequireGame();
+        return _fault != null || State.Status != GameStatus.InProgress || State.PendingChoice != null || State.ActivePlayerId != playerId || State.Phase != TurnPhase.Action
+            ? Array.Empty<PlayerAction>() : _generator.Candidates(playerId).ToList();
+    }
+
     /// <summary>For code in this assembly's friends (tests) that holds the game it is asking about: it must be the engine's current one - the generator reads no other.</summary>
     internal IReadOnlyList<PlayerAction> GenerateLegalActions(GameState state, string playerId) =>
         ReferenceEquals(state, State) ? GenerateLegalActions(playerId) : throw new ArgumentException("The legal actions of a game other than the engine's current one cannot be generated", nameof(state));
@@ -234,7 +243,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     /// For a client that shows "HP 40/70": the printed HP alone would be wrong under a Stadium, and a client must not re-derive the modifiers itself.
     /// </summary>
     public int? MaxHpInPlay(string instanceId) =>
-        (HasGame ? State : throw new InvalidOperationException("There is no game yet: call StartGame (or Load a save) first.")).Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(c => c.InstanceId == instanceId) is { } mon ? MaxHpOf(mon) : null;
+        (HasGame ? State : throw new InvalidOperationException("There is no game yet: call StartGame (or Load a save) first.")).OnBoard(instanceId) is { } mon ? MaxHpOf(mon) : null;
 
     private void VerifyAfter(string what, int eventsBefore, bool history = true)
     {

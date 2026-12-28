@@ -57,8 +57,7 @@ internal sealed class MctsSearch
     private readonly Rng _rng;
     private readonly Dictionary<ulong, Position> _table = new();
     private readonly ulong _rootKey;
-    private readonly Dictionary<string, HeuristicAgent>? _heuristics;
-    private readonly ActionScorer _scorer;
+    private readonly ActionScorer _priorScorer, _rolloutScorer;
 
     internal TreeStats Stats { get; } = new();
     private IterationStats _it;
@@ -74,11 +73,10 @@ internal sealed class MctsSearch
     {
         _metrics = metrics;
         _origin = sampledGame; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
-        _scorer = new ActionScorer(db);
+        _priorScorer = options.Prior == PriorKind.Tactical ? new TacticalScorer(db) : new ActionScorer(db);
+        _rolloutScorer = options.Rollout == RolloutPolicy.Tactical ? new TacticalScorer(db) : _priorScorer.GetType() == typeof(ActionScorer) ? _priorScorer : new ActionScorer(db);
         _rootKey = StateFingerprint.Of(sampledGame.State);
         _table[_rootKey] = new Position();
-        if (options.Rollout == RolloutPolicy.Heuristic)
-            _heuristics = sampledGame.State.Players.Keys.ToDictionary(id => id, id => new HeuristicAgent(id, db, _rng));
     }
 
     /// <summary>The root's actions with their counts, keyed by <see cref="Key"/>.</summary>
@@ -233,7 +231,7 @@ internal sealed class MctsSearch
         // where it offered "in slot 0" the first time. Those actions get their prior now.
         if (position.Priors == null || keyed.Any(k => !position.Priors.ContainsKey(k.Key)))
         {
-            var p = _scorer.Priors(game.PlainViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
+            var p = _priorScorer.Priors(game.PlainViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
             position.Priors ??= new Dictionary<string, double>(keyed.Count);
             for (int i = 0; i < keyed.Count; i++) position.Priors[keyed[i].Key] = p[i];
         }
@@ -257,7 +255,7 @@ internal sealed class MctsSearch
     private PlayerAction AnswerChoice(RulesEngine game, string who, IReadOnlyList<PlayerAction> legal)
     {
         if (_options.RolloutChoices != ChoicePolicy.Heuristic) return legal[_rng.IntRange(legal.Count)];
-        var scores = _scorer.ScoreChoices(game.PlainViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
+        var scores = _rolloutScorer.ScoreChoices(game.PlainViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
         double top = scores.Max();
         var best = Enumerable.Range(0, legal.Count).Where(i => scores[i] == top).ToList();
         return legal[best[_rng.IntRange(best.Count)]];
@@ -279,14 +277,14 @@ internal sealed class MctsSearch
         {
             control.Check();
             var who = Actor(game.State);
-            var legal = Legal(game, who);
+            bool rules = _options.Rollout != RolloutPolicy.UniformRandom, answering = game.State.PendingChoice != null;
+            // A rule-based playout tries what it likes best and asks the engine about nothing else: the same moves as from the full legal list, in much less time.
+            var legal = rules && !answering ? FirstBenchSlotOnly(game.TurnCandidates(who)) : Legal(game, who);
             if (legal.Count == 0) break;
             _it.RolloutSteps++; _it.RolloutBranchingSum += legal.Count; _it.RolloutBranchingCount++;
-            PlayerAction action;
-            if (_heuristics == null) action = legal[_rng.IntRange(legal.Count)];
-            else if (game.State.PendingChoice != null) action = AnswerChoice(game, who, legal);
-            else action = _heuristics[who].DecideAction(game.PlainViewFor(who), legal) ?? new EndTurnAction(who);
-            Play(game, action);
+            if (answering && rules) Play(game, AnswerChoice(game, who, legal));
+            else if (!rules) Play(game, legal[_rng.IntRange(legal.Count)]);
+            else if (!_rolloutScorer.PlayBest(game.PlainViewFor(who), who, legal, action => game.TryAdvance(action, out _))) Play(game, new EndTurnAction(who));
         }
         long t1 = Stopwatch.GetTimestamp();
         _it.RolloutTicks = t1 - t0;

@@ -239,7 +239,7 @@ public static class TargetSelector
     private static (CardInstance Instance, PlayerState Owner)? FindBoard(GameState state, string instanceId)
     {
         foreach (var p in state.Players.Values)
-            if (p.AllBoardPokemon().FirstOrDefault(c => c.InstanceId == instanceId) is { } i) return (i, p);
+            if (p.OnBoard(instanceId) is { } i) return (i, p);
         return null;
     }
 

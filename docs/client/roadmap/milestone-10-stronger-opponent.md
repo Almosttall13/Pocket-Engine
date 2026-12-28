@@ -63,7 +63,7 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 | The same on the decks kept aside | 81.3% | At least 75% |
 | Final Hard against the first Hard, at least 400 games | – | Low end of the 95% range above 50% |
 | Normal against Easy | 68.1% | 60 to 70% |
-| Hard's thinking time on the Moto G Power | Not measured | 3 s or less for 95% of decisions |
+| Hard's thinking time on the Moto G Power | 3.5 s, before the last speed-up | 3 s or less for 95% of decisions |
 | Startup on the Moto G Power | Milestone 9's final result | No worse beyond normal variation |
 | Owner playtest | – | One match at each level on the phone and on Windows |
 
@@ -91,6 +91,8 @@ A draw counts as half a win. The first Hard is close to its target on the tuning
 
 The search finishes a decision in about a third of the time: two whole games took 32 seconds before and 9 to 12 seconds after, on one machine. All 888 baseline games were played again with the faster search (workflow run 52374992225) and `tools/compare-runs` found every one identical, decision for decision.
 
+A second step came with C3: a playout asks the engine only about the action it likes best, and about the next one only when that is refused, instead of checking every action first. It saves about another fifth of the time. In six whole games every decision and every count of the search was the same as before, apart from the count of actions a playout picks from, which now includes some the engine would refuse.
+
 ## Strength tests
 
 All on the tuning decks, 468 games each, on GitHub's machines on 2026-12-28 (workflow run 52374992225). Each change was tried alone against the first Hard.
@@ -115,9 +117,20 @@ Normal uses 16, which is inside its target.
 
 **A crash these games found:** the search takes two boards that differ only in which Bench slot is empty for one position, but playing a Basic names the slot. In 4 of about 150 games with 800 tries a decision, that stopped the game. It is fixed, and a test plays such a game.
 
+**Better habits (C3).** `tactical` is a second rule-based player: it puts Energy where it completes an attack, retreats when that gains something, takes Knock Outs first and holds Trainer cards that would be wasted. Without thinking ahead it scores 63.3% (61.9–64.6) against Easy over 4,680 games. The search can use its habits in its playouts and first guesses (`mcts-200-tactical`) or in its playouts only (`mcts-200-tactical-playouts`). Easy does not change.
+
 ## Thinking time on a phone
 
 `clients/tools/Measure-AndroidThinking.ps1` plays three whole matches at a level inside the motion trial app and reports how long each decision took. Build that app with `Build-AndroidClient.ps1 -Mode FullAot -MotionTrial -Tag <tag>`.
+
+On the Moto G Power on 2026-12-28, three matches at each level (build 2d28fed, before the second step of C2):
+
+| Level | Decisions | Median | 95% within | Longest |
+| --- | --- | --- | --- | --- |
+| Hard (200 tries) | 97 | 2.6 s | 3.5 s | 5.1 s |
+| Normal (16 tries) | 114 | 0.3 s | 0.4 s | 2.2 s |
+
+Hard misses its 3-second target here. It is timed again once its final settings are chosen.
 
 ## Owner decisions
 

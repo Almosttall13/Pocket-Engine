@@ -85,7 +85,7 @@ public sealed record PlayerView(
         : AllBoardPokemon().Concat(Hand).Concat(Discard).Concat(Deck).FirstOrDefault(c => c.InstanceId == instanceId);
 
     /// <summary>The Active Pokemon, then the Bench.</summary>
-    public IReadOnlyList<CardView> AllBoardPokemon() => Active == null ? Bench : new[] { Active }.Concat(Bench).ToList();
+    public IReadOnlyList<CardView> AllBoardPokemon() => Active == null ? Bench : [Active, .. Bench];
 }
 
 /// <summary>

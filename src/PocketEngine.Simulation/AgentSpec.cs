@@ -3,15 +3,16 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using PocketEngine.Ai;
 using PocketEngine.Ai.Mcts;
 using PocketEngine.Model;
 
 namespace PocketEngine.Simulation;
 
-public enum AgentKind { Heuristic, Uniform, Mcts }
+public enum AgentKind { Heuristic, Uniform, Mcts, Tactical }
 
-/// <summary>The rollout policy of a search agent, as a spec writes it (`heuristic` or `uniform`).</summary>
-public enum RolloutKind { Heuristic, Uniform }
+/// <summary>The rollout policy of a search agent, as a spec writes it (`heuristic`, `uniform` or `tactical`).</summary>
+public enum RolloutKind { Heuristic, Uniform, Tactical }
 
 /// <summary>
 /// The settings of a search agent. Only what decides how it plays and can be repeated exactly: threads (1) and a wall-clock budget (not reproducible) are deliberately not here.
@@ -123,7 +124,7 @@ public sealed record AgentSpec
             if (!(m.FirstPlayUrgency >= 0 && m.FirstPlayUrgency <= 1)) Fail("mcts.firstPlayUrgency must be 0 to 1");
             if (!(m.PriorTemperature > 0 && m.PriorTemperature <= 1000)) Fail("mcts.priorTemperature must be above 0 and at most 1000");
         }
-        if (m.RolloutChoices == ChoicePolicy.Heuristic && m.Rollout != RolloutKind.Heuristic) Fail("mcts.rolloutChoices \"heuristic\" needs \"rollout\": \"heuristic\" (uniform rollouts answer at random)");
+        if (m.RolloutChoices == ChoicePolicy.Heuristic && m.Rollout == RolloutKind.Uniform) Fail("mcts.rolloutChoices \"heuristic\" needs \"rollout\": \"heuristic\" or \"tactical\" (uniform rollouts answer at random)");
     }
 
     /// <summary>
@@ -170,9 +171,10 @@ public sealed record AgentSpec
                 Determinizations = r.Mcts.Determinizations,
                 RolloutDepth = r.Mcts.Depth,
                 Exploration = r.Mcts.Exploration,
-                Rollout = r.Mcts.Rollout == RolloutKind.Uniform ? RolloutPolicy.UniformRandom : RolloutPolicy.Heuristic,
+                Rollout = r.Mcts.Rollout switch { RolloutKind.Uniform => RolloutPolicy.UniformRandom, RolloutKind.Tactical => RolloutPolicy.Tactical, _ => RolloutPolicy.Heuristic },
                 Prior = r.Mcts.Prior, PriorWeight = r.Mcts.PriorWeight, FirstPlayUrgency = r.Mcts.FirstPlayUrgency, PriorTemperature = r.Mcts.PriorTemperature, RolloutChoices = r.Mcts.RolloutChoices, Evaluation = r.Mcts.Evaluation, WideChoices = r.Mcts.WideChoices, OpeningPlayouts = r.Mcts.OpeningPlayouts,
             }, observer),
+            AgentKind.Tactical => (_, id, seed) => new TacticalAgent(id, db, GameDriver.AgentRng(seed + id[0])),
             _ => throw new InvalidOperationException($"Unknown agent kind {r.Kind}"),
         };
     }

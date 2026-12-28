@@ -117,7 +117,7 @@ A search player says how it searched, so a change to the search can be explained
 | iterations, expansions | iterations that ended by adding a node to a tree, and those that reached a finished game inside the tree instead |
 | **root first visits** | iterations that added a node at the root itself: trying a root action for the first time. An expansion ends the iteration, so this is budget spent before any root action can be tried a second time |
 | expansion depth, max depth | how deep in the tree (in actions from the root) the new nodes were added, and the deepest path |
-| branching | the legal actions at each tree position visited, and at each rollout decision |
+| branching | the legal actions at each tree position visited; at each rollout decision, the actions the rollout picked from (a rule-based rollout asks the engine only about the ones it tries, so on a turn this counts the generator's candidates, some of which are not legal) |
 | rollout length, cut off, finished | decisions played past the tree; rollouts stopped at the depth limit with the game still going (judged by the evaluation function) and rollouts that ended in a finished game |
 | root tried | root actions visited at least once |
 | chosen share, visit entropy, trees agreeing, value gap, mean value | how the root visits fell: the chosen action's share; their entropy from 0 (all on one action) to 1 (even); the share of the decision's trees whose own favourite was the chosen action; the best mean value of a visited root action minus the second best; the chosen action's mean value |

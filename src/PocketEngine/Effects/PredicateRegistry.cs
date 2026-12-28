@@ -466,7 +466,7 @@ internal static class BuiltInChecks
             Evaluate = (e, p, s) =>
             {
                 if (e.Ctx?.TriggerEvent?.SourceInstanceId is not { } id) return false;
-                var source = e.Ctx.State.Players.Values.SelectMany(pl => pl.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == id);
+                var source = e.Ctx.State.OnBoard(id);
                 return source != null && e.Ctx.CardDB.Get(source.DefinitionKey).InPlayPokemon is { } mon && Strings(p.Value).Contains(mon.Stage.Wire());
             },
             Validate = OneOf(new[] { "basic", "stage1", "stage2" }),

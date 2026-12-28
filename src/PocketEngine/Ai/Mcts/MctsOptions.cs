@@ -7,6 +7,8 @@ public enum RolloutPolicy
     UniformRandom,
     /// <summary><see cref="HeuristicAgent"/>'s priority list: attach, evolve, play Basics, attack before ending the turn. Plays better, so a rollout says more about a position.</summary>
     Heuristic,
+    /// <summary><see cref="TacticalAgent"/>'s better habits, for both players.</summary>
+    Tactical,
 }
 
 /// <summary>Where a search gets its first guess of which actions are best (and so which to try first).</summary>
@@ -16,6 +18,8 @@ public enum PriorKind
     None,
     /// <summary>The heuristic's preferences (<see cref="ActionScorer"/>) as a probability for each action: the actions it likes are tried first and more often, and an unpromising action may not be tried at all in a small budget (PUCT).</summary>
     Heuristic,
+    /// <summary>As Heuristic, with the preferences of <see cref="TacticalScorer"/>.</summary>
+    Tactical,
 }
 
 /// <summary>How a rollout (with <see cref="RolloutPolicy.Heuristic"/>) answers the questions an effect asks, which the heuristic's priority list has no rule for.</summary>
