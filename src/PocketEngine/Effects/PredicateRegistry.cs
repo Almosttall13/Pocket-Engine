@@ -38,19 +38,26 @@ public sealed class PredicateCheck
 /// <summary>One table of predicate checks, owned by one <see cref="Registries"/>. The built-ins are in it; <see cref="Register"/> adds more.</summary>
 public sealed class PredicateRegistry
 {
-    private readonly Dictionary<string, PredicateCheck> Checks = new(StringComparer.Ordinal);
+    /// <summary>Never changed once it can be read (a registration puts a changed copy in its place), so readers need no lock.</summary>
+    private volatile Dictionary<string, PredicateCheck> Checks;
     private readonly object Gate = new();
 
     internal PredicateRegistry(IEnumerable<PredicateCheck> builtIns)
     {
-        foreach (var check in builtIns) Checks[check.Name] = check;
+        var checks = new Dictionary<string, PredicateCheck>(StringComparer.Ordinal);
+        foreach (var check in builtIns) checks[check.Name] = check;
+        Checks = checks;
     }
 
     /// <summary>Adds a check; a name already taken (a built-in, or an earlier registration) is refused - <see cref="Replace"/> overrides one on purpose.</summary>
     public void Register(PredicateCheck check)
     {
         lock (Gate)
-            if (!Checks.TryAdd(check.Name, check)) throw new InvalidOperationException($"A predicate check named '{check.Name}' is already registered; Register adds new ones. Use Replace to override it on purpose.");
+        {
+            var changed = new Dictionary<string, PredicateCheck>(Checks, StringComparer.Ordinal);
+            if (!changed.TryAdd(check.Name, check)) throw new InvalidOperationException($"A predicate check named '{check.Name}' is already registered; Register adds new ones. Use Replace to override it on purpose.");
+            Checks = changed;
+        }
     }
 
     public void Replace(PredicateCheck check)
@@ -58,19 +65,16 @@ public sealed class PredicateRegistry
         lock (Gate)
         {
             if (!Checks.ContainsKey(check.Name)) throw new InvalidOperationException($"No predicate check named '{check.Name}' is registered to replace; use Register to add one.");
-            Checks[check.Name] = check;
+            Checks = new Dictionary<string, PredicateCheck>(Checks, StringComparer.Ordinal) { [check.Name] = check };
         }
     }
     public bool TryGet(string? name, out PredicateCheck check)
     {
-        lock (Gate)
-        {
-            if (name != null && Checks.TryGetValue(name, out check!)) return true;
-            check = null!;
-            return false;
-        }
+        if (name != null && Checks.TryGetValue(name, out check!)) return true;
+        check = null!;
+        return false;
     }
-    public IReadOnlyList<string> Names { get { lock (Gate) return Checks.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList(); } }
+    public IReadOnlyList<string> Names => Checks.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList();
 }
 
 /// <summary>

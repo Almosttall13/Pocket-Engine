@@ -147,7 +147,15 @@ public sealed record GameView(
     public PlayerView OpponentOf(string playerId) => Players.Values.First(p => p.PlayerId != playerId);
 
     /// <summary>The view of `state` for `viewerId` (null: the whole table).</summary>
-    internal static GameView Of(GameState state, string? viewerId, Func<CardInstance, BoardValues>? values = null)
+    internal static GameView Of(GameState state, string? viewerId, Func<CardInstance, BoardValues>? values = null) => Of(state, viewerId, values, plain: false);
+
+    /// <summary>
+    /// The view for the player of a simulated game (<see cref="PocketEngine.Ai.ActionScorer"/>), who asks for one at every step. Nothing more is shown than in <see cref="Of(GameState, string?, Func{CardInstance, BoardValues}?)"/>;
+    /// the live numbers of the Pokemon in play, every list of standing effects and the discard piles are left empty.
+    /// </summary>
+    internal static GameView PlainOf(GameState state, string viewerId) => Of(state, viewerId, null, plain: true);
+
+    private static GameView Of(GameState state, string? viewerId, Func<CardInstance, BoardValues>? values, bool plain)
     {
         // Until every player has placed an opening board, each has placed theirs face down.
         bool boardsHidden = state.Status == GameStatus.Setup;
@@ -159,13 +167,13 @@ public sealed record GameView(
                 p.PlayerId, p.EnergyTypes.Select(Energy).ToList(), p.Points,
                 hideBoard || p.Active == null ? null : BoardCard(p.Active), hideBoard ? Array.Empty<CardView>() : p.Bench.Select(BoardCard).ToList(),
                 self ? p.Hand.Select(CardOf).ToList()! : Array.Empty<CardView>(), p.Hand.Count, p.Deck.Count,
-                p.Discard.Select(CardOf).ToList()!, p.EnergyDiscard.Select(Energy).ToList(), p.NextEnergy == null ? null : Energy(p.NextEnergy), p.SetupReady,
+                plain ? Array.Empty<CardView>() : p.Discard.Select(CardOf).ToList()!, plain ? Array.Empty<EnergyType>() : p.EnergyDiscard.Select(Energy).ToList(), p.NextEnergy == null ? null : Energy(p.NextEnergy), p.SetupReady,
                 viewerId == null ? p.Deck.Select(CardOf).ToList()! : Array.Empty<CardView>())
             {
                 BenchSlots = hideBoard ? Array.Empty<int>() : Enumerable.Range(0, p.Bench.Count).Select(p.Bench.SlotAt).ToArray(),
                 QueuedEnergy = p.QueuedEnergy.Select(Energy).ToArray(),
                 EnergyPreview = p.EnergyPreview == null ? null : Energy(p.EnergyPreview),
-                StandingEffects = Modifiers("Team attack damage", p.TeamOutgoingDamageModifiers, state.TurnNumber)
+                StandingEffects = plain ? Array.Empty<StandingEffectView>() : Modifiers("Team attack damage", p.TeamOutgoingDamageModifiers, state.TurnNumber)
                     .Concat(Modifiers("Team damage taken", p.TeamIncomingDamageModifiers, state.TurnNumber))
                     .Concat(Modifiers("Team attack cost", p.TeamAttackCostModifiers, state.TurnNumber))
                     .Concat(Denials(p.Denials, state.TurnNumber))
@@ -194,7 +202,7 @@ public sealed record GameView(
         return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
             state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);
 
-        CardView BoardCard(CardInstance card) => BoardCardWith(card, values?.Invoke(card));
+        CardView BoardCard(CardInstance card) => plain ? CardOf(card)! : BoardCardWith(card, values?.Invoke(card));
 
         CardView BoardCardWith(CardInstance card, BoardValues? live) => CardOf(card)! with
         {
@@ -285,7 +293,9 @@ public static class ChoiceKinds
     /// <summary>The wire word of each kind, as the engine writes it on a <see cref="PocketEngine.Actions.PendingChoice"/>.</summary>
     public static string Wire(this ChoiceKind kind) => kind == ChoiceKind.EnergyType ? "energyType" : kind.Camel();
 
+    private static readonly Dictionary<string, ChoiceKind> ByWire = Enum.GetValues<ChoiceKind>().ToDictionary(k => k.Wire());
+
     public static ChoiceKind Parse(string kind) =>
-        Enum.GetValues<ChoiceKind>().Cast<ChoiceKind?>().FirstOrDefault(k => k!.Value.Wire() == kind)
-        ?? throw new InvalidOperationException($"The engine raised a choice of kind '{kind}', which GameView does not know: add it to ChoiceKind");
+        ByWire.TryGetValue(kind, out var known) ? known
+        : throw new InvalidOperationException($"The engine raised a choice of kind '{kind}', which GameView does not know: add it to ChoiceKind");
 }

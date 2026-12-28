@@ -221,7 +221,7 @@ internal sealed class MctsSearch
 
     private static void Play(RulesEngine game, PlayerAction action)
     {
-        if (!game.TryPerformAction(action, out _, out var refusal))
+        if (!game.TryAdvance(action, out var refusal))
             throw new InvalidOperationException($"A legal action was refused in a simulated game: {Key(action)}: {refusal}");
     }
 
@@ -230,7 +230,7 @@ internal sealed class MctsSearch
     {
         if (position.Priors == null)
         {
-            var p = _scorer.Priors(game.ViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
+            var p = _scorer.Priors(game.PlainViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
             position.Priors = new Dictionary<string, double>(keyed.Count);
             for (int i = 0; i < keyed.Count; i++) position.Priors[keyed[i].Key] = p[i];
         }
@@ -254,7 +254,7 @@ internal sealed class MctsSearch
     private PlayerAction AnswerChoice(RulesEngine game, string who, IReadOnlyList<PlayerAction> legal)
     {
         if (_options.RolloutChoices != ChoicePolicy.Heuristic) return legal[_rng.IntRange(legal.Count)];
-        var scores = _scorer.ScoreChoices(game.ViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
+        var scores = _scorer.ScoreChoices(game.PlainViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
         double top = scores.Max();
         var best = Enumerable.Range(0, legal.Count).Where(i => scores[i] == top).ToList();
         return legal[best[_rng.IntRange(best.Count)]];
@@ -274,7 +274,7 @@ internal sealed class MctsSearch
             PlayerAction action;
             if (_heuristics == null) action = legal[_rng.IntRange(legal.Count)];
             else if (game.State.PendingChoice != null) action = AnswerChoice(game, who, legal);
-            else action = _heuristics[who].DecideAction(game.ViewFor(who), legal) ?? new EndTurnAction(who);
+            else action = _heuristics[who].DecideAction(game.PlainViewFor(who), legal) ?? new EndTurnAction(who);
             Play(game, action);
         }
         long t1 = Stopwatch.GetTimestamp();

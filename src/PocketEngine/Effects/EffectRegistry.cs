@@ -204,17 +204,20 @@ public sealed record PauseDocEntry(int Order, string? Asks = null, string? Note 
 /// </summary>
 public sealed class EffectRegistry
 {
-    private readonly Dictionary<string, EffectPrimitive> Primitives = new(StringComparer.Ordinal);
+    /// <summary>Never changed once it can be read: a registration puts a changed copy in its place, so the readers (every rule check of every simulated game, on any thread) need no lock.</summary>
+    private volatile Dictionary<string, EffectPrimitive> Primitives;
     private readonly object Gate = new();
 
     /// <summary>Counts Register and Replace calls, so a cache built from the primitives (<see cref="CardDatabase.StandingChannels"/>) knows when it is stale.</summary>
-    internal int Version { get { lock (Gate) return _version; } }
+    internal int Version => Volatile.Read(ref _version);
     private int _version;
 
     internal EffectRegistry(IEnumerable<EffectPrimitive> builtIns)
     {
-        foreach (var primitive in builtIns) Primitives[primitive.Type] = primitive;
-        _version++;
+        var primitives = new Dictionary<string, EffectPrimitive>(StringComparer.Ordinal);
+        foreach (var primitive in builtIns) primitives[primitive.Type] = primitive;
+        Primitives = primitives;
+        _version = 1;
     }
 
     /// <summary>
@@ -225,9 +228,11 @@ public sealed class EffectRegistry
     {
         lock (Gate)
         {
-            if (!Primitives.TryAdd(primitive.Type, primitive))
+            var changed = new Dictionary<string, EffectPrimitive>(Primitives, StringComparer.Ordinal);
+            if (!changed.TryAdd(primitive.Type, primitive))
                 throw new InvalidOperationException($"An effect primitive named '{primitive.Type}' is already registered; Register adds new ones. Use Replace to override it on purpose.");
-            _version++;
+            Primitives = changed;
+            Interlocked.Increment(ref _version);
         }
     }
 
@@ -237,26 +242,20 @@ public sealed class EffectRegistry
         lock (Gate)
         {
             if (!Primitives.ContainsKey(primitive.Type)) throw new InvalidOperationException($"No effect primitive named '{primitive.Type}' is registered to replace; use Register to add one.");
-            Primitives[primitive.Type] = primitive;
-            _version++;
+            Primitives = new Dictionary<string, EffectPrimitive>(Primitives, StringComparer.Ordinal) { [primitive.Type] = primitive };
+            Interlocked.Increment(ref _version);
         }
     }
 
     /// <summary>A snapshot of every registered primitive, for callers that need them all: the generated tables, the pause order, the field and passive-channel lookups and the tests that audit them.</summary>
-    public IReadOnlyList<EffectPrimitive> All { get { lock (Gate) return Primitives.Values.ToList(); } }
+    public IReadOnlyList<EffectPrimitive> All => Primitives.Values.ToList();
 
-    public bool TryGet(string type, out EffectPrimitive primitive)
-    {
-        lock (Gate) return Primitives.TryGetValue(type, out primitive!);
-    }
+    public bool TryGet(string type, out EffectPrimitive primitive) => Primitives.TryGetValue(type, out primitive!);
 
     public EffectPrimitive Get(string type) =>
         TryGet(type, out var primitive) ? primitive : throw new InvalidOperationException($"Unknown effect type: {type}");
 
-    public IReadOnlyList<string> Types
-    {
-        get { lock (Gate) return Primitives.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList(); }
-    }
+    public IReadOnlyList<string> Types => Primitives.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList();
 
     /// <summary>The registered type closest to a mistyped one (case-insensitive match first), for a helpful load-time message. Null if nothing is close.</summary>
     public string? Suggest(string type)

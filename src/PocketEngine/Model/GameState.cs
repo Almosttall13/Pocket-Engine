@@ -201,9 +201,10 @@ public sealed class PlayerState
     public IReadOnlyList<CardInstance> AllBoardPokemon()
     {
         if (Active == null) return Bench;
-        var list = new List<CardInstance> { Active };
-        list.AddRange(Bench);
-        return list;
+        var all = new CardInstance[1 + Bench.Count]; // the exact size: the rules ask for this many times in every action
+        all[0] = Active;
+        Bench.CopyTo(all, 1);
+        return all;
     }
 
     public CardInstance? FindInstance(string? instanceId)
