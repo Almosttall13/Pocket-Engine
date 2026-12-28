@@ -11,7 +11,7 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// One thing that travels over the table (Milestone 7 A2). Its whole way is written down first, as keys at times of the plan, and then handed to the compositor
-/// as one animation for each property, so nothing on the UI thread has to be on time between two parts of a move. Only the turn about the upright axis, which
+/// as one animation for each property, so nothing on the UI thread has to be on time between two parts of a move. Only a turn out of the table, which
 /// needs a perspective the compositor has none for, is set every frame (<see cref="Turn"/>).
 /// </summary>
 internal sealed class MotionMover
@@ -130,7 +130,9 @@ internal sealed class MotionMover
     }
     /// <summary>What it shows at a time; for checks.</summary>
     public Control Shows(double time) => _becomes.LastOrDefault(b => b.Time <= time).Picture ?? Content;
-    /// <summary>Turns about the upright axis from one angle to another, in degrees.</summary>
+    /// <summary>It turns about the axis across the table, end over end like a tossed coin, instead of the upright one.</summary>
+    public bool Tumbles { get; init; }
+    /// <summary>Turns about its axis from one angle to another, in degrees: the upright one, unless it <see cref="Tumbles"/>.</summary>
     public MotionMover Turned(double from, double until, double start, double end) { _turns.Add((from, until, start, end)); return this; }
 
     // ----- Moving -----
@@ -191,7 +193,8 @@ internal sealed class MotionMover
         double angle = time < _turns[0].From ? _turns[0].Start : 0;
         foreach (var (from, until, start, end) in _turns)
             if (time >= from) angle = time >= until ? end : start + (end - start) * new SineEaseInOut().Ease((time - from) / (until - from));
-        if (_turn.AngleY != angle) _turn.AngleY = angle;
+        if (Tumbles) { if (_turn.AngleX != angle) _turn.AngleX = angle; }
+        else if (_turn.AngleY != angle) _turn.AngleY = angle;
     }
 
     /// <summary>The keys as the compositor wants them: from 0 to 1, each after the one before.</summary>

@@ -13,7 +13,7 @@ namespace PocketEngine.Client.Avalonia;
 /// The one card renderer. A face is composed at run time from App-projected card data, one illustration and
 /// <see cref="CardTemplates"/>: the frame takes its colours from the card's first Energy type (energy-types.json) or its Trainer
 /// category, the type symbol and every cost, weakness and retreat icon are drawn from SVG path data, the art fills its window, and
-/// text sits in the template's slots in the bundled or local font roles. Live state (remaining HP, damage, attached Energy, markers)
+/// text sits in the template's slots in the bundled or local font roles. Live state (remaining HP, attached Energy, markers)
 /// is drawn over the face and never baked into it. Selection and glow belong to the scene, not to the face.
 /// </summary>
 public sealed class CardFace : Panel
@@ -27,6 +27,7 @@ public sealed class CardFace : Panel
     private readonly IBrush _frameInk;
     private readonly List<(TextBlock Text, double Size, double Min, bool TopRow)> _texts = [];
     private readonly List<(Layoutable Icon, double Size, double Min)> _icons = [];
+    private readonly Dictionary<StatusCondition, Control> _conditions = [];
     private readonly List<(StackPanel Panel, Layoutable Sample)> _overlaps = [];
     private RowsClip? _rows;
     private readonly FrameLayer _frameLayer;
@@ -72,7 +73,7 @@ public sealed class CardFace : Panel
         _templates = templates ?? CardTemplates.Default;
         _tier = _templates.Tier(tier);
         _textScale = textScale;
-        TierName = tier; Card = card;
+        TierName = tier; Card = card; _spanish = spanish;
         var face = card?.Face;
         Kind = tier == "back" || card == null || face == null ? "unknown"
             : face.PrintedHp != null || face.Types.Length > 0 ? "pokemon" : "trainer";
@@ -92,12 +93,12 @@ public sealed class CardFace : Panel
         _frameInk = SemanticIcons.IsLight(mid) ? new SolidColorBrush(Color.Parse("#172A26")) : Brushes.White;
 
         // A Full card is the printed card: baked from the layered parts (card-parts.json) with its text. A Pokémon on the board is the
-        // simplified board card, baked the same way, with its live HP, Energy, damage and markers drawn over it from the board template.
+        // simplified board card, baked the same way, with its live HP, Energy and markers drawn over it from the board template.
         // A Pokémon's art is drawn live in the hole the bake leaves for it, under the art frame; a Trainer's over its template's white box.
         _board = tier == "board" && Kind == "pokemon" && PrintedCards.PrintsOnBoard(card);
         if (card != null && (_board || tier == "full" && Kind is "pokemon" or "trainer" && PrintedCards.Prints(card)))
         {
-            _printed = true; _spanish = spanish; _artist = PrintedCards.Artist(art);
+            _printed = true; _artist = PrintedCards.Artist(art);
             _baked = new BakedImage(this) { Name = "printed_face" };
             // The baked picture carries no text of its own, so the face says what is printed on it.
             global::Avalonia.Automation.AutomationProperties.SetName(_baked, PrintedCard.Describe(card, spanish));
@@ -149,7 +150,6 @@ public sealed class CardFace : Panel
                 "retreat" => face == null ? null : Retreat(slot, face, spanish),
                 "markers" => card == null ? null : Markers(slot, card, cache, authorized),
                 "bar" => BoxFor(slot, null),
-                "damage" => card is { Damage: > 0 } ? Text(slot, "−" + card.Damage.ToString(CultureInfo.InvariantCulture), new SolidColorBrush(_templates.Color("damage"))) : null,
                 "energy" => card is { AttachedEnergy.IsEmpty: false } ? Energy(slot, card) : null,
                 "emblem" => Emblem(),
                 _ => null,
@@ -161,6 +161,21 @@ public sealed class CardFace : Panel
             Children.Add(control);
         }
     }
+
+    /// <summary>The marker of a Special Condition on this face, or null when it has none.</summary>
+    public Control? ConditionMarker(StatusCondition condition) => _conditions.GetValueOrDefault(condition);
+
+    /// <summary>While its HP is counted: the HP left and its maximum on the board's badge, which are otherwise those of <see cref="Card"/>.</summary>
+    public void ShowHp(int remaining, int most)
+    {
+        if (_badge == null) return;
+        _badge.Show(remaining, most);
+        global::Avalonia.Automation.AutomationProperties.SetName(_badge, SceneText.T(_spanish, "hp") + " " + _badge.Text + " / " + most.ToString(CultureInfo.InvariantCulture));
+    }
+    /// <summary>The remaining HP the board's badge says now; null when there is none.</summary>
+    public int? ShownHp => _badge?.Remaining;
+    private HpBadge? _badge;
+    private (double Size, double Min) _badgeSize;
 
     /// <summary>The control drawn for a template slot ("name", "type", ...), or null when the face does not draw it.</summary>
     public Control? SlotControl(string name) => Children.FirstOrDefault(c => c.GetValue(SlotProperty)?.Name == name);
@@ -241,17 +256,18 @@ public sealed class CardFace : Panel
         int? max = card?.MaxHp ?? card?.Face?.PrintedHp;
         if (card == null || max is not { } maximum) return null;
         string remaining = Math.Max(0, maximum - card.Damage).ToString(CultureInfo.InvariantCulture);
-        // The badge shows remaining HP. When an effect changed the maximum from the printed HP, the badge changes colour.
+        // The badge shows remaining HP. When an effect changed the maximum from the printed HP, the number is red.
         bool changed = card.MaxHp is { } live && card.Face?.PrintedHp is { } printed && live != printed;
-        if (slot.Box != null)
+        if (TierName == "board")
         {
-            string boxName = changed && _templates.Boxes.ContainsKey("badgeChanged") && slot.Box == "badge" ? "badgeChanged" : slot.Box;
-            var block = NewText(slot.Role, remaining, new SolidColorBrush(_templates.Box(boxName).Ink));
-            block.TextAlignment = TextAlignment.Center; block.TextTrimming = TextTrimming.None;
-            _texts.Add((block, slot.Size, slot.Min, true));
-            return BoxFor(slot, block, boxName);
+            var type = card.Face is { Types: [var first, ..] } ? first : EnergyType.Colorless;
+            _badge = new HpBadge(Color.Parse(ClientContent.EnergyTypes[type].FrameDark), _templates.Color(changed ? "damage" : "hpInk"), _templates) { Name = "hp_badge" };
+            _badgeSize = (slot.Size, slot.Min);
+            ShowHp(Math.Max(0, maximum - card.Damage), maximum);
+            return _badge;
         }
-        return Text(slot, SceneText.T(spanish, "hp") + " " + remaining, changed ? new SolidColorBrush(_templates.Color("damage")) : null);
+        string before = SceneText.T(spanish, "hp") + " ";
+        return Text(slot, before + remaining, changed ? new SolidColorBrush(_templates.Color("damage")) : null);
     }
 
     /// <summary>A type symbol on its disc, filling the slot's square.</summary>
@@ -391,7 +407,7 @@ public sealed class CardFace : Panel
             {
                 var icon = SemanticIcons.Condition(condition, 1, cache, authorized);
                 icon.HorizontalAlignment = HorizontalAlignment.Right;
-                _icons.Add((icon, slot.Size, slot.Min)); column.Children.Add(icon);
+                _icons.Add((icon, slot.Size, slot.Min)); column.Children.Add(icon); _conditions[condition] = icon;
             }
         return column;
     }
@@ -505,6 +521,7 @@ public sealed class CardFace : Panel
             double font = Math.Max(size * _scale, min * (topRow ? _rowScale : _textScale));
             if (Math.Abs(text.FontSize - font) > .01) text.FontSize = font;
         }
+        if (_badge != null) _badge.FontSize = Math.Max(_badgeSize.Size * _scale, _badgeSize.Min * _rowScale);
     }
 
     private Size CardSize(Size available)
@@ -570,7 +587,7 @@ public sealed class CardFace : Panel
             else if (slot.Role != null)
             {
                 // Larger text may widen a slot up to its maxWidth, away from its alignment edge, and grow it about its middle line.
-                // Numbers (HP, damage, counts) are essential and never cut: they take the width they need, up to the whole card.
+                // Numbers (HP, counts) are essential and never cut: they take the width they need, up to the whole card.
                 double limit = slot.Role == "numbers" ? finalSize.Width : Math.Max(rect.Width, slot.MaxWidth * finalSize.Width);
                 double w = Math.Min(Math.Max(rect.Width, child.DesiredSize.Width), limit);
                 double x = slot.Align switch { "right" => rect.Right - w, "center" => rect.Center.X - w / 2, _ => rect.X };

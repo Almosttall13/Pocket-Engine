@@ -328,7 +328,7 @@ public static class CardFaceChecks
 
     /// <summary>
     /// A Pokémon on the board: the simplified board card, baked at its shown width with the board card's proportions, with only the template's
-    /// live slots over it (HP always; damage, markers and Energy when the card has them) and nothing it prints drawn
+    /// live slots over it (HP always; markers and Energy when the card has them) and nothing it prints drawn
     /// twice. The printed board card has the art box cut out of the layers under the art, no type symbol and no printed HP, the stage and
     /// the name (without "ex" beside its icon), the weakness symbol and one retreat icon per Energy of the cost, every text on the card.
     /// </summary>
@@ -341,11 +341,14 @@ public static class CardFaceChecks
             Require((face.SlotControl(slot.Name) != null) == (slot.Live && slot.Name switch
             {
                 "hp" => true,
-                "damage" => card.Damage > 0,
                 "energy" => !card.AttachedEnergy.IsEmpty,
                 "markers" => face.SlotControl("markers") != null,
                 _ => false,
             }), id + "/board: the " + slot.Name + " slot is " + (face.SlotControl(slot.Name) != null ? "drawn" : "missing") + ".");
+        // The bar is as wide as the badge, below the number, and filled by the share of the HP in play, bonuses included.
+        var badge = (HpBadge)face.SlotControl("hp")!; int most = card.MaxHp ?? card.Face!.PrintedHp!.Value, left = Math.Max(0, most - card.Damage);
+        Require(badge.Remaining == left && Math.Abs(badge.Share - left / (double)most) < 1e-6, $"{id}/board: the badge says {badge.Text} and {badge.Share:P0} instead of {left} of {most}.");
+        Require(badge.BarBounds.Width == badge.Bounds.Width && badge.BarBounds.Height >= 3 - .01 && badge.BarBounds.Bottom <= badge.Bounds.Height + .01, id + "/board: the health bar is " + badge.BarBounds + ".");
         if (!card.StatusConditions.IsEmpty) Require(face.SlotControl("markers") != null, id + "/board: no markers for its conditions.");
 
         var printed = new PrintedCard(card, spanish, parts);

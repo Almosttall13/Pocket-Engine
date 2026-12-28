@@ -71,19 +71,22 @@ internal sealed partial class MotionScript
     /// Every Pokémon that a step leaves another way than its picture shows gets a new one: at the start of a step that is about that Pokémon, and otherwise once what
     /// changes it has arrived. The last step needs none, because the published board is drawn then.
     /// </summary>
-    private void Refresh(MotionStep step, MotionBoard was)
+    private void Refresh(MotionStep step, MotionBoard was, int index)
     {
-        bool now = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Switch or MotionKind.Promote || step.Time <= 0;
+        bool now = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Cure or MotionKind.Switch or MotionKind.Promote || step.Time <= 0;
         double at = now ? step.Start : step.End;
         foreach (var side in step.After.Sides)
             foreach (var pokemon in side.Spots.OfType<MotionPokemon>())
             {
                 if ((_looks.TryGetValue(pokemon.Id, out var seen) ? seen : On(was, pokemon.Id)) is not { } look || Same(look, pokemon)) continue;
-                if (at >= Length - 1) continue;
+                // The marker of a condition that ends fades on the picture that has it; the next picture is without it.
+                double changes = EndsConditions(step, look, pokemon, index) ?? at;
+                if (changes >= Length - 1) continue;
                 if (CardAt(pokemon.Id, step.After) is not { } card || PlaceOf(step.After, pokemon.Id) is not { } place) continue;
-                if (!_cards.TryGetValue(pokemon.Id, out var mover)) { OnBoard(card, at, Spot(place)); continue; }
+                if (!_cards.TryGetValue(pokemon.Id, out var mover)) { GetsConditions(step, look, pokemon, FaceOf(OnBoard(card, changes, Spot(place)).Content)); continue; }
                 var tile = CardTile.BoardCard(card, _table.TextScale, _table.Artwork, _table.Art(card), _table.Art, Authorized, _table.Spanish);
-                _cues.Add((at, mover.Becomes(at, tile, () => MotionMover.Drawn(tile))));
+                _cues.Add((changes, mover.Becomes(changes, tile, () => MotionMover.Drawn(tile))));
+                GetsConditions(step, look, pokemon, FaceOf(tile));
                 _looks[pokemon.Id] = pokemon;
             }
     }
@@ -95,29 +98,38 @@ internal sealed partial class MotionScript
     private void Played(double time, CardMomentPresentation moment) => _cues.Add((time, () => _table.Feedback.Queue.Played(_next.SessionId, moment)));
 
     /// <summary>The damage, healing or coins of a step on a card.</summary>
-    private void Mark(MotionStep step, string id)
+    private void Mark(MotionStep step, string id, int index)
     {
         if (PlaceOf(step.After, id) is not { } place) return;
-        foreach (var moment in Moments(step).Where(m => m.InstanceId == id && m.Kind is CardMomentKind.Hit or CardMomentKind.Heal)) Mark(moment, place, Spot(place).Center, step.Start);
-    }
-    private void Coins(MotionStep step)
-    {
-        foreach (var moment in Moments(step).Where(m => m.Kind == CardMomentKind.Coins))
-        {
-            // Coins with no card in play behind them, such as a Trainer's, are shown on that player's Active Spot.
-            var place = PlaceOf(step.After, moment.InstanceId) ?? new(MotionPlaceKind.Spot, moment.PlayerId);
-            Mark(moment, place, _raised is { } raised && raised.Id == moment.InstanceId && raised.Until > step.Start ? raised.Centre : Spot(place).Center, step.Start);
-        }
+        CardMomentPresentation[] moments = [.. Moments(step).Where(m => m.InstanceId == id && m.Kind is CardMomentKind.Hit or CardMomentKind.Heal)];
+        if (moments.Length == 0) return;
+        double at = step.Start, gone = Told(step, index), time = gone - at; var centre = Spot(place).Center;
+        EndMark(place, at);
+        var mover = Marker(moments, place); double width = mover.Content.Width;
+        if (_reduced) mover.Appear(at, centre, width, 0).Fade(at, at + time * .15, 1);
+        else mover.Appear(at, centre, width * .4, 0).Fade(at, at + time * .1, 1).To(at + time * .28, centre, width, new BackEaseOut()).Stay(at + time * .8).To(gone, centre, width * 1.12, new CubicEaseOut());
+        mover.Fade(at + time * .8, gone, 0);
+        if (!_reduced && moments.Any(m => m.Kind == CardMomentKind.Heal)) Sparkles(Spot(place), at, time);
+        // Shown to its end here: the board at rest does not repeat it.
+        foreach (var moment in moments) Played(at, moment);
     }
     private void Mark(CardMomentPresentation moment, MotionPlace place, Point centre, double at)
     {
         EndMark(place, at);
-        double scale = _table.TextScale; var slot = Spot(place);
-        var mover = Add(new(_table.Feedback.Mark(moment), new Size(slot.Width + 2 * MarkSide * scale, slot.Height + 2 * MarkEnd * scale)) { LiesOnCard = true });
-        mover.Root.ZIndex = 3;
-        double width = slot.Width + 2 * MarkSide * scale;
+        var mover = Marker([moment], place); double width = mover.Content.Width;
         if (_reduced) mover.Appear(at, centre, width, 0).Fade(at, at + 120, 1);
         else mover.Appear(at, centre, width * .6, 0).Fade(at, at + 90, 1).To(at + 220, centre, width, new BackEaseOut());
+        Marked(mover, moment, place, at);
+    }
+    private MotionMover Marker(IReadOnlyList<CardMomentPresentation> moments, MotionPlace place)
+    {
+        double scale = _table.TextScale; var slot = Spot(place);
+        var mover = Add(new(_table.Feedback.Mark(moments), new Size(slot.Width + 2 * MarkSide * scale, slot.Height + 2 * MarkEnd * scale)) { LiesOnCard = true });
+        mover.Root.ZIndex = 3;
+        return mover;
+    }
+    private void Marked(MotionMover mover, CardMomentPresentation moment, MotionPlace place, double at)
+    {
         _marks[place] = (mover, at + _table.Feedback.Queue.Timings.Moment.TotalMilliseconds);
         Played(at, moment);
     }
@@ -163,15 +175,15 @@ internal sealed partial class MotionScript
         Through(banner.Mover, new Point(Middle.X, Math.Min(y, Middle.Y * 2 - height * .6)), at + sets * u, 200 * u, at + leaves * u, Tilt);
     }
 
-    /// <summary>Each Pokémon that is hit shakes, with its new HP and the damage on it.</summary>
+    /// <summary>Each Pokémon that is hit shakes, with the damage on it. Its HP drops once that is gone.</summary>
     private void Hit(MotionStep step, int index)
     {
-        double time = Math.Min(Alone(index), step.Time * .9);
+        double time = (Told(step, index) - step.Start) * .55;
         foreach (string id in step.Cards)
         {
             if (CardAt(id, step.After) is not { } target || PlaceOf(step.After, id) is not { } place) continue;
             if (!_reduced) OnBoard(target, step.Start, Spot(place)).Shake(step.Start, time);
-            Mark(step, id);
+            Mark(step, id, index);
         }
     }
 
@@ -227,7 +239,7 @@ internal sealed partial class MotionScript
         string said = string.Format(CultureInfo.InvariantCulture, _table.T(gained == 1 ? "moment-point" : "moment-points"), gained);
         double wide = Math.Min(Middle.X * 2 - 24, 220 * Large);
         var plus = Add(new(new Border { Background = ClientTheme.Brush("hud"), CornerRadius = new CornerRadius(22), Padding = new Thickness(14, 4), Child = Fitted(Line(said, 28, "hudInk")) }, new Size(wide, 48 * Large)));
-        plus.Root.ZIndex = 2;
+        plus.Root.ZIndex = 3;
         var over = Middle - new Point(0, banner.Height / 2 + 36 * Large);
         if (_reduced) plus.Appear(filled, over, wide, 0).Fade(filled, filled + 150 * u, 1).Fade(leaves, leaves + 200 * u, 0);
         else plus.Appear(filled, over, wide * .4, 0).Fade(filled, filled + 80 * u, 1).To(filled + 150 * u, over, wide, new BackEaseOut()).Stay(leaves)
@@ -249,12 +261,12 @@ internal sealed partial class MotionScript
     private static Viewbox Fitted(Control child) => new() { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = child };
 
     /// <summary>A bar across the table, <paramref name="reach"/> times as long as the table is wide.</summary>
-    private (MotionMover Mover, double Height) Banner(Control[] lines, double reach)
+    private (MotionMover Mover, double Height) Banner(Control[] lines, double reach, string surface = "hud")
     {
         double height = 36 + 48 * Large, across = Middle.X * 2;
         var column = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center }; column.Children.AddRange(lines);
-        var mover = Add(new(new Border { Name = "motion_banner", Background = ClientTheme.Brush("hud"), Child = new Border { Width = Math.Max(0, across - 32), Child = Fitted(column) } }, new Size(across * reach, height)));
-        mover.Root.ZIndex = 2;
+        var mover = Add(new(new Border { Name = "motion_banner", Background = ClientTheme.Brush(surface), Child = new Border { Width = Math.Max(0, across - 32), Child = Fitted(column) } }, new Size(across * reach, height)));
+        mover.Root.ZIndex = 3; // over what is still said on the cards, which was written before it
         return (mover, height);
     }
     /// <summary>In from the left along its own slope, a while at <paramref name="centre"/>, and out to the right. With reduced motion it fades in and out there.</summary>
