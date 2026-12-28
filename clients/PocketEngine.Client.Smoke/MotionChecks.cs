@@ -35,6 +35,7 @@ public static partial class MotionChecks
         if (args.Contains("--cut", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Interrupted(scenes, only < 0 ? null : args[only][^1] - '0') + " moves cut short"); return; }
         if (args.Contains("--scenes", StringComparer.Ordinal)) { Prepared(scenes, frames, args.FirstOrDefault(a => a.StartsWith("--scene=", StringComparison.Ordinal))?[8..]); Console.WriteLine("The prepared attacks play in the engine's order, for both players."); return; }
         if (args.Contains("--energy", StringComparer.Ordinal)) { Console.WriteLine(Energy(scenes, frames) + " energy effects play"); return; }
+        if (args.Contains("--flashes", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Flashing(scenes, only < 0 ? null : args[only][^1] - '0') + " moves flash no more than three times a second"); return; }
         if (args.Contains("--reduced", StringComparer.Ordinal)) { Console.WriteLine("Reduced: " + string.Join(", ", Match(scenes, frames, reduced: true).Order())); return; }
         if (args.Contains("--returned", StringComparer.Ordinal)) { Returned(scenes, frames); return; }
         if (args.Contains("--glides", StringComparer.Ordinal)) { int part = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Glides(scenes, frames, part < 0 ? null : args[part][^1] - '0') + " placements glide and end as they should"); return; }
@@ -50,13 +51,15 @@ public static partial class MotionChecks
         Dropped(scenes, frames);
         Prepared(scenes, frames);
         int effects = Energy(scenes, frames);
+        // It takes minutes, so the build runs it beside this.
+        int flashes = args.Contains("--without-flashes", StringComparer.Ordinal) ? 0 : Flashing(scenes);
         Late(scenes);
         int glides = Glides(scenes, frames);
         int cuts = Interrupted(scenes);
         int menus = Menus(scenes);
         Console.WriteLine($"Motion: {string.Join(", ", played.Order())} play to the published board; a tap, a resize, the background and a concede in the middle of a move leave it too, "
             + $"at {LayoutRules.Sizes.Length} sizes ({cuts} moves cut short); a dropped card and Energy go on from the finger, a frame or picture that is too late shows the board at once, and no input is taken on the way. "
-            + $"The energy effects play for both players, and no move flashes more than three times a second ({effects} plays). "
+            + $"The energy effects play for both players ({effects} plays). " + (flashes > 0 ? $"No move flashes more than three times a second ({flashes} plays). " : "")
             + $"Cards placed in setup and the hand glide at every size in both languages ({glides} placements), take input meanwhile and leave the right board. "
             + $"Menus, screens, cards that are read, the deck's row and the result take input from their first frame and leave nothing behind, however they are closed ({menus} times).");
     }
