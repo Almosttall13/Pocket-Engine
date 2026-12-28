@@ -168,6 +168,15 @@ public static class MctsChoiceTests
             Check.True(searched > 30);
         });
 
+        yield return ("Mcts prior: a position reached again with another Bench slot free is searched on, not a crash", () =>
+        {
+            // Found by the strength tests: the table takes the two boards for one position, but the actions name the slot. This game got there in its first turns.
+            var spec = AgentSpec.Parse("{\"id\":\"quick\",\"kind\":\"mcts\",\"mcts\":{\"iterations\":120,\"determinizations\":1,\"depth\":3,\"prior\":\"heuristic\",\"rolloutChoices\":\"heuristic\"}}", "t");
+            var player = new GamePlayer([spec, AgentSpec.Parse("{\"id\":\"heuristic\",\"kind\":\"heuristic\"}", "t")], Decks.Value, V4(), TestData.All);
+            var result = player.Play(new PlannedGame("quick|heuristic|charizard-ex-moltres-ex|mega-mewtwo-x-ex", 3, 0, 3115621931362461, "quick", "heuristic", "charizard-ex-moltres-ex", "mega-mewtwo-x-ex"));
+            Check.Eq(GameStatus.Finished, result.Outcome.Status);
+        });
+
         yield return ("Mcts choices: the new settings are part of a spec's behaviour only when set", () =>
         {
             AgentSpec Spec(string mcts) => AgentSpec.Parse("{\"id\":\"x\",\"kind\":\"mcts\",\"mcts\":{" + mcts + "}}", "t");

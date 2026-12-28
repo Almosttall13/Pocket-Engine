@@ -229,10 +229,12 @@ internal sealed class MctsSearch
     /// <summary>PUCT's choice among the legal actions of a position: the best of value (the action's own average, or for one not yet tried its parent's average less the first-play urgency) plus the prior's share of the exploration.</summary>
     private (PlayerAction Action, string Key) PickByPrior(RulesEngine game, string who, Position position, List<(PlayerAction Action, string Key)> keyed)
     {
-        if (position.Priors == null)
+        // The table takes two boards that differ only in WHICH Bench slot is empty for one position, but the actions name the slot: reached by another route, a position can offer "play it in slot 1"
+        // where it offered "in slot 0" the first time. Those actions get their prior now.
+        if (position.Priors == null || keyed.Any(k => !position.Priors.ContainsKey(k.Key)))
         {
             var p = _scorer.Priors(game.PlainViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
-            position.Priors = new Dictionary<string, double>(keyed.Count);
+            position.Priors ??= new Dictionary<string, double>(keyed.Count);
             for (int i = 0; i < keyed.Count; i++) position.Priors[keyed[i].Key] = p[i];
         }
         long total = 0; double sum = 0;

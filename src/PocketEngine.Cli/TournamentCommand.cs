@@ -197,6 +197,7 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
         var summary = TournamentRunner.Run(store, env.Player(maxSteps), new RunOptions(parallel, limit, cancel, p =>
         {
             if (firstDone < 0) firstDone = p.Done - 1;
+            if (p.Last.Status == RecordStatus.Error) output.WriteLine($"  error in {p.Last.Id}: {p.Last.Error}"); // here too: the run directory of another machine may be out of reach
             if (lastPrint.Elapsed < TimeSpan.FromSeconds(5) && p.Done < p.Total) return;
             lastPrint.Restart();
             int playedNow = p.Done - firstDone;

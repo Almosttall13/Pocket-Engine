@@ -52,12 +52,14 @@ jobs:
           dotnet run -c Release --project src/PocketEngine.Cli -- tournament run --gauntlet "$CANDIDATE" --agents "$AGAINST" \
             --deck-set "$DECK_SET" --pairs "$PAIRS" --seed "$GAME_SEED" --ruleset pocket-v4 --shard "$PART/6" --search-log --out "parts/$NAME/$PART"
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}   # a part in which a game threw is still reported, with the error
         with:
           name: part-${{ matrix.run.name }}-${{ matrix.part }}
           path: parts
           retention-days: 7
   report:
     needs: [plan, play]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -72,7 +74,7 @@ jobs:
           dotnet build -c Release src/PocketEngine.Cli --nologo
           for run in parts/*/; do
             name=$(basename "$run")
-            dotnet run --no-build -c Release --project src/PocketEngine.Cli -- tournament merge "results/$name" "$run"*/
+            dotnet run --no-build -c Release --project src/PocketEngine.Cli -- tournament merge "results/$name" "$run"*/ || [ $? = 3 ]   # 3: a part is missing, report the rest
             dotnet run --no-build -c Release --project src/PocketEngine.Cli -- tournament report "results/$name" | tee "results/$name.md" >> "$GITHUB_STEP_SUMMARY"
             cat "results/$name.md"
           done
