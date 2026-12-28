@@ -28,8 +28,8 @@ The first Hard is `mcts-200-prior-choices`. It won 62.6% of 420 games against `m
 | C0 Fair test | 12 decks for tuning and 6 kept aside, under `pocket-v4`, the rules the game uses; the baseline | Small | Done |
 | C1 Levels | Easy, Normal and Hard in New match | Small | Started |
 | C2 Faster thinking | The same decisions in less time, on more than one core | Medium | Done |
-| C3 Better judgment | Attackers that are nearly ready, Knock Outs worth more points, threats to the Active Pokémon | Medium | Started |
-| C4 Better choices | More options for choices such as which Energy to discard; a sensible opening | Medium | Started |
+| C3 Better judgment | Attackers that are nearly ready, Knock Outs worth more points, threats to the Active Pokémon | Medium | Done: better habits kept, the new judgment left off |
+| C4 Better choices | More options for choices such as which Energy to discard; a sensible opening | Medium | Done: nothing passed, so nothing kept |
 | C5 Tuning | Simulated games against looking further ahead; final settings for each level | Small | Started |
 | C6 Exit review | Every target below measured, and a playtest | Small | Not started |
 
@@ -59,9 +59,9 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 
 | Measure | Now | Target |
 | --- | --- | --- |
-| Hard against Easy, at least 400 games on the tuning decks | 79.4% | At least 80% |
-| The same on the decks kept aside | 81.3% | At least 75% |
-| Final Hard against the first Hard, at least 400 games | – | Low end of the 95% range above 50% |
+| Hard against Easy, at least 400 games on the tuning decks | 80.8% | At least 80% |
+| The same on the decks kept aside | 81.5% | At least 75% |
+| Final Hard against the first Hard, at least 400 games | 57.3% (52.7–61.7) so far | Low end of the 95% range above 50% |
 | Normal against Easy | 68.1% | 60 to 70% |
 | Hard's thinking time on the Moto G Power | 3.5 s, before the last speed-up | 3 s or less for 95% of decisions |
 | Startup on the Moto G Power | Milestone 9's final result | No worse beyond normal variation |
@@ -95,13 +95,17 @@ A second step came with C3: a playout asks the engine only about the action it l
 
 ## Strength tests
 
-All on the tuning decks, 468 games each, on GitHub's machines on 2026-12-28 (workflow run 52374992225). Each change was tried alone against the first Hard.
+All on the tuning decks, 468 games each, on GitHub's machines on 2026-12-28 (workflow run 52374992225, except as noted). Each change was tried alone against the first Hard.
 
 | Change | Won, lost, drawn | Score (95% range) | Result |
 | --- | --- | --- | --- |
 | C3: a judgment that sees Knock Outs coming and what they are worth (`mcts-200-board-40`) | 229-235-4 | 49.4% (44.9–53.9) | Left off |
 | C4: the opening Active Pokémon tried out in 400 playouts (`mcts-200-open`) | 231-234-3 | 49.7% (45.2–54.2) | Left off |
 | C4: more answers for choices of several things (`mcts-200-wide`) | 236-232-0 | 50.4% (45.9–54.9) | Left off |
+| C3: better habits in the playouts only (`mcts-200-tactical-playouts`) | 233-231-4 | 50.2% (45.7–54.7) | Left off |
+| C3: better habits in the playouts and the first guesses (`mcts-200-tactical`) | 268-200-0 | **57.3% (52.7–61.7)** | **Kept: the new Hard** |
+
+The last two are from workflow run 52388281759. The kept change takes about 1.1 times as long for each decision, with no failed searches. The new Hard against Easy: 80.8% (77.0–84.1) over 468 games on the tuning decks, and 81.5% (77.6–85.0) over 420 on the decks kept aside.
 
 The weights of the C3 judgment came from a small statistical fit to 3,000 simulated games, rounded by hand. That is tuning a few numbers, not machine learning, which stays out of scope.
 
@@ -113,7 +117,7 @@ Thinking less, against Easy:
 | 40 (`mcts-40-prior-choices`) | 341-120-7 | 73.6% (69.4–77.4) |
 | 200 (`mcts-200-prior-choices`, the first Hard) | 369-94-5 | 79.4% (75.5–82.8) |
 
-Normal uses 16, which is inside its target.
+These are with the first Hard's settings. Normal now has the better habits too, and its number of tries is being measured again.
 
 **A crash these games found:** the search takes two boards that differ only in which Bench slot is empty for one position, but playing a Basic names the slot. In 4 of about 150 games with 800 tries a decision, that stopped the game. It is fixed, and a test plays such a game.
 

@@ -1,7 +1,7 @@
 {
   "id": "mcts-200-tactical",
   "kind": "mcts",
-  "description": "mcts-200-prior-choices with the habits of the tactical player in its playouts and its first guesses: a trial for Milestone 10, C3.",
+  "description": "The search player with the habits of the tactical player in its playouts and its first guesses. Passed the strength test against mcts-200-prior-choices in Milestone 10, C3 (57.3%).",
   "mcts": {
     "iterations": 200,
     "determinizations": 8,

@@ -1,8 +1,9 @@
 {
   "runs": [
-    { "name": "habits", "candidate": "mcts-200-tactical", "against": "mcts-200-prior-choices", "deckSet": "tuning", "pairs": 3, "seed": 21 },
-    { "name": "habits-playouts", "candidate": "mcts-200-tactical-playouts", "against": "mcts-200-prior-choices", "deckSet": "tuning", "pairs": 3, "seed": 22 },
-    { "name": "habits-easy", "candidate": "mcts-200-tactical", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 10 },
-    { "name": "habits-held-out", "candidate": "mcts-200-tactical", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 10 }
+    { "name": "guess-only", "candidate": "mcts-200-tactical-guess", "against": "mcts-200-tactical", "deckSet": "tuning", "pairs": 3, "seed": 31 },
+    { "name": "short-playouts", "candidate": "mcts-200-tactical-short", "against": "mcts-200-tactical", "deckSet": "tuning", "pairs": 3, "seed": 32 },
+    { "name": "firm-guesses", "candidate": "mcts-200-tactical-firm", "against": "mcts-200-tactical", "deckSet": "tuning", "pairs": 3, "seed": 33 },
+    { "name": "normal-16", "candidate": "mcts-16-tactical", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 11 },
+    { "name": "normal-8", "candidate": "mcts-8-tactical", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 11 }
   ]
 }

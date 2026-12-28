@@ -23,7 +23,7 @@ public static class AgentSpecTests
         yield return ("Agent specs: every shipped spec loads, matches its file name and builds an agent", () =>
         {
             var specs = AgentSpecs.LoadDirectory(AgentsDir);
-            Check.Eq("heuristic,mcts-16-prior-choices,mcts-200,mcts-200-board-10,mcts-200-board-20,mcts-200-board-40,mcts-200-choices,mcts-200-open,mcts-200-prior,mcts-200-prior-choices,mcts-200-tactical,mcts-200-tactical-playouts,mcts-200-wide,mcts-40-prior-choices,mcts-50,mcts-800-prior-choices,tactical,uniform", string.Join(",", specs.Select(s => s.Id)));
+            Check.Eq("heuristic,mcts-16-prior-choices,mcts-16-tactical,mcts-200,mcts-200-board-10,mcts-200-board-20,mcts-200-board-40,mcts-200-choices,mcts-200-open,mcts-200-prior,mcts-200-prior-choices,mcts-200-tactical,mcts-200-tactical-firm,mcts-200-tactical-guess,mcts-200-tactical-playouts,mcts-200-tactical-short,mcts-200-wide,mcts-40-prior-choices,mcts-50,mcts-8-tactical,mcts-800-prior-choices,tactical,uniform", string.Join(",", specs.Select(s => s.Id)));
             foreach (var s in specs) Check.True(s.ToFactory(TestData.All) != null, s.Id);
             Check.Eq(specs.Count, specs.Select(s => s.BehaviorHash()).Distinct().Count(), "each a behaviour of its own");
         });
