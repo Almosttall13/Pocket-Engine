@@ -169,7 +169,7 @@ internal sealed partial class MotionScript
         string name = attacker.Face?.Name ?? attacker.Name;
         double height = 36 + 48 * Large, across = Middle.X * 2; var size = new Size(across * 1.1, height);
         var banner = Add(new(AttackBanner.Create(attack?.Name, name, AttackBanner.TypeOf(attacker), size, across), size));
-        banner.Root.ZIndex = 2;
+        banner.Root.ZIndex = 3; // over what is still said on the cards, as the other banners
         // Just below the raised card, rising to the right, so that the card stays in view. Never off the bottom of the table.
         double y = raised.Y + slot.Height * 1.35 / 2 + Math.Tan(-Tilt * Math.PI / 180) * wide / 2 + height / 2;
         // With reduced motion there is nothing to wait for before it, or to see after it.
