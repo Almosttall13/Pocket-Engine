@@ -59,7 +59,7 @@ public static partial class MotionChecks
         }
 
         PlacedStays(scenes);
-        BoardComesFirst(scenes); BoardCardsComeFirst(scenes); CardsStayMade(scenes);
+        BoardComesFirst(scenes); BoardCardsComeFirst(scenes); CardsStayMade(scenes); FacesGetTheirs(scenes);
         TapPutsCardsDown(scenes);
 
         // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
@@ -137,6 +137,32 @@ public static partial class MotionChecks
         int first = Publish(), again = Publish() + Publish();
         Require(first > pokemon.Length && first < 2 * pokemon.Length, $"The large cards of {pokemon.Length} do not fill the room there is: {first} were made.");
         Require(again == 0, $"{again} cards were made again for a table that did not change.");
+    }
+
+    /// <summary>A face that waits for a card gets it, also when the cards made for later fill all the room: made once, and there when the face is laid out again.</summary>
+    private static void FacesGetTheirs(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 700, pace: 0);
+        PrintedCards.Clear();
+        var pokemon = scenes.Catalog!.LibraryAsync(System.Globalization.CultureInfo.GetCultureInfo("en")).GetAwaiter().GetResult().Select(c => c.Card).Where(PrintedCards.PrintsOnBoard).Take(17).ToArray();
+        PrintedCards.PrebakeAnew(); PrintedCards.Prebake(pokemon[1..], false, 704);
+        table.Until(() => PrintedCards.PendingCount == 0, what: "the cards for later");
+        // Cards on screen take what is left.
+        var shown = new List<PrintedBake>();
+        foreach (var (width, bytes) in new[] { (320, 320 * 450 * 4), (160, 160 * 230 * 4) })
+            foreach (var card in pokemon[1..]) if (PrintedCards.HeldBytes + bytes < PrintedCards.BudgetBytes) shown.Add(PrintedCards.Lease(card, false, width));
+        long room = PrintedCards.BudgetBytes - PrintedCards.HeldBytes;
+        Require(room is >= 0 and < 200_000, $"There is room left: {room} bytes.");
+        int before = PrintedCards.BakeCount; PrintedBake? got = null; Action ready = null!;
+        // As a face does: it asks again in its next layout, not at once.
+        int asked = 0;
+        void Ask() { if (asked++ < 5) got ??= PrintedCards.TryLease(pokemon[0], false, 288, null, board: true, ready); }
+        ready = () => global::Avalonia.Threading.Dispatcher.UIThread.Post(Ask, global::Avalonia.Threading.DispatcherPriority.Render);
+        Ask();
+        for (int i = 0; i < 40 && got == null; i++) Table.Wait(10);
+        PrintedCards.CancelWait(ready);
+        Require(got != null && PrintedCards.BakeCount == before + 1, $"A card a face waits for was made {PrintedCards.BakeCount - before} times" + (got == null ? " and never shown." : "."));
+        PrintedCards.Release(got!); foreach (var bake in shown) PrintedCards.Release(bake);
     }
 
     /// <summary>A tap that finishes a motion shows the board before any card is made for later: one takes the UI thread for up to a tenth of a second on a phone.</summary>

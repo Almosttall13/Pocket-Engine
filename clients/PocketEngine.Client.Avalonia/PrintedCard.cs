@@ -794,7 +794,7 @@ public static class PrintedCards
     private static long Evict(long wanted)
     {
         long freed = 0;
-        foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).OrderBy(b => Wanted.Contains(b.Key)).ThenBy(b => b.LastUse).ToArray())
+        foreach (var bake in Bakes.Values.Where(b => b.Leases == 0 && b.Key != _fetched).OrderBy(b => Wanted.Contains(b.Key)).ThenBy(b => b.LastUse).ToArray())
         {
             if (freed >= wanted) break;
             Bakes.Remove(bake.Key); bake.Evicted = true; freed += bake.Bytes; Dispose(bake);
@@ -816,6 +816,11 @@ public static class PrintedCards
     /// <summary>What the table shown now is prebaked with, and its bytes: no more than the budget holds, or its cards would push each other out and be made over and over.</summary>
     private static readonly HashSet<string> Wanted = new(StringComparer.Ordinal);
     private static long _wantedBytes;
+    /// <summary>
+    /// The bake made last for a face that waits for it, until the face leases it in its next layout. It is never let go before that: the face would ask for it again,
+    /// and it would be made and let go without end.
+    /// </summary>
+    private static string? _fetched;
     private static int Later => Pending.Count + PendingBoards.Count;
     /// <summary>Bakes a face on screen is waiting for: drained before the prebake queue.</summary>
     private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist, bool Board)> Urgent = new();
@@ -909,6 +914,7 @@ public static class PrintedCards
         if (board && !Bakes.ContainsKey(Id(PrintedCard.Key(card, spanish, artist), width, board))) BoardBakesInLayout++;
         var bake = Get(card, spanish, width, artist, board);
         bake.Leases++;
+        if (bake.Key == _fetched) _fetched = null;
         bake.LastUse = ++_clock;
         Trim();
         // The parts were decoded for this bake; let them go once the app is idle, unless prebaking still needs them.
@@ -1067,6 +1073,7 @@ public static class PrintedCards
             if (!urgent) _pendingBytes = Math.Max(0, _pendingBytes - Bytes(next.Width, next.Board));
             string id = Id(PrintedCard.Key(next.Card, next.Spanish, next.Artist), next.Width, next.Board);
             Queued.Remove(id);
+            if (Waiters.TryGetValue(id, out var faces) && faces.Count > 0) _fetched = id;
             if (!urgent && !Bakes.ContainsKey(id) && !Ledger.Fits(ResourceOwner.PrintedBakes, FullBytes(next.Board) + Bytes(next.Width, next.Board)))
                 PrebakesSkipped++; // a face that needs it bakes it then, asking the other owners for room
             else if (!Bakes.ContainsKey(id))
@@ -1087,7 +1094,7 @@ public static class PrintedCards
     public static void Clear()
     {
         foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).ToArray()) { Bakes.Remove(bake.Key); bake.Evicted = true; Dispose(bake); }
-        Pending.Clear(); PendingBoards.Clear(); Urgent.Clear(); Queued.Clear(); _pendingBytes = 0; PrebakeAnew();
+        Pending.Clear(); PendingBoards.Clear(); Urgent.Clear(); Queued.Clear(); _pendingBytes = 0; _fetched = null; PrebakeAnew();
         // A face still waiting asks again when it is next laid out.
         var waiting = Waiters.Values.SelectMany(w => w).ToArray();
         Waiters.Clear();
