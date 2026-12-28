@@ -179,6 +179,12 @@ dotnet run -c Release --project src/PocketEngine.Cli -- tournament status sim-re
 dotnet run -c Release --project src/PocketEngine.Cli -- tournament report sim-results/try1
 dotnet run -c Release --project src/PocketEngine.Cli -- tournament compare heuristic mcts-50 --out sim-results/cmp1
 dotnet run -c Release --project src/PocketEngine.Cli -- tournament run --gauntlet mcts-200 --agents heuristic --pairs 1 --search-log --out sim-results/telemetry
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament run --gauntlet mcts-200-open --agents mcts-200-prior-choices --deck-set tuning --pairs 3 --ruleset pocket-v4 --shard 1/6 --out sim-results/part-1
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament merge sim-results/whole sim-results/part-1 sim-results/part-2
 ```
+
+**A named set of decks:** `--deck-set <name>` plays with a set from `data/ai/deck-sets.json`: `tuning` (12 decks, to try changes on) or `held-out` (6 decks, only for the last check).
+
+**One run on several machines:** `--shard i/n` plays part i of n, keeping both games of a pair in one part. Give every part its own directory. `merge` joins the parts into one run and refuses parts of different runs; the joined run holds the same games as the run played in one go. The `ai-strength` workflow does this on GitHub: it plays the runs in `tools/ai-test/request.json` in six parts each whenever a push to a `claude/` branch changes that file, prints the report and never gates ([how the strength tests are used](../client/roadmap/milestone-10-stronger-opponent.md#running-the-test-games)).
 
 `agents` lists the specs with their behaviour hash; `plan` prints the matchup and game counts and the first games with their seeds, and refuses (exit code 1) a schedule that names an agent or deck that does not exist; `run` and `resume` play (a progress line every few seconds, with an estimate of the time left); `status` shows the manifest summary, games done, errors and each agent's wins, losses and draws; `report` and `compare` are described above. Exit codes: 0 done; 1 refused (bad arguments, an incompatible or damaged run, a directory that already holds a run, a comparison with other settings); 2 done but some games threw; 3 stopped before the end (Ctrl-C or `--limit`). For `compare`: 0 the test accepted the candidate, 4 it rejected it, 5 undecided after the last round. `tournament --help` lists the options.

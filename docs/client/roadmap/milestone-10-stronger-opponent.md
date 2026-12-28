@@ -28,9 +28,9 @@ The first Hard is `mcts-200-prior-choices`. It won 62.6% of 420 games against `m
 | C0 Fair test | 12 decks for tuning and 6 kept aside, under `pocket-v4`, the rules the game uses; the baseline | Small | Done |
 | C1 Levels | Easy, Normal and Hard in New match | Small | Started |
 | C2 Faster thinking | The same decisions in less time, on more than one core | Medium | Started |
-| C3 Better judgment | Attackers that are nearly ready, Knock Outs worth more points, threats to the Active Pokémon | Medium | Not started |
-| C4 Better choices | More options for choices such as which Energy to discard; a sensible opening | Medium | Not started |
-| C5 Tuning | Simulated games against looking further ahead; final settings for each level | Small | Not started |
+| C3 Better judgment | Attackers that are nearly ready, Knock Outs worth more points, threats to the Active Pokémon | Medium | Started |
+| C4 Better choices | More options for choices such as which Energy to discard; a sensible opening | Medium | Started |
+| C5 Tuning | Simulated games against looking further ahead; final settings for each level | Small | Started |
 | C6 Exit review | Every target below measured, and a playtest | Small | Not started |
 
 C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because each is measured against the one before. If the milestone has to shrink, C5 goes first.
