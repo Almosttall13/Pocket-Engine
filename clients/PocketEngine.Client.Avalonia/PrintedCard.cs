@@ -811,6 +811,9 @@ public static class PrintedCards
     }
     private static readonly Dictionary<string, PrintedBake> Bakes = new(StringComparer.Ordinal);
     private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist, bool Board)> Pending = new();
+    /// <summary>The same for board cards, which go first: a card that was just drawn can be played at once, and travels only with its board picture.</summary>
+    private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist, bool Board)> PendingBoards = new();
+    private static int Later => Pending.Count + PendingBoards.Count;
     /// <summary>Bakes a face on screen is waiting for: drained before the prebake queue.</summary>
     private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist, bool Board)> Urgent = new();
     private static readonly HashSet<string> Queued = new(StringComparer.Ordinal);
@@ -827,7 +830,7 @@ public static class PrintedCards
     internal static void Hold(bool held)
     {
         _held = held;
-        if (!held && !_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
+        if (!held && !_draining && Later > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
     }
     private static long _clock;
 
@@ -1022,14 +1025,15 @@ public static class PrintedCards
         foreach (var card in cards)
         {
             if (!Prints(card) || board && !PrintsOnBoard(card)) continue;
-            if (_pendingBytes + each > parts.BudgetBytes) break;
+            // Large cards that wait never keep a board card out: there are few of those, and each is wanted soon.
+            if (!board && _pendingBytes + each > parts.BudgetBytes) break;
             string? by = artist?.Invoke(card);
             string id = Id(PrintedCard.Key(card, spanish, by), width, board);
             if (Bakes.ContainsKey(id) || !Queued.Add(id)) continue;
-            Pending.Enqueue((card, spanish, width, by, board));
+            (board ? PendingBoards : Pending).Enqueue((card, spanish, width, by, board));
             _pendingBytes += each;
         }
-        if (!_held && !_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
+        if (!_held && !_draining && Later > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
     }
 
     /// <summary>The bytes of the full-size drawing a bake is scaled from.</summary>
@@ -1047,7 +1051,7 @@ public static class PrintedCards
     {
         if (Stalled) { DispatcherTimer.RunOnce(Drain, TimeSpan.FromMilliseconds(20)); return; }
         bool urgent = Urgent.TryDequeue(out var next);
-        if (urgent || !_held && Pending.TryDequeue(out next))
+        if (urgent || !_held && (PendingBoards.TryDequeue(out next) || Pending.TryDequeue(out next)))
         {
             if (!urgent) _pendingBytes = Math.Max(0, _pendingBytes - Bytes(next.Width, next.Board));
             string id = Id(PrintedCard.Key(next.Card, next.Spanish, next.Artist), next.Width, next.Board);
@@ -1060,19 +1064,19 @@ public static class PrintedCards
                 { Console.WriteLine("PocketEngine.PrintedCard prebake failed: " + error.Message); }
             if (Waiters.Remove(id, out var waiting)) foreach (var ready in waiting) ready();
         }
-        if (!_held && Pending.Count > 0 || Urgent.Count > 0) { Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); return; }
+        if (!_held && Later > 0 || Urgent.Count > 0) { Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); return; }
         _draining = false;
         CardParts.Default.ReleasePixels();
     }
 
     /// <summary>Waits for every queued prebake (checks only).</summary>
-    public static int PendingCount => Pending.Count + Urgent.Count;
+    public static int PendingCount => Later + Urgent.Count;
 
     /// <summary>Lets go of every bake no one holds (checks, and a change of language).</summary>
     public static void Clear()
     {
         foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).ToArray()) { Bakes.Remove(bake.Key); bake.Evicted = true; Dispose(bake); }
-        Pending.Clear(); Urgent.Clear(); Queued.Clear(); _pendingBytes = 0;
+        Pending.Clear(); PendingBoards.Clear(); Urgent.Clear(); Queued.Clear(); _pendingBytes = 0;
         // A face still waiting asks again when it is next laid out.
         var waiting = Waiters.Values.SelectMany(w => w).ToArray();
         Waiters.Clear();

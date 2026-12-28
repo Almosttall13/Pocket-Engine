@@ -17,7 +17,7 @@ A `MotionPlan` has ordered steps. Each has a kind, a start, a time, a look, what
 - **It knows only what the player knows.** It is made from the player's own two boards and events. A card they may not see is a card back without an id.
 - **It fits the time.** Steps overlap by a tenth, unless a step has an `overlap` of its own: the first draw starts while the turn banner is still there. A chain longer than `longest` in `motion.json` (2.5 seconds) plays faster, in the same order. A plan with an attack, a hit, a heal, a new Special Condition, a Knock Out or points has its own limit, `longestAttack` (11 seconds), because a whole attack plays in full. One with a Knock Out takes about 7 seconds, and one with two about 10.
 
-Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `effects` in the same file has the colors and amounts of what is not a card. `MotionStyles.AtPace` makes all of it faster or slower with one value, for Animation speed in Settings; `MotionStyles.Reduced` gives the times for reduced motion.
+Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `effects` in the same file has the colors and amounts of what is not a card. `MotionStyles.AtPace` makes all of it faster or slower with one value, for Animation speed in Settings; `MotionStyles.Reduced` gives the times for reduced motion. A step's `fastest` is the quickest Animation speed at which the player's own cards are shown: a card you draw takes as long at Fast as at Normal, because two large cards within a second would flash too often. The rest of the chain does not play faster to make up for it.
 
 ## On the table
 
@@ -44,7 +44,7 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
 | --- | --- |
 | Coins | Each coin is a mover of its own, which flips end over end. It shows a blank side until it lands, exactly where the marker on the card has it, and then its result. The marker with the count takes over when the last one is down. `each` and `most` in `motion.json` space many coins closer |
 | Ability | `AbilityUsed` reaches the table as `TableEventKind.Ability`, with the row of the Ability on the card. The Pokémon stays in place and glows, light spreads from it twice, and a light plaque with the red Ability tag and the name comes out of the card to the middle of the table, between the Active Spots, and goes back in. An attack is the other way round: the card jumps, and a dark banner crosses the table. A Stadium's effect has no plaque |
-| Turn | A banner across the table, blue for the player and red for the opponent (`opponentTurn` in the theme) |
+| Turn | A banner across the table, blue for the player and red for the opponent (`opponentTurn` in the theme). After a point it comes in behind the points banner, which waits for it: the bright table seen between the two for less than a tenth of a second would be a flash |
 | Hit | The damage on a star like an explosion (`HitBurst`), and the card shakes |
 | Heal | The number in a soft light (`HealBurst`), while sparkles and stars fly off the card |
 | HP | It stays as it was until the number of the hit or the heal is gone, which takes the share `told` of the step. Then it is counted in `count` steps on the card's new picture (`CardFace.ShowHp`) |
@@ -76,7 +76,7 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
 - **Everything is drawn once before the move starts**, too faint to be seen: each streak turned and stretched, and a card that turns in perspective. The trial paused on the first play of some moves, and this is meant to prevent that. In the game no move paused for more than 60 ms on the Moto G, the first time included ([measurements](../../../clients/README.md#motion-trial)).
 - **The opponent's Tools and Stadiums** are found through `EventCuePresentation.Played`, because the card is on no board that the player has seen.
 - **Reduced motion** has none of the effects.
-- **Flashes:** `--motion-only --energy` plays every effect for both players and measures the brightness of the picture as it changes, up to the end of the effect. More than three flashes in a second over a twentieth of the table fail the build. Card motion after an effect is not judged. At Fast, two large cards drawn one after another go over that limit on about 7% of the table, with or without an effect; E5 has to look at it.
+- **Flashes:** `--motion-only --energy` plays every effect for both players and measures the brightness of the picture as it changes, up to the end of the effect. More than three flashes in a second over a twentieth of the table fail the build. Since E5 it judges every prepared move from start to end at Fast, for both players, and a Trainer that draws two cards at Normal as well. That Trainer is closest to the limit: 10 of 240 places at Normal, where 12 fail.
 
 ### The deal
 

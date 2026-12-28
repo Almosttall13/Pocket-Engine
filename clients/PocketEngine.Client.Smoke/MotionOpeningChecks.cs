@@ -59,7 +59,7 @@ public static partial class MotionChecks
         }
 
         PlacedStays(scenes);
-        BoardComesFirst(scenes);
+        BoardComesFirst(scenes); BoardCardsComeFirst(scenes);
         TapPutsCardsDown(scenes);
 
         // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
@@ -102,6 +102,23 @@ public static partial class MotionChecks
         if (!view.Motion.Moving) return;
         var without = view.Motion.Layer.GetVisualDescendants().OfType<LeasedArtwork>().Where(a => a.HasSource && !a.HasArtwork).ToArray();
         Require(without.Length == 0, without.Length + " pictures are missing from cards on their way: " + what + ", " + view.Motion.Elapsed.ToString("0") + " ms");
+    }
+
+    /// <summary>A card that was just drawn can be played at once, and travels only with its board picture: that one is made before the large cards that were asked for earlier.</summary>
+    private static void BoardCardsComeFirst(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 700, pace: 0);
+        PrintedCards.Clear(); PrintedCards.Stalled = true;
+        var pokemon = scenes.Catalog!.LibraryAsync(System.Globalization.CultureInfo.GetCultureInfo("en")).GetAwaiter().GetResult().Select(c => c.Card).Where(PrintedCards.PrintsOnBoard).Take(3).ToArray();
+        var output = Console.Out; var said = new StringWriter();
+        try
+        {
+            PrintedCards.Prebake(pokemon, false, 320); PrintedCards.Prebake(pokemon, false, 160, board: true);
+            Console.SetOut(said); PrintedCards.Stalled = false; table.Until(() => PrintedCards.PendingCount == 0, what: "the cards for later");
+        }
+        finally { Console.SetOut(output); PrintedCards.Stalled = false; }
+        var made = said.ToString().Split('\n').Where(l => l.Contains("PocketEngine.PrintedCard {", StringComparison.Ordinal)).Select(l => l.Contains("\"Layout\":\"board\"", StringComparison.Ordinal)).ToArray();
+        Require(made.SequenceEqual([true, true, true, false, false, false]), "Large cards are made before the ones that can be played: " + string.Join(", ", made.Select(b => b ? "board" : "large")));
     }
 
     /// <summary>A tap that finishes a motion shows the board before any card is made for later: one takes the UI thread for up to a tenth of a second on a phone.</summary>

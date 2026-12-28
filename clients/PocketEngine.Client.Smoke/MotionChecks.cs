@@ -56,7 +56,7 @@ public static partial class MotionChecks
         int menus = Menus(scenes);
         Console.WriteLine($"Motion: {string.Join(", ", played.Order())} play to the published board; a tap, a resize, the background and a concede in the middle of a move leave it too, "
             + $"at {LayoutRules.Sizes.Length} sizes ({cuts} moves cut short); a dropped card and Energy go on from the finger, a frame or picture that is too late shows the board at once, and no input is taken on the way. "
-            + $"The energy effects play for both players and flash three times a second at the most ({effects} plays). "
+            + $"The energy effects play for both players, and no move flashes more than three times a second ({effects} plays). "
             + $"Cards placed in setup and the hand glide at every size in both languages ({glides} placements), take input meanwhile and leave the right board. "
             + $"Menus, screens, cards that are read, the deck's row and the result take input from their first frame and leave nothing behind, however they are closed ({menus} times).");
     }

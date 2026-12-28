@@ -9,7 +9,7 @@ namespace PocketEngine.Client.Smoke;
 
 /// <summary>
 /// The energy effects (Milestone 9 E1), played by the real engine for both players: each has its color, is over when its board is drawn, and leaves nothing behind; a
-/// tap ends it at once, and reduced motion has none. At the fastest Animation speed nothing flashes more than three times in a second up to the end of the effect.
+/// tap ends it at once, and reduced motion has none. At the fastest Animation speed no prepared move flashes more than three times in a second, from its start to its end.
 /// </summary>
 public static partial class MotionChecks
 {
@@ -30,14 +30,15 @@ public static partial class MotionChecks
             foreach (string viewer in new[] { "A", "B" })
             {
                 string what = $"{name} as {viewer} sees it"; var scene = MotionScenes.Play(name, viewer, cards, rules);
-                double pace = frames ? 1 : MotionScenes.Played.Contains(name) ? 4 : 2;
-                Begin(scene, pace, what);
+                if (!frames) view.SetAnimationPace(ClientSettings.FastPace);
+                Begin(scene, frames ? 1 : Slower(name), what);
                 var script = view.Motion.Script!; var streaks = script.Streaks;
                 Require(streaks.Select(s => s.Path.Color).Distinct().ToHashSet().SetEquals(colors.Select(Color.Parse)), $"The energy is {string.Join(", ", streaks.Select(s => s.Path.Color).Distinct())} instead of {string.Join(", ", colors)}: {what}");
                 Require(streaks.All(s => s.Path.From >= 0 && s.Path.Until <= script.Length + .01 && s.Path.Until > s.Path.From), "An effect is cut off when the board is drawn: " + what);
                 Require(name.StartsWith("evolve", StringComparison.Ordinal) == script.Movers.Any(m => m.Whitest.White == 1), "Only a card that evolves whites out: " + what);
-                if (frames) table.Film("energy-" + name + "-" + viewer); else Flashes(what, ClientSettings.FastPace / pace, streaks.Max(s => s.Path.Until));
+                if (frames) table.Film("energy-" + name + "-" + viewer); else Flashes(name, what);
                 Rested(scene, what);
+                view.SetAnimationPace(ClientSettings.NormalPace);
 
                 if (!MotionScenes.Played.Contains(name)) continue; // the prepared attacks are cut short and reduced in a check of their own
 
@@ -56,6 +57,15 @@ public static partial class MotionChecks
                 Rested(scene, what + ", reduced");
                 view.SetMotion(ClientSettings.FullMotion); Table.Wait(1);
             }
+        // The other prepared moves have no energy of their own to look at. A Trainer that draws comes closest to the limit, also at Normal speed.
+        if (!frames)
+            foreach (var (name, speed) in MotionScenes.Names.Except(expected.Select(e => e.Scene)).Select(n => (n, ClientSettings.FastPace)).Append(("trainer", ClientSettings.NormalPace)))
+                foreach (string viewer in new[] { "A", "B" })
+                {
+                    string what = $"{name} as {viewer} sees it, at speed {speed}"; var scene = MotionScenes.Play(name, viewer, cards, rules);
+                    view.SetAnimationPace(speed); Begin(scene, Slower(name), what); Flashes(name, what); Rested(scene, what);
+                }
+        view.SetAnimationPace(ClientSettings.NormalPace);
         Attacks();
         Require(EnergyStreak.HeldBytes > 0 && ResourceManager.Ledger.Held(ResourceOwner.Effects) == EnergyStreak.HeldBytes, "The energy's pictures are not in the ledger.");
         ResourceManager.ReleaseIdle();
@@ -92,12 +102,12 @@ public static partial class MotionChecks
             table.RequireBoard(what, live: false);
         }
 
-        // It is played slower and judged as the fastest speed would show it, so that enough frames are seen on a slow computer. What comes after the effect is not judged:
-        // large cards drawn one after another, dark on one side and bright on the other, change the table as often without any effect.
-        void Flashes(string what, double share, double until)
+        // It is played slower and judged at the speed the player has, so that enough frames are seen on a slow computer. A card as large as the table takes the longest to draw.
+        static double Slower(string name) => MotionScenes.Played.Contains(name) ? 4 : 1.5;
+        void Flashes(string name, string what)
         {
             var seen = new List<(double Time, double[] Light)>();
-            for (; view.Moving && view.Motion.Elapsed <= until; Table.Wait(1)) if (view.Motion.Synchronized) seen.Add((view.Motion.Elapsed * share, LightOf(table)));
+            for (; view.Moving; Table.Wait(1)) if (view.Motion.Synchronized) seen.Add((view.Motion.Elapsed / Slower(name), LightOf(table)));
             FewFlashes(seen, what);
         }
     }
@@ -110,6 +120,13 @@ public static partial class MotionChecks
     private static void FewFlashes(List<(double Time, double[] Light)> seen, string what)
     {
         Require(seen.Count > 20, $"Only {seen.Count} frames were seen: {what}");
+        var ends = Ends(seen); int most = 0;
+        foreach (var (from, _) in seen) most = Math.Max(most, ends.Count(e => e.Count(t => t >= from && t < from + 1000) > 6));
+        Require(most < Across * Down / 20, $"{most} of {Across * Down} places flash more than three times in a second: {what}");
+    }
+    /// <summary>When the brightness of each place turned round, by a tenth or more.</summary>
+    private static List<double>[] Ends(List<(double Time, double[] Light)> seen)
+    {
         var ends = new List<double>[Across * Down];
         for (int cell = 0; cell < ends.Length; cell++)
         {
@@ -123,9 +140,7 @@ public static partial class MotionChecks
                 else if (way >= 0 && high - now >= .1 && now < .8) { way = -1; low = now; ends[cell].Add(time); }
             }
         }
-        int most = 0;
-        foreach (var (from, _) in seen) most = Math.Max(most, ends.Count(e => e.Count(t => t >= from && t < from + 1000) > 6));
-        Require(most < Across * Down / 20, $"{most} of {Across * Down} places flash more than three times in a second: {what}");
+        return ends;
     }
     /// <summary>The brightness of the window as it is seen, place for place.</summary>
     private static double[] LightOf(Table table)

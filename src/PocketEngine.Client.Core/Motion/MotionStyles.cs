@@ -63,8 +63,11 @@ public readonly record struct MotionTime(int First, int Each = 0, int Most = 0)
 /// <param name="Opponent">The same for the opponent's cards, when that is shorter: the player does not see them up close.</param>
 /// <param name="Overlap">How much of its time the next step starts before its end, when that is not the same as for every other step.</param>
 /// <param name="Rest">How long what it says stays at least before something else is said on the same card, in milliseconds.</param>
-public readonly record struct MotionStyle(MotionTime Time, MotionLook Look, MotionTime? Opponent = null, double? Overlap = null, int Rest = 0)
+/// <param name="Fastest">The player's own cards are never shown at a quicker Animation speed than this, as a multiple of the time at Normal speed; 0 for no limit.</param>
+public readonly record struct MotionStyle(MotionTime Time, MotionLook Look, MotionTime? Opponent = null, double? Overlap = null, int Rest = 0, double Fastest = 0)
 {
+    /// <summary>How many times as long as the Animation speed asks for the player's own cards take, because of <see cref="Fastest"/>.</summary>
+    public double Held { get; init; } = 1;
     public MotionTime Of(bool opponent) => opponent && Opponent is { } theirs ? theirs : Time;
 }
 
@@ -150,21 +153,25 @@ public sealed class MotionStyles
     /// </summary>
     public MotionStyles Reduced()
     {
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show, Effects, Menus.Each(time => Math.Min(time, _fade)), Result.Each(time => Math.Min(time, _fade))) { Glides = Glides.Each(time => Math.Min(time, _fade)) };
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Fastest = 0, Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show, Effects, Menus.Each(time => Math.Min(time, _fade)), Result.Each(time => Math.Min(time, _fade))) { Glides = Glides.Each(time => Math.Min(time, _fade)) };
         MotionTime Short(MotionTime time, MotionKind kind) => new(_styles[kind].Look == MotionLook.Shuffle ? 0
             : Math.Min(time.First, _styles[kind].Look == MotionLook.Show || kind is MotionKind.Attack or MotionKind.Hit or MotionKind.Heal or MotionKind.Ability or MotionKind.Turn or MotionKind.Coins or MotionKind.Status or MotionKind.Knockout or MotionKind.Point ? _show : _fade));
     }
 
     /// <summary>
-    /// The same motion at another speed: every time, and the longest a plan may take, is <paramref name="pace"/> times what the data says (0.7 is faster, 1.5 slower).
+    /// The same motion at another Animation speed: every time, and the longest a plan may take, is <paramref name="pace"/> times what the data says (0.7 is faster, 1.5 slower),
+    /// but no quicker than a step's <see cref="MotionStyle.Fastest"/>.
     /// The display watchdog waits for a plan however long it is, because the table says how long it takes.
     /// </summary>
-    public MotionStyles AtPace(double pace)
+    public MotionStyles AtPace(double pace) => Times(pace, style => Math.Max(1, style.Fastest / pace));
+    /// <summary>All of it <paramref name="times"/> as long, whatever the data says about how quick a step may be.</summary>
+    public MotionStyles Stretched(double times) => Times(times, _ => 1);
+    private MotionStyles Times(double pace, Func<MotionStyle, double> held)
     {
         if (!(pace > 0 && double.IsFinite(pace))) throw new ArgumentOutOfRangeException(nameof(pace));
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null, Rest = (int)Math.Round(s.Value.Rest * pace) }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace), (int)Math.Round(_fade * pace), (int)Math.Round(_show * pace), Effects, Menus.Each(Paced), Result.Each(Paced)) { Glides = Glides.Each(Paced) };
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time, pace * held(s.Value)), Held = s.Value.Held * held(s.Value), Opponent = s.Value.Opponent is { } theirs ? At(theirs, pace) : null, Rest = (int)Math.Round(s.Value.Rest * pace) }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace), (int)Math.Round(_fade * pace), (int)Math.Round(_show * pace), Effects, Menus.Each(Paced), Result.Each(Paced)) { Glides = Glides.Each(Paced) };
         int Paced(int time) => (int)Math.Round(time * pace);
-        MotionTime At(MotionTime time) => new((int)Math.Round(time.First * pace), (int)Math.Round(time.Each * pace), (int)Math.Round(time.Most * pace));
+        MotionTime At(MotionTime time, double by) => new((int)Math.Round(time.First * by), (int)Math.Round(time.Each * by), (int)Math.Round(time.Most * by));
     }
 
     /// <summary>The same, with no time for the steps that are not among <paramref name="drawn"/>: a table that cannot show them does not wait for them.</summary>
@@ -198,8 +205,10 @@ public sealed class MotionStyles
             MotionTime? opponent = step.Value.TryGetProperty("opponent", out var theirs) ? Time(theirs) : null;
             double? over = step.Value.TryGetProperty("overlap", out var share) ? share.GetDouble() : null;
             int rest = step.Value.TryGetProperty("rest", out var stays) ? stays.GetInt32() : 0;
+            double fastest = step.Value.TryGetProperty("fastest", out var quick) ? quick.GetDouble() : 0;
+            if (!(fastest >= 0 && fastest <= 1)) throw new InvalidDataException("The fastest speed of motion step '" + step.Name + "' is out of range.");
             if (over is { } o && !(o >= 0 && o < 1) || rest < 0 || rest > longest) throw new InvalidDataException("The overlap or rest of motion step '" + step.Name + "' is out of range.");
-            if (!styles.TryAdd(kind, new(Time(step.Value), Named<MotionLook>(step.Value.GetProperty("look").GetString()), opponent, over, rest))) throw new InvalidDataException("Motion step '" + step.Name + "' is given twice.");
+            if (!styles.TryAdd(kind, new(Time(step.Value), Named<MotionLook>(step.Value.GetProperty("look").GetString()), opponent, over, rest, fastest))) throw new InvalidDataException("Motion step '" + step.Name + "' is given twice.");
         }
         foreach (var kind in Enum.GetValues<MotionKind>())
             if (!styles.ContainsKey(kind)) throw new InvalidDataException("Motion data has no step '" + Name(kind) + "'.");

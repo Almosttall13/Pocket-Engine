@@ -1,6 +1,6 @@
 # Milestone 9: energy effects and motion everywhere
 
-**Status:** Started. Accepted by the owner on 2026-12-27. E0 to E4 are done; E5 is next.
+**Status:** Started. Accepted by the owner on 2026-12-27. E0 to E4 are done. E5 is built; its measurements on the phone and the playtest are left.
 **Follows:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md), closed 2026-12-27.
 
 ## Goal
@@ -78,7 +78,7 @@ The energy effects are the owner's, from the [animation description](milestone-7
 | E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | – | Done: [how they are drawn](../architecture/motion-plan.md) |
 | E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | – | Done: [how it works](../architecture/motion-plan.md#what-the-player-does-before-the-engine-hears-of-it) |
 | E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | – | Built: every build closes each of them halfway through. [How it works](../architecture/motion-plan.md#menus-decks-and-the-result). The owner accepted its looks on 2026-12-27. On the Moto G it runs at 60 frames a second, with one late frame as the menu, New match or a card that is read starts ([measured](../../../clients/README.md#motion-trial)) |
-| E5 Polish and exit review | The owner's list, then measurements and playtest | Small | All | Not started |
+| E5 Polish and exit review | The owner's list, then measurements and playtest | Small | All | Built: whole moves stay within three flashes a second, also at Fast, and the phone trial can measure coins, Special Conditions, setup and what closed cards leave in memory. Left: one run on the phone, and the playtest |
 
 E0, E2 and E3 can start side by side. E4 is best after E3, because both need the same small motion helper. The Ability's glow and the win burst start plain and take their effect from E1. If the milestone has to shrink, E4 goes first.
 
@@ -107,10 +107,10 @@ E0, E2 and E3 can start side by side. E4 is best after E3, because both need the
 | Measure | Now | Target |
 | --- | --- | --- |
 | Frame time on the Moto G Power, effects included | Median 16.5–16.7 ms, 95% within 33.5 ms, cards only | Median 20 ms or less, 95% within 33.5 ms |
-| Ordinary Knock Out attack at Normal speed | 5.6 s | About 6 s, turn banner included |
+| Ordinary Knock Out attack at Normal speed | 6.6 s with its promotion, turn banner included (5.6 s before this milestone) | About 6 s, turn banner included |
 | Time until every card is in place after a tap | 42 ms (median) | Under 100 ms |
 | Startup on the Moto G Power | 4.43 s | No worse beyond normal variation |
-| Flashes in any second | Effects: 3 at most, checked on every build since E1. Two cards drawn one after another at Fast go over it on about 7% of the table | 3 at most, checked on every build |
+| Flashes in any second | 3 at most in every prepared move, from start to end at Fast speed. Checked on every build | 3 at most, checked on every build |
 | Owner playtest | – | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
 
 ## Risks
