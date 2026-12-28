@@ -59,10 +59,10 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 
 | Measure | Now | Target |
 | --- | --- | --- |
-| Hard against Easy, at least 400 games on the tuning decks | 80.8% | At least 80% |
-| The same on the decks kept aside | 81.5% | At least 75% |
-| Final Hard against the first Hard, at least 400 games | 57.3% (52.7–61.7) so far | Low end of the 95% range above 50% |
-| Normal against Easy | 68.1% | 60 to 70% |
+| Hard against Easy, at least 400 games on the tuning decks | 78.2% with 200 tries; 260 are being measured | At least 80% |
+| The same on the decks kept aside | 81.8% | At least 75% |
+| Final Hard against the first Hard, at least 400 games | 55.1% (50.6–59.6) | Low end of the 95% range above 50% |
+| Normal against Easy | 64.3% | 60 to 70% |
 | Hard's thinking time on the Moto G Power | 3.5 s, before the last speed-up | 3 s or less for 95% of decisions |
 | Startup on the Moto G Power | Milestone 9's final result | No worse beyond normal variation |
 | Owner playtest | – | One match at each level on the phone and on Windows |
@@ -133,7 +133,16 @@ These are with the first Hard's settings. Normal now has the better habits too, 
 | 16 tries, against Easy (`mcts-16-tactical`) | 331-133-4 | 71.2% (66.9–75.1) | | Too strong for Normal |
 | 8 tries, against Easy (`mcts-8-tactical`) | 300-162-6 | 64.7% (60.3–68.9) | | Kept for Normal |
 
-Shorter playouts do not pass the strength test: they are not stronger. They are kept because Hard has to fit in 3 seconds on the phone, and the games show no loss of strength for 28% less time. The final Hard is therefore measured again against the first Hard and against Easy, and so is Normal with the shorter playouts.
+Shorter playouts do not pass the strength test: they are not stronger. They are kept because Hard has to fit in 3 seconds on the phone, and the games show no loss of strength for 28% less time. Those settings were then measured again (workflow run 52395894284):
+
+| Player | Against | Decks | Won, lost, drawn | Score (95% range) |
+| --- | --- | --- | --- | --- |
+| `mcts-200-tactical-short` | The first Hard | `tuning` | 257-209-2 | 55.1% (50.6–59.6) |
+| `mcts-200-tactical-short` | Easy | `tuning` | 366-102-0 | 78.2% (74.2–81.7) |
+| `mcts-200-tactical-short` | Easy | `held-out` | 342-75-3 | 81.8% (77.8–85.2) |
+| `mcts-8-tactical-short`, the final Normal | Easy | `tuning` | 299-165-4 | 64.3% (59.9–68.5) |
+
+Normal is settled. Hard beats the first Hard but falls just short of 80% against Easy on the tuning decks, so it now spends part of the time it saved on 260 tries, and is measured over twice as many new games.
 
 ## Thinking time on a phone
 

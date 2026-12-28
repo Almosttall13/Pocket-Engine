@@ -1,7 +1,7 @@
 {
   "id": "mcts-200-tactical-short",
   "kind": "mcts",
-  "description": "mcts-200-tactical with playouts half as long: as strong (50.9% over 468 games) in 72% of the time. The Hard level.",
+  "description": "mcts-200-tactical with playouts half as long: as strong (50.9% over 468 games) in 72% of the time.",
   "mcts": {
     "iterations": 200,
     "determinizations": 8,
