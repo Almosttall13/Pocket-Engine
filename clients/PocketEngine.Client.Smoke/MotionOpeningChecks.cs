@@ -59,7 +59,7 @@ public static partial class MotionChecks
         }
 
         PlacedStays(scenes);
-        BoardComesFirst(scenes); BoardCardsComeFirst(scenes);
+        BoardComesFirst(scenes); BoardCardsComeFirst(scenes); CardsStayMade(scenes);
         TapPutsCardsDown(scenes);
 
         // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
@@ -119,6 +119,24 @@ public static partial class MotionChecks
         finally { Console.SetOut(output); PrintedCards.Stalled = false; }
         var made = said.ToString().Split('\n').Where(l => l.Contains("PocketEngine.PrintedCard {", StringComparison.Ordinal)).Select(l => l.Contains("\"Layout\":\"board\"", StringComparison.Ordinal)).ToArray();
         Require(made.SequenceEqual([true, true, true, false, false, false]), "Large cards are made before the ones that can be played: " + string.Join(", ", made.Select(b => b ? "board" : "large")));
+    }
+
+    /// <summary>A table with more large cards than there is room for makes each of its cards once, and keeps the small ones that can be played next.</summary>
+    private static void CardsStayMade(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 700, pace: 0);
+        PrintedCards.Clear();
+        var pokemon = scenes.Catalog!.LibraryAsync(System.Globalization.CultureInfo.GetCultureInfo("en")).GetAwaiter().GetResult().Select(c => c.Card).Where(PrintedCards.PrintsOnBoard).Take(16).ToArray();
+        int Publish()
+        {
+            int before = PrintedCards.BakeCount;
+            PrintedCards.PrebakeAnew(); PrintedCards.Prebake(pokemon, false, 160, board: true); PrintedCards.Prebake(pokemon, false, 704);
+            table.Until(() => PrintedCards.PendingCount == 0, what: "the cards for later");
+            return PrintedCards.BakeCount - before;
+        }
+        int first = Publish(), again = Publish() + Publish();
+        Require(first > pokemon.Length && first < 2 * pokemon.Length, $"The large cards of {pokemon.Length} do not fill the room there is: {first} were made.");
+        Require(again == 0, $"{again} cards were made again for a table that did not change.");
     }
 
     /// <summary>A tap that finishes a motion shows the board before any card is made for later: one takes the UI thread for up to a tenth of a second on a phone.</summary>

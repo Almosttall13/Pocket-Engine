@@ -160,6 +160,8 @@ internal sealed class TableGlides(TableContext table, ClientHost host)
         double turn = from.Angle - to.Angle;
         var glide = _glides[key] = new(control, to, foot, by, scale, turn, time, Stopwatch.StartNew());
         Count++;
+        // As a picture of itself: a phone takes more than a frame to draw a whole hand again.
+        SurfaceRides.Picture(control);
         visual.CenterPoint = new Vector3D(to.Width / 2, height, 0); // the hand turns its cards about their foot
         MotionMover.Vectors(visual, "Translation", time, [(0, new Vector3D(by.X, by.Y, 0), Easing), (time, default, Easing)]);
         MotionMover.Vectors(visual, "Scale", time, [(0, new Vector3D(scale, scale, 1), Easing), (time, new Vector3D(1, 1, 1), Easing)]);
@@ -213,6 +215,7 @@ internal sealed class TableGlides(TableContext table, ClientHost host)
     {
         if (control.Parent is BattlefieldStage) control.ZIndex = 0;
         if (ElementComposition.GetElementVisual(control) is not { } visual) return;
+        SurfaceRides.Redraw(control);
         visual.StopAnimation("Translation"); visual.StopAnimation("Scale"); visual.StopAnimation("RotationAngle");
         // The compositor sends only a value that is not the one it was given last, and it does not know where an animation has left the control.
         visual.Translation = new Vector3D(1, 0, 0); visual.Translation = default;

@@ -282,8 +282,9 @@ public static partial class MotionChecks
                 int stale = pictured.Zip(after).Select((p, i) => (Pixel: i / 4, Off: Math.Abs(p.First - p.Second) > 40)).Where(p => p.Off).Select(p => p.Pixel).Distinct().Count();
                 Require(stale <= after.Length / 4 / 1000, $"The picture of the table is not the table ({stale} pixels differ): {what}");
             }
-            // Where the renderer draws only a part of the window again, a turned card can differ in single pixels along that part's edge. The same table drawn again whole has none of them.
-            foreach (var tile in View.GetVisualDescendants().OfType<CardTile>()) tile.InvalidateVisual();
+            // Where the renderer draws only a part of the window again, a turned card or a letter can differ in single pixels along that part's edge. The same table drawn again whole has none of them.
+            // Everything is told, because the view itself draws nothing and what only lies in it would be left as it is.
+            foreach (var control in View.GetVisualDescendants().OfType<Control>()) control.InvalidateVisual();
             View.InvalidateVisual(); var whole = Picture();
             View.SetLanguage(View.Settings.Spanish); var fresh = Picture();
             int Wrong(byte[] picture) => picture.Zip(fresh).Select((p, i) => (Pixel: i / 4, Off: Math.Abs(p.First - p.Second) > 40)).Where(p => p.Off).Select(p => p.Pixel).Distinct().Count(); // a letter's edge may differ by less than can be seen

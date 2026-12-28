@@ -90,6 +90,7 @@ Placing a Pokémon in setup, taking it back, opening the hand and letting a card
 
 - **The table is drawn at once, and takes input at once.** What has another place on it is then moved by the compositor from where it was seen to where it is. Nothing is copied, hidden or waited for.
 - **It reads two layouts.** `TableRenderer.Measure` gives it every new `TableGeometry`. On the same board at the same size, whatever has another place glides there: the placed card, the hand closing the gap, and the whole board when the open hand takes room from it.
+- **What glides is a picture of itself.** It is drawn once and moved, because the phone takes more than a frame to draw the hand again. At rest it is itself again.
 - **What is let go comes from the finger.** `TableGlides.LetGo` says where a card was let go, and the next layout takes it from there to its spot, or back.
 - **A second tap turns it round where it is.** A gliding card is tapped where it is seen.
 - **It ends by leaving everything where it is.** Another window size, the background, a publication or a motion does that.
