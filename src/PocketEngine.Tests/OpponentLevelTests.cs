@@ -25,6 +25,11 @@ public static class OpponentLevelTests
             var (normal, hard) = (levels.Find("normal")!.Search!, levels.Find("hard")!.Search!);
             Check.True(normal.Iterations < hard.Iterations);
             Check.Eq(hard, normal with { Iterations = hard.Iterations });
+            // The file is read by hand: every setting in it says what the serializer would have read.
+            using (var file = System.Text.Json.JsonDocument.Parse(Packaged))
+                foreach (var level in file.RootElement.GetProperty("levels").EnumerateArray())
+                    if (level.TryGetProperty("search", out var settings))
+                        Check.Eq(System.Text.Json.JsonSerializer.Deserialize<PocketEngine.Ai.Mcts.MctsOptions>(settings.GetRawText(), PocketEngine.Actions.ActionJson.Options), levels.Find(level.GetProperty("id").GetString())!.Search);
             var here = levels.Find("hard")!.SearchFor(99)!;
             Check.Eq(99L, here.Seed); Check.True(here.Threads >= 1 && here.Threads <= hard.Determinizations);
             here.Validate();
@@ -33,7 +38,8 @@ public static class OpponentLevelTests
         yield return ("Opponent levels: a file that cannot be used is refused, and content without one offers the simple player", () =>
         {
             foreach (string bad in new[] { "", "null", "{}", """{"default":"a","levels":[]}""", """{"default":"b","levels":[{"id":"a"}]}""", """{"default":"a","levels":[{"id":"a"},{"id":"a"}]}""",
-                """{"default":"a","levels":[{"id":" "}]}""", """{"default":"a","levels":[null]}""", """{"default":"a","levels":[{"id":"a","search":{"iterations":0}}]}""", """{"default":"a","levels":[{"id":"a","speed":1}]}""" })
+                """{"default":"a","levels":[{"id":" "}]}""", """{"default":"a","levels":[null]}""", """{"default":"a","levels":[{"id":"a","search":{"iterations":0}}]}""", """{"default":"a","levels":[{"id":"a","speed":1}]}""",
+                """{"default":"a","levels":[{"id":"a","search":{"rollout":"clever"}}]}""", """{"default":"a","levels":[{"id":"a","search":{"iterations":"many"}}]}""", """{"default":"a","levels":[{"id":"a","search":{"threads":2}}]}""", """{"default":"a","levels":{}}""", "[]" })
                 Check.Throws<InvalidDataException>(() => OpponentLevels.Read(bad));
             Check.Seq(["easy"], OpponentLevels.Simple.All.Select(l => l.Id));
         });

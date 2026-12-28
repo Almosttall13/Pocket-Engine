@@ -133,8 +133,10 @@ public sealed partial class PreparedMatchCatalog
         timing?.Invoke("content.fixture-json", clock.Elapsed.TotalMilliseconds); clock.Restart();
         var builtRulesets = rulesets.ToImmutable();
         var (deckOptions, playable) = ReadDecks(decks ?? new Dictionary<string, string>(), cards, builtRulesets);
-        timing?.Invoke("content.decks", clock.Elapsed.TotalMilliseconds);
-        return new(cards, standard, builtRulesets, files, deckOptions, playable) { Levels = levelsJson == null ? OpponentLevels.Simple : OpponentLevels.Read(levelsJson) };
+        timing?.Invoke("content.decks", clock.Elapsed.TotalMilliseconds); clock.Restart();
+        var levels = levelsJson == null ? OpponentLevels.Simple : OpponentLevels.Read(levelsJson);
+        timing?.Invoke("content.levels", clock.Elapsed.TotalMilliseconds);
+        return new(cards, standard, builtRulesets, files, deckOptions, playable) { Levels = levels };
     }
 
     /// <summary>Every deck as an option with its problems under each ruleset, and the definitions of the decks that could be read and resolved.</summary>
