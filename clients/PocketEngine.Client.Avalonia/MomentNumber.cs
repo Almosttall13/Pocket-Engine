@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>The number of a hit or a heal: from a strong color at the top to nearly white at the bottom, with a dark outline that keeps it readable on any card.</summary>
+/// <summary>The number of a hit or a heal: from a light color at the top softly to nearly white at the bottom, with a dark outline that keeps it readable on any card.</summary>
 /// <param name="ink">The theme color it starts with; the one it ends with has the same name and "Light".</param>
 public sealed class MomentNumber(string text, double size, string ink) : Control
 {
@@ -14,7 +14,7 @@ public sealed class MomentNumber(string text, double size, string ink) : Control
     private readonly IBrush _line = ClientTheme.Brush("momentLine"), _ink = new LinearGradientBrush
     {
         StartPoint = new RelativePoint(.5, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(.5, 1, RelativeUnit.Relative),
-        GradientStops = { new GradientStop(ClientTheme.ColorOf(ink), .12), new GradientStop(ClientTheme.ColorOf(ink + "Light"), .88) },
+        GradientStops = { new GradientStop(ClientTheme.ColorOf(ink), 0), new GradientStop(ClientTheme.ColorOf(ink + "Light"), 1) },
     };
 
     public string Text => text;
