@@ -50,30 +50,56 @@ internal static class ScreenParts
 }
 
 /// <summary>The card a screen opens to read, over everything else on it. The scrim behind the card is a backdrop like the overlay's own: a tap on it is a step back.</summary>
-internal sealed class CardReader : Grid
+internal sealed class CardReader : Panel
 {
     private readonly TableContext _table;
+    private readonly SheetLayer _layer;
+    private Control? _screen;
     public CardReader(TableContext table)
     {
         _table = table;
-        Name = "cards_reader"; Background = ClientTheme.Brush("scrim"); IsVisible = false;
-        InputTargets.Set(this, new InputTarget(TargetKind.Backdrop));
+        Children.Add(_layer = new SheetLayer(table, () => _screen) { Name = "cards_reader" });
     }
+    internal SheetLayer Layer => _layer;
 
     /// <summary>The card being read, or null.</summary>
     public CardInspection? Reading { get; private set; }
 
     public void Open(LibraryCard card)
     {
+        // Drawing a card at this size takes the UI thread for up to a tenth of a second on a phone. The small card grows meanwhile, and the sharp one takes its place.
+        var from = Listed(card);
+        var small = from == null || _table.Glides.Styles == null || _table.ReducedMotion ? null : new CardThumb(_table.Artwork, _table.Art, _table.TextScale);
         Reading = new CardInspection(card.Card, _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card.Card), () => true, () => Back());
-        Children.Clear(); Children.Add(new AnchorPanel(Reading, null)); IsVisible = true;
+        if (small != null) { small.Width = from!.Bounds.Width; small.Height = from.Bounds.Height; small.Show(card.Card, from.Bounds.Size); Reading.Face.StandIn(small); }
+        _layer.Show(new AnchorPanel(Reading, null), Reading, SheetWay.Card, place: () =>
+            from is { IsEffectivelyVisible: true } && ReferenceEquals(from.Card, card.Card) && InView(from) && from.TranslatePoint(new Point(from.Bounds.Width / 2, from.Bounds.Height / 2), _layer) is { } centre
+                ? new(centre, from.Bounds.Width) : null);
+    }
+
+    /// <summary>The card in the screen's lists. A deck shows some cards twice, and the one that was pressed is the one that opens.</summary>
+    private CardThumb? Listed(LibraryCard card) => (_screen?.GetVisualDescendants() ?? []).OfType<CardThumb>().Where(t => ReferenceEquals(t.Card, card.Card) && !_layer.IsVisualAncestorOf(t) && t.IsEffectivelyVisible && InView(t))
+        .MinBy(t => t.TranslatePoint(new Point(t.Bounds.Width / 2, t.Bounds.Height / 2), _table.View) is { } at ? Point.Distance(at, _table.Interaction.LastPress) : double.MaxValue);
+    /// <summary>Whether a card of a list that scrolls is on screen.</summary>
+    private static bool InView(CardThumb thumb) => thumb.FindAncestorOfType<ScrollViewer>() is not { } list
+        || thumb.TranslatePoint(default, list) is { } corner && new Rect(list.Bounds.Size).Intersects(new Rect(corner, thumb.Bounds.Size));
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _screen = this.GetVisualParent() as Control;
+    }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _screen = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
     /// <summary>Closes the card; false when there is none.</summary>
     public bool Back()
     {
         if (Reading == null) return false;
-        Reading = null; Children.Clear(); IsVisible = false;
+        Reading = null; _layer.Close();
         return true;
     }
 }

@@ -37,6 +37,10 @@
   },
   "_glides": "What the player does on the table before the engine hears of it: a card placed in setup or taken back, what is let go where it can't go, and the hand opening, closing or filling a gap. The table takes input meanwhile.",
   "glides": { "place": 260, "back": 220, "hand": 200 },
+  "_menus": "What lies over the table (Milestone 9 E4): sheet, a menu that comes in from its edge; leave, a sheet or screen that goes; screen, the card browser, the decks and their pages, which rise by rise dp as they fade in; card, one that grows from its place to be read and shrinks back; row, a card that comes into the deck's row or leaves it, pop times its size at its largest. None may take more than 200: menus never make the player wait.",
+  "menus": { "sheet": 200, "leave": 150, "screen": 180, "card": 200, "row": 180, "rise": 18, "pop": 1.12 },
+  "_result": "The result of a match. fade: a loss or a draw comes in quietly. burst: around the title of a win. count: how long each line of numbers counts up, one after another; a tap shows them at once.",
+  "result": { "fade": 450, "count": 320, "burst": { "color": "#FFC21A", "count": 30, "time": 800 } },
   "steps": {
     "deal":     { "time": 1000, "look": "slide" },
     "place":    { "time": 500, "each": 120, "look": "land" },

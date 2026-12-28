@@ -77,6 +77,46 @@ public readonly record struct GlideTimes(int Place, int Back, int Hand)
     internal GlideTimes Each(Func<int, int> change) => new(change(Place), change(Back), change(Hand));
 }
 
+/// <summary>How what lies over the table comes and goes: sheets, screens, a card that is read and the deck's row. It takes input meanwhile. Times are in milliseconds.</summary>
+/// <param name="Sheet">A sheet comes in from its edge.</param>
+/// <param name="Leave">A sheet or a screen goes.</param>
+/// <param name="Screen">The card browser, the decks or one of their pages comes in.</param>
+/// <param name="Card">A card grows from its place to be read, or shrinks back.</param>
+/// <param name="Row">A card comes into the deck's row or leaves it, and the others close up.</param>
+/// <param name="Rise">How far a screen rises as it comes in, in dp.</param>
+/// <param name="Pop">How large a card gets as it comes into the row, for its size.</param>
+public sealed record MenuStyles(int Sheet, int Leave, int Screen, int Card, int Row, double Rise, double Pop)
+{
+    /// <summary>The longest any of it may take at Normal speed: menus never make the player wait.</summary>
+    public const int Longest = 200;
+    internal MenuStyles Each(Func<int, int> change) => this with { Sheet = change(Sheet), Leave = change(Leave), Screen = change(Screen), Card = change(Card), Row = change(Row) };
+
+    internal static MenuStyles Parse(JsonElement root)
+    {
+        if (!root.TryGetProperty("menus", out var menus)) throw new InvalidDataException("Motion data has no times for menus.");
+        int Time(string name) => menus.TryGetProperty(name, out var given) && given.GetInt32() is var time && time > 0 && time <= Longest ? time : throw new InvalidDataException("The menu time '" + name + "' is missing or out of range.");
+        double Amount(string name, double least, double most) => menus.TryGetProperty(name, out var given) && given.GetDouble() is var amount && amount >= least && amount <= most ? amount : throw new InvalidDataException("The menu amount '" + name + "' is missing or out of range.");
+        return new(Time("sheet"), Time("leave"), Time("screen"), Time("card"), Time("row"), Amount("rise", 0, 100), Amount("pop", 1, 1.5));
+    }
+}
+
+/// <summary>How the result of a match comes in. It takes input meanwhile, and a tap ends the count.</summary>
+/// <param name="Fade">A loss or a draw fades in, in milliseconds.</param>
+/// <param name="Count">How long one line of numbers counts up; the next one follows it.</param>
+/// <param name="Burst">Around the title of a win.</param>
+public sealed record ResultStyle(int Fade, int Count, StreakEffect Burst)
+{
+    internal ResultStyle Each(Func<int, int> change) => new(change(Fade), change(Count), Burst with { Time = change(Burst.Time) });
+
+    internal static ResultStyle Parse(JsonElement root)
+    {
+        if (!root.TryGetProperty("result", out var result)) throw new InvalidDataException("Motion data has no times for the result.");
+        int Time(string name) => result.TryGetProperty(name, out var given) && given.GetInt32() is var time && time > 0 && time <= 1000 ? time : throw new InvalidDataException("The result's time '" + name + "' is missing or out of range.");
+        if (!result.TryGetProperty("burst", out var burst)) throw new InvalidDataException("Motion data has no burst for a win.");
+        return new(Time("fade"), Time("count"), MotionEffects.Streaks(burst, "burst"));
+    }
+}
+
 /// <summary>
 /// The times and looks of card motion, parsed from Assets/Layout/motion.json, which lies beside table.json. They are data so that they can be tuned without code.
 /// </summary>
@@ -94,13 +134,15 @@ public sealed class MotionStyles
     /// <summary>With reduced motion: how long a fade takes at most, and how long a card that is shown to the player stays, in milliseconds.</summary>
     private readonly int _fade, _show;
     public GlideTimes Glides { get; private init; }
+    public MenuStyles Menus { get; }
+    public ResultStyle Result { get; }
     public MotionStyle this[MotionKind kind] => _styles[kind];
     /// <summary>The colors and amounts of what is not a card.</summary>
     public MotionEffects Effects { get; }
     /// <summary>How long after its start the step after one of this kind starts, as a share of its time.</summary>
     public double Before(MotionKind kind) => 1 - (_styles[kind].Overlap ?? Overlap);
 
-    private MotionStyles(ImmutableDictionary<MotionKind, MotionStyle> styles, double overlap, int longest, int longestAttack, int fade, int show, MotionEffects effects) { Effects = effects; _styles = styles; Overlap = overlap; Longest = longest; LongestAttack = longestAttack; _fade = fade; _show = show; }
+    private MotionStyles(ImmutableDictionary<MotionKind, MotionStyle> styles, double overlap, int longest, int longestAttack, int fade, int show, MotionEffects effects, MenuStyles menus, ResultStyle result) { Effects = effects; Menus = menus; Result = result; _styles = styles; Overlap = overlap; Longest = longest; LongestAttack = longestAttack; _fade = fade; _show = show; }
 
     /// <summary>
     /// The times for reduced motion: the same steps in the same order, each a short fade however many cards take part. A card that is shown to the player,
@@ -108,7 +150,7 @@ public sealed class MotionStyles
     /// </summary>
     public MotionStyles Reduced()
     {
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show, Effects) { Glides = Glides.Each(time => Math.Min(time, _fade)) };
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show, Effects, Menus.Each(time => Math.Min(time, _fade)), Result.Each(time => Math.Min(time, _fade))) { Glides = Glides.Each(time => Math.Min(time, _fade)) };
         MotionTime Short(MotionTime time, MotionKind kind) => new(_styles[kind].Look == MotionLook.Shuffle ? 0
             : Math.Min(time.First, _styles[kind].Look == MotionLook.Show || kind is MotionKind.Attack or MotionKind.Hit or MotionKind.Heal or MotionKind.Ability or MotionKind.Turn or MotionKind.Coins or MotionKind.Status or MotionKind.Knockout or MotionKind.Point ? _show : _fade));
     }
@@ -120,13 +162,14 @@ public sealed class MotionStyles
     public MotionStyles AtPace(double pace)
     {
         if (!(pace > 0 && double.IsFinite(pace))) throw new ArgumentOutOfRangeException(nameof(pace));
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null, Rest = (int)Math.Round(s.Value.Rest * pace) }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace), (int)Math.Round(_fade * pace), (int)Math.Round(_show * pace), Effects) { Glides = Glides.Each(time => (int)Math.Round(time * pace)) };
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null, Rest = (int)Math.Round(s.Value.Rest * pace) }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace), (int)Math.Round(_fade * pace), (int)Math.Round(_show * pace), Effects, Menus.Each(Paced), Result.Each(Paced)) { Glides = Glides.Each(Paced) };
+        int Paced(int time) => (int)Math.Round(time * pace);
         MotionTime At(MotionTime time) => new((int)Math.Round(time.First * pace), (int)Math.Round(time.Each * pace), (int)Math.Round(time.Most * pace));
     }
 
     /// <summary>The same, with no time for the steps that are not among <paramref name="drawn"/>: a table that cannot show them does not wait for them.</summary>
     public MotionStyles Only(IReadOnlySet<MotionKind> drawn) =>
-        new(_styles.ToImmutableDictionary(s => s.Key, s => drawn.Contains(s.Key) ? s.Value : new MotionStyle(default, s.Value.Look)), Overlap, Longest, LongestAttack, _fade, _show, Effects) { Glides = Glides };
+        new(_styles.ToImmutableDictionary(s => s.Key, s => drawn.Contains(s.Key) ? s.Value : new MotionStyle(default, s.Value.Look)), Overlap, Longest, LongestAttack, _fade, _show, Effects, Menus, Result) { Glides = Glides };
 
     public static MotionStyles Parse(string json)
     {
@@ -160,7 +203,7 @@ public sealed class MotionStyles
         }
         foreach (var kind in Enum.GetValues<MotionKind>())
             if (!styles.ContainsKey(kind)) throw new InvalidDataException("Motion data has no step '" + Name(kind) + "'.");
-        return new(styles.ToImmutable(), overlap, longest, longestAttack, fade, show, MotionEffects.Parse(root)) { Glides = glides };
+        return new(styles.ToImmutable(), overlap, longest, longestAttack, fade, show, MotionEffects.Parse(root), MenuStyles.Parse(root), ResultStyle.Parse(root)) { Glides = glides };
     }
 
     private static string Name<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();

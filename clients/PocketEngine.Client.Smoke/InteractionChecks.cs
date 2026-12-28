@@ -220,7 +220,7 @@ public static class InteractionChecks
             var held = new Rect(hovered.TranslatePoint(default, view)!.Value, hovered.Bounds.Size);
             Require(lower ? box.Bottom <= held.Top + 1 : box.Top >= held.Bottom - 1, "Hover preview is not on the other side from the hovered card: " + box + " / " + held + ".");
             Require(box.Width >= stageBox.Width * .5, "Hover preview is too small to read: " + box + ".");
-            Require(!view.GetVisualDescendants().OfType<Grid>().Any(g => g.IsEffectivelyVisible && g.Background == ClientTheme.Brush("scrim") || g.Background == ClientTheme.Brush("scrimLight")),
+            Require(!view.GetVisualDescendants().OfType<Border>().Any(g => g.Name == "scrim" && g.IsEffectivelyVisible),
                 "Hover preview dimmed the board.");
             Save(lower ? "hover-preview-own-360x640" : "hover-preview-opponent-360x640");
         }

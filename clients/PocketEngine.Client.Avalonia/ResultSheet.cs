@@ -1,10 +1,15 @@
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
+using Avalonia.Animation.Easings;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Rendering.Composition;
 using Avalonia.Threading;
 using PocketEngine.Presentation;
 
@@ -29,13 +34,14 @@ internal sealed class ResultSheet
     public ResultSheet(TableContext table)
     {
         _table = table;
-        Layer = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false, Name = "result_layer" };
-        InputTargets.Set(Layer, new InputTarget(TargetKind.Backdrop));
+        Layer = new SheetLayer(table) { Name = "result_layer" };
+        // Whatever is pressed does what it does at any time; the numbers are only there at once. TableInput tells of a tap.
+        Layer.AddHandler(InputElement.KeyDownEvent, (_, _) => Counted(), RoutingStrategies.Tunnel);
     }
 
     /// <summary>The sheet's layer: over the board, under revealed cards and the overlay, so the Battle Log and New match open over it.</summary>
-    public Grid Layer { get; }
-    public bool Visible => Layer.IsVisible;
+    public SheetLayer Layer { get; }
+    public bool Visible => Layer.IsOpen;
 
     /// <summary>Whether <paramref name="model"/> is a finished match the table can show the result of. One that cannot go on shows <see cref="StoppedNotice"/> instead.</summary>
     public static bool Finished(TableContext table, BattlefieldPresentation model) => model.Result != null && table.Session is null or { Started: true, Trouble: MatchTrouble.None };
@@ -51,8 +57,10 @@ internal sealed class ResultSheet
     }
 
     /// <summary>Opens the result again from the final board, or before its wait is over.</summary>
-    public void Open()
+    /// <param name="asNew">As if it had not been seen yet; for checks.</param>
+    public void Open(bool asNew = false)
     {
+        if (asNew) _told = null;
         _timer?.Stop(); _looking = null;
         if (_table.Presentation is { } model && Finished(_table, model)) Draw(model);
     }
@@ -68,7 +76,7 @@ internal sealed class ResultSheet
     private void Hide()
     {
         _sheet = null; _drawn = null;
-        Layer.Children.Clear(); Layer.IsVisible = false;
+        Counted(); Layer.Close();
     }
 
     private void After(long milliseconds)
@@ -109,9 +117,15 @@ internal sealed class ResultSheet
             return deck == null ? name : new StackPanel { Children = { name, Centred(SceneText.Prose(deck, 12 * scale)) } };
         }
         Row(Player("you", summary.You.Deck), null, Player("opponent", summary.Opponent.Deck));
+        var numbers = new List<(TextBlock Text, int Value, int Line)>();
         void Fact(string key, Func<MatchSide, int> value)
         {
-            Control Value(MatchSide side) => Centred(SceneText.Number(value(side).ToString(CultureInfo.InvariantCulture), 22 * scale));
+            TextBlock Value(MatchSide side)
+            {
+                var number = Centred(SceneText.Number(value(side).ToString(CultureInfo.InvariantCulture), 22 * scale));
+                numbers.Add((number, value(side), facts.RowDefinitions.Count));
+                return number;
+            }
             Row(Value(summary.You), Centred(SceneText.Prose(_table.T(key), 13 * scale)), Value(summary.Opponent));
         }
         Fact("points", side => side.Points);
@@ -150,9 +164,100 @@ internal sealed class ResultSheet
         _sheet = new Border { Name = "result_sheet", Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Child = root };
         OverlayHost.Place(OverlaySurface.Result, _sheet, _width);
         _drawn = DisplayStamp.Of(model);
-        Layer.Children.Clear(); Layer.Children.Add(_sheet); Layer.IsVisible = true;
+        Counted();
+        // On the sheet and behind all it says, so that the title can be read. It goes on beyond the sheet's edges.
+        var burst = new Canvas { IsHitTestVisible = false, Name = "result_burst" }; Grid.SetRowSpan(burst, 3); root.Children.Insert(0, burst);
+        bool open = Visible, first = _told != model.SessionId; _told = model.SessionId;
+        var style = open ? null : _table.Glides.Styles?.Result; bool win = summary.Outcome == MatchOutcome.Win;
+        Layer.Show(_sheet, _sheet, win ? SheetWay.Rise : SheetWay.Fade, again: open, time: win ? null : style?.Fade);
+        if (style != null && first && !_table.ReducedMotion)
+        {
+            Count(numbers, style, after: win ? _table.Glides.Styles!.Menus.Screen : style.Fade * .6);
+            if (win) Burst(title, burst, style.Burst);
+        }
         // Not Play again: a key pressed as the match ends must not deal over the final board.
         if (!_table.Overlay.Visible && !_table.Cards.Visible) look.Focus();
+    }
+
+    // ----- A result that is seen for the first time -----
+
+    /// <summary>The match whose result has come in with its numbers counted.</summary>
+    private SessionId? _told;
+    /// <summary>Puts the numbers that still count at their values.</summary>
+    private Action? _counting;
+    /// <summary>Whether the numbers still count, for checks.</summary>
+    internal bool Counting => _counting != null;
+    /// <summary>Ends the count: its numbers are there.</summary>
+    internal void Counted() { var end = _counting; _counting = null; end?.Invoke(); }
+    /// <summary>The numbers are there and the sheet is in its place.</summary>
+    public void Settle() { Counted(); Layer.Settle(); }
+
+    /// <summary>The points, the Knock Outs and the damage count up, a line after the other. What a screen reader says are their values from the start.</summary>
+    private void Count(List<(TextBlock Text, int Value, int Line)> numbers, ResultStyle style, double after)
+    {
+        var lines = numbers.GroupBy(n => n.Line).Where(l => l.Any(n => n.Value > 0)).Select((l, i) => (Numbers: l.ToArray(), From: after + i * style.Count)).ToArray();
+        if (lines.Length == 0) return;
+        var clock = Stopwatch.StartNew(); double total = lines[^1].From + style.Count;
+        void At(double time)
+        {
+            foreach (var (line, from) in lines)
+                foreach (var (text, value, _) in line)
+                {
+                    string now = ((int)Math.Round(value * new CubicEaseOut().Ease(Math.Clamp((time - from) / style.Count, 0, 1)))).ToString(CultureInfo.InvariantCulture);
+                    if (text.Text != now) text.Text = now;
+                }
+        }
+        foreach (var (text, value, _) in numbers) AutomationProperties.SetName(text, value.ToString(CultureInfo.InvariantCulture));
+        void End() => At(double.MaxValue);
+        At(0); _counting = End;
+        void Frame(TimeSpan _)
+        {
+            if (_counting != End) return;
+            At(clock.Elapsed.TotalMilliseconds);
+            if (clock.Elapsed.TotalMilliseconds < total) _table.TopLevel?.RequestAnimationFrame(Frame); else Counted();
+        }
+        _table.TopLevel?.RequestAnimationFrame(Frame);
+        // Frames stop coming when nothing is shown; the numbers have to be right all the same.
+        DispatcherTimer.RunOnce(() => { if (_counting == End) Counted(); }, TimeSpan.FromMilliseconds(total + 34));
+    }
+
+    /// <summary>Gold shoots out from behind the title of a win to all sides. It is seen for its time and then taken away.</summary>
+    private static void Burst(Control title, Canvas over, StreakEffect effect)
+    {
+        double after = effect.Time * .1, total = after + effect.Time;
+        title.LayoutUpdated += LaidOut;
+        void LaidOut(object? sender, EventArgs e)
+        {
+            var streaks = over.Children.OfType<EnergyStreak>().ToArray();
+            if (streaks.Length == 0)
+            {
+                if (title.Bounds.Width <= 0 || title.TranslatePoint(new Point(title.Bounds.Width / 2, title.Bounds.Height / 2), over) is not { } centre) return;
+                foreach (var path in Rays(centre, title.Bounds.Width / 300, effect, after)) over.Children.Add(new EnergyStreak(path));
+                return;
+            }
+            if (!streaks.All(s => s.Ready)) return;
+            title.LayoutUpdated -= LaidOut;
+            _ = StartAsync(streaks);
+        }
+        // Each is drawn once first, too faint to be seen. The frame that does that also sets how faint, which would undo a fade that had begun.
+        async Task StartAsync(EnergyStreak[] streaks)
+        {
+            foreach (var streak in streaks) streak.Rehearse();
+            if (ElementComposition.GetElementVisual(over)?.Compositor is { } compositor) await Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(400));
+            foreach (var streak in streaks) streak.Start(total);
+            DispatcherTimer.RunOnce(over.Children.Clear, TimeSpan.FromMilliseconds(total + 34));
+        }
+    }
+    private static IEnumerable<StreakPath> Rays(Point centre, double size, StreakEffect effect, double after)
+    {
+        var color = Color.Parse(effect.Color); var random = new Random(8); double time = effect.Time;
+        yield return new(StreakShape.Glow, color, after, after + time * .8, centre, centre, new(80 * size, 80 * size), new(400 * size, 400 * size), 0, new CubicEaseOut(), .8);
+        for (int i = 0; i < effect.Count; i++)
+        {
+            double angle = 360.0 * i / effect.Count + random.NextDouble() * 9, far = (120 + random.NextDouble() * 110) * size, start = after + random.NextDouble() * time * .2, length = (30 + random.NextDouble() * 34) * size;
+            var way = new Point(Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
+            yield return new(StreakShape.Streak, color, start, start + time * (.6 + random.NextDouble() * .2), centre + way * 34 * size, centre + way * far, new(length, 9 * size), new(length * 1.5, 12 * size), angle, new CubicEaseOut());
+        }
     }
 
     /// <summary>The table is laid out at this size: the sheet takes the width it has in a window like that.</summary>

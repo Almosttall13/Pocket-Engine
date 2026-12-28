@@ -32,13 +32,14 @@ internal sealed class CardSheet
     public CardSheet(TableContext table)
     {
         _table = table;
-        Layer = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false, Name = "card_sheet_layer" };
-        InputTargets.Set(Layer, new InputTarget(TargetKind.Backdrop));
+        Layer = new SheetLayer(table) { Name = "card_sheet_layer" };
     }
 
     /// <summary>The sheet's layer: over the choice and the result, under the read-only preview and the overlay.</summary>
-    public Grid Layer { get; }
-    public bool Visible => Layer.IsVisible;
+    public SheetLayer Layer { get; }
+    public bool Visible => Layer.IsOpen;
+    /// <summary>A card on the sheet.</summary>
+    public CardTile? TileOf(string id) => _tiles.FirstOrDefault(t => t.Card.InstanceId == id);
     /// <summary>The cards on the sheet, in the order they are drawn.</summary>
     public ImmutableArray<CardPresentation> Cards { get; private set; } = [];
     /// <summary>The reveal on screen, or null.</summary>
@@ -70,12 +71,13 @@ internal sealed class CardSheet
         string? wanted = _reveal is { } next ? "reveal:" + next.EventSequence.ToString(CultureInfo.InvariantCulture) : _pile;
         if (wanted == null || model == null) { Clear(); return; }
         if (wanted == _drawn && !again) return;
+        bool same = wanted == _drawn;
         _drawn = wanted;
-        if (_reveal is { } reveal) Draw(reveal.Text, reveal.Cards, null);
+        if (_reveal is { } reveal) Draw(reveal.Text, reveal.Cards, null, same);
         else
         {
             var board = model.Player.PlayerId == _pile ? model.Player : model.Opponent;
-            Draw(_table.T(ReferenceEquals(board, model.Player) ? "discard-yours" : "discard-opponent"), [.. board.Discard.Reverse()], EnergyLine(board));
+            Draw(_table.T(ReferenceEquals(board, model.Player) ? "discard-yours" : "discard-opponent"), [.. board.Discard.Reverse()], EnergyLine(board), same);
         }
     }
 
@@ -83,7 +85,7 @@ internal sealed class CardSheet
     {
         if (_drawn == null) return;
         _drawn = null; _sheet = null; _tiles.Clear(); Cards = [];
-        Layer.Children.Clear(); Layer.IsVisible = false;
+        Layer.Close();
         if (_returnFocus is { } previous && TopLevel.GetTopLevel(previous) == _table.TopLevel) previous.Focus();
         _returnFocus = null;
         _table.Interaction.PositionParked();
@@ -98,7 +100,7 @@ internal sealed class CardSheet
         return ChoiceSurfaces.WithEnergy(SceneText.Prose(text, 14 * _table.TextScale), text, _table.Spanish);
     }
 
-    private void Draw(string title, ImmutableArray<CardPresentation> cards, TextBlock? note)
+    private void Draw(string title, ImmutableArray<CardPresentation> cards, TextBlock? note, bool again)
     {
         double scale = _table.TextScale;
         _table.Interaction.HidePreviewAndParked();
@@ -129,7 +131,7 @@ internal sealed class CardSheet
         _sheet = sheet = new Border { Name = "card_sheet", Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Child = root };
         OverlayHost.Place(OverlaySurface.Cards, sheet, _width);
         Size();
-        Layer.Children.Clear(); Layer.Children.Add(sheet); Layer.IsVisible = true;
+        Layer.Show(sheet, sheet, SheetWay.Rise, again: again);
         close.Focus();
     }
 

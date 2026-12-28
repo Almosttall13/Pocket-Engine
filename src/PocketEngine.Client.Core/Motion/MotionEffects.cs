@@ -79,14 +79,18 @@ public sealed record MotionEffects(GlowEffect Glow, CoinEffect Coin, double Told
         return read;
     }
 
+    internal static StreakEffect Streaks(JsonElement of, string name, string color = "color")
+    {
+        var read = new StreakEffect(Color(of, color), of.GetProperty("count").GetInt32(), of.GetProperty("time").GetInt32());
+        return read.Count is >= 1 and <= 60 && read.Time is >= 100 and <= 1000 ? read : throw new InvalidDataException("An amount of the effect '" + name + "' is out of range.");
+    }
+
     private static EnergyEffects Streaks(JsonElement effects)
     {
         if (!effects.TryGetProperty("energy", out var energy)) throw new InvalidDataException("Motion data has no energy effects.");
         StreakEffect Read(string name, string color = "color")
         {
-            if (!energy.TryGetProperty(name, out var of)) throw new InvalidDataException("Motion data has no energy effect '" + name + "'.");
-            var read = new StreakEffect(Color(of, color), of.GetProperty("count").GetInt32(), of.GetProperty("time").GetInt32());
-            return read.Count is >= 1 and <= 60 && read.Time is >= 100 and <= 1000 ? read : throw new InvalidDataException("An amount of the energy effect '" + name + "' is out of range.");
+            return energy.TryGetProperty(name, out var of) ? Streaks(of, name, color) : throw new InvalidDataException("Motion data has no energy effect '" + name + "'.");
         }
         return new(Read("rush"), Read("land"), Read("burst"), Color(energy.GetProperty("burst"), "stadium"), Color(energy.GetProperty("burst"), "tool"), Read("attack", "colorless"), Read("beam"));
     }

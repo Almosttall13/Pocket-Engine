@@ -20,6 +20,8 @@ public sealed class BattlefieldView : UserControl
     private readonly SceneCoordinator _scene;
     private readonly bool _ownsArtwork;
     private Grid? _root;
+    /// <summary>The table with its choice, and that with everything else under the overlay: what lies over either moves over one picture of it (<see cref="SheetLayer"/>).</summary>
+    private Grid? _board, _under;
     /// <summary>The table on screen is not the one last drawn (never drawn, or replaced by a placeholder, or the settings changed).</summary>
     private bool _replaced = true;
     private bool _targetsReportedInOpening;
@@ -167,7 +169,15 @@ public sealed class BattlefieldView : UserControl
     internal TableGeometry? GeometryFor(BattlefieldPresentation model) => _table.Table.GeometryFor(model);
     /// <summary>The table is drawn, laid out and on screen, so cards can move on it.</summary>
     internal bool CanMove => _root != null && ReferenceEquals(Content, _root) && IsArranged && _scene.Machine.Surface == SurfaceState.Ready && (_preview != null || _table.Started);
-    internal void StopMotion() { _table.Motion.Stop(); _table.Glides.Stop(); }
+    internal void StopMotion() { _table.Motion.Stop(); _table.Glides.Stop(); _table.Results.Settle(); _table.Cards.Layer.Settle(); _table.Overlay.Settle(); }
+    /// <summary>What shows sheets, screens and cards over the table, from the bottom; for checks.</summary>
+    internal SheetLayer[] Sheets => [_table.Results.Layer, _table.Cards.Layer, _table.Overlay.Layer, .. _table.Overlay.Reader is { } reader ? new[] { reader } : []];
+    /// <summary>Where a card on the table grows from when it is read, for checks.</summary>
+    internal TableGlides.Pose? PlaceOf(string id) => _table.Table.PlaceOf(id, _table.Overlay.Layer);
+    /// <summary>The result still counts its numbers up, for checks.</summary>
+    internal bool ResultCounting => _table.Results.Counting;
+    /// <summary>Checks only: opens the result, as if it had not been seen yet or as End Turn does on the final board.</summary>
+    internal void ShowResult(bool asNew) { _table.Results.LookAtBoard(); _table.Results.Settle(); _table.Results.Open(asNew); }
     /// <summary>What glides on the board on screen, for checks.</summary>
     internal TableGlides Glides => _table.Glides;
     internal bool IsArranged => Stage?.IsArrangeValid == true;
@@ -307,13 +317,16 @@ public sealed class BattlefieldView : UserControl
         SceneTextBlock.SetLocale(root, _table.Spanish ? "es" : "en");
         var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("0,*,0") };
         _table.Panels.BuildDocks(columns);
-        root.Children.Add(columns);
+        _board = new Grid { RowDefinitions = new RowDefinitions("*,Auto") }; _under = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        foreach (var part in new[] { _under, _board }) Grid.SetRowSpan(part, 2);
+        _under.Children.Add(_board); root.Children.Add(_under);
+        _board.Children.Add(columns);
         var hand = _table.Table.Build(columns);
         _table.Panels.BuildTabs(columns);
-        root.Children.Add(hand);
+        _board.Children.Add(hand);
         // The player's points bar lies over the hand, at the bottom of the window.
         var hud = _table.Table.Stage!.PlayerHud;
-        Grid.SetRowSpan(hud, 2); root.Children.Add(hud);
+        Grid.SetRowSpan(hud, 2); _board.Children.Add(hud);
         _table.Choice.Invalidate();
         _table.Feedback.Rebuilt();
         // From the bottom: the choice and the waiting pill, the result, then revealed cards or a discard pile, under previews, the carry and the parked card; the banners under the overlay; the notice on top.
@@ -321,7 +334,10 @@ public sealed class BattlefieldView : UserControl
             _table.Interaction.ParkedLayer, _table.Motion.Layer, _table.Feedback.BannerLayer, _table.Overlay.Layer, _table.Feedback.NoticeLayer })
         {
             (layer.Parent as Panel)?.Children.Remove(layer);
-            Grid.SetRowSpan(layer, 2); root.Children.Add(layer);
+            Grid.SetRowSpan(layer, 2);
+            var over = ReferenceEquals(layer, _table.Choice.Layer) || ReferenceEquals(layer, _table.Feedback.StatusLayer) ? _board
+                : ReferenceEquals(layer, _table.Overlay.Layer) || ReferenceEquals(layer, _table.Feedback.NoticeLayer) ? root : _under;
+            over.Children.Add(layer);
         }
         _replaced = false;
         Content = root;
@@ -336,7 +352,7 @@ public sealed class BattlefieldView : UserControl
     {
         _table.Motion.Follow(size);
         if (_root == null || _table.Table.Measure(size) is not { } geometry) return;
-        _root.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
+        foreach (var part in new[] { _root, _under!, _board! }) part.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
         PlateBox.SetGrowth(_root, geometry.PlateGrowth);
         _table.Panels.Follow(geometry); _table.Overlay.Follow(size); _table.Cards.Follow(size); _table.Results.Follow(size); _table.Choice.Fit.Follow(geometry.StageArea.Width);
         var margin = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
