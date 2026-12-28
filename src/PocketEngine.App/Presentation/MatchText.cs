@@ -1,6 +1,7 @@
 using PocketEngine.Actions;
 using PocketEngine.Model;
 using PocketEngine.Targeting;
+using CardMarkup = PocketEngine.Presentation.CardMarkup;
 
 namespace PocketEngine.App.Presentation;
 
@@ -12,6 +13,8 @@ internal sealed class MatchText(CardDatabase cards, EnglishTextResolver resolver
     public string Shown(string key) => resolver.LocalizedName(cards.Get(key).LocalizedName.Values, cards.Get(key).Name);
     /// <summary>Printed text (an attack or Ability name, rules text) in this language, else English.</summary>
     public string Shown(LocalizedText? text, string fallback = "") => resolver.LocalizedName(text?.Values, text?.English is { Length: > 0 } english ? english : fallback);
+    /// <summary>Rules text as plain words: a description has no italics, so their tags are dropped.</summary>
+    private string Printed(LocalizedText? text, string fallback = "") => CardMarkup.Plain(Shown(text, fallback));
     /// <summary>An Energy type id ("lightning") named in this language; an unknown id as it is.</summary>
     public string EnergyName(string id) => EnergyTypes.IsKnown(id) ? resolver.EnergyName(PresentationAdapter.ToView(EnergyTypes.Parse(id))) : id;
     private string Energies(IEnumerable<string> ids) => Join(ids.Select(EnergyName));
@@ -28,7 +31,7 @@ internal sealed class MatchText(CardDatabase cards, EnglishTextResolver resolver
         if (definition.Trainer is { } trainer)
         {
             lines.Add(Content(trainer.Kind.ToString()));
-            if (trainer.Text is { } text) lines.Add(Content(Shown(text)));
+            if (trainer.Text is { } text) lines.Add(Content(Printed(text)));
             if (trainer.Ability is { } ability) lines.Add(AbilityText(ability));
         }
         if (definition.InPlayPokemon is { } pokemon)
@@ -41,16 +44,16 @@ internal sealed class MatchText(CardDatabase cards, EnglishTextResolver resolver
                 lines.Add(R("card.energy.status", T("energy", Join(card.AttachedEnergy.Select(e => resolver.EnergyName(PresentationAdapter.ToView(e))))), T("status", Join(card.StatusConditions.Select(c => resolver.Named("status." + PresentationAdapter.ToView(c), c.ToString()))))));
                 lines.Add(R("card.tools.under", T("tools", Join(card.AttachedTools.Select(Shown))), T("under", Join(card.Under.Select(Shown)))));
                 lines.AddRange(card.StandingEffects.Select(EffectMessage));
-                foreach (string tool in card.AttachedTools) lines.Add(R("card.tool", T("card", Shown(tool)), T("text", Shown(cards.Get(tool).Trainer?.Text))));
+                foreach (string tool in card.AttachedTools) lines.Add(R("card.tool", T("card", Shown(tool)), T("text", Printed(cards.Get(tool).Trainer?.Text))));
             }
             lines.AddRange(pokemon.Abilities.Select(AbilityText));
             lines.AddRange(pokemon.Attacks.Select(a => R("card.attack", T("attack", Shown(a.Name)), T("energy", Energies(a.Cost)),
-                T("damage", a.Damage?.ToString(resolver.Culture) ?? "—"), T("text", Shown(a.Text)))));
+                T("damage", a.Damage?.ToString(resolver.Culture) ?? "—"), T("text", Printed(a.Text)))));
         }
         return R("card.description", new MessageListArgument("paragraphs", [.. lines], MessageListStyle.Paragraphs));
     }
     private MessageRef AbilityText(AbilityDefinition ability) =>
-        R("card.ability", T("ability", Shown(ability.Name)), T("text", Shown(ability.Text, ability.Description ?? "")));
+        R("card.ability", T("ability", Shown(ability.Name)), T("text", Printed(ability.Text, ability.Description ?? "")));
     public static MessageRef EffectMessage(StandingEffectView effect) => R("effect",
         new StandingEffectArgument("effect", effect.Name, effect.Amount, effect.Detail, effect.Turn, effect.Conditional));
     public static string Effect(StandingEffectView effect, EnglishTextResolver resolver) => resolver.Resolve(EffectMessage(effect));

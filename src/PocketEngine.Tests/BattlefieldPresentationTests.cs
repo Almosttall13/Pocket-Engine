@@ -174,7 +174,32 @@ public static class BattlefieldPresentationTests
             Check.Eq(active.InstanceId, actions[1].TargetCardId);
             Check.Eq(drawn.InstanceId, actions[1].HandCardId);
         });
+
+        yield return ("Battlefield presentation: italics tags split into runs, and plain text drops them", () =>
+        {
+            Check.Eq("A |i:(b)| c", string.Join("|", PocketEngine.Presentation.CardMarkup.Runs("A <i>(b)</i> c").Select(r => (r.Italic ? "i:" : "") + r.Text)));
+            Check.Eq("A (b) c", PocketEngine.Presentation.CardMarkup.Plain("A <i>(b)</i> c"));
+            Check.Eq("no tags", PocketEngine.Presentation.CardMarkup.Plain("no tags"));
+        });
+
+        yield return ("Battlefield presentation: no card's text has markup other than closed italics, in any language", () =>
+        {
+            var texts = Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "cards"), "*.json", SearchOption.AllDirectories)
+                .SelectMany(file => Texts(System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file)), false).Select(text => (file, text))).ToArray();
+            Check.True(texts.Any(t => t.text.Contains("<i>", StringComparison.Ordinal)), "no card has italics; this test reads nothing");
+            foreach (var (file, text) in texts)
+                Check.True(!System.Text.RegularExpressions.Regex.IsMatch(PocketEngine.Presentation.CardMarkup.Plain(text), "</?[a-z]"), Path.GetFileName(file) + ": " + text);
+        });
     }
+
+    /// <summary>Every string under a "text" property of a card file: a plain string, or one per language.</summary>
+    private static IEnumerable<string> Texts(System.Text.Json.Nodes.JsonNode? node, bool inText) => node switch
+    {
+        System.Text.Json.Nodes.JsonObject o => o.SelectMany(p => Texts(p.Value, inText || p.Key == "text")),
+        System.Text.Json.Nodes.JsonArray a => a.SelectMany(item => Texts(item, inText)),
+        System.Text.Json.Nodes.JsonValue v when inText && v.TryGetValue<string>(out var text) => [text],
+        _ => [],
+    };
 
     private static (BattlefieldProjector, GameView, CardView, CardView) Fixture()
     {

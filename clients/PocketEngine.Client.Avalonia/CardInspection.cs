@@ -207,7 +207,7 @@ public sealed class CardInspection : Panel
                 var text = Text(CardNotes.Wrapped("", style.Text * scale), ink);
                 EnergyText.Fill(text, withText.Text, spanish);
                 Grid.SetRow(text, 1); Grid.SetColumnSpan(text, 3); content.Children.Add(text);
-                global::Avalonia.Automation.AutomationProperties.SetName(text, withText.Text);
+                global::Avalonia.Automation.AutomationProperties.SetName(text, CardMarkup.Plain(withText.Text));
             }
             // Its grey shade and icons show that a plate is unavailable; why is only spoken.
             if (!row.Usable && !string.IsNullOrWhiteSpace(row.Reason)) label += ". " + row.Reason;

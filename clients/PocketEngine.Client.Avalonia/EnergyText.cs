@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
@@ -10,7 +11,7 @@ namespace PocketEngine.Client.Avalonia;
 /// <summary>
 /// Card text with its Energy types drawn as Energy icons, as on a printed card: a bracketed letter ("[G]", "[ L ]"; the letters of
 /// energy-types.json) becomes the icon, and so does a type's name next to the word Energy ("a Grass Energy", "Energía Planta", "Energía de tipo Planta"). The word
-/// Energy stays.
+/// Energy stays. Text the card marks as italic (<see cref="CardMarkup"/>) is drawn in italics.
 /// </summary>
 public static partial class EnergyText
 {
@@ -52,17 +53,39 @@ public static partial class EnergyText
         if (at < text.Length) yield return (text[at..], null);
     }
 
-    /// <summary>Fills a text block with the text, each Energy type an icon the height of the text.</summary>
+    /// <summary>Fills a text block with the text, each Energy type an icon the height of the text and italics where the card has them.</summary>
     public static void Fill(TextBlock block, string text, bool spanish)
     {
         block.Inlines ??= [];
         block.Inlines.Clear();
         double size = block.FontSize * 1.05;
-        foreach (var (plain, type) in Parts(text, spanish))
-        {
-            if (plain != null) { block.Inlines.Add(new Run(plain)); continue; }
-            var icon = new Grid { Width = size, Height = size, Margin = new Thickness(1, 0), Children = { SemanticIcons.EnergyDisc(type!.Value) } };
-            block.Inlines.Add(new InlineUIContainer(icon) { BaselineAlignment = BaselineAlignment.Center });
-        }
+        foreach (var (words, italic) in CardMarkup.Runs(text))
+            foreach (var (plain, type) in Parts(words, spanish))
+            {
+                if (plain != null) { block.Inlines.Add(Words(plain, italic)); continue; }
+                var icon = new Grid { Width = size, Height = size, Margin = new Thickness(1, 0), Children = { SemanticIcons.EnergyDisc(type!.Value) } };
+                block.Inlines.Add(new InlineUIContainer(icon) { BaselineAlignment = BaselineAlignment.Center });
+            }
+    }
+
+    /// <summary>
+    /// Puts card text in a block that writes Energy types as words, with italics where the card has them. Text without italics stays the
+    /// block's plain Text, so it keeps its shaped-run cache; a screen reader gets the words without the tags.
+    /// </summary>
+    public static void SetWords(TextBlock block, string text)
+    {
+        if (CardMarkup.Plain(text) is var words && words == text) { block.Text = text; return; }
+        block.Text = null;
+        block.Inlines ??= [];
+        block.Inlines.Clear();
+        foreach (var (run, italic) in CardMarkup.Runs(text)) block.Inlines.Add(Words(run, italic));
+        AutomationProperties.SetName(block, words);
+    }
+
+    private static Run Words(string text, bool italic)
+    {
+        var run = new Run(text);
+        if (italic) run.FontStyle = FontStyle.Italic;
+        return run;
     }
 }
