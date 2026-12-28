@@ -354,6 +354,13 @@ public static class MotionPlanTests
         Refused(d => d.AsObject().Remove("reduced"));
         Refused(d => d["reduced"]!["fade"] = 0);
         Refused(d => d["reduced"]!["show"] = 100);
+        Refused(d => d.AsObject().Remove("glides"));
+        Refused(d => d["glides"]!.AsObject().Remove("place"));
+        Refused(d => d["glides"]!["hand"] = 0);
+        Refused(d => d["glides"]!["back"] = 5000);
+        // What the player does on the table follows Animation speed and reduced motion like the rest.
+        Check.Eq(styles.Glides.Place * 2, styles.AtPace(2).Glides.Place);
+        Check.True(styles.Reduced().Glides is var fades && fades.Place <= styles.Glides.Place && fades.Place <= 240 && fades.Hand > 0);
         Refused(d => d["steps"]!.AsObject().Remove("draw"));
         Refused(d => d["steps"]!["teleport"] = new JsonObject { ["time"] = 1, ["look"] = "slide" });
         Refused(d => d["steps"]!["draw"]!["look"] = "explode");

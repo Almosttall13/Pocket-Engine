@@ -27,6 +27,8 @@
       "confused":  { "color": "#3FB950", "tint": 0.5, "enter": "spin", "parts": "spirals", "count": 7 }
     }
   },
+  "_glides": "What the player does on the table before the engine hears of it: a card placed in setup or taken back, what is let go where it can't go, and the hand opening, closing or filling a gap. The table takes input meanwhile.",
+  "glides": { "place": 260, "back": 220, "hand": 200 },
   "steps": {
     "deal":     { "time": 1000, "look": "slide" },
     "place":    { "time": 500, "each": 120, "look": "land" },

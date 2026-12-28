@@ -102,13 +102,7 @@ internal sealed partial class MotionScript
     {
         foreach (var control in _hidden) control.Opacity = 1;
         foreach (var tile in _gliding)
-            if (ElementComposition.GetElementVisual(tile) is { } visual)
-            {
-                visual.StopAnimation("Translation"); visual.StopAnimation("RotationAngle");
-                // The compositor sends only a value that is not the one it was given last, and it does not know where an animation has left the card.
-                visual.Translation = new Vector3D(1, 0, 0); visual.Translation = default;
-                visual.RotationAngle = 1; visual.RotationAngle = 0;
-            }
+            TableGlides.Rest(tile);
         _hidden.Clear(); _gliding.Clear(); _glides.Clear();
     }
     /// <summary>Whether the table has the pictures of the cards that came to rest on it.</summary>
