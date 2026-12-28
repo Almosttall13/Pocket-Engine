@@ -533,6 +533,12 @@ public static class CardFaceChecks
                         ? CardTemplates.Default.Color("actionRowInk") : Colors.White;
                     Require(CardInspection.Contrast(Color.Parse(plate), ink) >= 4.5, "Text on the " + type + " plate is under 4.5:1 on " + plate + ".");
                 }
+            // So does the banner of an attack, on the attacker's own color, which nothing shows through.
+            foreach (var type in ClientContent.EnergyTypes.Keys)
+            {
+                var (surface, ink) = AttackBanner.Colors(type);
+                Require(surface.A == 255 && CardInspection.Contrast(surface, ink) >= 3, "An attack's name, which is large and bold, is under 3:1 on the " + type + " banner.");
+            }
             // The Active card's action rows draw the same values on the same pill.
             ImmutableArray<ActionPresentation> none = [];
             var rows = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { },

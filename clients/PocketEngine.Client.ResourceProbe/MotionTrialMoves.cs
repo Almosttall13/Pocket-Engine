@@ -189,9 +189,9 @@ public sealed partial class MotionTrialHost
             return async () =>
             {
                 face.Show(mine.Center, handWidth); face.To(middle, full, Time(.4), new CubicEaseOut());
-                await face.TurnAsync(-16, 16, Time(1));
+                await face.TurnAsync(-16, 0, Time(.6)); await Wait(.4); // it stops when it faces the player
                 if (energy) { burst(); face.To(middle, full * 1.08, Time(.12)); face.Fade(1, 0, Time(.12)); await Wait(.45); return; }
-                face.To(discard.Center, discard.Width * .8, Time(.3), new CubicEaseIn()); _ = face.TurnAsync(16, 0, Time(.25)); await Wait(.3); face.Root.IsVisible = false;
+                face.To(discard.Center, discard.Width * .8, Time(.3), new CubicEaseIn()); await Wait(.3); face.Root.IsVisible = false;
             };
         }
         async Task<Play> SwitchAsync()
@@ -215,7 +215,10 @@ public sealed partial class MotionTrialHost
             // Just below the raised attacker, and rising to the right, so that the card stays in view.
             const double Tilt = -5; var raised = mine.Center - new Point(0, 16); double wide = mine.Width * 1.35;
             var under = new Point(middle.X, raised.Y + mine.Height * 1.35 / 2 + Math.Tan(-Tilt * Math.PI / 180) * wide / 2 + BannerHeight / 2);
-            var banner = Banner(Tilt, Line(name, 26, "hudInk"), Line(active.Face?.Name ?? active.Name, 14, "hudMuted"));
+            var size = new Size(Length(Tilt), BannerHeight);
+            var bar = AttackBanner.Create(name, active.Face?.Name ?? active.Name, AttackBanner.TypeOf(active), size, _layer.Bounds.Width);
+            bar.RenderTransform = new RotateTransform(Tilt);
+            var banner = Add(bar, size);
             var sides = await WithEffectAsync(() => FromSides(mine, Time(.35).TotalMilliseconds, AttackColor(active), 1));
             await UntilAsync(() => banner.Root.Bounds.Width > 0);
             return async () =>

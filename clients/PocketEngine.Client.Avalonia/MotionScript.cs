@@ -337,7 +337,7 @@ internal sealed partial class MotionScript
         return mover.Appear(at, slot.Center, slot.Width);
     }
 
-    /// <summary>A card is played for everybody to see: large, in the middle, turning a little, and then to the discard pile or to its place on the table.</summary>
+    /// <summary>A card is played for everybody to see: large, in the middle, turning to face the player, and then to the discard pile or to its place on the table.</summary>
     private void Show(MotionStep step, MotionMove move, double at, double time)
     {
         if (Find(move.Card) is not { } card) return;
@@ -347,7 +347,8 @@ internal sealed partial class MotionScript
         mover.Root.ZIndex = Near;
         var (from, width) = Origin(move);
         mover.Appear(at, from, width).To(at + 400 * u, Middle, full, new CubicEaseOut()).Stay(leave);
-        mover.Turned(at, leave, -16, 16).Turned(leave, leave + 250 * u, 16, 0);
+        // It turns until it faces the player, and stays that way to be read.
+        mover.Turned(at, at + (leave - at) * .6, -16, 0);
         var to = PutAway(step, move, card.InstanceId);
         if (move.To.Kind == MotionPlaceKind.Stadium && Placed(to) is { Width: > 0 } slot)
         {

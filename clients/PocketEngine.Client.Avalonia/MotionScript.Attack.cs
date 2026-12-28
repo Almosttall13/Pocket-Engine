@@ -167,12 +167,14 @@ internal sealed partial class MotionScript
         string? row = _next.Events.Table.FirstOrDefault(e => step.Events.Contains(e.EventSequence))?.RowId;
         var attack = attacker.Face is { } face ? face.Attacks.Concat(face.GrantedAttacks).FirstOrDefault(a => a.Id == row) : null;
         string name = attacker.Face?.Name ?? attacker.Name;
-        var banner = Banner(attack == null ? [Line(name, 26, "hudInk")] : [Line(attack.Name, 26, "hudInk"), Line(name, 14, "hudMuted")], 1.1);
+        double height = 36 + 48 * Large, across = Middle.X * 2; var size = new Size(across * 1.1, height);
+        var banner = Add(new(AttackBanner.Create(attack?.Name, name, AttackBanner.TypeOf(attacker), size, across), size));
+        banner.Root.ZIndex = 3; // over what is still said on the cards, as the other banners
         // Just below the raised card, rising to the right, so that the card stays in view. Never off the bottom of the table.
-        double height = banner.Height, y = raised.Y + slot.Height * 1.35 / 2 + Math.Tan(-Tilt * Math.PI / 180) * wide / 2 + height / 2;
+        double y = raised.Y + slot.Height * 1.35 / 2 + Math.Tan(-Tilt * Math.PI / 180) * wide / 2 + height / 2;
         // With reduced motion there is nothing to wait for before it, or to see after it.
         double sets = _reduced ? 0 : 220, leaves = _reduced ? 1370 : 1220;
-        Through(banner.Mover, new Point(Middle.X, Math.Min(y, Middle.Y * 2 - height * .6)), at + sets * u, 200 * u, at + leaves * u, Tilt);
+        Through(banner, new Point(Middle.X, Math.Min(y, Middle.Y * 2 - height * .6)), at + sets * u, 200 * u, at + leaves * u, Tilt);
     }
 
     /// <summary>Each Pokémon that is hit shakes, with the damage on it. Its HP drops once that is gone.</summary>
