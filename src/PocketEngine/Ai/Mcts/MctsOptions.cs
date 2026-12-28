@@ -31,7 +31,7 @@ public enum ChoicePolicy
 /// How hard <see cref="MctsAgent"/> thinks, and how. The one knob that matters for strength is <see cref="Iterations"/>: a named difficulty level is just a set of these.
 /// Everything is a plain value. The defaults were picked from a first sweep against <see cref="HeuristicAgent"/> (see docs/agents-and-replay.md): heuristic rollouts clearly beat uniform ones, and the other settings could not be told apart at 50 games each, so they are starting points to tune with <c>MctsArena</c>, not measured optima.
 /// </summary>
-public sealed class MctsOptions
+public sealed record MctsOptions
 {
     /// <summary>Playouts per decision, over all determinizations together. The budget that decides strength (and thinking time).</summary>
     public int Iterations { get; init; } = 200;

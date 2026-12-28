@@ -41,6 +41,35 @@ public sealed partial class LocalGameSession
         }
         finally { _mutations.Release(); }
     }
+    /// <summary>Concedes waiting for the mutation gate, and the AI decision that holds it; both under <see cref="_closeGate"/>.</summary>
+    private int _concedesWaiting;
+    private CancellationTokenSource? _thinking;
+
+    private async Task<DecisionRefusal?> ConcedeNowAsync(string viewer)
+    {
+        // Only a seat that may concede stops the AI; ConcedeCoreAsync refuses the others.
+        bool interrupts = viewer != null && _seatIds.Contains(viewer) && !_agents.ContainsKey(viewer);
+        if (interrupts) lock (_closeGate) { _concedesWaiting++; _thinking?.Cancel(); }
+        try { return await RunMutationAsync(() => ConcedeCoreAsync(viewer!)).ConfigureAwait(false); }
+        finally { if (interrupts) lock (_closeGate) _concedesWaiting--; }
+    }
+
+    private CancellationTokenSource BeginThinking()
+    {
+        lock (_closeGate)
+        {
+            if (_closeRequested) throw ClosedFailure();
+            _thinking = CancellationTokenSource.CreateLinkedTokenSource(_closing.Token);
+            if (_concedesWaiting > 0) _thinking.Cancel();
+            return _thinking;
+        }
+    }
+
+    private void EndThinking()
+    {
+        lock (_closeGate) { _thinking?.Dispose(); _thinking = null; }
+    }
+
     internal void SetAgentForTest(string playerId, ITwoPhaseAgent agent)
     {
         if (_activeAiToken != null || agent.PlayerId != playerId || !_agents.ContainsKey(playerId))
@@ -101,18 +130,22 @@ public sealed partial class LocalGameSession
             finally { _commands.Release(); }
 
             PlayerAction? proposal;
+            var thinking = BeginThinking();
             try
             {
                 using var decisionTiming = Metrics?.Measure("agent.decision") ?? default;
-                if (BeforeAgentDecisionForTest is { } before) await before().WaitAsync(_closing.Token).ConfigureAwait(false);
-                proposal = await agent!.DecideAsync(prepared!, _closing.Token).ConfigureAwait(false);
+                if (BeforeAgentDecisionForTest is { } before) await before().WaitAsync(thinking.Token).ConfigureAwait(false);
+                proposal = await agent!.DecideAsync(prepared!, thinking.Token).ConfigureAwait(false);
             }
+            // The player gave up while the AI was thinking: it makes no move, and the concede waiting behind this call is applied next.
+            catch (OperationCanceledException) when (thinking.IsCancellationRequested && !_closing.IsCancellationRequested) { return new(GameStatus.InProgress, null); }
             catch (Exception error)
             {
                 await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
                 try { throw Classify(new AgentFailure(error), mutation: true, FailureDomain.Infrastructure); }
                 finally { _commands.Release(); }
             }
+            finally { EndThinking(); }
 
             await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
             try

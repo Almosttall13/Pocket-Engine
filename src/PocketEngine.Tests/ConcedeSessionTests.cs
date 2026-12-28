@@ -21,7 +21,7 @@ public static class ConcedeSessionTests
     {
         yield return ("Concede (session): during setup, with the opening placement pending, the AI seat wins and the held decision goes stale", () => Run(DuringSetup()));
         yield return ("Concede (session): on the human's own turn; a second concede and a concede for the AI seat are refused; the match saves, verifies and restores finished", () => Run(OnOwnTurn()));
-        yield return ("Concede (session): while the AI is thinking, it waits for the AI's move and is applied after it, then the match is over", () => Run(WhileAiThinks()));
+        yield return ("Concede (session): while the AI is thinking, the AI stops without a move and the match is over at once", () => Run(WhileAiThinks()));
     }
 
     private static void Run(Task task) => task.WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
@@ -124,14 +124,13 @@ public static class ConcedeSessionTests
         Check.True(session.IsAiThinking);
 
         var concede = session.ConcedeResultAsync(Human);
-        await Task.Delay(100);
-        Check.False(concede.IsCompleted, "the concede waits for the move in progress");
-        release.SetResult();
-        session.BeforeAgentDecisionForTest = null;
-
-        var advanced = await advance;
-        Check.True(advanced.Outcome.Succeeded, $"the AI's move completes normally ({advanced.Outcome.Code})");
+        // The AI is never released: giving up stops it.
+        Check.True(await Task.WhenAny(concede, Task.Delay(10_000)) == concede, "the concede does not wait for the AI to finish thinking");
         Check.True((await concede).Outcome.Succeeded);
+        session.BeforeAgentDecisionForTest = null;
+        var advanced = await advance;
+        Check.True(advanced.Outcome.Succeeded && advanced.Value!.WaitingPlayerId == null, $"the AI makes no move, and nothing failed ({advanced.Outcome.Code})");
+        Check.False(session.IsAiThinking);
         AssertConceded((await session.ReadSeatAsync(Human)).View, Ai);
         var progress = await session.AdvanceAsync();
         Check.Eq(GameStatus.Finished, progress.Status);

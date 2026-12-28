@@ -40,6 +40,8 @@ public sealed partial class PreparedMatchCatalog
     /// <see cref="DeckOption.Problems"/> say why, per ruleset, so a picker can show the reason instead of the deck silently missing.
     /// </summary>
     public ImmutableArray<DeckOption> Decks { get; }
+    /// <summary>How well the computer can play in a new match.</summary>
+    public OpponentLevels Levels { get; private init; } = OpponentLevels.Simple;
     /// <summary>The definition behind a deck option that could be read and resolved; null for an unknown or unreadable one.</summary>
     internal DeckList? DeckDefinition(string id) => _decks.GetValueOrDefault(id);
     /// <summary>What a match is made from by hand; for checks.</summary>
@@ -61,9 +63,10 @@ public sealed partial class PreparedMatchCatalog
     /// (`compatibility.rulesetId`), not a fixed one. <paramref name="defaultRulesetId"/> is the one new matches use; when null, the ruleset
     /// of the first prepared match by name (or the first ruleset by id, with no matches). <paramref name="decks"/> maps a deck's name
     /// (its file name without extension, which is its <see cref="DeckOption.Id"/>) to its JSON; a deck that cannot be read or played is listed with its problems, never thrown.
+    /// <paramref name="levelsJson"/> is the opponent levels; without it there is the simple player alone.
     /// </summary>
     public static PreparedMatchCatalog Load(IEnumerable<string> cardSets, IEnumerable<string> rulesetsJson, string? defaultRulesetId,
-        IReadOnlyDictionary<string, string> matches, Action<string, double>? timing = null, IReadOnlyDictionary<string, string>? decks = null)
+        IReadOnlyDictionary<string, string> matches, Action<string, double>? timing = null, IReadOnlyDictionary<string, string>? decks = null, string? levelsJson = null)
     {
         var clock = Stopwatch.StartNew();
         var reader = Reader.Value.GetAwaiter().GetResult();
@@ -129,7 +132,7 @@ public sealed partial class PreparedMatchCatalog
         var builtRulesets = rulesets.ToImmutable();
         var (deckOptions, playable) = ReadDecks(decks ?? new Dictionary<string, string>(), cards, builtRulesets);
         timing?.Invoke("content.decks", clock.Elapsed.TotalMilliseconds);
-        return new(cards, standard, builtRulesets, files, deckOptions, playable);
+        return new(cards, standard, builtRulesets, files, deckOptions, playable) { Levels = levelsJson == null ? OpponentLevels.Simple : OpponentLevels.Read(levelsJson) };
     }
 
     /// <summary>Every deck as an option with its problems under each ruleset, and the definitions of the decks that could be read and resolved.</summary>
@@ -287,18 +290,19 @@ public sealed partial class PreparedMatchCatalog
     public string DefaultRulesetId => _standard.Value.RulesetId;
 
     /// <summary>
-    /// Starts a new match on <paramref name="controller"/>: you play <paramref name="playerDeckId"/> in the first seat, <paramref name="opponent"/> plays
-    /// <paramref name="opponentDeckId"/>, under <paramref name="rulesetId"/> (the default when null). The engine then deals, flips the coin and asks each
+    /// Starts a new match on <paramref name="controller"/>: you play <paramref name="playerDeckId"/> in the first seat, the computer plays
+    /// <paramref name="opponentDeckId"/> at <paramref name="level"/> (the simple player when null), under <paramref name="rulesetId"/> (the default when null). The engine then deals, flips the coin and asks each
     /// player for their opening board: the controller's first decision is the human's opening placement. Refused (ArgumentException, nothing started) for an
-    /// unknown ruleset or deck, or a deck that cannot be played under the ruleset: a picker offers only decks whose <see cref="DeckOption.IsPlayableUnder"/> holds.
+    /// unknown ruleset, level or deck, or a deck that cannot be played under the ruleset: a picker offers only decks whose <see cref="DeckOption.IsPlayableUnder"/> holds.
     /// A deck in <paramref name="saved"/> (the player's own, by id) comes before a packaged one of the same id.
     /// </summary>
     public Task StartAsync(MatchController controller, string playerDeckId, string opponentDeckId, string? rulesetId = null,
-        SeatController opponent = SeatController.Heuristic, IReadOnlyDictionary<string, SavedDeck>? saved = null)
+        string? level = null, IReadOnlyDictionary<string, SavedDeck>? saved = null)
     {
         ArgumentNullException.ThrowIfNull(controller);
         string id = rulesetId ?? DefaultRulesetId;
         if (!_rulesets.TryGetValue(id, out var rules)) throw new ArgumentException("Unknown ruleset '" + id + "'.", nameof(rulesetId));
+        var opponent = level == null ? new OpponentLevel("easy") : Levels.Find(level) ?? throw new ArgumentException("Unknown opponent level '" + level + "'.", nameof(level));
         DeckList Playable(string deckId, string parameter)
         {
             var own = saved?.GetValueOrDefault(deckId);

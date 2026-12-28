@@ -157,10 +157,5 @@ public static class MctsArena
     public static AgentFactory UniformRandom(CardDatabase db) => (_, id, seed) => new UniformRandomAgent(id, db, GameDriver.AgentRng(seed + id[0]));
     /// <param name="observer">Told about every decision of every search agent this factory builds (it is shared by them, so it must cope with being called from several games at once, or be given per game).</param>
     public static AgentFactory Mcts(CardDatabase db, MctsOptions options, MctsObserver? observer = null) =>
-        (engine, id, seed) => new MctsAgent(id, db, new Determinizer(engine, id), new MctsOptions
-        {
-            Iterations = options.Iterations, Determinizations = options.Determinizations, Exploration = options.Exploration, RolloutDepth = options.RolloutDepth, Rollout = options.Rollout,
-            Threads = options.Threads, TimeBudget = options.TimeBudget, Seed = options.Seed ^ seed, PointsToWin = options.PointsToWin, VerifyInvariants = options.VerifyInvariants,
-            Prior = options.Prior, PriorWeight = options.PriorWeight, FirstPlayUrgency = options.FirstPlayUrgency, PriorTemperature = options.PriorTemperature, RolloutChoices = options.RolloutChoices,
-        }, observer);
+        (engine, id, seed) => new MctsAgent(id, db, new Determinizer(engine, id), options with { Seed = options.Seed ^ seed }, observer);
 }

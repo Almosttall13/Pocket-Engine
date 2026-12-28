@@ -364,11 +364,11 @@ public static class ClientCoreTests
             Check.True(!new ClientSettings().Spanish && new ClientSettings().TextScale == ClientSettings.StandardText);
             SettingsStore.Save(new ClientSettings(Spanish: true, TextScale: ClientSettings.LargeText));
             Check.Eq(new ClientSettings(true, ClientSettings.LargeText), SettingsStore.Load(), "settings round-trip");
-            NewMatchPreferences.Save(new NewMatchPicks("deck-a", null, true, "pocket-v4"));
+            NewMatchPreferences.Save(new NewMatchPicks("deck-a", null, true, "pocket-v4", "hard"));
             Check.Eq(folder, NewMatchPreferences.Folder, "the New match picks share the settings' folder");
             Check.True(File.Exists(Path.Combine(folder, "settings.json")) && File.Exists(Path.Combine(folder, "new-match.json")), "two files side by side");
             Check.Eq(new ClientSettings(true, ClientSettings.LargeText), SettingsStore.Load(), "saving the picks leaves the settings alone");
-            Check.Eq("deck-a", NewMatchPreferences.Load().PlayerDeck);
+            Check.Eq(new NewMatchPicks("deck-a", null, true, "pocket-v4", "hard"), NewMatchPreferences.Load());
             File.WriteAllText(Path.Combine(folder, "settings.json"), "{ not json");
             Check.Eq(new ClientSettings(), SettingsStore.Load(), "a corrupt file reads as the defaults");
             File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "spanish": true, "textScale": 7 }""");
@@ -398,7 +398,7 @@ public static class ClientCoreTests
     {
         string file = Path.Combine(folder, "match-history.json");
         static PastResult Match(int n, MatchOutcome outcome = MatchOutcome.Win, EndReason? reason = EndReason.Points) =>
-            new(new DateTimeOffset(2026, 12, 23, 14, 22, 0, TimeSpan.Zero).AddHours(n), new(outcome, reason, n, new("Fire é", 3, 2, 240), new(null, 1, 1, 90)));
+            new(new DateTimeOffset(2026, 12, 23, 14, 22, 0, TimeSpan.Zero).AddHours(n), new(outcome, reason, n, new("Fire é", 3, 2, 240), new(null, 1, 1, 90)) { Level = n % 2 == 0 ? "hard" : null });
         Check.True(ResultHistory.OnDevice().Load().IsEmpty, "no file: no results");
         ResultHistory.OnDevice().Clear();
         // Every outcome and reason, as one run writes it and the next reads it.
@@ -527,7 +527,7 @@ public static class ClientCoreTests
             .ToDictionary(path => Path.GetFileNameWithoutExtension(path), File.ReadAllText, StringComparer.Ordinal);
         var decks = Directory.GetFiles(Path.Combine(root, "data/decks"), "*.json")
             .ToDictionary(path => Path.GetFileNameWithoutExtension(path), File.ReadAllText, StringComparer.Ordinal);
-        return _catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, decks: decks);
+        return _catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, decks: decks, levelsJson: File.ReadAllText(Path.Combine(root, "data/ai/levels.json")));
     }
 
     private static void Complete(Task task) => task.WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();

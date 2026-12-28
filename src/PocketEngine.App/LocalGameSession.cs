@@ -91,9 +91,9 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
     {
     }
 
-    /// <summary>Starts a local match with search randomness seeded from the match seed.</summary>
-    public static IMatchSession Start(Ruleset ruleset, CardDatabase cards, string gameId, long seed, LocalSeat first, LocalSeat second, bool aiPlacesFirst = false) =>
-        new LocalGameSession(ruleset, cards, gameId, seed, first, second, new MctsOptions { Seed = seed }) { AiPlacesFirst = aiPlacesFirst };
+    /// <summary>Starts a local match. A search seat plays with <paramref name="search"/>; without it, with the defaults and randomness seeded from the match seed.</summary>
+    public static IMatchSession Start(Ruleset ruleset, CardDatabase cards, string gameId, long seed, LocalSeat first, LocalSeat second, bool aiPlacesFirst = false, MctsOptions? search = null) =>
+        new LocalGameSession(ruleset, cards, gameId, seed, first, second, search ?? new MctsOptions { Seed = seed }) { AiPlacesFirst = aiPlacesFirst };
 
     private LocalGameSession(Ruleset ruleset, CardDatabase cards, long seed, LocalSeat[] seats,
         MctsOptions? searchOptions, EventBus events, string? gameId, RulesEngine? restored = null)
@@ -215,7 +215,7 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
 
     /// <summary>
     /// A human seat gives up. No decision token: concede is admitted on either turn and whatever is pending, so it is not one of the issued offers. It runs on the
-    /// mutation gate like every move, so it waits for a move already being made (an AI's decision included) and is applied between moves, never inside one.
+    /// mutation gate like every move, so it is applied between moves, never inside one. An AI that is still thinking stops at once and makes no move (<see cref="InterruptThinking"/>).
     /// Any decision the seat was holding becomes stale.
     /// </summary>
     private async Task<DecisionRefusal?> ConcedeCoreAsync(string playerId)

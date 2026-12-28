@@ -53,7 +53,8 @@ internal sealed class ResultHistorySheet(TableContext table, OverlayHost overlay
         string Said(string key, params object[] values) => string.Format(CultureInfo.InvariantCulture, table.T(key), values);
         var lines = new StackPanel { Spacing = 3, Children = { Wrapped(SceneText.Name(title, 14 * scale)) } };
         if (you.Deck != null && opponent.Deck != null) lines.Children.Add(Wrapped(SceneText.Prose(Said("match-history-decks", you.Deck, opponent.Deck), 13 * scale)));
-        lines.Children.Add(Wrapped(SceneText.Prose(Said("match-history-points", you.Points, opponent.Points) + " · " + Said("result-turns", turns), 13 * scale)));
+        lines.Children.Add(Wrapped(SceneText.Prose(Said("match-history-points", you.Points, opponent.Points) + " · " + Said("result-turns", turns)
+            + (result.Summary.Level is { } level && NewMatchSheet.LevelName(table, level) is { } played ? " · " + played : ""), 13 * scale)));
         lines.Children.Add(Wrapped(SceneText.Prose(result.Ended.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.GetCultureInfo(SceneText.Locale(table.Spanish))), 12 * scale)));
         return new Border { Name = "match_history_row", BorderBrush = ClientTheme.Brush("surfaceLine"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12),
             Padding = new Thickness(12, 8), Child = lines };

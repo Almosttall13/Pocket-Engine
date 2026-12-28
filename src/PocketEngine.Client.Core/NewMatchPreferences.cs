@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace PocketEngine.Client.Core;
 
-/// <summary>The last New match picks: your deck, the AI's deck (or Random), and the ruleset the Developer section chose. Any of them may be missing.</summary>
-public sealed record NewMatchPicks(string? PlayerDeck = null, string? OpponentDeck = null, bool OpponentRandom = true, string? RulesetId = null);
+/// <summary>The last New match picks: your deck, the AI's deck (or Random), how well it plays, and the ruleset the Developer section chose. Any of them may be missing.</summary>
+public sealed record NewMatchPicks(string? PlayerDeck = null, string? OpponentDeck = null, bool OpponentRandom = true, string? RulesetId = null, string? Level = null);
 
 /// <summary>
 /// Remembers the New match picks between launches in a small JSON file under the user's local application data (on Android, the app's own
