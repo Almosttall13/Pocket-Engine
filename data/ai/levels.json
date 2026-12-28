@@ -2,7 +2,7 @@
   "default": "normal",
   "levels": [
     { "id": "easy" },
-    { "id": "normal", "search": { "iterations": 40, "determinizations": 8, "rolloutDepth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20, "rolloutChoices": "heuristic" } },
+    { "id": "normal", "search": { "iterations": 16, "determinizations": 8, "rolloutDepth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20, "rolloutChoices": "heuristic" } },
     { "id": "hard", "search": { "iterations": 200, "determinizations": 8, "rolloutDepth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20, "rolloutChoices": "heuristic" } }
   ]
 }

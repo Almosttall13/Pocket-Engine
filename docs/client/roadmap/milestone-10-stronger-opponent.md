@@ -27,7 +27,7 @@ The first Hard is `mcts-200-prior-choices`. It won 62.6% of 420 games against `m
 | --- | --- | --- | --- |
 | C0 Fair test | 12 decks for tuning and 6 kept aside, under `pocket-v4`, the rules the game uses; the baseline | Small | Done |
 | C1 Levels | Easy, Normal and Hard in New match | Small | Started |
-| C2 Faster thinking | The same decisions in less time, on more than one core | Medium | Started |
+| C2 Faster thinking | The same decisions in less time, on more than one core | Medium | Done |
 | C3 Better judgment | Attackers that are nearly ready, Knock Outs worth more points, threats to the Active Pokémon | Medium | Started |
 | C4 Better choices | More options for choices such as which Energy to discard; a sensible opening | Medium | Started |
 | C5 Tuning | Simulated games against looking further ahead; final settings for each level | Small | Started |
@@ -62,7 +62,7 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 | Hard against Easy, at least 400 games on the tuning decks | 79.4% | At least 80% |
 | The same on the decks kept aside | 81.3% | At least 75% |
 | Final Hard against the first Hard, at least 400 games | – | Low end of the 95% range above 50% |
-| Normal against Easy | Not measured | 60 to 70% |
+| Normal against Easy | 68.1% | 60 to 70% |
 | Hard's thinking time on the Moto G Power | Not measured | 3 s or less for 95% of decisions |
 | Startup on the Moto G Power | Milestone 9's final result | No worse beyond normal variation |
 | Owner playtest | – | One match at each level on the phone and on Windows |
@@ -86,6 +86,38 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 | `held-out` (6) | 420 | 334-71-15 | 81.3% (77.3–84.7) |
 
 A draw counts as half a win. The first Hard is close to its target on the tuning decks and above it on the others.
+
+## Faster thinking (C2)
+
+The search finishes a decision in about a third of the time: two whole games took 32 seconds before and 9 to 12 seconds after, on one machine. All 888 baseline games were played again with the faster search (workflow run 52374992225) and `tools/compare-runs` found every one identical, decision for decision.
+
+## Strength tests
+
+All on the tuning decks, 468 games each, on GitHub's machines on 2026-12-28 (workflow run 52374992225). Each change was tried alone against the first Hard.
+
+| Change | Won, lost, drawn | Score (95% range) | Result |
+| --- | --- | --- | --- |
+| C3: a judgment that sees Knock Outs coming and what they are worth (`mcts-200-board-40`) | 229-235-4 | 49.4% (44.9–53.9) | Left off |
+| C4: the opening Active Pokémon tried out in 400 playouts (`mcts-200-open`) | 231-234-3 | 49.7% (45.2–54.2) | Left off |
+| C4: more answers for choices of several things (`mcts-200-wide`) | 236-232-0 | 50.4% (45.9–54.9) | Left off |
+
+The weights of the C3 judgment came from a small statistical fit to 3,000 simulated games, rounded by hand. That is tuning a few numbers, not machine learning, which stays out of scope.
+
+Thinking less, against Easy:
+
+| Tries for each decision | Won, lost, drawn | Score (95% range) |
+| --- | --- | --- |
+| 16 (`mcts-16-prior-choices`) | 318-149-1 | 68.1% (63.7–72.1) |
+| 40 (`mcts-40-prior-choices`) | 341-120-7 | 73.6% (69.4–77.4) |
+| 200 (`mcts-200-prior-choices`, the first Hard) | 369-94-5 | 79.4% (75.5–82.8) |
+
+Normal uses 16, which is inside its target.
+
+**A crash these games found:** the search takes two boards that differ only in which Bench slot is empty for one position, but playing a Basic names the slot. In 4 of about 150 games with 800 tries a decision, that stopped the game. It is fixed, and a test plays such a game.
+
+## Thinking time on a phone
+
+`clients/tools/Measure-AndroidThinking.ps1` plays three whole matches at a level inside the motion trial app and reports how long each decision took. Build that app with `Build-AndroidClient.ps1 -Mode FullAot -MotionTrial -Tag <tag>`.
 
 ## Owner decisions
 

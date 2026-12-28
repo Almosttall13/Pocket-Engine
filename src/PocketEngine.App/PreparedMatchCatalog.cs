@@ -1,3 +1,5 @@
+using PocketEngine.Ai;
+using PocketEngine.Actions;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Diagnostics;
@@ -285,6 +287,42 @@ public sealed partial class PreparedMatchCatalog
         var update = await session.ReadResultAsync(viewer).ConfigureAwait(false);
         if (update.Outcome.Succeeded && update.Value != null) _ = new BattlefieldProjector(_cards, rules, CultureInfo.GetCultureInfo("en")).Project(update.Value);
     }
+
+    /// <summary>
+    /// How long the computer takes for each of its decisions at `level` on this device, in milliseconds: one whole match between two built-in decks, picked by `seed`, against the simple player.
+    /// For measuring a phone; nothing in the game calls it. Runs on the thread pool.
+    /// </summary>
+    public Task<IReadOnlyList<double>> MeasureThinkingAsync(string level, long seed, CancellationToken cancellation = default) => Task.Run<IReadOnlyList<double>>(async () =>
+    {
+        const string you = "Player 1", them = "Player 2";
+        var rules = _standard.Value;
+        var opponent = Levels.Find(level) ?? throw new ArgumentException("Unknown opponent level '" + level + "'.", nameof(level));
+        var decks = Decks.Where(d => d.IsPlayableUnder(rules.RulesetId)).Select(d => _decks[d.Id]).ToArray();
+        LocalSeat Seat(DeckList deck, string id, SeatController controller) => new(new PlayerSetup(id, deck.EnergyTypes, deck.Resolve(_cards)), controller);
+        await using var session = LocalGameSession.Start(rules, _cards, "thinking-" + seed, seed, Seat(decks[(int)(seed % decks.Length)], you, SeatController.Human),
+            Seat(decks[(int)((seed * 7 + 3) % decks.Length)], them, opponent.Controller), aiPlacesFirst: true, search: opponent.SearchFor(seed));
+        var script = new HeuristicAgent(you, _cards, GameDriver.AgentRng(seed));
+        var times = new List<double>();
+        for (int step = 0; step < 1500; step++)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            long started = Stopwatch.GetTimestamp();
+            var progress = await session.AdvanceAsync().ConfigureAwait(false);
+            if (progress.WaitingPlayerId == null) times.Add(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            if (progress.Status == GameStatus.Finished) return times;
+            if (progress.WaitingPlayerId != you) continue;
+            var update = await session.ReadSeatAsync(you).ConfigureAwait(false);
+            var decision = update.Decision!; var legal = decision.Request.Legal;
+            PlayerAction action = decision.Request.Kind switch
+            {
+                DecisionKind.Setup => script.DecideSetup(update.View),
+                DecisionKind.PendingChoice => script.DecidePendingChoice(update.View, legal.OfType<SubmitChoiceAction>().ToArray()),
+                _ => script.DecideAction(update.View, legal) ?? new EndTurnAction(you),
+            };
+            if (await session.SubmitDecisionAsync(decision.Token, action).ConfigureAwait(false) != null) throw new InvalidOperationException("The measured match refused a listed action.");
+        }
+        return times;
+    }, cancellation);
 
     /// <summary>The ruleset new matches use unless one is named: the first of <see cref="RulesetIds"/>.</summary>
     public string DefaultRulesetId => _standard.Value.RulesetId;

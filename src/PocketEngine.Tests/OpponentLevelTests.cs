@@ -41,6 +41,12 @@ public static class OpponentLevelTests
         foreach (string id in new[] { "easy", "normal", "hard" })
             yield return ($"Opponent levels: a whole match against {id}, saved with its level's settings", () => WholeMatch(id).WaitAsync(TimeSpan.FromMinutes(4)).GetAwaiter().GetResult());
 
+        yield return ("Opponent levels: a device's thinking time is measured over a whole match", () =>
+        {
+            var times = ClientCoreTests.Catalog().MeasureThinkingAsync("normal", 3).WaitAsync(TimeSpan.FromMinutes(2)).GetAwaiter().GetResult();
+            Check.True(times.Count > 10 && times.All(t => t >= 0) && times.Max() > 1, $"{times.Count} decisions, the longest {times.DefaultIfEmpty().Max()} ms");
+        });
+
         yield return ("Opponent levels: the session starts a match at a level, Play again and the history keep it, and an unknown one is refused", () => Session().WaitAsync(TimeSpan.FromMinutes(2)).GetAwaiter().GetResult());
     }
 
