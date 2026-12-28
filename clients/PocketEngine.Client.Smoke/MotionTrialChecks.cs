@@ -70,6 +70,40 @@ public static class MotionTrialChecks
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }
+    /// <summary>The Milestone 9 E0 trial: every energy effect plays with its move and is measured, drawn each way.</summary>
+    public static void RunEffects()
+    {
+        SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
+        ClientApp.SetSurfaceActive(true);
+        var trial = new MotionTrialHost(TimeSpan.FromMilliseconds(600), rounds: 1);
+        var window = new Window { Width = 360, Height = 760, Content = trial }; window.SetRenderScaling(2); window.Show();
+        Until(() => trial.Ready || trial.Failure != null); Require(trial.Ready, trial.Failure ?? "The trial did not get ready.");
+        foreach (var method in Enum.GetValues<EffectMethod>())
+            foreach (string move in MotionTrialHost.Effects)
+            {
+                trial.Drawn = method; var play = trial.PlayAsync(move);
+                int shot = 0; var clock = Stopwatch.StartNew(); string id = $"effect-trial-{method}-{move}-".ToLowerInvariant().Replace(' ', '-');
+                // A picture of every fourth frame.
+                for (int frame = 0; !play.IsCompleted; frame++) { Pump(); if (frame % 4 == 0) Capture(window, id + $"{shot++:00}"); Require(clock.Elapsed < TimeSpan.FromSeconds(30), move + " did not finish."); }
+                play.GetAwaiter().GetResult();
+                Require(trial.Failure == null, $"{move}, {method}: {trial.Failure}");
+                Require(trial.Layer.Children.Count == 0, $"{move}, {method} left something on the motion layer.");
+            }
+        int methods = Enum.GetValues<EffectMethod>().Length;
+        Measure(trial.MeasureEffectsAsync(), 1 + methods * MotionTrialHost.Effects.Count * MotionTrialHost.Amounts.Length);
+        Measure(trial.MeasureMovesAsync(speed: .3, effects: true), methods * MotionTrialHost.Effects.Count);
+        window.Close(); Pump();
+        Console.WriteLine($"Effect trial: {MotionTrialHost.Effects.Count} effects played and measured, drawn {methods} ways.");
+
+        void Measure(Task measured, int runs)
+        {
+            var time = Stopwatch.StartNew();
+            while (!measured.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring the effects did not finish."); }
+            measured.GetAwaiter().GetResult();
+            Require(trial.Failure == null, "Measuring the effects: " + trial.Failure);
+            Require(trial.Runs.Count == runs && trial.Runs.All(r => r.EndNs > r.StartNs), $"{trial.Runs.Count} of {runs} runs were measured.");
+        }
+    }
     /// <summary>The Milestone 8 B3 trial: the released cards in one list, at each speed.</summary>
     public static void RunScroll()
     {

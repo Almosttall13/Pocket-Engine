@@ -73,11 +73,11 @@ The energy effects are the owner's, from the [animation description](milestone-7
 
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
-| E0 Phone trial | Bursts, streaks, a glow and a beam run on the Moto G Power, and one way of drawing them is chosen | Small | The phone | Not started |
+| E0 Phone trial | Bursts, streaks, a glow and a beam run on the Moto G Power, and one way of drawing them is chosen | Small | The phone | Built and [compared on the emulator](../../../clients/README.md#motion-trial); the phone measurement is still to come |
 | E1 Energy effects | All effects in the first table play in real matches | Large | E0 | Not started |
-| E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | — | Not started |
-| E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | — | Built and checked at all 17 sizes in both languages; not yet seen on the phone |
-| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | — | Not started |
+| E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | – | Not started |
+| E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | – | Not started |
+| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | – | Not started |
 | E5 Polish and exit review | The owner's list, then measurements and playtest | Small | All | Not started |
 
 E0, E2 and E3 can start side by side. E4 is best after E3, because both need the same small motion helper. The Ability's glow and the win burst start plain and take their effect from E1. If the milestone has to shrink, E4 goes first.
@@ -111,7 +111,7 @@ E0, E2 and E3 can start side by side. E4 is best after E3, because both need the
 | Time until every card is in place after a tap | 42 ms (median) | Under 100 ms |
 | Startup on the Moto G Power | 4.43 s | No worse beyond normal variation |
 | Flashes in any second | Not checked | 3 at most, checked on every build |
-| Owner playtest | — | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
+| Owner playtest | – | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
 
 ## Risks
 
