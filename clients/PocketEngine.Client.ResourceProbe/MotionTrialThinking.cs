@@ -19,8 +19,8 @@ public sealed partial class MotionTrialHost
             {
                 var times = await catalog.MeasureThinkingAsync(level, match);
                 decisions += times.Count;
-                // A log line on Android holds about 4,000 characters.
-                foreach (var part in times.Select(t => Math.Round(t)).Chunk(200)) Log(new { Event = "thinking", Level = level, Match = match, Cores = Environment.ProcessorCount, Ms = part });
+                // The reference phone cuts a log line at 1,023 characters.
+                foreach (var part in times.Select(t => Math.Round(t)).Chunk(100)) Log(new { Event = "thinking", Level = level, Match = match, Cores = Environment.ProcessorCount, Ms = part });
             }
             Log(new { Event = "done", Runs = decisions });
         }
