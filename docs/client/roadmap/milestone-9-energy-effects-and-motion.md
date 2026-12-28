@@ -1,6 +1,6 @@
 # Milestone 9: energy effects and motion everywhere
 
-**Status:** Started. Accepted by the owner on 2026-12-27. E0, E2 and E3 are done, and E1 and E4 are built; E5 is next.
+**Status:** Started. Accepted by the owner on 2026-12-27. E0 to E3 are done and E4 is built; E5 is next.
 **Follows:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md), closed 2026-12-27.
 
 ## Goal
@@ -74,7 +74,7 @@ The energy effects are the owner's, from the [animation description](milestone-7
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
 | E0 Phone trial | Bursts, streaks, a glow and a beam run on the Moto G Power, and one way of drawing them is chosen | Small | The phone | Done: every effect meets the target, and [each streak is a picture moved by the compositor](../../../clients/README.md#motion-trial) |
-| E1 Energy effects | All effects in the first table play in real matches | Large | E0 | Built: every build checks each effect for both players, and the flashes. [How they are drawn](../architecture/motion-plan.md#energy-effects). The pauses on first play still have to be measured on the phone |
+| E1 Energy effects | All effects in the first table play in real matches | Large | E0 | Done: every build checks each effect for both players, and the flashes. [How they are drawn](../architecture/motion-plan.md#energy-effects). On the phone no move paused for more than 60 ms, the first time included ([measurements](../../../clients/README.md#motion-trial)) |
 | E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | – | Done: [how they are drawn](../architecture/motion-plan.md) |
 | E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | – | Done: [how it works](../architecture/motion-plan.md#what-the-player-does-before-the-engine-hears-of-it) |
 | E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | – | Built: every build closes each of them halfway through. [How it works](../architecture/motion-plan.md#menus-decks-and-the-result). The owner accepted its looks on 2026-12-27. Its frame times still have to be measured on the phone |

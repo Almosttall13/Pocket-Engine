@@ -51,9 +51,16 @@ For Milestone 9 E0 it also drew the [energy effects](../docs/client/roadmap/mile
 
 - **`Pictures` is the way to draw them:** it drops far fewer frames, except in the Trainer's burst, where it is only a little better. Both ways look the same.
 - **In the real moves the two are close**, and every move met the target: 95% of frames within 17.2–33.4 ms.
-- **The first play is rougher.** In round 1 of the moves, `Pictures` paused for 84–100 ms in Evolve and Trainer in both runs, and in Attack in one. `Painted` did not, but it always played second, so this may be the move's own first cost. All but one pause came before the effect began. Since E1 the game draws every streak and turning card once, unseen, before a move starts. Whether that removes the pauses has not been measured on a phone yet: `-Workload match` lists them.
+- **The first play is rougher.** In round 1 of the moves, `Pictures` paused for 84–100 ms in Evolve and Trainer in both runs, and in Attack in one. `Painted` did not, but it always played second, so this may be the move's own first cost. All but one pause came before the effect began. Since E1 the game draws every streak and turning card once, unseen, before a move starts. The measurement below no longer shows the pauses.
 - The streaks of an attack and of a landed evolution were made smaller and shorter after this was measured.
 - On the reference emulator `Pictures` also took less processor time for most effects: 31–44% of a core against 47–50% as designed.
+
+**The energy effects in the game** (Moto G Power, 2026-12-27, FullAot build of `52816029`, 60 Hz; `match` and `opening`, two runs of four rounds each):
+
+- **No pause over 60 ms in any round, the first included, and no move was skipped.** The longest gap between two frames was 50 ms.
+- **Every move met the target in both runs, but for a Stadium in one:** 95% of its frames within 33.6 ms, where the target is 33.5. It was played once in each run.
+- **The longest preparation of a match move was 555 ms**, for Evolve. The deal took 832 ms, within the 1.5 seconds it may take.
+- Coins, Special Conditions and the glides of setup and the hand are not in these workloads and have not been measured.
 
 **How the card list is drawn** (Moto G Power, 2026-12-26, FullAot; the target is a median of 20 ms and 95% of frames within 33.5 ms, over two runs of three counted rounds). A slow drag and a fast flick, 95% within:
 
