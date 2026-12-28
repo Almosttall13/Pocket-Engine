@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "How long each step of card motion takes, in milliseconds, and how it looks. A look is drawn the same for every card. The single moves (draw to promote) have the times the owner approved on the reference phone; so do attack, knockout and point, which are a ninth longer here because the next step starts before their end and must not cut into them. Hit and heal first show their number and then change the HP, as the owner asked (2026-12-27). Cure was not in that trial. Status is long enough for what comes off the card, as the owner asked (2026-12-27). Turn, ability and coins are the Milestone 9 times the owner accepted, to be tuned on the phone. The rest are starting values from the Milestone 7 plan.",
+  "_comment": "How long each step of card motion takes, in milliseconds, and how it looks. A look is drawn the same for every card. The single moves (draw to promote) have the times the owner approved on the reference phone; so do attack, knockout and point, which are a ninth longer here because the next step starts before their end and must not cut into them. Hit and heal first show their number and then change the HP, as the owner asked (2026-12-27). Cure was not in that trial. Evolve is longer than in that trial by the time its energy takes. Status is long enough for what comes off the card, as the owner asked (2026-12-27). Turn, ability and coins are the Milestone 9 times the owner accepted, to be tuned on the phone. The rest are starting values from the Milestone 7 plan.",
   "_each": "How long after a card the next one of the same step starts. A step has none when it is one movement however many cards take part.",
   "_opponent": "The times for the opponent's cards, when those are not shown up close.",
   "_overlap": "The next step starts this share of a step's time before it ends.",
@@ -25,6 +25,14 @@
       "asleep":    { "color": "#3F7BEA", "tint": 0.5, "enter": "rise", "parts": "zs", "count": 6 },
       "paralyzed": { "color": "#FFD21F", "tint": 0.32, "enter": "jolt", "parts": "arcs", "count": 7 },
       "confused":  { "color": "#3FB950", "tint": 0.5, "enter": "spin", "parts": "spirals", "count": 7 }
+    },
+    "_energy": "The energy effects (Milestone 9 E1), as the owner approved them on 2026-12-28. count: how many streaks. time: how long they are seen at Normal speed, in milliseconds. rush: toward a card that evolves, while it whites out. land: out of it once it has landed. burst: a Trainer, Stadium or Tool explodes. attack: from the sides of an attacker that lands, in the color of the first typed Energy in the attack's cost, or else of the Pokémon's type; colorless is used instead of the light color of Colorless Energy, which could not be seen on the table. beam: from a Knocked Out card to where it goes.",
+    "energy": {
+      "rush":   { "color": "#308CFF", "count": 22, "time": 500 },
+      "land":   { "color": "#308CFF", "count": 18, "time": 450 },
+      "burst":  { "color": "#FFC828", "stadium": "#35C45A", "tool": "#A24BE8", "count": 28, "time": 450 },
+      "attack": { "colorless": "#807C88", "count": 10, "time": 350 },
+      "beam":   { "color": "#FF783C", "count": 12, "time": 350 }
     }
   },
   "_glides": "What the player does on the table before the engine hears of it: a card placed in setup or taken back, what is let go where it can't go, and the hand opening, closing or filling a gap. The table takes input meanwhile.",
@@ -39,7 +47,7 @@
     "shuffle":  { "time": 400, "look": "shuffle" },
     "discard":  { "time": 300, "each": 80, "look": "slide" },
     "play":     { "time": 750, "look": "land" },
-    "evolve":   { "time": 1100, "look": "land" },
+    "evolve":   { "time": 1440, "look": "land" },
     "devolve":  { "time": 350, "look": "slide" },
     "tool":     { "time": 1300, "look": "show" },
     "stadium":  { "time": 1300, "look": "show" },

@@ -20,7 +20,7 @@ public static partial class MotionChecks
         var view = table.View; int match = 5000; var (cards, rules) = scenes.Catalog!.Content;
         foreach (bool reduced in new[] { false, true })
             foreach (bool heads in new[] { true, false })
-                foreach (string viewer in heads ? ["A"] : new[] { "A", "B" }) // a card that goes back to the opponent's hand is on no board of the player's, so there is no picture of it to show
+                foreach (string viewer in new[] { "A", "B" })
                 {
                     string what = $"Lucky Ice Pop, {(heads ? "heads" : "tails")}, as {viewer} sees it, {(reduced ? "reduced" : "full")}";
                     view.SetMotion(reduced ? ClientSettings.ReducedMotion : ClientSettings.FullMotion);
@@ -34,7 +34,7 @@ public static partial class MotionChecks
                     // Where the card is headed: its place in the player's hand, the opponent's hand, or a discard pile.
                     var to = view.GeometryFor(after)!; bool own = viewer == "A";
                     var home = !heads ? Centre(to.DiscardPlate(!own)) : own ? Centre(to.Find(GeometryIds.HandCard(card))!.Bounds) : Centre(to.OpponentHand);
-                    double seen = reduced && heads ? played.End : played.End - 60; // one fades in until the end of the step, the others are gone by then
+                    double seen = reduced && heads && own ? played.End : played.End - 60; // the player's own fades in until the end of the step, the others are gone by then
                     var going = script.Movers.Where(m => Math.Abs(m.Last.Centre.X - home.X) < 20 && Math.Abs(m.Last.Centre.Y - home.Y) < 20 && m.SeenAt(seen)).ToArray();
                     Require(going.Length == 1, $"{going.Length} cards are seen to go where the played one does, to {home}: {what}; {string.Join(", ", script.Movers.Select(m => m.Last + " " + m.Span))}");
                     if (reduced && heads && own) Require(going[0].Lands == card && going[0].SeenAt(script.Length), "The card does not stay in the hand it came back to: " + what);

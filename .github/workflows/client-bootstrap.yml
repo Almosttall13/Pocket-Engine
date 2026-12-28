@@ -48,7 +48,7 @@ jobs:
   desktop:
     if: github.event.pull_request.draft != true
     runs-on: windows-latest
-    timeout-minutes: 30   # a normal run takes 17 to 20 minutes
+    timeout-minutes: 30   # a normal run took 27 to 28.5 minutes with the moves, which now have a job of their own
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -64,7 +64,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet build PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj -c Release --no-restore
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release
+          dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --without-motion
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       # Its own process: the table and every surface over it at 17 sizes, in both languages and text sizes (Milestone 5 L2).
       - name: Check the layout grid (text fit, surfaces and tap targets at every size)
@@ -120,6 +120,21 @@ jobs:
             clients/artifacts/resource-workload-headless.json
             clients/artifacts/perf-scenario.json
           if-no-files-found: error
+  # The other half of the desktop checks: every move, effect and way to cut one short, on the same system.
+  desktop-motion:
+    if: github.event.pull_request.draft != true
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - name: Check the moves and energy effects
+        working-directory: clients
+        run: dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --motion-only
   android:
     if: github.event.pull_request.draft != true
     name: android (${{ matrix.mode }}, ${{ matrix.abi }}, ${{ matrix.role }})

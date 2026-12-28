@@ -35,6 +35,9 @@ internal sealed class MotionMover
     private readonly List<(double From, double Until, double Start, double End)> _turns = [];
     private readonly Panel _seen, _turning, _picture;
     private readonly Panel? _shadow;
+    /// <summary>What makes it glow white, and the light around it.</summary>
+    private Panel? _white, _halo;
+    private readonly List<Level> _whites = [], _halos = [];
     private readonly Rotate3DTransform _turn = new() { Depth = 900 };
     internal static readonly IEasing Linear = new LinearEasing();
 
@@ -119,6 +122,23 @@ internal sealed class MotionMover
         foreach (var (share, by) in new[] { (.2, -7d), (.4, 7), (.6, -5), (.8, 4), (1, 0) }) To(from + time * share, centre + new Point(by, 0), width, Linear);
         return this;
     }
+    /// <summary>
+    /// The card whites out from <paramref name="from"/> to <paramref name="full"/>, with light around it in <paramref name="color"/>, and has its own colors again at
+    /// <paramref name="until"/>. Once for each card.
+    /// </summary>
+    public MotionMover Whiten(double from, double full, double until, Color color)
+    {
+        _white = new Panel { Opacity = Unseen, Children = { new Border { Margin = new Thickness(Edge), CornerRadius = new CornerRadius(5), Background = Brushes.White } } };
+        // The blur is drawn once: only the picture of it moves.
+        _halo = new Panel { Opacity = Unseen, Children = { new Panel { CacheMode = new BitmapCache(), Children = { new Border { Margin = new Thickness(Edge + 2), CornerRadius = new CornerRadius(6),
+            BoxShadow = new BoxShadows(new BoxShadow { Blur = 16, Spread = 5, Color = color }) } } } } };
+        _seen.Children.Insert(_seen.Children.IndexOf(_turning), _halo); _seen.Children.Add(_white);
+        foreach (var (levels, begins) in new[] { (_whites, from + (full - from) * .35), (_halos, from) })
+            levels.AddRange([new(0, 0, Linear), new(begins, 0, Linear), new(full, 1, new CubicEaseIn()), new(until, 0, new CubicEaseIn())]);
+        return this;
+    }
+    /// <summary>How white it is at the most, and when; for checks.</summary>
+    public (double Time, double White) Whitest => _whites.Count == 0 ? default : _whites.Select(w => (w.Time, w.Value)).MaxBy(w => w.Value);
     /// <summary>It shows <paramref name="picture"/> from <paramref name="time"/> on, wherever it is then.</summary>
     /// <returns>What does it at that time.</returns>
     public Action Becomes(double time, Control picture, Func<bool> ready)
@@ -143,8 +163,18 @@ internal sealed class MotionMover
         if (_keys.Count > 0) _picture.CacheMode = new BitmapCache { RenderAtScale = Math.Clamp(_keys.Max(k => k.Width) / _size.Width, 1, Sharpest) };
     }
 
-    /// <summary>Draws it once, too small and faint to be seen, so that no picture has to be made while cards move.</summary>
-    public void Rehearse() { _seen.RenderTransform = new ScaleTransform(.02, .02); _seen.Opacity = Unseen; }
+    /// <summary>
+    /// Draws it once, too small and faint to be seen, so that no picture has to be made while cards move. One that turns is drawn turned: graphics hardware
+    /// may have to prepare for a picture in perspective, and it is better to do that before the move than in the middle of it.
+    /// </summary>
+    public void Rehearse()
+    {
+        _seen.RenderTransform = new ScaleTransform(.02, .02); _seen.Opacity = Unseen;
+        if (_turns.Count == 0) return;
+        _turning.RenderTransform = _turn;
+        if (Tumbles) _turn.AngleX = Turning; else _turn.AngleY = Turning;
+    }
+    private const double Turning = 12;
 
     /// <summary>Hands its way to the compositor.</summary>
     /// <param name="total">How long the whole plan is, in milliseconds.</param>
@@ -165,6 +195,8 @@ internal sealed class MotionMover
             Vectors(shadow, "Translation", total, lifts.Select(l => (l.Time, new Vector3D(9 * l.Value, 20 * l.Value, 0), l.Easing)));
             Scalars(shadow, "Opacity", total, lifts.Select(l => (l.Time, ShadowStrength * l.Value, l.Easing)));
         }
+        foreach (var (part, levels) in new[] { (_white, _whites), (_halo, _halos) })
+            if (part != null && ElementComposition.GetElementVisual(part) is { } light) Scalars(light, "Opacity", total, levels.Select(l => (l.Time, l.Value, l.Easing)));
         if (_turns.Count > 0) { _turning.RenderTransform = _turn; Turn(0); }
         _seen.RenderTransform = null; _seen.Opacity = 1;
     }

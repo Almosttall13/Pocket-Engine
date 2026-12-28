@@ -68,11 +68,12 @@ public static class ContractChecks
         cache.Dispose(); cache.Dispose();
         Require(cache.Metrics.Evictions - evictions == 2 && cache.Metrics.Entries == 0 && cache.Metrics.OwnedBytes == 0, "Cache shutdown did not free each raster exactly once.");
         // In the shipping client only the cache disposes an artwork raster, and only the artwork control's draw reads one. The printed card
-        // is the one other owner: its parts and its bakes are held by PrintedCards against card-parts.json's own bake budget.
+        // is another owner: its parts and its bakes are held by PrintedCards against card-parts.json's own bake budget. The energy effects draw the few small
+        // pictures of their streaks, which are charged to the same ledger.
         foreach (var file in ShippingSources())
         {
             string text = File.ReadAllText(file), name = Path.GetFileName(file);
-            if (name is not ("ArtworkCache.cs" or "CardParts.cs" or "PrintedCard.cs"))
+            if (name is not ("ArtworkCache.cs" or "CardParts.cs" or "PrintedCard.cs" or "EnergyStreak.cs"))
                 Require(!Regex.IsMatch(text, @"\bPixels\s*\??\.\s*Dispose\b|\bnew\s+(?:Writeable|RenderTarget)?Bitmap\b|\bBitmap\s*\.\s*Decode"), "Raster created or disposed outside the cache: " + file);
             if (name is not ("ArtworkCache.cs" or "LeasedArtwork.cs"))
                 Require(!Regex.IsMatch(text, @"\.\s*Pixels\b"), "A raster is read outside the leased artwork control: " + file);

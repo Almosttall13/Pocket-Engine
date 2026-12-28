@@ -5,8 +5,8 @@ namespace PocketEngine.Client.Avalonia;
 /// <summary>
 /// The single owner of the process's resource ledger (Milestone 4 B5, TD-04). Every owner of image memory the client holds reserves through
 /// <see cref="Ledger"/>: the process's artwork cache (<see cref="ClientHost.Artwork"/>), the printed-card bakes (<see cref="PrintedCards"/>),
-/// the card parts (<see cref="CardParts"/>: decoded layers, tinted backgrounds and the kept grey texture) and the scene text cache
-/// (<see cref="SceneTextBlock"/>). The combined budget is the owner's (see the milestone page); each owner keeps its own cap inside it.
+/// the card parts (<see cref="CardParts"/>: decoded layers, tinted backgrounds and the kept grey texture), the scene text cache
+/// (<see cref="SceneTextBlock"/>) and the pictures of the energy effects (<see cref="EnergyStreak"/>). The combined budget is the owner's (see the milestone page); each owner keeps its own cap inside it.
 /// </summary>
 public static class ResourceManager
 {
@@ -43,6 +43,7 @@ public static class ResourceManager
         Compare(ResourceOwner.PrintedBakes, PrintedCards.HeldBytes);
         Compare(ResourceOwner.CardParts, CardParts.Default.HeldBytes);
         Compare(ResourceOwner.TextCache, SceneTextBlock.Metrics.EstimatedBytes);
+        Compare(ResourceOwner.Effects, EnergyStreak.HeldBytes);
         if (ledger.Underflows > 0) problems.Add(ledger.Underflows + " releases of more than an owner held");
         return problems;
 
@@ -54,8 +55,8 @@ public static class ResourceManager
     }
 
     /// <summary>
-    /// Lets go of everything no one holds: the artwork cache's idle art, every bake not on screen, the card parts and the text cache's unused
-    /// runs (checks, and a host that is going away). UI thread. Bakes and runs still on screen stay counted until their faces let go.
+    /// Lets go of everything no one holds: the artwork cache's idle art, every bake not on screen, the card parts, the text cache's unused
+    /// runs and the energy effects' pictures (checks, and a host that is going away). UI thread. Bakes and runs still on screen stay counted until their faces let go.
     /// </summary>
     public static void ReleaseIdle()
     {

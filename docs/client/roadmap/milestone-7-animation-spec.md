@@ -88,9 +88,9 @@ Confirmed by the owner on 2026-12-24, except the rows marked *assumed*, which st
 
 ## Energy effects, for a later milestone
 
-Milestone 7 leaves room for each and shows the plain version until then. [Milestone 9: energy effects and motion everywhere](milestone-9-energy-effects-and-motion.md) builds them.
+Milestone 7 left room for each and showed the plain version. [Milestone 9](milestone-9-energy-effects-and-motion.md) built them: [how they are drawn](../architecture/motion-plan.md#energy-effects).
 
-| Where | Effect | Until then |
+| Where | Effect | In Milestone 7 |
 | --- | --- | --- |
 | Evolve, while it hovers | Streaks of white-blue energy rush toward the card, and it whites out | The card hovers |
 | Evolve, as it drops | It regains its true colors | It drops in its own colors |
@@ -101,4 +101,4 @@ Milestone 7 leaves room for each and shows the plain version until then. [Milest
 | Attack, as the attacker lands | Energy shoots out from the sides of the card | It lands and the target shakes |
 | Knock Out | An energy beam shoots to the discard pile | The stamp fades and the card appears over the pile |
 
-That milestone needs a phone trial of its own first: the A0 measurements cover moving cards, not particles or glows. The limit on flashes applies to all of them.
+The limit on flashes applies to all of them.

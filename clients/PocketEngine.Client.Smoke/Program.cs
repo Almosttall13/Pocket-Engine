@@ -45,7 +45,6 @@ if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { Pocket
 if (args.Contains("--deck-codes-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.DeckCodeChecks.Run(); return; }
 if (args.Contains("--deck-code-screens-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.DeckCodeScreenChecks.Run(scenes); return; }
 if (args.Contains("--motion-trial-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionTrialChecks.Run(); return; }
-if (args.Contains("--effect-trial-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionTrialChecks.RunEffects(); return; }
 if (args.Contains("--scroll-trial-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionTrialChecks.RunScroll(); return; }
 if (args.Contains("--motion-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionChecks.Run(scenes, args); return; }
 if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
@@ -130,14 +129,14 @@ PocketEngine.Client.Smoke.StoppedChecks.Run(scenes);
 PocketEngine.Client.Smoke.MomentChecks.Run(scenes);
 PocketEngine.Client.Smoke.InteractionChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResizeChecks.Run(scenes);
-PocketEngine.Client.Smoke.MotionChecks.Run(scenes, args);
+// The desktop build checks the moves in a job of their own, next to this one: they take as long as everything else together.
+if (!args.Contains("--without-motion", StringComparer.Ordinal)) PocketEngine.Client.Smoke.MotionChecks.Run(scenes, args);
 PocketEngine.Client.Smoke.LargeTextChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
 PocketEngine.Client.Smoke.TextCacheChecks.Run();
 PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run();
 PocketEngine.Client.Smoke.MotionTrialChecks.Run();
 PocketEngine.Client.Smoke.MotionTrialChecks.RunScroll();
-PocketEngine.Client.Smoke.MotionTrialChecks.RunEffects();
 PocketEngine.Client.Smoke.DeckCodeChecks.Run();
 PocketEngine.Client.Smoke.DeckCodeScreenChecks.Run(scenes);
 PocketEngine.Client.Smoke.PerfScenarioChecks.Run(scenes);

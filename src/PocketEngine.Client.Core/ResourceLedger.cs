@@ -13,6 +13,8 @@ public enum ResourceOwner
     CardParts,
     /// <summary>The scene text cache's estimated shaped-run bytes.</summary>
     TextCache,
+    /// <summary>The small pictures of the energy effects.</summary>
+    Effects,
 }
 
 /// <summary>One owner's line of the ledger.</summary>
@@ -188,7 +190,7 @@ public sealed class ResourceLedger
     /// The order owners are asked to give back idle memory: the cheapest to make again first (a text run is shaped again in microseconds, the
     /// parts are decoded again for the next bake, art is decoded again off the UI thread, a bake is drawn again on it).
     /// </summary>
-    private static readonly ResourceOwner[] ReclaimOrder = [ResourceOwner.TextCache, ResourceOwner.CardParts, ResourceOwner.Artwork, ResourceOwner.PrintedBakes];
+    private static readonly ResourceOwner[] ReclaimOrder = [ResourceOwner.TextCache, ResourceOwner.Effects, ResourceOwner.CardParts, ResourceOwner.Artwork, ResourceOwner.PrintedBakes];
 
     /// <summary>Asks every owner but <paramref name="requester"/>, in <see cref="ReclaimOrder"/>, until the budget has room for <paramref name="bytes"/> more.</summary>
     private long Reclaim(ResourceOwner? requester, long bytes)
