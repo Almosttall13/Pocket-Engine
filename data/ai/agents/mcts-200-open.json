@@ -1,0 +1,6 @@
+{
+  "id": "mcts-200-open",
+  "kind": "mcts",
+  "description": "mcts-200-prior-choices, and the opening Active Pokemon is tried out in 400 playouts: a trial for Milestone 10, C4.",
+  "mcts": { "iterations": 200, "determinizations": 8, "depth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20, "rolloutChoices": "heuristic", "openingPlayouts": 400 }
+}

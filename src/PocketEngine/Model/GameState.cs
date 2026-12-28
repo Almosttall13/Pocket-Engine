@@ -150,6 +150,13 @@ public sealed class PlayerState
     /// <summary>Set once this player has submitted their opening board at setup.</summary>
     public bool SetupReady { get; set; }
 
+    /// <summary>In a sampled game that is still in setup: the opening board goes back into the hand as fresh cards, as if it had not been placed. Nothing in a real game undoes a placement.</summary>
+    internal void TakeBackOpening()
+    {
+        Hand.AddRange(AllBoardPokemon().Select(c => CardInstance.Restore(c.InstanceId, c.DefinitionKey, PlayerId)));
+        Active = null; Bench.Clear(); SetupReady = false;
+    }
+
     // Damage-modifier tags with binding "team" - re-evaluated live against
     // "whichever Pokemon of this player is relevant right now" rather than
     // tagging one specific card (see docs/damage-modifier-schema.md).

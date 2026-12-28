@@ -31,6 +31,12 @@ public sealed record MctsSpec
     public double PriorTemperature { get; init; } = 20;
     /// <summary>How heuristic rollouts answer pending choices: `random` or `heuristic`.</summary>
     public ChoicePolicy RolloutChoices { get; init; } = ChoicePolicy.Random;
+    /// <summary>How a playout cut short by `depth` is judged: `basic` or `board`.</summary>
+    public EvaluationKind Evaluation { get; init; } = EvaluationKind.Basic;
+    /// <summary>Weigh more of the answers to a choice of several things.</summary>
+    public bool WideChoices { get; init; }
+    /// <summary>Playouts spent on the opening placement; 0 places the first Basic in the hand.</summary>
+    public int OpeningPlayouts { get; init; }
 }
 
 /// <summary>
@@ -102,6 +108,8 @@ public sealed record AgentSpec
         if (!Enum.IsDefined(m.Rollout)) Fail("unknown mcts.rollout");
         if (!Enum.IsDefined(m.Prior)) Fail("unknown mcts.prior");
         if (!Enum.IsDefined(m.RolloutChoices)) Fail("unknown mcts.rolloutChoices");
+        if (!Enum.IsDefined(m.Evaluation)) Fail("unknown mcts.evaluation");
+        if (m.OpeningPlayouts is < 0 or > 100_000) Fail("mcts.openingPlayouts must be 0 to 100000");
         var d = new MctsSpec();
         if (m.Prior == PriorKind.None)
         {
@@ -138,6 +146,9 @@ public sealed record AgentSpec
             mcts["prior"] = m.Prior.ToString().ToLowerInvariant(); mcts["priorWeight"] = m.PriorWeight; mcts["firstPlayUrgency"] = m.FirstPlayUrgency; mcts["priorTemperature"] = m.PriorTemperature;
         }
         if (m.RolloutChoices != ChoicePolicy.Random) mcts["rolloutChoices"] = m.RolloutChoices.ToString().ToLowerInvariant();
+        if (m.Evaluation != EvaluationKind.Basic) mcts["evaluation"] = m.Evaluation.ToString().ToLowerInvariant();
+        if (m.WideChoices) mcts["wideChoices"] = true;
+        if (m.OpeningPlayouts > 0) mcts["openingPlayouts"] = m.OpeningPlayouts;
         root["mcts"] = mcts;
         return root.ToJsonString();
     }
@@ -160,7 +171,7 @@ public sealed record AgentSpec
                 RolloutDepth = r.Mcts.Depth,
                 Exploration = r.Mcts.Exploration,
                 Rollout = r.Mcts.Rollout == RolloutKind.Uniform ? RolloutPolicy.UniformRandom : RolloutPolicy.Heuristic,
-                Prior = r.Mcts.Prior, PriorWeight = r.Mcts.PriorWeight, FirstPlayUrgency = r.Mcts.FirstPlayUrgency, PriorTemperature = r.Mcts.PriorTemperature, RolloutChoices = r.Mcts.RolloutChoices,
+                Prior = r.Mcts.Prior, PriorWeight = r.Mcts.PriorWeight, FirstPlayUrgency = r.Mcts.FirstPlayUrgency, PriorTemperature = r.Mcts.PriorTemperature, RolloutChoices = r.Mcts.RolloutChoices, Evaluation = r.Mcts.Evaluation, WideChoices = r.Mcts.WideChoices, OpeningPlayouts = r.Mcts.OpeningPlayouts,
             }, observer),
             _ => throw new InvalidOperationException($"Unknown agent kind {r.Kind}"),
         };

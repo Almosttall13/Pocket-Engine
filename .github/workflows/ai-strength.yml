@@ -6,8 +6,8 @@ on:
     branches: ['claude/**']
     paths: ['tools/ai-test/request.json']
 concurrency:
-  group: ai-strength-${{ github.ref }}
-  cancel-in-progress: true
+  group: ai-strength-${{ github.sha }}   # a new request does not stop the tests already playing
+  cancel-in-progress: false
 permissions:
   contents: read
   actions: read   # for the results of an earlier run
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 16   # leaves room for the ordinary checks
+      max-parallel: 12   # leaves room for the ordinary checks
       matrix:
         run: ${{ fromJSON(needs.plan.outputs.runs) }}
         part: [1, 2, 3, 4, 5, 6]

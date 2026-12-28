@@ -154,7 +154,8 @@ public sealed partial class LocalGameSession
                 if (_activeAiToken != token || _revision != revision || Actor() != token.ViewerId)
                     throw new AgentFailure(new InvalidOperationException("The agent proposal is obsolete."));
                 proposal ??= new EndTurnAction(token.ViewerId);
-                if (proposal.PlayerId != token.ViewerId || (offers!.Count > 0 && !offers.Contains(OfferKey(proposal))))
+                // The offers list a few answers to a choice of several things, standing for the rest: any answer is weighed by the engine's admission below.
+                if (proposal.PlayerId != token.ViewerId || (proposal is not SubmitChoiceAction && offers!.Count > 0 && !offers.Contains(OfferKey(proposal))))
                     throw new AgentFailure(new InvalidOperationException("The agent proposal is outside its issued offers."));
                 if (!_engine.WouldAdmit(proposal, out _))
                     throw new AgentFailure(new InvalidOperationException("The agent proposal was refused by engine admission."));

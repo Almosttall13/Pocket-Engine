@@ -110,11 +110,12 @@ internal sealed class MctsSearch
     /// free one: the engine names every empty slot so a player can pick, but which slot it is changes nothing a search can weigh, and searching each would split
     /// the same move into as many branches as there are empty slots.
     /// </summary>
-    private static IReadOnlyList<PlayerAction> Legal(RulesEngine game, string who)
+    private static IReadOnlyList<PlayerAction> Legal(RulesEngine game, string who, bool wideChoices = false)
     {
         var all = game.GenerateLegalActions(who);
-        if (game.State.PendingChoice != null) return all.OfType<SubmitChoiceAction>().Cast<PlayerAction>().ToList();
-        return FirstBenchSlotOnly(all);
+        if (game.State.PendingChoice == null) return FirstBenchSlotOnly(all);
+        var answers = all.OfType<SubmitChoiceAction>().Cast<PlayerAction>().ToList();
+        return wideChoices ? ChoiceAnswers.Widen(game.State, answers) : answers;
     }
 
     /// <summary>`legal` with each Bench placement (a Basic played, a Trainer played as a Pokemon) kept in the first slot offered for it only.</summary>
@@ -158,7 +159,7 @@ internal sealed class MctsSearch
             if (!_table.TryGetValue(key, out var position)) _table[key] = position = new Position();
             if (arrivedBy is { } via && position.Via.Add(via) && position.Via.Count > 1) Merges++;
             var who = Actor(game.State);
-            var legal = Legal(game, who);
+            var legal = Legal(game, who, _options.WideChoices);
             if (legal.Count == 0) { _it.TerminalInTree = true; break; }
             _it.BranchingSum += legal.Count; _it.BranchingCount++;
             var keyed = legal.Select(a => (Action: a, Key: Key(a))).ToList();
@@ -260,6 +261,14 @@ internal sealed class MctsSearch
         return legal[best[_rng.IntRange(best.Count)]];
     }
 
+    /// <summary>One game played out from the start position with dice of its own, no tree: how it went for the root player (0..1).</summary>
+    internal double Playout(SearchControl control)
+    {
+        control.Check();
+        _it = default;
+        return Rollout(_origin.ForkWith(null, new Rng(_rng.IntRange(int.MaxValue))), control);
+    }
+
     /// <summary>Plays the game on from the edge of the tree (up to <see cref="MctsOptions.RolloutDepth"/> decisions) and returns how it stands for the root player.</summary>
     private double Rollout(RulesEngine game, SearchControl control)
     {
@@ -280,7 +289,8 @@ internal sealed class MctsSearch
         long t1 = Stopwatch.GetTimestamp();
         _it.RolloutTicks = t1 - t0;
         _it.RolloutCutoff = game.State.Status == GameStatus.InProgress;
-        double value = MctsEvaluation.Of(game.State, _root, _db, _options.PointsToWin);
+        double value = _options.Evaluation == EvaluationKind.Board
+            ? MctsEvaluation.OfBoard(game.State, _root, _db, _options.PointsToWin) : MctsEvaluation.Of(game.State, _root, _db, _options.PointsToWin);
         _it.EvalTicks = Stopwatch.GetTimestamp() - t1;
         return value;
     }

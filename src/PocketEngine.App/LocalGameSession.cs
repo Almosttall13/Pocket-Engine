@@ -215,7 +215,7 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
 
     /// <summary>
     /// A human seat gives up. No decision token: concede is admitted on either turn and whatever is pending, so it is not one of the issued offers. It runs on the
-    /// mutation gate like every move, so it is applied between moves, never inside one. An AI that is still thinking stops at once and makes no move (<see cref="InterruptThinking"/>).
+    /// mutation gate like every move, so it is applied between moves, never inside one. An AI that is still thinking stops at once and makes no move (<see cref="ConcedeNowAsync"/>).
     /// Any decision the seat was holding becomes stale.
     /// </summary>
     private async Task<DecisionRefusal?> ConcedeCoreAsync(string playerId)
