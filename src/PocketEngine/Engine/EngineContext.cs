@@ -46,7 +46,7 @@ internal sealed class EngineContext
         Attacks = new AttackResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime, Turns, Knockouts, Knockouts, GameEnd);
 
         Trainers = new TrainerResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime, Turns);
-        Abilities = new AbilityResolver(_holder, cardDB, events, rng, Legality, Admission, Contexts, host, Runtime, Choices);
+        Abilities = new AbilityResolver(_holder, cardDB, events, rng, Legality, Admission, Contexts, host, Runtime, Choices, Turns);
 
         // Each part owns the frames and follow-ups of its own kind of work; the runtime only dispatches.
         Runtime.RegisterFrame<PromotionFrame>(Knockouts.OnPromotionAnswered);

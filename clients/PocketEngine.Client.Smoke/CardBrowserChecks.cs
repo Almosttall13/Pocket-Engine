@@ -91,9 +91,20 @@ public static class CardBrowserChecks
         Require(!browser.FiltersShown && view.CardBrowser == browser, "Back did not close the filters alone.");
 
         // Reading one, somewhere down the list; Back returns to the same place.
-        list.Offset = new Vector(0, grid.Layout.CellHeight * 20); Pump();
-        Tap(host, new Point(width / 2, height / 2));
-        Require(browser.Reading == null, "A tap that stops the moving list opened a card.");
+        // The list ignores a tap in the 300 ms after it moved (CardTaps). Drawing a screen of art can take this check longer than that, and then the tap is an ordinary one that
+        // proves nothing: it is made again, with the art already read, until one was in time. One that was in time must never open a card.
+        bool inTime = false;
+        for (int attempt = 0; attempt < 10 && !inTime; attempt++)
+        {
+            if (browser.Reading != null) Back();
+            if (attempt > 0) { list.Offset = default; Pump(); }
+            long moved = Stopwatch.GetTimestamp();
+            list.Offset = new Vector(0, grid.Layout.CellHeight * 20); Pump();
+            Tap(host, new Point(width / 2, height / 2));
+            inTime = Stopwatch.GetElapsedTime(moved) < TimeSpan.FromMilliseconds(300);
+            Require(!inTime || browser.Reading == null, "A tap that stops the moving list opened a card.");
+        }
+        Require(inTime, "No tap came within 300 ms of the list moving, in ten tries.");
         Wait(400);
         var place = list.Offset;
         var tapped = OnScreen().Skip(grid.Layout.Columns).First();

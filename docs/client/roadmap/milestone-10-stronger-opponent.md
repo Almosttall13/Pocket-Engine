@@ -2,6 +2,7 @@
 
 **Status:** Done on 2026-12-28. Accepted by the owner the same day, with the six decisions below.
 **Builds on:** [the simulation platform and AI roadmap](../../simulation/simulation-platform-roadmap.md), Phases 0 to 2a. This milestone does the rest of its Phase 2 (2b to 2f) and gives the result to the player. Its Phase 3, plans for each deck, is not part of it.
+**Next:** [Milestone 11: LAN play](milestone-11-lan-play.md).
 
 ## Goal
 

@@ -386,7 +386,9 @@ internal static class GameplayCoverage
         if (card.Trainer?.Kind != TrainerKind.Tool) a.Bench.FirstOrDefault()?.AttachTool("A2:A2-147");
         b.Active.AttachTool("A2:A2-147"); b.Bench[0].AttachTool("A2:A2-148");
         b.Points = attempt == 1 ? 1 : 0;
-        if (card.Trainer?.Kind == TrainerKind.Tool) a.Active.Damage = Db.Get(a.Active.DefinitionKey).InPlayPokemon!.Hp - 10; // the next hit Knocks it Out: some Tools wait for that
+        // An Ability that waits for its own Pokémon to be Knocked Out in the Active Spot (Passimian ex) needs the next hit to do it, as some Tools do.
+        bool dies = a.Active == subject && ability?.Effects.Any(e => e is { Type: "Reaction", On: ReactionTrigger.KnockedOut }) == true;
+        if (card.Trainer?.Kind == TrainerKind.Tool || dies) a.Active.Damage = Db.Get(a.Active.DefinitionKey).InPlayPokemon!.Hp - 10; // the next hit Knocks it Out: some Tools wait for that
         a.NextEnergy = types[0];
         state.Status = GameStatus.InProgress; state.Phase = TurnPhase.Action; state.TurnNumber = 7; state.ActivePlayerId = "A";
         engine.RebaselineInvariants();
@@ -405,7 +407,7 @@ internal static class GameplayCoverage
                 Act(answers[random.IntRange(answers.Count)]);
                 continue;
             }
-            if (tool && moved && attempt % 2 == 0 && state.ActivePlayerId == "A" && step < PassiveSteps) { Act(new EndTurnAction("A")); continue; }
+            if ((tool && moved || dies) && attempt % 2 == 0 && state.ActivePlayerId == "A" && step < PassiveSteps) { Act(new EndTurnAction("A")); continue; }
             if (step < PassiveSteps && (passive && watch.InPlay || tool && moved))
             {
                 var any = engine.GenerateLegalActions(state.ActivePlayerId!);

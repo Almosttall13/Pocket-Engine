@@ -68,7 +68,8 @@
                   "selection": {
                     "cardinality": {
                       "mode": "all"
-                    }
+                    },
+                    "required": true
                   }
                 }
               }

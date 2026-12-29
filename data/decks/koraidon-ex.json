@@ -1,0 +1,87 @@
+{
+  "deckId": "koraidon-ex",
+  "displayName": "Koraidon ex",
+  "energyTypes": [
+    "fighting"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-069",
+      "name": "Ancient Booster Energy Capsule",
+      "count": 2
+    },
+    {
+      "set": "B3",
+      "id": "B3-154",
+      "name": "Arena of Antiquity",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "B3",
+      "id": "B3-149",
+      "name": "Korrina",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-223",
+      "name": "May",
+      "count": 1
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-072",
+      "name": "Professor Sada",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "id": "A4-099",
+      "name": "Phanpy",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-034",
+      "name": "Great Tusk",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "id": "A4-100",
+      "name": "Donphan ex",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-036",
+      "name": "Koraidon ex",
+      "count": 2
+    }
+  ]
+}

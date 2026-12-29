@@ -2,8 +2,7 @@
   "deckId": "hariyama-hala",
   "displayName": "Hariyama & Hala",
   "energyTypes": [
-    "fighting",
-    "metal"
+    "fighting"
   ],
   "cards": [
     {

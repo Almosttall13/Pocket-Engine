@@ -27,6 +27,8 @@ public enum ActionTier
     Item = 40,
     /// <summary>Attack (the harder-hitting first).</summary>
     Attack = 30,
+    /// <summary>Use a once-each-turn Ability that ends the turn (Giratina ex): worth more than ending it with nothing, and less than an attack or anything that can still be done first.</summary>
+    TurnEndingAbility = 20,
     /// <summary>End the turn: what the heuristic does when nothing above is available.</summary>
     EndTurn = 10,
     /// <summary>Everything the heuristic ignores: retreating, Abilities with no usage limit, Tools, Stadiums, a Fossil.</summary>
@@ -106,8 +108,8 @@ public class ActionScorer
                 return Listed(action, ActionTier.Evolve);
             case UseAbilityAction ability:
                 return player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ability.SourceInstanceId) is { } holder
-                       && _db.Get(holder.DefinitionKey).InPlayPokemon?.Abilities.FirstOrDefault(x => x.Id == ability.AbilityId)?.Usage == AbilityUsage.OnceEachTurn
-                    ? Listed(action, ActionTier.OnceEachTurnAbility) : Unlisted(action);
+                       && _db.Get(holder.DefinitionKey).InPlayPokemon?.Abilities.FirstOrDefault(x => x.Id == ability.AbilityId) is { Usage: AbilityUsage.OnceEachTurn } used
+                    ? Listed(action, _db.Registries.Effects.EndsTurn(used.Effects) ? ActionTier.TurnEndingAbility : ActionTier.OnceEachTurnAbility) : Unlisted(action);
             case AttachEnergyAction:
                 return Listed(action, ActionTier.AttachEnergy);
             case PlayTrainerAction trainer:

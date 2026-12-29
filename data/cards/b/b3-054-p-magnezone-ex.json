@@ -1,0 +1,60 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-054",
+      "name": "Magnezone ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Magneton",
+        "hp": 180,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "storm-blade",
+            "name": {
+              "en": "Storm Blade",
+              "es": "Tormenta Cuchilla",
+              "fr": "Lame Orageuse",
+              "de": "Sturmklinge"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "lightning",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [L] Energy from this Pokémon.",
+              "es": "Descarta 1 Energía [L] de este Pokémon.",
+              "fr": "Défaussez une Énergie [L] de ce Pokémon.",
+              "de": "Lege 1 [L]-Energie von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Magnezone ex",
+        "es": "Magnezone ex",
+        "fr": "Magnézone-ex",
+        "de": "Magnezone-ex"
+      }
+    }
+  ]
+}

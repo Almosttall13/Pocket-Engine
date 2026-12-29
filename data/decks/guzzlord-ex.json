@@ -1,0 +1,75 @@
+{
+  "deckId": "guzzlord-ex",
+  "displayName": "Guzzlord ex",
+  "energyTypes": [
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A2B",
+      "id": "A2B-069",
+      "name": "Iono",
+      "count": 1
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-069",
+      "name": "Lusamine",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-146",
+      "name": "Poison Barb",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-042",
+      "name": "Nihilego",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-062",
+      "name": "Celesteela",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-044",
+      "name": "Poipole",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-045",
+      "name": "Naganadel",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-043",
+      "name": "Guzzlord ex",
+      "count": 2
+    }
+  ]
+}

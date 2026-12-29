@@ -17,14 +17,167 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/2",
     "credit": "Illustration by Kurata So"
   },
+  "A1:A1-003": {
+    "images": {
+      "png": "png/a1/a1-003-venusaur.png",
+      "webp": "webp/a1/a1-003-venusaur.webp"
+    },
+    "artist": "Ryota Murayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/003.shtml",
+    "credit": "Illustration by Ryota Murayama"
+  },
   "A1:A1-004": {
     "images": {
       "png": "png/a1/a1-004-venusaur-ex.png",
       "webp": "webp/a1/a1-004-venusaur-ex.webp"
     },
-    "artist": "PLANETA CG Works",
+    "artist": "Unknown",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/4",
-    "credit": "Illustration by PLANETA CG Works"
+    "credit": "Illustration by Unknown"
+  },
+  "A1:A1-005": {
+    "images": {
+      "png": "png/a1/a1-005-caterpie.png",
+      "webp": "webp/a1/a1-005-caterpie.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/005.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-006": {
+    "images": {
+      "png": "png/a1/a1-006-metapod.png",
+      "webp": "webp/a1/a1-006-metapod.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/006.shtml",
+    "credit": "Illustration by Yuka Morii"
+  },
+  "A1:A1-007": {
+    "images": {
+      "png": "png/a1/a1-007-butterfree.png",
+      "webp": "webp/a1/a1-007-butterfree.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/007.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A1:A1-008": {
+    "images": {
+      "png": "png/a1/a1-008-weedle.png",
+      "webp": "webp/a1/a1-008-weedle.webp"
+    },
+    "artist": "Hajime Kusajima",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/008.shtml",
+    "credit": "Illustration by Hajime Kusajima"
+  },
+  "A1:A1-009": {
+    "images": {
+      "png": "png/a1/a1-009-kakuna.png",
+      "webp": "webp/a1/a1-009-kakuna.webp"
+    },
+    "artist": "miki kudo",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/009.shtml",
+    "credit": "Illustration by miki kudo"
+  },
+  "A1:A1-010": {
+    "images": {
+      "png": "png/a1/a1-010-beedrill.png",
+      "webp": "webp/a1/a1-010-beedrill.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/010.shtml",
+    "credit": "Illustration by You Iribi"
+  },
+  "A1:A1-011": {
+    "images": {
+      "png": "png/a1/a1-011-oddish.png",
+      "webp": "webp/a1/a1-011-oddish.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/011.shtml",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "A1:A1-012": {
+    "images": {
+      "png": "png/a1/a1-012-gloom.png",
+      "webp": "webp/a1/a1-012-gloom.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/012.shtml",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "A1:A1-013": {
+    "images": {
+      "png": "png/a1/a1-013-vileplume.png",
+      "webp": "webp/a1/a1-013-vileplume.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/013.shtml",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "A1:A1-014": {
+    "images": {
+      "png": "png/a1/a1-014-paras.png",
+      "webp": "webp/a1/a1-014-paras.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/014.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A1:A1-015": {
+    "images": {
+      "png": "png/a1/a1-015-parasect.png",
+      "webp": "webp/a1/a1-015-parasect.webp"
+    },
+    "artist": "Eri Yamaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/015.shtml",
+    "credit": "Illustration by Eri Yamaki"
+  },
+  "A1:A1-016": {
+    "images": {
+      "png": "png/a1/a1-016-venonat.png",
+      "webp": "webp/a1/a1-016-venonat.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/016.shtml",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "A1:A1-017": {
+    "images": {
+      "png": "png/a1/a1-017-venomoth.png",
+      "webp": "webp/a1/a1-017-venomoth.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/017.shtml",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "A1:A1-018": {
+    "images": {
+      "png": "png/a1/a1-018-bellsprout.png",
+      "webp": "webp/a1/a1-018-bellsprout.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/018.shtml",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "A1:A1-019": {
+    "images": {
+      "png": "png/a1/a1-019-weepinbell.png",
+      "webp": "webp/a1/a1-019-weepinbell.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/019.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-020": {
+    "images": {
+      "png": "png/a1/a1-020-victreebel.png",
+      "webp": "webp/a1/a1-020-victreebel.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/020.shtml",
+    "credit": "Illustration by Sumiyoshi Kizuki"
   },
   "A1:A1-021": {
     "images": {
@@ -35,14 +188,104 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/21",
     "credit": "Illustration by kawayoo"
   },
+  "A1:A1-022": {
+    "images": {
+      "png": "png/a1/a1-022-exeggutor.png",
+      "webp": "webp/a1/a1-022-exeggutor.webp"
+    },
+    "artist": "Yukiko Baba",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/022.shtml",
+    "credit": "Illustration by Yukiko Baba"
+  },
   "A1:A1-023": {
     "images": {
       "png": "png/a1/a1-023-exeggutor-ex.png",
       "webp": "webp/a1/a1-023-exeggutor-ex.webp"
     },
-    "artist": "PLANETA CG Works",
+    "artist": "Unknown",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/23",
-    "credit": "Illustration by PLANETA CG Works"
+    "credit": "Illustration by Unknown"
+  },
+  "A1:A1-024": {
+    "images": {
+      "png": "png/a1/a1-024-tangela.png",
+      "webp": "webp/a1/a1-024-tangela.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/024.shtml",
+    "credit": "Illustration by Midori Harada"
+  },
+  "A1:A1-025": {
+    "images": {
+      "png": "png/a1/a1-025-scyther.png",
+      "webp": "webp/a1/a1-025-scyther.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/025.shtml",
+    "credit": "Illustration by Hasuno"
+  },
+  "A1:A1-026": {
+    "images": {
+      "png": "png/a1/a1-026-pinsir.png",
+      "webp": "webp/a1/a1-026-pinsir.webp"
+    },
+    "artist": "Eri Yamaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/026.shtml",
+    "credit": "Illustration by Eri Yamaki"
+  },
+  "A1:A1-027": {
+    "images": {
+      "png": "png/a1/a1-027-cottonee.png",
+      "webp": "webp/a1/a1-027-cottonee.webp"
+    },
+    "artist": "Kanako Eo",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/027.shtml",
+    "credit": "Illustration by Kanako Eo"
+  },
+  "A1:A1-028": {
+    "images": {
+      "png": "png/a1/a1-028-whimsicott.png",
+      "webp": "webp/a1/a1-028-whimsicott.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/028.shtml",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "A1:A1-029": {
+    "images": {
+      "png": "png/a1/a1-029-petilil.png",
+      "webp": "webp/a1/a1-029-petilil.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/029.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A1:A1-030": {
+    "images": {
+      "png": "png/a1/a1-030-lilligant.png",
+      "webp": "webp/a1/a1-030-lilligant.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/030.shtml",
+    "credit": "Illustration by You Iribi"
+  },
+  "A1:A1-031": {
+    "images": {
+      "png": "png/a1/a1-031-skiddo.png",
+      "webp": "webp/a1/a1-031-skiddo.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/031.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A1:A1-032": {
+    "images": {
+      "png": "png/a1/a1-032-gogoat.png",
+      "webp": "webp/a1/a1-032-gogoat.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/032.shtml",
+    "credit": "Illustration by You Iribi"
   },
   "A1:A1-033": {
     "images": {
@@ -62,14 +305,41 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/34",
     "credit": "Illustration by kantaro"
   },
+  "A1:A1-035": {
+    "images": {
+      "png": "png/a1/a1-035-charizard.png",
+      "webp": "webp/a1/a1-035-charizard.webp"
+    },
+    "artist": "takuyoa",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/035.shtml",
+    "credit": "Illustration by takuyoa"
+  },
   "A1:A1-036": {
     "images": {
       "png": "png/a1/a1-036-charizard-ex.png",
       "webp": "webp/a1/a1-036-charizard-ex.webp"
     },
-    "artist": "PLANETA Mochizuki",
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/36",
-    "credit": "Illustration by PLANETA Mochizuki"
+    "artist": "kantaro",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/280.shtml",
+    "credit": "Illustration by kantaro"
+  },
+  "A1:A1-037": {
+    "images": {
+      "png": "png/a1/a1-037-vulpix.png",
+      "webp": "webp/a1/a1-037-vulpix.webp"
+    },
+    "artist": "Toshinao Aoki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/037.shtml",
+    "credit": "Illustration by Toshinao Aoki"
+  },
+  "A1:A1-038": {
+    "images": {
+      "png": "png/a1/a1-038-ninetales.png",
+      "webp": "webp/a1/a1-038-ninetales.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/038.shtml",
+    "credit": "Illustration by You Iribi"
   },
   "A1:A1-039": {
     "images": {
@@ -80,32 +350,491 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/39",
     "credit": "Illustration by Mizue"
   },
+  "A1:A1-040": {
+    "images": {
+      "png": "png/a1/a1-040-arcanine.png",
+      "webp": "webp/a1/a1-040-arcanine.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/040.shtml",
+    "credit": "Illustration by kodama"
+  },
   "A1:A1-041": {
     "images": {
       "png": "png/a1/a1-041-arcanine-ex.png",
       "webp": "webp/a1/a1-041-arcanine-ex.webp"
     },
-    "artist": "PLANETA Saito",
+    "artist": "Unknown",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/41",
-    "credit": "Illustration by PLANETA Saito"
+    "credit": "Illustration by Unknown"
+  },
+  "A1:A1-042": {
+    "images": {
+      "png": "png/a1/a1-042-ponyta.png",
+      "webp": "webp/a1/a1-042-ponyta.webp"
+    },
+    "artist": "Uta",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/042.shtml",
+    "credit": "Illustration by Uta"
+  },
+  "A1:A1-043": {
+    "images": {
+      "png": "png/a1/a1-043-rapidash.png",
+      "webp": "webp/a1/a1-043-rapidash.webp"
+    },
+    "artist": "Misa Tsutsui",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/043.shtml",
+    "credit": "Illustration by Misa Tsutsui"
+  },
+  "A1:A1-044": {
+    "images": {
+      "png": "png/a1/a1-044-magmar.png",
+      "webp": "webp/a1/a1-044-magmar.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/044.shtml",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "A1:A1-045": {
+    "images": {
+      "png": "png/a1/a1-045-flareon.png",
+      "webp": "webp/a1/a1-045-flareon.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/045.shtml",
+    "credit": "Illustration by sui"
+  },
+  "A1:A1-046": {
+    "images": {
+      "png": "png/a1/a1-046-moltres.png",
+      "webp": "webp/a1/a1-046-moltres.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/046.shtml",
+    "credit": "Illustration by Hitoshi Ariga"
   },
   "A1:A1-047": {
     "images": {
       "png": "png/a1/a1-047-moltres-ex.png",
       "webp": "webp/a1/a1-047-moltres-ex.webp"
     },
-    "artist": "PLANETA Tsuji",
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/47",
-    "credit": "Illustration by PLANETA Tsuji"
+    "artist": "hncl",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/274.shtml",
+    "credit": "Illustration by hncl"
+  },
+  "A1:A1-048": {
+    "images": {
+      "png": "png/a1/a1-048-heatmor.png",
+      "webp": "webp/a1/a1-048-heatmor.webp"
+    },
+    "artist": "Suwama Chiaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/048.shtml",
+    "credit": "Illustration by Suwama Chiaki"
+  },
+  "A1:A1-049": {
+    "images": {
+      "png": "png/a1/a1-049-salandit.png",
+      "webp": "webp/a1/a1-049-salandit.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/049.shtml",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "A1:A1-050": {
+    "images": {
+      "png": "png/a1/a1-050-salazzle.png",
+      "webp": "webp/a1/a1-050-salazzle.webp"
+    },
+    "artist": "hatachu",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/050.shtml",
+    "credit": "Illustration by hatachu"
+  },
+  "A1:A1-051": {
+    "images": {
+      "png": "png/a1/a1-051-sizzlipede.png",
+      "webp": "webp/a1/a1-051-sizzlipede.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/051.shtml",
+    "credit": "Illustration by Teeziro"
+  },
+  "A1:A1-052": {
+    "images": {
+      "png": "png/a1/a1-052-centiskorch.png",
+      "webp": "webp/a1/a1-052-centiskorch.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/052.shtml",
+    "credit": "Illustration by GOSSAN"
+  },
+  "A1:A1-053": {
+    "images": {
+      "png": "png/a1/a1-053-squirtle.png",
+      "webp": "webp/a1/a1-053-squirtle.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/053.shtml",
+    "credit": "Illustration by Mizue"
+  },
+  "A1:A1-054": {
+    "images": {
+      "png": "png/a1/a1-054-wartortle.png",
+      "webp": "webp/a1/a1-054-wartortle.webp"
+    },
+    "artist": "Nelnal",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/054.shtml",
+    "credit": "Illustration by Nelnal"
+  },
+  "A1:A1-055": {
+    "images": {
+      "png": "png/a1/a1-055-blastoise.png",
+      "webp": "webp/a1/a1-055-blastoise.webp"
+    },
+    "artist": "Nurikabe",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/055.shtml",
+    "credit": "Illustration by Nurikabe"
+  },
+  "A1:A1-056": {
+    "images": {
+      "png": "png/a1/a1-056-blastoise-ex.png",
+      "webp": "webp/a1/a1-056-blastoise-ex.webp"
+    },
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/056.shtml",
+    "credit": "Illustration by Unknown"
+  },
+  "A1:A1-057": {
+    "images": {
+      "png": "png/a1/a1-057-psyduck.png",
+      "webp": "webp/a1/a1-057-psyduck.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/057.shtml",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "A1:A1-058": {
+    "images": {
+      "png": "png/a1/a1-058-golduck.png",
+      "webp": "webp/a1/a1-058-golduck.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/058.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A1:A1-059": {
+    "images": {
+      "png": "png/a1/a1-059-poliwag.png",
+      "webp": "webp/a1/a1-059-poliwag.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/059.shtml",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "A1:A1-060": {
+    "images": {
+      "png": "png/a1/a1-060-poliwhirl.png",
+      "webp": "webp/a1/a1-060-poliwhirl.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/060.shtml",
+    "credit": "Illustration by Yuka Morii"
+  },
+  "A1:A1-061": {
+    "images": {
+      "png": "png/a1/a1-061-poliwrath.png",
+      "webp": "webp/a1/a1-061-poliwrath.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/061.shtml",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "A1:A1-062": {
+    "images": {
+      "png": "png/a1/a1-062-tentacool.png",
+      "webp": "webp/a1/a1-062-tentacool.webp"
+    },
+    "artist": "Shinya Komatsu",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/062.shtml",
+    "credit": "Illustration by Shinya Komatsu"
+  },
+  "A1:A1-063": {
+    "images": {
+      "png": "png/a1/a1-063-tentacruel.png",
+      "webp": "webp/a1/a1-063-tentacruel.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/063.shtml",
+    "credit": "Illustration by kodama"
+  },
+  "A1:A1-064": {
+    "images": {
+      "png": "png/a1/a1-064-seel.png",
+      "webp": "webp/a1/a1-064-seel.webp"
+    },
+    "artist": "Masako Yamashita",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/064.shtml",
+    "credit": "Illustration by Masako Yamashita"
+  },
+  "A1:A1-065": {
+    "images": {
+      "png": "png/a1/a1-065-dewgong.png",
+      "webp": "webp/a1/a1-065-dewgong.webp"
+    },
+    "artist": "Kanako Eo",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/065.shtml",
+    "credit": "Illustration by Kanako Eo"
+  },
+  "A1:A1-066": {
+    "images": {
+      "png": "png/a1/a1-066-shellder.png",
+      "webp": "webp/a1/a1-066-shellder.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/066.shtml",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "A1:A1-067": {
+    "images": {
+      "png": "png/a1/a1-067-cloyster.png",
+      "webp": "webp/a1/a1-067-cloyster.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/067.shtml",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "A1:A1-068": {
+    "images": {
+      "png": "png/a1/a1-068-krabby.png",
+      "webp": "webp/a1/a1-068-krabby.webp"
+    },
+    "artist": "Tomokazu Komiya",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/068.shtml",
+    "credit": "Illustration by Tomokazu Komiya"
+  },
+  "A1:A1-069": {
+    "images": {
+      "png": "png/a1/a1-069-kingler.png",
+      "webp": "webp/a1/a1-069-kingler.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/069.shtml",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A1:A1-070": {
+    "images": {
+      "png": "png/a1/a1-070-horsea.png",
+      "webp": "webp/a1/a1-070-horsea.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/070.shtml",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "A1:A1-071": {
+    "images": {
+      "png": "png/a1/a1-071-seadra.png",
+      "webp": "webp/a1/a1-071-seadra.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/071.shtml",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "A1:A1-072": {
+    "images": {
+      "png": "png/a1/a1-072-goldeen.png",
+      "webp": "webp/a1/a1-072-goldeen.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/072.shtml",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "A1:A1-073": {
+    "images": {
+      "png": "png/a1/a1-073-seaking.png",
+      "webp": "webp/a1/a1-073-seaking.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/073.shtml",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "A1:A1-074": {
+    "images": {
+      "png": "png/a1/a1-074-staryu.png",
+      "webp": "webp/a1/a1-074-staryu.webp"
+    },
+    "artist": "Hiroki Asanuma",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/074.shtml",
+    "credit": "Illustration by Hiroki Asanuma"
+  },
+  "A1:A1-075": {
+    "images": {
+      "png": "png/a1/a1-075-starmie.png",
+      "webp": "webp/a1/a1-075-starmie.webp"
+    },
+    "artist": "Yukiko Baba",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/075.shtml",
+    "credit": "Illustration by Yukiko Baba"
+  },
+  "A1:A1-076": {
+    "images": {
+      "png": "png/a1/a1-076-starmie-ex.png",
+      "webp": "webp/a1/a1-076-starmie-ex.webp"
+    },
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/076.shtml",
+    "credit": "Illustration by Unknown"
+  },
+  "A1:A1-077": {
+    "images": {
+      "png": "png/a1/a1-077-magikarp.png",
+      "webp": "webp/a1/a1-077-magikarp.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/077.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "A1:A1-078": {
+    "images": {
+      "png": "png/a1/a1-078-gyarados.png",
+      "webp": "webp/a1/a1-078-gyarados.webp"
+    },
+    "artist": "Mitsuhiro Arita",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/078.shtml",
+    "credit": "Illustration by Mitsuhiro Arita"
+  },
+  "A1:A1-079": {
+    "images": {
+      "png": "png/a1/a1-079-lapras.png",
+      "webp": "webp/a1/a1-079-lapras.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/079.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "A1:A1-080": {
+    "images": {
+      "png": "png/a1/a1-080-vaporeon.png",
+      "webp": "webp/a1/a1-080-vaporeon.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/080.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A1:A1-081": {
+    "images": {
+      "png": "png/a1/a1-081-omanyte.png",
+      "webp": "webp/a1/a1-081-omanyte.webp"
+    },
+    "artist": "Suwama Chiaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/081.shtml",
+    "credit": "Illustration by Suwama Chiaki"
+  },
+  "A1:A1-082": {
+    "images": {
+      "png": "png/a1/a1-082-omastar.png",
+      "webp": "webp/a1/a1-082-omastar.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/082.shtml",
+    "credit": "Illustration by kirisAki"
+  },
+  "A1:A1-083": {
+    "images": {
+      "png": "png/a1/a1-083-articuno.png",
+      "webp": "webp/a1/a1-083-articuno.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/083.shtml",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "A1:A1-084": {
+    "images": {
+      "png": "png/a1/a1-084-articuno-ex.png",
+      "webp": "webp/a1/a1-084-articuno-ex.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/275.shtml",
+    "credit": "Illustration by kodama"
+  },
+  "A1:A1-085": {
+    "images": {
+      "png": "png/a1/a1-085-ducklett.png",
+      "webp": "webp/a1/a1-085-ducklett.webp"
+    },
+    "artist": "Yumi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/085.shtml",
+    "credit": "Illustration by Yumi"
+  },
+  "A1:A1-086": {
+    "images": {
+      "png": "png/a1/a1-086-swanna.png",
+      "webp": "webp/a1/a1-086-swanna.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/086.shtml",
+    "credit": "Illustration by sui"
+  },
+  "A1:A1-087": {
+    "images": {
+      "png": "png/a1/a1-087-froakie.png",
+      "webp": "webp/a1/a1-087-froakie.webp"
+    },
+    "artist": "Aya Kusube",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/087.shtml",
+    "credit": "Illustration by Aya Kusube"
+  },
+  "A1:A1-088": {
+    "images": {
+      "png": "png/a1/a1-088-frogadier.png",
+      "webp": "webp/a1/a1-088-frogadier.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/088.shtml",
+    "credit": "Illustration by Akira Komayama"
   },
   "A1:A1-089": {
     "images": {
-      "png": "png/a1-089-greninja.png",
+      "png": "png/a1/a1-089-greninja.png",
       "webp": "webp/a1/a1-089-greninja.webp"
     },
     "artist": "5ban Graphics",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/89",
     "credit": "Illustration by 5ban Graphics"
+  },
+  "A1:A1-090": {
+    "images": {
+      "png": "png/a1/a1-090-pyukumuku.png",
+      "webp": "webp/a1/a1-090-pyukumuku.webp"
+    },
+    "artist": "OOYAMA",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/090.shtml",
+    "credit": "Illustration by OOYAMA"
+  },
+  "A1:A1-091": {
+    "images": {
+      "png": "png/a1/a1-091-bruxish.png",
+      "webp": "webp/a1/a1-091-bruxish.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/091.shtml",
+    "credit": "Illustration by Mizue"
+  },
+  "A1:A1-092": {
+    "images": {
+      "png": "png/a1/a1-092-snom.png",
+      "webp": "webp/a1/a1-092-snom.webp"
+    },
+    "artist": "ryoma uratsuka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/092.shtml",
+    "credit": "Illustration by ryoma uratsuka"
+  },
+  "A1:A1-093": {
+    "images": {
+      "png": "png/a1/a1-093-frosmoth.png",
+      "webp": "webp/a1/a1-093-frosmoth.webp"
+    },
+    "artist": "aoki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/093.shtml",
+    "credit": "Illustration by aoki"
   },
   "A1:A1-094": {
     "images": {
@@ -130,9 +859,9 @@
       "png": "png/a1/a1-096-pikachu-ex.png",
       "webp": "webp/a1/a1-096-pikachu-ex.webp"
     },
-    "artist": "PLANETA CG Works",
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/96",
-    "credit": "Illustration by PLANETA CG Works"
+    "artist": "Ryota Murayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/281.shtml",
+    "credit": "Illustration by Ryota Murayama"
   },
   "A1:A1-097": {
     "images": {
@@ -152,14 +881,131 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/98",
     "credit": "Illustration by kirisAki"
   },
+  "A1:A1-099": {
+    "images": {
+      "png": "png/a1/a1-099-voltorb.png",
+      "webp": "webp/a1/a1-099-voltorb.webp"
+    },
+    "artist": "SATOSHI NAKAI",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/099.shtml",
+    "credit": "Illustration by SATOSHI NAKAI"
+  },
+  "A1:A1-100": {
+    "images": {
+      "png": "png/a1/a1-100-electrode.png",
+      "webp": "webp/a1/a1-100-electrode.webp"
+    },
+    "artist": "Asako Ito",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/100.shtml",
+    "credit": "Illustration by Asako Ito"
+  },
+  "A1:A1-101": {
+    "images": {
+      "png": "png/a1/a1-101-electabuzz.png",
+      "webp": "webp/a1/a1-101-electabuzz.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/101.shtml",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "A1:A1-102": {
+    "images": {
+      "png": "png/a1/a1-102-jolteon.png",
+      "webp": "webp/a1/a1-102-jolteon.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/102.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A1:A1-103": {
+    "images": {
+      "png": "png/a1/a1-103-zapdos.png",
+      "webp": "webp/a1/a1-103-zapdos.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/103.shtml",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
   "A1:A1-104": {
     "images": {
       "png": "png/a1/a1-104-zapdos-ex.png",
       "webp": "webp/a1/a1-104-zapdos-ex.webp"
     },
-    "artist": "PLANETA CG Works",
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/104",
-    "credit": "Illustration by PLANETA CG Works"
+    "artist": "GOSSAN",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/276.shtml",
+    "credit": "Illustration by GOSSAN"
+  },
+  "A1:A1-105": {
+    "images": {
+      "png": "png/a1/a1-105-blitzle.png",
+      "webp": "webp/a1/a1-105-blitzle.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/105.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A1:A1-106": {
+    "images": {
+      "png": "png/a1/a1-106-zebstrika.png",
+      "webp": "webp/a1/a1-106-zebstrika.webp"
+    },
+    "artist": "Misa Tsutsui",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/106.shtml",
+    "credit": "Illustration by Misa Tsutsui"
+  },
+  "A1:A1-107": {
+    "images": {
+      "png": "png/a1/a1-107-tynamo.png",
+      "webp": "webp/a1/a1-107-tynamo.webp"
+    },
+    "artist": "Asako Ito",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/107.shtml",
+    "credit": "Illustration by Asako Ito"
+  },
+  "A1:A1-108": {
+    "images": {
+      "png": "png/a1/a1-108-eelektrik.png",
+      "webp": "webp/a1/a1-108-eelektrik.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/108.shtml",
+    "credit": "Illustration by Midori Harada"
+  },
+  "A1:A1-109": {
+    "images": {
+      "png": "png/a1/a1-109-eelektross.png",
+      "webp": "webp/a1/a1-109-eelektross.webp"
+    },
+    "artist": "hatachu",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/109.shtml",
+    "credit": "Illustration by hatachu"
+  },
+  "A1:A1-110": {
+    "images": {
+      "png": "png/a1/a1-110-helioptile.png",
+      "webp": "webp/a1/a1-110-helioptile.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/110.shtml",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "A1:A1-111": {
+    "images": {
+      "png": "png/a1/a1-111-heliolisk.png",
+      "webp": "webp/a1/a1-111-heliolisk.webp"
+    },
+    "artist": "otumami",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/111.shtml",
+    "credit": "Illustration by otumami"
+  },
+  "A1:A1-112": {
+    "images": {
+      "png": "png/a1/a1-112-pincurchin.png",
+      "webp": "webp/a1/a1-112-pincurchin.webp"
+    },
+    "artist": "Tika Matsuno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/112.shtml",
+    "credit": "Illustration by Tika Matsuno"
   },
   "A1:A1-113": {
     "images": {
@@ -179,6 +1025,114 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/114",
     "credit": "Illustration by Sanosuke Sakuma"
   },
+  "A1:A1-115": {
+    "images": {
+      "png": "png/a1/a1-115-abra.png",
+      "webp": "webp/a1/a1-115-abra.webp"
+    },
+    "artist": "Aya Kusube",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/115.shtml",
+    "credit": "Illustration by Aya Kusube"
+  },
+  "A1:A1-116": {
+    "images": {
+      "png": "png/a1/a1-116-kadabra.png",
+      "webp": "webp/a1/a1-116-kadabra.webp"
+    },
+    "artist": "Ken Sugimori",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/116.shtml",
+    "credit": "Illustration by Ken Sugimori"
+  },
+  "A1:A1-117": {
+    "images": {
+      "png": "png/a1/a1-117-alakazam.png",
+      "webp": "webp/a1/a1-117-alakazam.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/117.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A1:A1-118": {
+    "images": {
+      "png": "png/a1/a1-118-slowpoke.png",
+      "webp": "webp/a1/a1-118-slowpoke.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/118.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-119": {
+    "images": {
+      "png": "png/a1/a1-119-slowbro.png",
+      "webp": "webp/a1/a1-119-slowbro.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/119.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A1:A1-120": {
+    "images": {
+      "png": "png/a1/a1-120-gastly.png",
+      "webp": "webp/a1/a1-120-gastly.webp"
+    },
+    "artist": "Masako Yamashita",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/120.shtml",
+    "credit": "Illustration by Masako Yamashita"
+  },
+  "A1:A1-121": {
+    "images": {
+      "png": "png/a1/a1-121-haunter.png",
+      "webp": "webp/a1/a1-121-haunter.webp"
+    },
+    "artist": "Nisota Niso",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/121.shtml",
+    "credit": "Illustration by Nisota Niso"
+  },
+  "A1:A1-122": {
+    "images": {
+      "png": "png/a1/a1-122-gengar.png",
+      "webp": "webp/a1/a1-122-gengar.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/122.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A1:A1-123": {
+    "images": {
+      "png": "png/a1/a1-123-gengar-ex.png",
+      "webp": "webp/a1/a1-123-gengar-ex.webp"
+    },
+    "artist": "NC Empire",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/277.shtml",
+    "credit": "Illustration by NC Empire"
+  },
+  "A1:A1-124": {
+    "images": {
+      "png": "png/a1/a1-124-drowzee.png",
+      "webp": "webp/a1/a1-124-drowzee.webp"
+    },
+    "artist": "Yukiko Baba",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/124.shtml",
+    "credit": "Illustration by Yukiko Baba"
+  },
+  "A1:A1-125": {
+    "images": {
+      "png": "png/a1/a1-125-hypno.png",
+      "webp": "webp/a1/a1-125-hypno.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/125.shtml",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A1:A1-126": {
+    "images": {
+      "png": "png/a1/a1-126-mr-mime.png",
+      "webp": "webp/a1/a1-126-mr-mime.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/126.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
   "A1:A1-127": {
     "images": {
       "png": "png/a1/a1-127-jynx.png",
@@ -188,14 +1142,23 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/127",
     "credit": "Illustration by Oswaldo KATO"
   },
+  "A1:A1-128": {
+    "images": {
+      "png": "png/a1/a1-128-mewtwo.png",
+      "webp": "webp/a1/a1-128-mewtwo.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/128.shtml",
+    "credit": "Illustration by kawayoo"
+  },
   "A1:A1-129": {
     "images": {
       "png": "png/a1/a1-129-mewtwo-ex.png",
       "webp": "webp/a1/a1-129-mewtwo-ex.webp"
     },
-    "artist": "PLANETA Mochizuki",
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/129",
-    "credit": "Illustration by PLANETA Mochizuki"
+    "artist": "Nurikabe",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/282.shtml",
+    "credit": "Illustration by Nurikabe"
   },
   "A1:A1-130": {
     "images": {
@@ -224,6 +1187,636 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/132",
     "credit": "Illustration by Yuu Nishida"
   },
+  "A1:A1-133": {
+    "images": {
+      "png": "png/a1/a1-133-woobat.png",
+      "webp": "webp/a1/a1-133-woobat.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/133.shtml",
+    "credit": "Illustration by MAHOU"
+  },
+  "A1:A1-134": {
+    "images": {
+      "png": "png/a1/a1-134-swoobat.png",
+      "webp": "webp/a1/a1-134-swoobat.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/134.shtml",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "A1:A1-135": {
+    "images": {
+      "png": "png/a1/a1-135-golett.png",
+      "webp": "webp/a1/a1-135-golett.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/135.shtml",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "A1:A1-136": {
+    "images": {
+      "png": "png/a1/a1-136-golurk.png",
+      "webp": "webp/a1/a1-136-golurk.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/136.shtml",
+    "credit": "Illustration by match"
+  },
+  "A1:A1-137": {
+    "images": {
+      "png": "png/a1/a1-137-sandshrew.png",
+      "webp": "webp/a1/a1-137-sandshrew.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/137.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-138": {
+    "images": {
+      "png": "png/a1/a1-138-sandslash.png",
+      "webp": "webp/a1/a1-138-sandslash.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/138.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-139": {
+    "images": {
+      "png": "png/a1/a1-139-diglett.png",
+      "webp": "webp/a1/a1-139-diglett.webp"
+    },
+    "artist": "Masako Yamashita",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/139.shtml",
+    "credit": "Illustration by Masako Yamashita"
+  },
+  "A1:A1-140": {
+    "images": {
+      "png": "png/a1/a1-140-dugtrio.png",
+      "webp": "webp/a1/a1-140-dugtrio.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/140.shtml",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "A1:A1-141": {
+    "images": {
+      "png": "png/a1/a1-141-mankey.png",
+      "webp": "webp/a1/a1-141-mankey.webp"
+    },
+    "artist": "Kanako Eo",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/141.shtml",
+    "credit": "Illustration by Kanako Eo"
+  },
+  "A1:A1-142": {
+    "images": {
+      "png": "png/a1/a1-142-primeape.png",
+      "webp": "webp/a1/a1-142-primeape.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/142.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A1:A1-143": {
+    "images": {
+      "png": "png/a1/a1-143-machop.png",
+      "webp": "webp/a1/a1-143-machop.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/143.shtml",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "A1:A1-144": {
+    "images": {
+      "png": "png/a1/a1-144-machoke.png",
+      "webp": "webp/a1/a1-144-machoke.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/144.shtml",
+    "credit": "Illustration by match"
+  },
+  "A1:A1-145": {
+    "images": {
+      "png": "png/a1/a1-145-machamp.png",
+      "webp": "webp/a1/a1-145-machamp.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/145.shtml",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "A1:A1-146": {
+    "images": {
+      "png": "png/a1/a1-146-machamp-ex.png",
+      "webp": "webp/a1/a1-146-machamp-ex.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/278.shtml",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "A1:A1-147": {
+    "images": {
+      "png": "png/a1/a1-147-geodude.png",
+      "webp": "webp/a1/a1-147-geodude.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/147.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A1:A1-148": {
+    "images": {
+      "png": "png/a1/a1-148-graveler.png",
+      "webp": "webp/a1/a1-148-graveler.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/148.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A1:A1-149": {
+    "images": {
+      "png": "png/a1/a1-149-golem.png",
+      "webp": "webp/a1/a1-149-golem.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/149.shtml",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "A1:A1-150": {
+    "images": {
+      "png": "png/a1/a1-150-onix.png",
+      "webp": "webp/a1/a1-150-onix.webp"
+    },
+    "artist": "otumami",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/150.shtml",
+    "credit": "Illustration by otumami"
+  },
+  "A1:A1-151": {
+    "images": {
+      "png": "png/a1/a1-151-cubone.png",
+      "webp": "webp/a1/a1-151-cubone.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/151.shtml",
+    "credit": "Illustration by sowsow"
+  },
+  "A1:A1-152": {
+    "images": {
+      "png": "png/a1/a1-152-marowak.png",
+      "webp": "webp/a1/a1-152-marowak.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/152.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A1:A1-153": {
+    "images": {
+      "png": "png/a1/a1-153-marowak-ex.png",
+      "webp": "webp/a1/a1-153-marowak-ex.webp"
+    },
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/153.shtml",
+    "credit": "Illustration by Unknown"
+  },
+  "A1:A1-154": {
+    "images": {
+      "png": "png/a1/a1-154-hitmonlee.png",
+      "webp": "webp/a1/a1-154-hitmonlee.webp"
+    },
+    "artist": "Yukiko Baba",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/154.shtml",
+    "credit": "Illustration by Yukiko Baba"
+  },
+  "A1:A1-155": {
+    "images": {
+      "png": "png/a1/a1-155-hitmonchan.png",
+      "webp": "webp/a1/a1-155-hitmonchan.webp"
+    },
+    "artist": "Ken Sugimori",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/155.shtml",
+    "credit": "Illustration by Ken Sugimori"
+  },
+  "A1:A1-156": {
+    "images": {
+      "png": "png/a1/a1-156-rhyhorn.png",
+      "webp": "webp/a1/a1-156-rhyhorn.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/156.shtml",
+    "credit": "Illustration by Midori Harada"
+  },
+  "A1:A1-157": {
+    "images": {
+      "png": "png/a1/a1-157-rhydon.png",
+      "webp": "webp/a1/a1-157-rhydon.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/157.shtml",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "A1:A1-158": {
+    "images": {
+      "png": "png/a1/a1-158-kabuto.png",
+      "webp": "webp/a1/a1-158-kabuto.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/158.shtml",
+    "credit": "Illustration by sui"
+  },
+  "A1:A1-159": {
+    "images": {
+      "png": "png/a1/a1-159-kabutops.png",
+      "webp": "webp/a1/a1-159-kabutops.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/159.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A1:A1-160": {
+    "images": {
+      "png": "png/a1/a1-160-mienfoo.png",
+      "webp": "webp/a1/a1-160-mienfoo.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/160.shtml",
+    "credit": "Illustration by match"
+  },
+  "A1:A1-161": {
+    "images": {
+      "png": "png/a1/a1-161-mienshao.png",
+      "webp": "webp/a1/a1-161-mienshao.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/161.shtml",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "A1:A1-162": {
+    "images": {
+      "png": "png/a1/a1-162-clobbopus.png",
+      "webp": "webp/a1/a1-162-clobbopus.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/162.shtml",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A1:A1-163": {
+    "images": {
+      "png": "png/a1/a1-163-grapploct.png",
+      "webp": "webp/a1/a1-163-grapploct.webp"
+    },
+    "artist": "kurumitsu",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/163.shtml",
+    "credit": "Illustration by kurumitsu"
+  },
+  "A1:A1-164": {
+    "images": {
+      "png": "png/a1/a1-164-ekans.png",
+      "webp": "webp/a1/a1-164-ekans.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/164.shtml",
+    "credit": "Illustration by MAHOU"
+  },
+  "A1:A1-165": {
+    "images": {
+      "png": "png/a1/a1-165-arbok.png",
+      "webp": "webp/a1/a1-165-arbok.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/165.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A1:A1-166": {
+    "images": {
+      "png": "png/a1/a1-166-nidoran.png",
+      "webp": "webp/a1/a1-166-nidoran.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/166.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-167": {
+    "images": {
+      "png": "png/a1/a1-167-nidorina.png",
+      "webp": "webp/a1/a1-167-nidorina.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/167.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A1:A1-168": {
+    "images": {
+      "png": "png/a1/a1-168-nidoqueen.png",
+      "webp": "webp/a1/a1-168-nidoqueen.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/168.shtml",
+    "credit": "Illustration by nagimiso"
+  },
+  "A1:A1-169": {
+    "images": {
+      "png": "png/a1/a1-169-nidoran.png",
+      "webp": "webp/a1/a1-169-nidoran.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/169.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A1:A1-170": {
+    "images": {
+      "png": "png/a1/a1-170-nidorino.png",
+      "webp": "webp/a1/a1-170-nidorino.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/170.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A1:A1-171": {
+    "images": {
+      "png": "png/a1/a1-171-nidoking.png",
+      "webp": "webp/a1/a1-171-nidoking.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/171.shtml",
+    "credit": "Illustration by kawayoo"
+  },
+  "A1:A1-172": {
+    "images": {
+      "png": "png/a1/a1-172-zubat.png",
+      "webp": "webp/a1/a1-172-zubat.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/172.shtml",
+    "credit": "Illustration by match"
+  },
+  "A1:A1-173": {
+    "images": {
+      "png": "png/a1/a1-173-golbat.png",
+      "webp": "webp/a1/a1-173-golbat.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/173.shtml",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "A1:A1-174": {
+    "images": {
+      "png": "png/a1/a1-174-grimer.png",
+      "webp": "webp/a1/a1-174-grimer.webp"
+    },
+    "artist": "Poni Kobayashi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/174.shtml",
+    "credit": "Illustration by Poni Kobayashi"
+  },
+  "A1:A1-175": {
+    "images": {
+      "png": "png/a1/a1-175-muk.png",
+      "webp": "webp/a1/a1-175-muk.webp"
+    },
+    "artist": "Hajime Kusajima",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/175.shtml",
+    "credit": "Illustration by Hajime Kusajima"
+  },
+  "A1:A1-176": {
+    "images": {
+      "png": "png/a1/a1-176-koffing.png",
+      "webp": "webp/a1/a1-176-koffing.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/176.shtml",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "A1:A1-177": {
+    "images": {
+      "png": "png/a1/a1-177-weezing.png",
+      "webp": "webp/a1/a1-177-weezing.webp"
+    },
+    "artist": "OOYAMA",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/177.shtml",
+    "credit": "Illustration by OOYAMA"
+  },
+  "A1:A1-178": {
+    "images": {
+      "png": "png/a1/a1-178-mawile.png",
+      "webp": "webp/a1/a1-178-mawile.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/178.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A1:A1-179": {
+    "images": {
+      "png": "png/a1/a1-179-pawniard.png",
+      "webp": "webp/a1/a1-179-pawniard.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/179.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A1:A1-180": {
+    "images": {
+      "png": "png/a1/a1-180-bisharp.png",
+      "webp": "webp/a1/a1-180-bisharp.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/180.shtml",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "A1:A1-181": {
+    "images": {
+      "png": "png/a1/a1-181-meltan.png",
+      "webp": "webp/a1/a1-181-meltan.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/181",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A1:A1-182": {
+    "images": {
+      "png": "png/a1/a1-182-melmetal.png",
+      "webp": "webp/a1/a1-182-melmetal.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/182.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A1:A1-183": {
+    "images": {
+      "png": "png/a1/a1-183-dratini.png",
+      "webp": "webp/a1/a1-183-dratini.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/183.shtml",
+    "credit": "Illustration by Ayaka Yoshida"
+  },
+  "A1:A1-184": {
+    "images": {
+      "png": "png/a1/a1-184-dragonair.png",
+      "webp": "webp/a1/a1-184-dragonair.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/184.shtml",
+    "credit": "Illustration by kirisAki"
+  },
+  "A1:A1-185": {
+    "images": {
+      "png": "png/a1/a1-185-dragonite.png",
+      "webp": "webp/a1/a1-185-dragonite.webp"
+    },
+    "artist": "Hiroyuki Yamamoto",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/185.shtml",
+    "credit": "Illustration by Hiroyuki Yamamoto"
+  },
+  "A1:A1-186": {
+    "images": {
+      "png": "png/a1/a1-186-pidgey.png",
+      "webp": "webp/a1/a1-186-pidgey.webp"
+    },
+    "artist": "Scav",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/186.shtml",
+    "credit": "Illustration by Scav"
+  },
+  "A1:A1-187": {
+    "images": {
+      "png": "png/a1/a1-187-pidgeotto.png",
+      "webp": "webp/a1/a1-187-pidgeotto.webp"
+    },
+    "artist": "Scav",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/187.shtml",
+    "credit": "Illustration by Scav"
+  },
+  "A1:A1-188": {
+    "images": {
+      "png": "png/a1/a1-188-pidgeot.png",
+      "webp": "webp/a1/a1-188-pidgeot.webp"
+    },
+    "artist": "Scav",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/188.shtml",
+    "credit": "Illustration by Scav"
+  },
+  "A1:A1-189": {
+    "images": {
+      "png": "png/a1/a1-189-rattata.png",
+      "webp": "webp/a1/a1-189-rattata.webp"
+    },
+    "artist": "Atsushi Furusawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/189.shtml",
+    "credit": "Illustration by Atsushi Furusawa"
+  },
+  "A1:A1-190": {
+    "images": {
+      "png": "png/a1/a1-190-raticate.png",
+      "webp": "webp/a1/a1-190-raticate.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/190.shtml",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A1:A1-191": {
+    "images": {
+      "png": "png/a1/a1-191-spearow.png",
+      "webp": "webp/a1/a1-191-spearow.webp"
+    },
+    "artist": "Shiburingaru",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/191.shtml",
+    "credit": "Illustration by Shiburingaru"
+  },
+  "A1:A1-192": {
+    "images": {
+      "png": "png/a1/a1-192-fearow.png",
+      "webp": "webp/a1/a1-192-fearow.webp"
+    },
+    "artist": "Satoshi Shirai",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/192.shtml",
+    "credit": "Illustration by Satoshi Shirai"
+  },
+  "A1:A1-193": {
+    "images": {
+      "png": "png/a1/a1-193-jigglypuff.png",
+      "webp": "webp/a1/a1-193-jigglypuff.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/193.shtml",
+    "credit": "Illustration by Mizue"
+  },
+  "A1:A1-194": {
+    "images": {
+      "png": "png/a1/a1-194-wigglytuff.png",
+      "webp": "webp/a1/a1-194-wigglytuff.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/194.shtml",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "A1:A1-195": {
+    "images": {
+      "png": "png/a1/a1-195-wigglytuff-ex.png",
+      "webp": "webp/a1/a1-195-wigglytuff-ex.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/279.shtml",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "A1:A1-196": {
+    "images": {
+      "png": "png/a1/a1-196-meowth.png",
+      "webp": "webp/a1/a1-196-meowth.webp"
+    },
+    "artist": "Mitsuhiro Arita",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/196.shtml",
+    "credit": "Illustration by Mitsuhiro Arita"
+  },
+  "A1:A1-197": {
+    "images": {
+      "png": "png/a1/a1-197-persian.png",
+      "webp": "webp/a1/a1-197-persian.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/197.shtml",
+    "credit": "Illustration by nagimiso"
+  },
+  "A1:A1-198": {
+    "images": {
+      "png": "png/a1/a1-198-farfetchd.png",
+      "webp": "webp/a1/a1-198-farfetchd.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/198.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-199": {
+    "images": {
+      "png": "png/a1/a1-199-doduo.png",
+      "webp": "webp/a1/a1-199-doduo.webp"
+    },
+    "artist": "Yuya Oka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/199.shtml",
+    "credit": "Illustration by Yuya Oka"
+  },
+  "A1:A1-200": {
+    "images": {
+      "png": "png/a1/a1-200-dodrio.png",
+      "webp": "webp/a1/a1-200-dodrio.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/200.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-201": {
+    "images": {
+      "png": "png/a1/a1-201-lickitung.png",
+      "webp": "webp/a1/a1-201-lickitung.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/201.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A1:A1-202": {
+    "images": {
+      "png": "png/a1/a1-202-chansey.png",
+      "webp": "webp/a1/a1-202-chansey.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/202.shtml",
+    "credit": "Illustration by MAHOU"
+  },
   "A1:A1-203": {
     "images": {
       "png": "png/a1/a1-203-kangaskhan.png",
@@ -232,6 +1825,141 @@
     "artist": "Ken Sugimori",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/203",
     "credit": "Illustration by Ken Sugimori"
+  },
+  "A1:A1-204": {
+    "images": {
+      "png": "png/a1/a1-204-tauros.png",
+      "webp": "webp/a1/a1-204-tauros.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/204.shtml",
+    "credit": "Illustration by kodama"
+  },
+  "A1:A1-205": {
+    "images": {
+      "png": "png/a1/a1-205-ditto.png",
+      "webp": "webp/a1/a1-205-ditto.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/205.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A1:A1-206": {
+    "images": {
+      "png": "png/a1/a1-206-eevee.png",
+      "webp": "webp/a1/a1-206-eevee.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/206.shtml",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "A1:A1-207": {
+    "images": {
+      "png": "png/a1/a1-207-eevee.png",
+      "webp": "webp/a1/a1-207-eevee.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/207.shtml",
+    "credit": "Illustration by Hasuno"
+  },
+  "A1:A1-208": {
+    "images": {
+      "png": "png/a1/a1-208-eevee.png",
+      "webp": "webp/a1/a1-208-eevee.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/208.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "A1:A1-209": {
+    "images": {
+      "png": "png/a1/a1-209-porygon.png",
+      "webp": "webp/a1/a1-209-porygon.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/209.shtml",
+    "credit": "Illustration by Ayaka Yoshida"
+  },
+  "A1:A1-210": {
+    "images": {
+      "png": "png/a1/a1-210-aerodactyl.png",
+      "webp": "webp/a1/a1-210-aerodactyl.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/210.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A1:A1-211": {
+    "images": {
+      "png": "png/a1/a1-211-snorlax.png",
+      "webp": "webp/a1/a1-211-snorlax.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/211.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A1:A1-212": {
+    "images": {
+      "png": "png/a1/a1-212-minccino.png",
+      "webp": "webp/a1/a1-212-minccino.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/212.shtml",
+    "credit": "Illustration by sui"
+  },
+  "A1:A1-213": {
+    "images": {
+      "png": "png/a1/a1-213-cinccino.png",
+      "webp": "webp/a1/a1-213-cinccino.webp"
+    },
+    "artist": "0313",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/213.shtml",
+    "credit": "Illustration by 0313"
+  },
+  "A1:A1-214": {
+    "images": {
+      "png": "png/a1/a1-214-wooloo.png",
+      "webp": "webp/a1/a1-214-wooloo.webp"
+    },
+    "artist": "Yoriyuki Ikegami",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/214.shtml",
+    "credit": "Illustration by Yoriyuki Ikegami"
+  },
+  "A1:A1-215": {
+    "images": {
+      "png": "png/a1/a1-215-dubwool.png",
+      "webp": "webp/a1/a1-215-dubwool.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/215.shtml",
+    "credit": "Illustration by saino misaki"
+  },
+  "A1:A1-216": {
+    "images": {
+      "png": "png/a1/a1-216-helix-fossil.png",
+      "webp": "webp/a1/a1-216-helix-fossil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/216.shtml",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A1:A1-217": {
+    "images": {
+      "png": "png/a1/a1-217-dome-fossil.png",
+      "webp": "webp/a1/a1-217-dome-fossil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/217.shtml",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A1:A1-218": {
+    "images": {
+      "png": "png/a1/a1-218-old-amber.png",
+      "webp": "webp/a1/a1-218-old-amber.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/218.shtml",
+    "credit": "Illustration by Toyste Beach"
   },
   "A1:A1-219": {
     "images": {
@@ -289,7 +2017,7 @@
   },
   "A1:A1-225": {
     "images": {
-      "png": "png/a1-225-sabrina.png",
+      "png": "png/a1/a1-225-sabrina.png",
       "webp": "webp/a1/a1-225-sabrina.webp"
     },
     "artist": "Yuu Nishida",
@@ -2528,6 +4256,24 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B3/4",
     "credit": "Illustration by Megumi Mizutani"
   },
+  "B3:B3-054": {
+    "images": {
+      "png": "png/b3-054-magnezone-ex.png",
+      "webp": "webp/b3-054-magnezone-ex.webp"
+    },
+    "artist": "osare",
+    "sourceUrl": "https://serebii.net/tcgpocket/pulsingaura/197.shtml",
+    "credit": "Illustration by osare"
+  },
+  "B3:B3-149": {
+    "images": {
+      "png": "png/b3-149-korrina.png",
+      "webp": "webp/b3-149-korrina.webp"
+    },
+    "artist": "Kannnu",
+    "sourceUrl": "https://serebii.net/tcgpocket/pulsingaura/149.shtml",
+    "credit": "Illustration by Kannnu"
+  },
   "B3:B3-153": {
     "images": {
       "png": "png/b3-153-fragrant-forest.png",
@@ -4521,10 +6267,577 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/72",
     "credit": "Illustration by kantaro"
   },
+  "A3a:A3a-001": {
+    "images": {
+      "png": "png/a3a/a3a-001-petilil.png",
+      "webp": "webp/a3a/a3a-001-petilil.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/001.shtml",
+    "credit": "Illustration by sui"
+  },
+  "A3a:A3a-002": {
+    "images": {
+      "png": "png/a3a/a3a-002-lilligant.png",
+      "webp": "webp/a3a/a3a-002-lilligant.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/002.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A3a:A3a-003": {
+    "images": {
+      "png": "png/a3a/a3a-003-rowlet.png",
+      "webp": "webp/a3a/a3a-003-rowlet.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/003.shtml",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "A3a:A3a-004": {
+    "images": {
+      "png": "png/a3a/a3a-004-dartrix.png",
+      "webp": "webp/a3a/a3a-004-dartrix.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/004.shtml",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "A3a:A3a-005": {
+    "images": {
+      "png": "png/a3a/a3a-005-decidueye.png",
+      "webp": "webp/a3a/a3a-005-decidueye.webp"
+    },
+    "artist": "Souichirou Gunjima",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/005.shtml",
+    "credit": "Illustration by Souichirou Gunjima"
+  },
+  "A3a:A3a-006": {
+    "images": {
+      "png": "png/a3a/a3a-006-buzzwole-ex.png",
+      "webp": "webp/a3a/a3a-006-buzzwole-ex.webp"
+    },
+    "artist": "akagi",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/088.shtml",
+    "credit": "Illustration by akagi"
+  },
+  "A3a:A3a-007": {
+    "images": {
+      "png": "png/a3a/a3a-007-pheromosa.png",
+      "webp": "webp/a3a/a3a-007-pheromosa.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/007.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A3a:A3a-008": {
+    "images": {
+      "png": "png/a3a/a3a-008-kartana.png",
+      "webp": "webp/a3a/a3a-008-kartana.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/008.shtml",
+    "credit": "Illustration by nagimiso"
+  },
+  "A3a:A3a-009": {
+    "images": {
+      "png": "png/a3a/a3a-009-blacephalon.png",
+      "webp": "webp/a3a/a3a-009-blacephalon.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/009.shtml",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "A3a:A3a-010": {
+    "images": {
+      "png": "png/a3a/a3a-010-mantine.png",
+      "webp": "webp/a3a/a3a-010-mantine.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/010.shtml",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "A3a:A3a-011": {
+    "images": {
+      "png": "png/a3a/a3a-011-carvanha.png",
+      "webp": "webp/a3a/a3a-011-carvanha.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/011.shtml",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A3a:A3a-012": {
+    "images": {
+      "png": "png/a3a/a3a-012-sharpedo.png",
+      "webp": "webp/a3a/a3a-012-sharpedo.webp"
+    },
+    "artist": "Yumi",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/012.shtml",
+    "credit": "Illustration by Yumi"
+  },
+  "A3a:A3a-013": {
+    "images": {
+      "png": "png/a3a/a3a-013-shinx.png",
+      "webp": "webp/a3a/a3a-013-shinx.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/013.shtml",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "A3a:A3a-014": {
+    "images": {
+      "png": "png/a3a/a3a-014-luxio.png",
+      "webp": "webp/a3a/a3a-014-luxio.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/014.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A3a:A3a-015": {
+    "images": {
+      "png": "png/a3a/a3a-015-luxray.png",
+      "webp": "webp/a3a/a3a-015-luxray.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/015.shtml",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "A3a:A3a-016": {
+    "images": {
+      "png": "png/a3a/a3a-016-blitzle.png",
+      "webp": "webp/a3a/a3a-016-blitzle.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/016.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "A3a:A3a-017": {
+    "images": {
+      "png": "png/a3a/a3a-017-zebstrika.png",
+      "webp": "webp/a3a/a3a-017-zebstrika.webp"
+    },
+    "artist": "Hajime Kusajima",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/017.shtml",
+    "credit": "Illustration by Hajime Kusajima"
+  },
+  "A3a:A3a-018": {
+    "images": {
+      "png": "png/a3a/a3a-018-emolga.png",
+      "webp": "webp/a3a/a3a-018-emolga.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/018.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A3a:A3a-019": {
+    "images": {
+      "png": "png/a3a/a3a-019-tapu-koko-ex.png",
+      "webp": "webp/a3a/a3a-019-tapu-koko-ex.webp"
+    },
+    "artist": "Dsuke",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/084.shtml",
+    "credit": "Illustration by Dsuke"
+  },
+  "A3a:A3a-020": {
+    "images": {
+      "png": "png/a3a/a3a-020-xurkitree.png",
+      "webp": "webp/a3a/a3a-020-xurkitree.webp"
+    },
+    "artist": "Satoshi Shirai",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/020.shtml",
+    "credit": "Illustration by Satoshi Shirai"
+  },
+  "A3a:A3a-021": {
+    "images": {
+      "png": "png/a3a/a3a-021-zeraora.png",
+      "webp": "webp/a3a/a3a-021-zeraora.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/21",
+    "credit": "Illustration by kawayoo"
+  },
+  "A3a:A3a-022": {
+    "images": {
+      "png": "png/a3a/a3a-022-clefairy.png",
+      "webp": "webp/a3a/a3a-022-clefairy.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/022.shtml",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "A3a:A3a-023": {
+    "images": {
+      "png": "png/a3a/a3a-023-clefable.png",
+      "webp": "webp/a3a/a3a-023-clefable.webp"
+    },
+    "artist": "miki kudo",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/023.shtml",
+    "credit": "Illustration by miki kudo"
+  },
+  "A3a:A3a-024": {
+    "images": {
+      "png": "png/a3a/a3a-024-phantump.png",
+      "webp": "webp/a3a/a3a-024-phantump.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/024.shtml",
+    "credit": "Illustration by sui"
+  },
+  "A3a:A3a-025": {
+    "images": {
+      "png": "png/a3a/a3a-025-trevenant.png",
+      "webp": "webp/a3a/a3a-025-trevenant.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/025.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A3a:A3a-026": {
+    "images": {
+      "png": "png/a3a/a3a-026-morelull.png",
+      "webp": "webp/a3a/a3a-026-morelull.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/026.shtml",
+    "credit": "Illustration by Midori Harada"
+  },
+  "A3a:A3a-027": {
+    "images": {
+      "png": "png/a3a/a3a-027-shiinotic.png",
+      "webp": "webp/a3a/a3a-027-shiinotic.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/027.shtml",
+    "credit": "Illustration by kawayoo"
+  },
+  "A3a:A3a-028": {
+    "images": {
+      "png": "png/a3a/a3a-028-meditite.png",
+      "webp": "webp/a3a/a3a-028-meditite.webp"
+    },
+    "artist": "Yukiko Baba",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/028.shtml",
+    "credit": "Illustration by Yukiko Baba"
+  },
+  "A3a:A3a-029": {
+    "images": {
+      "png": "png/a3a/a3a-029-medicham.png",
+      "webp": "webp/a3a/a3a-029-medicham.webp"
+    },
+    "artist": "Misa Tsutsui",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/029.shtml",
+    "credit": "Illustration by Misa Tsutsui"
+  },
+  "A3a:A3a-030": {
+    "images": {
+      "png": "png/a3a/a3a-030-baltoy.png",
+      "webp": "webp/a3a/a3a-030-baltoy.webp"
+    },
+    "artist": "Uta",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/030.shtml",
+    "credit": "Illustration by Uta"
+  },
+  "A3a:A3a-031": {
+    "images": {
+      "png": "png/a3a/a3a-031-claydol.png",
+      "webp": "webp/a3a/a3a-031-claydol.webp"
+    },
+    "artist": "Satoshi Shirai",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/031.shtml",
+    "credit": "Illustration by Satoshi Shirai"
+  },
+  "A3a:A3a-032": {
+    "images": {
+      "png": "png/a3a/a3a-032-rockruff.png",
+      "webp": "webp/a3a/a3a-032-rockruff.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/032.shtml",
+    "credit": "Illustration by match"
+  },
+  "A3a:A3a-033": {
+    "images": {
+      "png": "png/a3a/a3a-033-lycanroc-ex.png",
+      "webp": "webp/a3a/a3a-033-lycanroc-ex.webp"
+    },
+    "artist": "Jiro Sasumo",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/085.shtml",
+    "credit": "Illustration by Jiro Sasumo"
+  },
+  "A3a:A3a-034": {
+    "images": {
+      "png": "png/a3a/a3a-034-passimian.png",
+      "webp": "webp/a3a/a3a-034-passimian.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/034.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A3a:A3a-035": {
+    "images": {
+      "png": "png/a3a/a3a-035-sandygast.png",
+      "webp": "webp/a3a/a3a-035-sandygast.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/035.shtml",
+    "credit": "Illustration by Yuka Morii"
+  },
+  "A3a:A3a-036": {
+    "images": {
+      "png": "png/a3a/a3a-036-palossand.png",
+      "webp": "webp/a3a/a3a-036-palossand.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/036.shtml",
+    "credit": "Illustration by Hasuno"
+  },
+  "A3a:A3a-037": {
+    "images": {
+      "png": "png/a3a/a3a-037-alolan-meowth.png",
+      "webp": "webp/a3a/a3a-037-alolan-meowth.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/037.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "A3a:A3a-038": {
+    "images": {
+      "png": "png/a3a/a3a-038-alolan-persian.png",
+      "webp": "webp/a3a/a3a-038-alolan-persian.webp"
+    },
+    "artist": "ryoma uratsuka",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/038.shtml",
+    "credit": "Illustration by ryoma uratsuka"
+  },
+  "A3a:A3a-039": {
+    "images": {
+      "png": "png/a3a/a3a-039-sandile.png",
+      "webp": "webp/a3a/a3a-039-sandile.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/039.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A3a:A3a-040": {
+    "images": {
+      "png": "png/a3a/a3a-040-krokorok.png",
+      "webp": "webp/a3a/a3a-040-krokorok.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/040.shtml",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "A3a:A3a-041": {
+    "images": {
+      "png": "png/a3a/a3a-041-krookodile.png",
+      "webp": "webp/a3a/a3a-041-krookodile.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/041.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A3a:A3a-042": {
+    "images": {
+      "png": "png/a3a/a3a-042-nihilego.png",
+      "webp": "webp/a3a/a3a-042-nihilego.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/042.shtml",
+    "credit": "Illustration by nagimiso"
+  },
+  "A3a:A3a-043": {
+    "images": {
+      "png": "png/a3a/a3a-043-guzzlord-ex.png",
+      "webp": "webp/a3a/a3a-043-guzzlord-ex.webp"
+    },
+    "artist": "Nurikabe",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/086.shtml",
+    "credit": "Illustration by Nurikabe"
+  },
+  "A3a:A3a-044": {
+    "images": {
+      "png": "png/a3a/a3a-044-poipole.png",
+      "webp": "webp/a3a/a3a-044-poipole.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/044.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A3a:A3a-045": {
+    "images": {
+      "png": "png/a3a/a3a-045-naganadel.png",
+      "webp": "webp/a3a/a3a-045-naganadel.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/045.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A3a:A3a-046": {
+    "images": {
+      "png": "png/a3a/a3a-046-alolan-diglett.png",
+      "webp": "webp/a3a/a3a-046-alolan-diglett.webp"
+    },
+    "artist": "Megumi Mizutani",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/046.shtml",
+    "credit": "Illustration by Megumi Mizutani"
+  },
+  "A3a:A3a-047": {
+    "images": {
+      "png": "png/a3a/a3a-047-alolan-dugtrio-ex.png",
+      "webp": "webp/a3a/a3a-047-alolan-dugtrio-ex.webp"
+    },
+    "artist": "KEIICHIRO Ito",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/087.shtml",
+    "credit": "Illustration by KEIICHIRO Ito"
+  },
+  "A3a:A3a-048": {
+    "images": {
+      "png": "png/a3a/a3a-048-aron.png",
+      "webp": "webp/a3a/a3a-048-aron.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/048.shtml",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A3a:A3a-049": {
+    "images": {
+      "png": "png/a3a/a3a-049-lairon.png",
+      "webp": "webp/a3a/a3a-049-lairon.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/049.shtml",
+    "credit": "Illustration by Mizue"
+  },
+  "A3a:A3a-050": {
+    "images": {
+      "png": "png/a3a/a3a-050-aggron.png",
+      "webp": "webp/a3a/a3a-050-aggron.webp"
+    },
+    "artist": "Satoshi Shirai",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/050.shtml",
+    "credit": "Illustration by Satoshi Shirai"
+  },
+  "A3a:A3a-051": {
+    "images": {
+      "png": "png/a3a/a3a-051-ferroseed.png",
+      "webp": "webp/a3a/a3a-051-ferroseed.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/051.shtml",
+    "credit": "Illustration by Midori Harada"
+  },
+  "A3a:A3a-052": {
+    "images": {
+      "png": "png/a3a/a3a-052-ferrothorn.png",
+      "webp": "webp/a3a/a3a-052-ferrothorn.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/052.shtml",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "A3a:A3a-053": {
+    "images": {
+      "png": "png/a3a/a3a-053-stakataka.png",
+      "webp": "webp/a3a/a3a-053-stakataka.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/053.shtml",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "A3a:A3a-054": {
+    "images": {
+      "png": "png/a3a/a3a-054-lillipup.png",
+      "webp": "webp/a3a/a3a-054-lillipup.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/054.shtml",
+    "credit": "Illustration by Mizue"
+  },
+  "A3a:A3a-055": {
+    "images": {
+      "png": "png/a3a/a3a-055-herdier.png",
+      "webp": "webp/a3a/a3a-055-herdier.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/055.shtml",
+    "credit": "Illustration by Midori Harada"
+  },
+  "A3a:A3a-056": {
+    "images": {
+      "png": "png/a3a/a3a-056-stoutland.png",
+      "webp": "webp/a3a/a3a-056-stoutland.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/056.shtml",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "A3a:A3a-057": {
+    "images": {
+      "png": "png/a3a/a3a-057-stufful.png",
+      "webp": "webp/a3a/a3a-057-stufful.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/057.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "A3a:A3a-058": {
+    "images": {
+      "png": "png/a3a/a3a-058-bewear.png",
+      "webp": "webp/a3a/a3a-058-bewear.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/058.shtml",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "A3a:A3a-059": {
+    "images": {
+      "png": "png/a3a/a3a-059-oranguru.png",
+      "webp": "webp/a3a/a3a-059-oranguru.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/059.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A3a:A3a-060": {
+    "images": {
+      "png": "png/a3a/a3a-060-type-null.png",
+      "webp": "webp/a3a/a3a-060-type-null.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/060.shtml",
+    "credit": "Illustration by match"
+  },
+  "A3a:A3a-061": {
+    "images": {
+      "png": "png/a3a/a3a-061-silvally.png",
+      "webp": "webp/a3a/a3a-061-silvally.webp"
+    },
+    "artist": "Eske Yoshinob",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/061.shtml",
+    "credit": "Illustration by Eske Yoshinob"
+  },
+  "A3a:A3a-062": {
+    "images": {
+      "png": "png/a3a/a3a-062-celesteela.png",
+      "webp": "webp/a3a/a3a-062-celesteela.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/062.shtml",
+    "credit": "Illustration by kawayoo"
+  },
+  "A3a:A3a-063": {
+    "images": {
+      "png": "png/a3a/a3a-063-beast-wall.png",
+      "webp": "webp/a3a/a3a-063-beast-wall.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/063.shtml",
+    "credit": "Illustration by Toyste Beach"
+  },
   "A3a:A3a-064": {
     "images": {
-      "png": "png/a3a-064-repel.png",
-      "webp": "webp/a3a-064-repel.webp"
+      "png": "png/a3a/a3a-064-repel.png",
+      "webp": "webp/a3a/a3a-064-repel.webp"
     },
     "artist": "Yoshinobu Saito",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/64",
@@ -4532,12 +6845,48 @@
   },
   "A3a:A3a-065": {
     "images": {
-      "png": "png/a3a-065-electrical-cord.png",
-      "webp": "webp/a3a-065-electrical-cord.webp"
+      "png": "png/a3a/a3a-065-electrical-cord.png",
+      "webp": "webp/a3a/a3a-065-electrical-cord.webp"
     },
     "artist": "Toyste Beach",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/65",
     "credit": "Illustration by Toyste Beach"
+  },
+  "A3a:A3a-066": {
+    "images": {
+      "png": "png/a3a/a3a-066-beastite.png",
+      "webp": "webp/a3a/a3a-066-beastite.webp"
+    },
+    "artist": "inose yukie",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/066.shtml",
+    "credit": "Illustration by inose yukie"
+  },
+  "A3a:A3a-067": {
+    "images": {
+      "png": "png/a3a/a3a-067-gladion.png",
+      "webp": "webp/a3a/a3a-067-gladion.webp"
+    },
+    "artist": "hncl",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/067.shtml",
+    "credit": "Illustration by hncl"
+  },
+  "A3a:A3a-068": {
+    "images": {
+      "png": "png/a3a/a3a-068-looker.png",
+      "webp": "webp/a3a/a3a-068-looker.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/068.shtml",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A3a:A3a-069": {
+    "images": {
+      "png": "png/a3a/a3a-069-lusamine.png",
+      "webp": "webp/a3a/a3a-069-lusamine.webp"
+    },
+    "artist": "Taira Akitsu",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/069.shtml",
+    "credit": "Illustration by Taira Akitsu"
   },
   "A3B:A3B-010": {
     "images": {
@@ -4548,14 +6897,671 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3b/10",
     "credit": "Illustration by sui"
   },
+  "B3a:B3a-001": {
+    "images": {
+      "png": "png/b3a/b3a-001-surskit.png",
+      "webp": "webp/b3a/b3a-001-surskit.webp"
+    },
+    "artist": "Yoriyuki Ikegami",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/001.shtml",
+    "credit": "Illustration by Yoriyuki Ikegami"
+  },
+  "B3a:B3a-002": {
+    "images": {
+      "png": "png/b3a/b3a-002-masquerain.png",
+      "webp": "webp/b3a/b3a-002-masquerain.webp"
+    },
+    "artist": "kantaro",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/002.shtml",
+    "credit": "Illustration by kantaro"
+  },
+  "B3a:B3a-003": {
+    "images": {
+      "png": "png/b3a/b3a-003-brute-bonnet.png",
+      "webp": "webp/b3a/b3a-003-brute-bonnet.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/003.shtml",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "B3a:B3a-004": {
+    "images": {
+      "png": "png/b3a/b3a-004-slither-wing.png",
+      "webp": "webp/b3a/b3a-004-slither-wing.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/004.shtml",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "B3a:B3a-005": {
+    "images": {
+      "png": "png/b3a/b3a-005-iron-moth.png",
+      "webp": "webp/b3a/b3a-005-iron-moth.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/005.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B3a:B3a-006": {
+    "images": {
+      "png": "png/b3a/b3a-006-psyduck.png",
+      "webp": "webp/b3a/b3a-006-psyduck.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/006.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B3a:B3a-007": {
+    "images": {
+      "png": "png/b3a/b3a-007-golduck.png",
+      "webp": "webp/b3a/b3a-007-golduck.webp"
+    },
+    "artist": "Taira Akitsu",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/007.shtml",
+    "credit": "Illustration by Taira Akitsu"
+  },
+  "B3a:B3a-008": {
+    "images": {
+      "png": "png/b3a/b3a-008-vaporeon.png",
+      "webp": "webp/b3a/b3a-008-vaporeon.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/008.shtml",
+    "credit": "Illustration by kirisAki"
+  },
+  "B3a:B3a-009": {
+    "images": {
+      "png": "png/b3a/b3a-009-buizel.png",
+      "webp": "webp/b3a/b3a-009-buizel.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/009.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "B3a:B3a-010": {
+    "images": {
+      "png": "png/b3a/b3a-010-floatzel.png",
+      "webp": "webp/b3a/b3a-010-floatzel.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/010.shtml",
+    "credit": "Illustration by kodama"
+  },
+  "B3a:B3a-011": {
+    "images": {
+      "png": "png/b3a/b3a-011-snom.png",
+      "webp": "webp/b3a/b3a-011-snom.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/011.shtml",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "B3a:B3a-012": {
+    "images": {
+      "png": "png/b3a/b3a-012-frosmoth.png",
+      "webp": "webp/b3a/b3a-012-frosmoth.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/012.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "B3a:B3a-013": {
+    "images": {
+      "png": "png/b3a/b3a-013-iron-bundle-ex.png",
+      "webp": "webp/b3a/b3a-013-iron-bundle-ex.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/089.shtml",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "B3a:B3a-014": {
+    "images": {
+      "png": "png/b3a/b3a-014-pawmi.png",
+      "webp": "webp/b3a/b3a-014-pawmi.webp"
+    },
+    "artist": "Tika Matsuno",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/014.shtml",
+    "credit": "Illustration by Tika Matsuno"
+  },
+  "B3a:B3a-015": {
+    "images": {
+      "png": "png/b3a/b3a-015-pawmo.png",
+      "webp": "webp/b3a/b3a-015-pawmo.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/015.shtml",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "B3a:B3a-016": {
+    "images": {
+      "png": "png/b3a/b3a-016-pawmot.png",
+      "webp": "webp/b3a/b3a-016-pawmot.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/016.shtml",
+    "credit": "Illustration by GIDORA"
+  },
+  "B3a:B3a-017": {
+    "images": {
+      "png": "png/b3a/b3a-017-iron-hands.png",
+      "webp": "webp/b3a/b3a-017-iron-hands.webp"
+    },
+    "artist": "Nisota Niso",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/017.shtml",
+    "credit": "Illustration by Nisota Niso"
+  },
+  "B3a:B3a-018": {
+    "images": {
+      "png": "png/b3a/b3a-018-iron-thorns.png",
+      "webp": "webp/b3a/b3a-018-iron-thorns.webp"
+    },
+    "artist": "matazo",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/018.shtml",
+    "credit": "Illustration by matazo"
+  },
   "B3a:B3a-019": {
     "images": {
-      "png": "png/b3a-019-miraidon-ex.png",
-      "webp": "webp/b3a-019-miraidon-ex.webp"
+      "png": "png/b3a/b3a-019-miraidon-ex.png",
+      "webp": "webp/b3a/b3a-019-miraidon-ex.webp"
+    },
+    "artist": "Nurikabe",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/090.shtml",
+    "credit": "Illustration by Nurikabe"
+  },
+  "B3a:B3a-020": {
+    "images": {
+      "png": "png/b3a/b3a-020-espeon.png",
+      "webp": "webp/b3a/b3a-020-espeon.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/020.shtml",
+    "credit": "Illustration by Mizue"
+  },
+  "B3a:B3a-021": {
+    "images": {
+      "png": "png/b3a/b3a-021-flittle.png",
+      "webp": "webp/b3a/b3a-021-flittle.webp"
+    },
+    "artist": "Tika Matsuno",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/021.shtml",
+    "credit": "Illustration by Tika Matsuno"
+  },
+  "B3a:B3a-022": {
+    "images": {
+      "png": "png/b3a/b3a-022-espathra.png",
+      "webp": "webp/b3a/b3a-022-espathra.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/022.shtml",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B3a:B3a-023": {
+    "images": {
+      "png": "png/b3a/b3a-023-greavard.png",
+      "webp": "webp/b3a/b3a-023-greavard.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/023.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "B3a:B3a-024": {
+    "images": {
+      "png": "png/b3a/b3a-024-houndstone.png",
+      "webp": "webp/b3a/b3a-024-houndstone.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/024.shtml",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "B3a:B3a-025": {
+    "images": {
+      "png": "png/b3a/b3a-025-scream-tail.png",
+      "webp": "webp/b3a/b3a-025-scream-tail.webp"
+    },
+    "artist": "Ryota Murayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/025.shtml",
+    "credit": "Illustration by Ryota Murayama"
+  },
+  "B3a:B3a-026": {
+    "images": {
+      "png": "png/b3a/b3a-026-flutter-mane-ex.png",
+      "webp": "webp/b3a/b3a-026-flutter-mane-ex.webp"
+    },
+    "artist": "matazo",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/091.shtml",
+    "credit": "Illustration by matazo"
+  },
+  "B3a:B3a-027": {
+    "images": {
+      "png": "png/b3a/b3a-027-iron-valiant.png",
+      "webp": "webp/b3a/b3a-027-iron-valiant.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/027.shtml",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "B3a:B3a-028": {
+    "images": {
+      "png": "png/b3a/b3a-028-iron-leaves.png",
+      "webp": "webp/b3a/b3a-028-iron-leaves.webp"
+    },
+    "artist": "Kazumasa Yasukuni",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/028.shtml",
+    "credit": "Illustration by Kazumasa Yasukuni"
+  },
+  "B3a:B3a-029": {
+    "images": {
+      "png": "png/b3a/b3a-029-iron-boulder.png",
+      "webp": "webp/b3a/b3a-029-iron-boulder.webp"
+    },
+    "artist": "Tonji Matsuno",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/029.shtml",
+    "credit": "Illustration by Tonji Matsuno"
+  },
+  "B3a:B3a-030": {
+    "images": {
+      "png": "png/b3a/b3a-030-iron-crown.png",
+      "webp": "webp/b3a/b3a-030-iron-crown.webp"
+    },
+    "artist": "Natsumi Miyanose",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/030.shtml",
+    "credit": "Illustration by Natsumi Miyanose"
+  },
+  "B3a:B3a-031": {
+    "images": {
+      "png": "png/b3a/b3a-031-nacli.png",
+      "webp": "webp/b3a/b3a-031-nacli.webp"
+    },
+    "artist": "Ounishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/031.shtml",
+    "credit": "Illustration by Ounishi"
+  },
+  "B3a:B3a-032": {
+    "images": {
+      "png": "png/b3a/b3a-032-naclstack.png",
+      "webp": "webp/b3a/b3a-032-naclstack.webp"
+    },
+    "artist": "KEIICHIRO ITO",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/032.shtml",
+    "credit": "Illustration by KEIICHIRO ITO"
+  },
+  "B3a:B3a-033": {
+    "images": {
+      "png": "png/b3a/b3a-033-garganacl.png",
+      "webp": "webp/b3a/b3a-033-garganacl.webp"
+    },
+    "artist": "Souichirou Gunjima",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/033.shtml",
+    "credit": "Illustration by Souichirou Gunjima"
+  },
+  "B3a:B3a-034": {
+    "images": {
+      "png": "png/b3a/b3a-034-great-tusk.png",
+      "webp": "webp/b3a/b3a-034-great-tusk.webp"
+    },
+    "artist": "Tomoki Sone",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/034.shtml",
+    "credit": "Illustration by Tomoki Sone"
+  },
+  "B3a:B3a-035": {
+    "images": {
+      "png": "png/b3a/b3a-035-sandy-shocks.png",
+      "webp": "webp/b3a/b3a-035-sandy-shocks.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/035.shtml",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "B3a:B3a-036": {
+    "images": {
+      "png": "png/b3a/b3a-036-koraidon-ex.png",
+      "webp": "webp/b3a/b3a-036-koraidon-ex.webp"
+    },
+    "artist": "Nurikabe",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/092.shtml",
+    "credit": "Illustration by Nurikabe"
+  },
+  "B3a:B3a-037": {
+    "images": {
+      "png": "png/b3a/b3a-037-umbreon.png",
+      "webp": "webp/b3a/b3a-037-umbreon.webp"
+    },
+    "artist": "rika",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/037.shtml",
+    "credit": "Illustration by rika"
+  },
+  "B3a:B3a-038": {
+    "images": {
+      "png": "png/b3a/b3a-038-sneasel.png",
+      "webp": "webp/b3a/b3a-038-sneasel.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/038.shtml",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "B3a:B3a-039": {
+    "images": {
+      "png": "png/b3a/b3a-039-weavile.png",
+      "webp": "webp/b3a/b3a-039-weavile.webp"
+    },
+    "artist": "Misa Tsutsui",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/039.shtml",
+    "credit": "Illustration by Misa Tsutsui"
+  },
+  "B3a:B3a-040": {
+    "images": {
+      "png": "png/b3a/b3a-040-sableye.png",
+      "webp": "webp/b3a/b3a-040-sableye.webp"
+    },
+    "artist": "KEIICHIRO ITO",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/040.shtml",
+    "credit": "Illustration by KEIICHIRO ITO"
+  },
+  "B3a:B3a-041": {
+    "images": {
+      "png": "png/b3a/b3a-041-pawniard.png",
+      "webp": "webp/b3a/b3a-041-pawniard.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/041.shtml",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "B3a:B3a-042": {
+    "images": {
+      "png": "png/b3a/b3a-042-bisharp.png",
+      "webp": "webp/b3a/b3a-042-bisharp.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/042.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B3a:B3a-043": {
+    "images": {
+      "png": "png/b3a/b3a-043-kingambit.png",
+      "webp": "webp/b3a/b3a-043-kingambit.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/043.shtml",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "B3a:B3a-044": {
+    "images": {
+      "png": "png/b3a/b3a-044-glimmet.png",
+      "webp": "webp/b3a/b3a-044-glimmet.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/044.shtml",
+    "credit": "Illustration by sowsow"
+  },
+  "B3a:B3a-045": {
+    "images": {
+      "png": "png/b3a/b3a-045-glimmora.png",
+      "webp": "webp/b3a/b3a-045-glimmora.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/045.shtml",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "B3a:B3a-046": {
+    "images": {
+      "png": "png/b3a/b3a-046-iron-jugulis.png",
+      "webp": "webp/b3a/b3a-046-iron-jugulis.webp"
+    },
+    "artist": "Souichirou Gunjima",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/046.shtml",
+    "credit": "Illustration by Souichirou Gunjima"
+  },
+  "B3a:B3a-047": {
+    "images": {
+      "png": "png/b3a/b3a-047-roaring-moon.png",
+      "webp": "webp/b3a/b3a-047-roaring-moon.webp"
+    },
+    "artist": "Takeshi Nakamura",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/047.shtml",
+    "credit": "Illustration by Takeshi Nakamura"
+  },
+  "B3a:B3a-048": {
+    "images": {
+      "png": "png/b3a/b3a-048-corviknight.png",
+      "webp": "webp/b3a/b3a-048-corviknight.webp"
+    },
+    "artist": "Scav",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/048.shtml",
+    "credit": "Illustration by Scav"
+  },
+  "B3a:B3a-049": {
+    "images": {
+      "png": "png/b3a/b3a-049-cufant.png",
+      "webp": "webp/b3a/b3a-049-cufant.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/049.shtml",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "B3a:B3a-050": {
+    "images": {
+      "png": "png/b3a/b3a-050-copperajah.png",
+      "webp": "webp/b3a/b3a-050-copperajah.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/050.shtml",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B3a:B3a-051": {
+    "images": {
+      "png": "png/b3a/b3a-051-iron-treads.png",
+      "webp": "webp/b3a/b3a-051-iron-treads.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/051.shtml",
+    "credit": "Illustration by nagimiso"
+  },
+  "B3a:B3a-052": {
+    "images": {
+      "png": "png/b3a/b3a-052-altaria.png",
+      "webp": "webp/b3a/b3a-052-altaria.webp"
+    },
+    "artist": "kurumitsu",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/052.shtml",
+    "credit": "Illustration by kurumitsu"
+  },
+  "B3a:B3a-053": {
+    "images": {
+      "png": "png/b3a/b3a-053-walking-wake.png",
+      "webp": "webp/b3a/b3a-053-walking-wake.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/053.shtml",
+    "credit": "Illustration by kawayoo"
+  },
+  "B3a:B3a-054": {
+    "images": {
+      "png": "png/b3a/b3a-054-gouging-fire.png",
+      "webp": "webp/b3a/b3a-054-gouging-fire.webp"
+    },
+    "artist": "Uninori",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/054.shtml",
+    "credit": "Illustration by Uninori"
+  },
+  "B3a:B3a-055": {
+    "images": {
+      "png": "png/b3a/b3a-055-raging-bolt.png",
+      "webp": "webp/b3a/b3a-055-raging-bolt.webp"
+    },
+    "artist": "matazo",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/055.shtml",
+    "credit": "Illustration by matazo"
+  },
+  "B3a:B3a-056": {
+    "images": {
+      "png": "png/b3a/b3a-056-eevee.png",
+      "webp": "webp/b3a/b3a-056-eevee.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/056.shtml",
+    "credit": "Illustration by saino misaki"
+  },
+  "B3a:B3a-057": {
+    "images": {
+      "png": "png/b3a/b3a-057-girafarig.png",
+      "webp": "webp/b3a/b3a-057-girafarig.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/057.shtml",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "B3a:B3a-058": {
+    "images": {
+      "png": "png/b3a/b3a-058-farigiraf.png",
+      "webp": "webp/b3a/b3a-058-farigiraf.webp"
+    },
+    "artist": "Ounishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/058.shtml",
+    "credit": "Illustration by Ounishi"
+  },
+  "B3a:B3a-059": {
+    "images": {
+      "png": "png/b3a/b3a-059-dunsparce.png",
+      "webp": "webp/b3a/b3a-059-dunsparce.webp"
+    },
+    "artist": "ryoma uratsuka",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/059.shtml",
+    "credit": "Illustration by ryoma uratsuka"
+  },
+  "B3a:B3a-060": {
+    "images": {
+      "png": "png/b3a/b3a-060-dudunsparce.png",
+      "webp": "webp/b3a/b3a-060-dudunsparce.webp"
+    },
+    "artist": "Ounishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/060.shtml",
+    "credit": "Illustration by Ounishi"
+  },
+  "B3a:B3a-061": {
+    "images": {
+      "png": "png/b3a/b3a-061-swablu.png",
+      "webp": "webp/b3a/b3a-061-swablu.webp"
+    },
+    "artist": "Lee HyunJung",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/061.shtml",
+    "credit": "Illustration by Lee HyunJung"
+  },
+  "B3a:B3a-062": {
+    "images": {
+      "png": "png/b3a/b3a-062-rufflet.png",
+      "webp": "webp/b3a/b3a-062-rufflet.webp"
+    },
+    "artist": "Tomokazo Komiya",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/062.shtml",
+    "credit": "Illustration by Tomokazo Komiya"
+  },
+  "B3a:B3a-063": {
+    "images": {
+      "png": "png/b3a/b3a-063-braviary.png",
+      "webp": "webp/b3a/b3a-063-braviary.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/063.shtml",
+    "credit": "Illustration by match"
+  },
+  "B3a:B3a-064": {
+    "images": {
+      "png": "png/b3a/b3a-064-hawlucha.png",
+      "webp": "webp/b3a/b3a-064-hawlucha.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/064.shtml",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "B3a:B3a-065": {
+    "images": {
+      "png": "png/b3a/b3a-065-rookidee.png",
+      "webp": "webp/b3a/b3a-065-rookidee.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/065.shtml",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B3a:B3a-066": {
+    "images": {
+      "png": "png/b3a/b3a-066-corvisquire.png",
+      "webp": "webp/b3a/b3a-066-corvisquire.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/066.shtml",
+    "credit": "Illustration by kirisAki"
+  },
+  "B3a:B3a-067": {
+    "images": {
+      "png": "png/b3a/b3a-067-flamigo.png",
+      "webp": "webp/b3a/b3a-067-flamigo.webp"
+    },
+    "artist": "Ounishi",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/067.shtml",
+    "credit": "Illustration by Ounishi"
+  },
+  "B3a:B3a-068": {
+    "images": {
+      "png": "png/b3a/b3a-068-terapagos-ex.png",
+      "webp": "webp/b3a/b3a-068-terapagos-ex.webp"
+    },
+    "artist": "KASSEN",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/093.shtml",
+    "credit": "Illustration by KASSEN"
+  },
+  "B3a:B3a-069": {
+    "images": {
+      "png": "png/b3a/b3a-069-ancient-booster-energy-capsule.png",
+      "webp": "webp/b3a/b3a-069-ancient-booster-energy-capsule.webp"
     },
     "artist": "5ban Graphics",
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B3a/19",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/069.shtml",
     "credit": "Illustration by 5ban Graphics"
+  },
+  "B3a:B3a-070": {
+    "images": {
+      "png": "png/b3a/b3a-070-future-booster-energy-capsule.png",
+      "webp": "webp/b3a/b3a-070-future-booster-energy-capsule.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/070.shtml",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B3a:B3a-071": {
+    "images": {
+      "png": "png/b3a/b3a-071-juliana.png",
+      "webp": "webp/b3a/b3a-071-juliana.webp"
+    },
+    "artist": "Cona Nitanda",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/071.shtml",
+    "credit": "Illustration by Cona Nitanda"
+  },
+  "B3a:B3a-072": {
+    "images": {
+      "png": "png/b3a/b3a-072-professor-sada.png",
+      "webp": "webp/b3a/b3a-072-professor-sada.webp"
+    },
+    "artist": "hncl",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/072.shtml",
+    "credit": "Illustration by hncl"
+  },
+  "B3a:B3a-073": {
+    "images": {
+      "png": "png/b3a/b3a-073-professor-turo.png",
+      "webp": "webp/b3a/b3a-073-professor-turo.webp"
+    },
+    "artist": "akagi",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/073.shtml",
+    "credit": "Illustration by akagi"
+  },
+  "B3A:B3A-074": {
+    "images": {
+      "png": "png/b3a/b3a-074-area-zero.png",
+      "webp": "webp/b3a/b3a-074-area-zero.webp"
+    },
+    "artist": "MARINA Chikazawa",
+    "sourceUrl": "https://serebii.net/tcgpocket/paradoxdrive/074.shtml",
+    "credit": "Illustration by MARINA Chikazawa"
   },
   "B4A:B4A-051": {
     "images": {
@@ -4619,12 +7625,32 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-B/84"
   },
-  "A1:A1-181": {
+  "P-C:P-C-015": {
     "images": {
-      "png": "png/a1-181-meltan.png",
-      "webp": "webp/a1-181-meltan.webp"
+      "png": "png/p-c-015-bellsprout.png",
+      "webp": "webp/p-c-015-bellsprout.webp"
     },
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/181"
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/015.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "P-C:P-C-016": {
+    "images": {
+      "png": "png/p-c-016-weepinbell.png",
+      "webp": "webp/p-c-016-weepinbell.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/016.shtml",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "P-C:P-C-017": {
+    "images": {
+      "png": "png/p-c-017-mega-victreebel-ex.png",
+      "webp": "webp/p-c-017-mega-victreebel-ex.webp"
+    },
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/017.shtml",
+    "credit": "Illustration by Unknown"
   },
   "A2:A2-091": {
     "images": {
@@ -4640,12 +7666,30 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/92"
   },
+  "A2:A2-111": {
+    "images": {
+      "png": "png/a2-111-skarmory.png",
+      "webp": "webp/a2-111-skarmory.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://serebii.net/tcgpocket/space-timesmackdown/111.shtml",
+    "credit": "Illustration by Oswaldo KATO"
+  },
   "A2:A2-119": {
     "images": {
       "png": "png/a2-119-dialga-ex.png",
       "webp": "webp/a2-119-dialga-ex.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/119"
+  },
+  "A2:A2-146": {
+    "images": {
+      "png": "png/a2-146-pokemon-communication.png",
+      "webp": "webp/a2-146-pokemon-communication.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://serebii.net/tcgpocket/space-timesmackdown/146.shtml",
+    "credit": "Illustration by Ayaka Yoshida"
   },
   "A2:A2-148": {
     "images": {
@@ -4661,12 +7705,48 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2a/10"
   },
+  "A2a:A2a-075": {
+    "images": {
+      "png": "png/a2a-075-adaman.png",
+      "webp": "webp/a2a-075-adaman.webp"
+    },
+    "artist": "akagi",
+    "sourceUrl": "https://serebii.net/tcgpocket/triumphantlight/075.shtml",
+    "credit": "Illustration by akagi"
+  },
   "A2b:A2b-022": {
     "images": {
       "png": "png/a2b-022-pikachu-ex.png",
       "webp": "webp/a2b-022-pikachu-ex.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/22"
+  },
+  "A2b:A2b-035": {
+    "images": {
+      "png": "png/a2b-035-giratina-ex.png",
+      "webp": "webp/a2b-035-giratina-ex.webp"
+    },
+    "artist": "Shinji Kanda",
+    "sourceUrl": "https://serebii.net/tcgpocket/shiningrevelry/096.shtml",
+    "credit": "Illustration by Shinji Kanda"
+  },
+  "A2b:A2b-042": {
+    "images": {
+      "png": "png/a2b-042-riolu.png",
+      "webp": "webp/a2b-042-riolu.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://serebii.net/tcgpocket/shiningrevelry/042.shtml",
+    "credit": "Illustration by You Iribi"
+  },
+  "A2B:A2B-069": {
+    "images": {
+      "png": "png/a2b-069-iono.png",
+      "webp": "webp/a2b-069-iono.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/shiningrevelry/069.shtml",
+    "credit": "Illustration by saino misaki"
   },
   "A3:A3-084": {
     "images": {
@@ -4675,6 +7755,60 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/84"
   },
+  "A3:A3-093": {
+    "images": {
+      "png": "png/a3-093-drilbur.png",
+      "webp": "webp/a3-093-drilbur.webp"
+    },
+    "artist": "Tomokazu Komiya",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/093.shtml",
+    "credit": "Illustration by Tomokazu Komiya"
+  },
+  "A3:A3-098": {
+    "images": {
+      "png": "png/a3-098-rockruff.png",
+      "webp": "webp/a3-098-rockruff.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/098.shtml",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "A3:A3-104": {
+    "images": {
+      "png": "png/a3-104-passimian-ex.png",
+      "webp": "webp/a3-104-passimian-ex.webp"
+    },
+    "artist": "Taiga Kayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/205.shtml",
+    "credit": "Illustration by Taiga Kayama"
+  },
+  "A3:A3-117": {
+    "images": {
+      "png": "png/a3-117-alolan-diglett.png",
+      "webp": "webp/a3-117-alolan-diglett.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/117.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A3:A3-119": {
+    "images": {
+      "png": "png/a3-119-excadrill.png",
+      "webp": "webp/a3-119-excadrill.webp"
+    },
+    "artist": "SATOSHI NAKAI",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/119.shtml",
+    "credit": "Illustration by SATOSHI NAKAI"
+  },
+  "A3:A3-146": {
+    "images": {
+      "png": "png/a3-146-poison-barb.png",
+      "webp": "webp/a3-146-poison-barb.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/146.shtml",
+    "credit": "Illustration by Toyste Beach"
+  },
   "A3:A3-147": {
     "images": {
       "png": "png/a3-147-leaf-cape.png",
@@ -4682,12 +7816,14 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/147"
   },
-  "A3a:A3a-021": {
+  "A4:A4-034": {
     "images": {
-      "png": "png/a3a-021-zeraora.png",
-      "webp": "webp/a3a-021-zeraora.webp"
+      "png": "png/a4-034-ho-oh-ex.png",
+      "webp": "webp/a4-034-ho-oh-ex.webp"
     },
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/21"
+    "artist": "SIE NANAHARA",
+    "sourceUrl": "https://serebii.net/tcgpocket/wisdomofseaandsky/210.shtml",
+    "credit": "Illustration by SIE NANAHARA"
   },
   "A4:A4-099": {
     "images": {
@@ -4731,11 +7867,65 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/10"
   },
+  "B2:B2-063": {
+    "images": {
+      "png": "png/b2-063-ralts.png",
+      "webp": "webp/b2-063-ralts.webp"
+    },
+    "artist": "mingo",
+    "sourceUrl": "https://serebii.net/tcgpocket/fantasticalparade/063.shtml",
+    "credit": "Illustration by mingo"
+  },
+  "B2:B2-064": {
+    "images": {
+      "png": "png/b2-064-kirlia.png",
+      "webp": "webp/b2-064-kirlia.webp"
+    },
+    "artist": "mingo",
+    "sourceUrl": "https://serebii.net/tcgpocket/fantasticalparade/064.shtml",
+    "credit": "Illustration by mingo"
+  },
   "B2:B2-110": {
     "images": {
       "png": "png/b2-110-galarian-meowth.png",
       "webp": "webp/b2-110-galarian-meowth.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B2/110"
+  },
+  "B2:B2-151": {
+    "images": {
+      "png": "png/b2-151-juggler.png",
+      "webp": "webp/b2-151-juggler.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://serebii.net/tcgpocket/fantasticalparade/151.shtml",
+    "credit": "Illustration by Teeziro"
+  },
+  "B2a:B2a-034": {
+    "images": {
+      "png": "png/b2a-034-frigibax.png",
+      "webp": "webp/b2a-034-frigibax.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://serebii.net/tcgpocket/paldeanwonders/034.shtml",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "B2a:B2a-035": {
+    "images": {
+      "png": "png/b2a-035-arctibax.png",
+      "webp": "webp/b2a-035-arctibax.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/paldeanwonders/035.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B2a:B2a-036": {
+    "images": {
+      "png": "png/b2a-036-baxcalibur.png",
+      "webp": "webp/b2a-036-baxcalibur.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://serebii.net/tcgpocket/paldeanwonders/036.shtml",
+    "credit": "Illustration by Oswaldo KATO"
   }
 }

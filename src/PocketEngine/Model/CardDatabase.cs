@@ -154,18 +154,19 @@ public sealed class CardDatabase
     }
 
     /// <summary>
-    /// `EndTurn` ("Your turn ends", Kiawe) is honoured by the follow-up of a played Supporter or Item, once its other effects are done, so it is accepted only as the LAST top-level effect of such a card.
-    /// Anywhere else (in a coin flip branch, a Reaction, an attack, an Ability, a Tool or Stadium) it would silently do nothing, so the card is refused.
+    /// `EndTurn` ("Your turn ends") is honoured by the follow-up of a played Supporter or Item (Kiawe) and of a Pokemon's once-each-turn Ability that the player activates (Giratina ex), once the
+    /// other effects are done, so it is accepted only as the LAST top-level effect of one of those. Anywhere else (in a coin flip branch, a Reaction, an attack, a passive or triggered Ability, a
+    /// Tool or Stadium) it would silently do nothing, so the card is refused.
     /// </summary>
     private void ValidateEndTurn(CardDefinition card)
     {
         var ends = Registries.Effects;
         bool IsEnd(EffectData e) => ends.TryGet(e.Type, out var p) && p.EndsTurn;
-        var allowed = card.Trainer is { Kind: TrainerKind.Supporter or TrainerKind.Item, Effects.Count: > 0, PlayAsPokemon: null } t
-            && IsEnd(t.Effects[^1]) ? t.Effects[^1] : null;
+        var allowed = (card.Pokemon?.Abilities ?? new()).Where(a => a.Usage == AbilityUsage.OnceEachTurn && a.Trigger == null && a.Effects.Count > 0).Select(a => a.Effects[^1]).ToList();
+        if (card.Trainer is { Kind: TrainerKind.Supporter or TrainerKind.Item, Effects.Count: > 0, PlayAsPokemon: null } t) allowed.Add(t.Effects[^1]);
         foreach (var e in WalkEffects(CardEffectRoots(card)))
-            if (IsEnd(e) && !ReferenceEquals(e, allowed))
-                throw new InvalidDataException($"Card '{card.Key}': '{e.Type}' ends the turn once a Supporter or Item is played, so it has to be the LAST top-level effect of such a card's `effects` (not in a coin flip branch, a Reaction, an attack, an Ability, a Tool or a Stadium)");
+            if (IsEnd(e) && !allowed.Any(a => ReferenceEquals(a, e)))
+                throw new InvalidDataException($"Card '{card.Key}': '{e.Type}' ends the turn once a Supporter or Item is played or a once-each-turn Ability is used, so it has to be the LAST top-level effect of its `effects` (not in a coin flip branch, a Reaction, an attack, a passive or triggered Ability, a Tool or a Stadium)");
     }
 
     private static IEnumerable<EffectData> CardEffectRoots(CardDefinition card)

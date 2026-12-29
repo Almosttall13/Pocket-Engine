@@ -1,0 +1,44 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-035",
+      "name": "Arctibax",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Frigibax",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "frost-smash",
+            "name": {
+              "en": "Frost Smash",
+              "es": "Golpe Gélido",
+              "fr": "Impact Glacial",
+              "de": "Frostschlag"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 50
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Arctibax",
+        "es": "Arctibax",
+        "fr": "Cryodo",
+        "de": "Cryospino"
+      }
+    }
+  ]
+}

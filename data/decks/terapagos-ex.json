@@ -1,0 +1,82 @@
+{
+  "deckId": "terapagos-ex",
+  "displayName": "Terapagos ex",
+  "energyTypes": [
+    "lightning",
+    "psychic"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "B3A",
+      "id": "B3A-074",
+      "name": "Area Zero",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-147",
+      "name": "Giant Cape",
+      "count": 1
+    },
+    {
+      "set": "B2",
+      "id": "B2-151",
+      "name": "Juggler",
+      "count": 2
+    },
+    {
+      "set": "A1a",
+      "id": "A1a-068",
+      "name": "Leaf",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-021",
+      "name": "Zeraora",
+      "count": 2
+    },
+    {
+      "set": "A2b",
+      "id": "A2b-035",
+      "name": "Giratina ex",
+      "count": 1
+    },
+    {
+      "set": "A4",
+      "id": "A4-034",
+      "name": "Ho-Oh ex",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-068",
+      "name": "Terapagos ex",
+      "count": 2
+    }
+  ]
+}

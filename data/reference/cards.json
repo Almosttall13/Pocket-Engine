@@ -6684,6 +6684,32 @@
         }
       ]
     },
+    "a2b-035": {
+      "id": "a2b-035",
+      "name": "Giratina ex",
+      "set_code": "a2b",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 150,
+      "retreat": 2,
+      "weakness": "Darkness",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Broken-Space Bellow",
+        "effect": "Once during your turn, you may take a [P] Energy from your Energy Zone and attach it to this Pokémon. If you use this Ability, your turn ends."
+      },
+      "attacks": [
+        {
+          "name": "Chaotic Impact",
+          "cost": "PPPC",
+          "damage": 130,
+          "effect": "This Pokémon also does 20 damage to itself."
+        }
+      ]
+    },
     "a2b-036": {
       "id": "a2b-036",
       "name": "Gimmighoul",
@@ -6703,6 +6729,28 @@
           "cost": "C",
           "damage": null,
           "effect": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon."
+        }
+      ]
+    },
+    "a2b-042": {
+      "id": "a2b-042",
+      "name": "Riolu",
+      "set_code": "a2b",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 1,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Punch",
+          "cost": "FF",
+          "damage": 40,
+          "effect": null
         }
       ]
     },
@@ -7018,6 +7066,50 @@
         }
       ]
     },
+    "a3-093": {
+      "id": "a3-093",
+      "name": "Drilbur",
+      "set_code": "a3",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Scratch",
+          "cost": "C",
+          "damage": 10,
+          "effect": null
+        }
+      ]
+    },
+    "a3-098": {
+      "id": "a3-098",
+      "name": "Rockruff",
+      "set_code": "a3",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Signs of Evolution",
+          "cost": "F",
+          "damage": null,
+          "effect": "Put a random card that evolves from Rockruff from your deck into your hand."
+        }
+      ]
+    },
     "a3-099": {
       "id": "a3-099",
       "name": "Rockruff",
@@ -7063,6 +7155,32 @@
         }
       ]
     },
+    "a3-104": {
+      "id": "a3-104",
+      "name": "Passimian ex",
+      "set_code": "a3",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 130,
+      "retreat": 2,
+      "weakness": "Psychic",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Offload Pass",
+        "effect": "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, move all [F] Energy from this Pokémon to 1 of your Benched Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Seismic Toss",
+          "cost": "FC",
+          "damage": 60,
+          "effect": null
+        }
+      ]
+    },
     "a3-112": {
       "id": "a3-112",
       "name": "Absol",
@@ -7082,6 +7200,51 @@
           "cost": "DC",
           "damage": 20,
           "effect": "If your opponent's Active Pokémon is affected by a Special Condition, this attack does 60 more damage."
+        }
+      ]
+    },
+    "a3-117": {
+      "id": "a3-117",
+      "name": "Alolan Diglett",
+      "set_code": "a3",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 50,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Headbutt",
+          "cost": "M",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "a3-119": {
+      "id": "a3-119",
+      "name": "Excadrill",
+      "set_code": "a3",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Stage 1",
+      "evolves_from": "Drilbur",
+      "health": 110,
+      "retreat": 3,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Slash",
+          "cost": "M",
+          "damage": 50,
+          "effect": null
         }
       ]
     },
@@ -8845,6 +9008,28 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Look at a random Supporter card that's not Penny from your opponent's deck and shuffle it back into their deck. Use the effect of that card as the effect of this card."
+    },
+    "a4-034": {
+      "id": "a4-034",
+      "name": "Ho-Oh ex",
+      "set_code": "a4",
+      "type": "Pokémon",
+      "subtype": "Fire",
+      "stage": "Basic",
+      "health": 150,
+      "retreat": 2,
+      "weakness": "Lightning",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Phoenix Turbo",
+          "cost": "CCC",
+          "damage": 80,
+          "effect": "Take a [R], [W], and [L] Energy from your Energy Zone and attach them to your Benched Basic Pokémon in any way you like."
+        }
+      ]
     },
     "a4-062": {
       "id": "a4-062",
@@ -10812,6 +10997,51 @@
         }
       ]
     },
+    "b2-063": {
+      "id": "b2-063",
+      "name": "Ralts",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Confuse Ray",
+          "cost": "P",
+          "damage": null,
+          "effect": "Your opponent's Active Pokémon is now Confused."
+        }
+      ]
+    },
+    "b2-064": {
+      "id": "b2-064",
+      "name": "Kirlia",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Ralts",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Psybeam",
+          "cost": "P",
+          "damage": 20,
+          "effect": "Your opponent's Active Pokémon is now Confused."
+        }
+      ]
+    },
     "b2-096": {
       "id": "b2-096",
       "name": "Alolan Grimer",
@@ -11088,6 +11318,78 @@
         }
       ]
     },
+    "b2a-034": {
+      "id": "b2a-034",
+      "name": "Frigibax",
+      "set_code": "b2a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Chilly",
+          "cost": "W",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "b2a-035": {
+      "id": "b2a-035",
+      "name": "Arctibax",
+      "set_code": "b2a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Stage 1",
+      "evolves_from": "Frigibax",
+      "health": 90,
+      "retreat": 2,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Frost Smash",
+          "cost": "WC",
+          "damage": 50,
+          "effect": null
+        }
+      ]
+    },
+    "b2a-036": {
+      "id": "b2a-036",
+      "name": "Baxcalibur",
+      "set_code": "b2a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Stage 2",
+      "evolves_from": "Arctibax",
+      "health": 140,
+      "retreat": 3,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Ice Maker",
+        "effect": "Once during your turn, you may take a [W] Energy from your Energy Zone and attach it to the [W] Pokémon in the Active Spot."
+      },
+      "attacks": [
+        {
+          "name": "Buster Tail",
+          "cost": "WWW",
+          "damage": 90,
+          "effect": null
+        }
+      ]
+    },
     "b2a-086": {
       "id": "b2a-086",
       "name": "Electric Generator",
@@ -11304,6 +11606,29 @@
           "cost": "C",
           "damage": 10,
           "effect": null
+        }
+      ]
+    },
+    "b3-054": {
+      "id": "b3-054",
+      "name": "Magnezone ex",
+      "set_code": "b3",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Stage 2",
+      "evolves_from": "Magneton",
+      "health": 180,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Storm Blade",
+          "cost": "LLL",
+          "damage": 130,
+          "effect": "Discard a [L] Energy from this Pokémon."
         }
       ]
     },
