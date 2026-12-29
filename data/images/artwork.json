@@ -4256,6 +4256,24 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B3/4",
     "credit": "Illustration by Megumi Mizutani"
   },
+  "B3:B3-054": {
+    "images": {
+      "png": "png/b3-054-magnezone-ex.png",
+      "webp": "webp/b3-054-magnezone-ex.webp"
+    },
+    "artist": "osare",
+    "sourceUrl": "https://serebii.net/tcgpocket/pulsingaura/197.shtml",
+    "credit": "Illustration by osare"
+  },
+  "B3:B3-149": {
+    "images": {
+      "png": "png/b3-149-korrina.png",
+      "webp": "webp/b3-149-korrina.webp"
+    },
+    "artist": "Kannnu",
+    "sourceUrl": "https://serebii.net/tcgpocket/pulsingaura/149.shtml",
+    "credit": "Illustration by Kannnu"
+  },
   "B3:B3-153": {
     "images": {
       "png": "png/b3-153-fragrant-forest.png",
@@ -6402,6 +6420,15 @@
     "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/017.shtml",
     "credit": "Illustration by Hajime Kusajima"
   },
+  "A3a:A3a-018": {
+    "images": {
+      "png": "png/a3a/a3a-018-emolga.png",
+      "webp": "webp/a3a/a3a-018-emolga.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://serebii.net/tcgpocket/extradimensionalcrisis/018.shtml",
+    "credit": "Illustration by Naoki Saito"
+  },
   "A3a:A3a-019": {
     "images": {
       "png": "png/a3a/a3a-019-tapu-koko-ex.png",
@@ -7639,12 +7666,30 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/92"
   },
+  "A2:A2-111": {
+    "images": {
+      "png": "png/a2-111-skarmory.png",
+      "webp": "webp/a2-111-skarmory.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://serebii.net/tcgpocket/space-timesmackdown/111.shtml",
+    "credit": "Illustration by Oswaldo KATO"
+  },
   "A2:A2-119": {
     "images": {
       "png": "png/a2-119-dialga-ex.png",
       "webp": "webp/a2-119-dialga-ex.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/119"
+  },
+  "A2:A2-146": {
+    "images": {
+      "png": "png/a2-146-pokemon-communication.png",
+      "webp": "webp/a2-146-pokemon-communication.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://serebii.net/tcgpocket/space-timesmackdown/146.shtml",
+    "credit": "Illustration by Ayaka Yoshida"
   },
   "A2:A2-148": {
     "images": {
@@ -7660,12 +7705,48 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2a/10"
   },
+  "A2a:A2a-075": {
+    "images": {
+      "png": "png/a2a-075-adaman.png",
+      "webp": "webp/a2a-075-adaman.webp"
+    },
+    "artist": "akagi",
+    "sourceUrl": "https://serebii.net/tcgpocket/triumphantlight/075.shtml",
+    "credit": "Illustration by akagi"
+  },
   "A2b:A2b-022": {
     "images": {
       "png": "png/a2b-022-pikachu-ex.png",
       "webp": "webp/a2b-022-pikachu-ex.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/22"
+  },
+  "A2b:A2b-035": {
+    "images": {
+      "png": "png/a2b-035-giratina-ex.png",
+      "webp": "webp/a2b-035-giratina-ex.webp"
+    },
+    "artist": "Shinji Kanda",
+    "sourceUrl": "https://serebii.net/tcgpocket/shiningrevelry/096.shtml",
+    "credit": "Illustration by Shinji Kanda"
+  },
+  "A2b:A2b-042": {
+    "images": {
+      "png": "png/a2b-042-riolu.png",
+      "webp": "webp/a2b-042-riolu.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://serebii.net/tcgpocket/shiningrevelry/042.shtml",
+    "credit": "Illustration by You Iribi"
+  },
+  "A2B:A2B-069": {
+    "images": {
+      "png": "png/a2b-069-iono.png",
+      "webp": "webp/a2b-069-iono.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://serebii.net/tcgpocket/shiningrevelry/069.shtml",
+    "credit": "Illustration by saino misaki"
   },
   "A3:A3-084": {
     "images": {
@@ -7674,12 +7755,75 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/84"
   },
+  "A3:A3-093": {
+    "images": {
+      "png": "png/a3-093-drilbur.png",
+      "webp": "webp/a3-093-drilbur.webp"
+    },
+    "artist": "Tomokazu Komiya",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/093.shtml",
+    "credit": "Illustration by Tomokazu Komiya"
+  },
+  "A3:A3-098": {
+    "images": {
+      "png": "png/a3-098-rockruff.png",
+      "webp": "webp/a3-098-rockruff.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/098.shtml",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "A3:A3-104": {
+    "images": {
+      "png": "png/a3-104-passimian-ex.png",
+      "webp": "webp/a3-104-passimian-ex.webp"
+    },
+    "artist": "Taiga Kayama",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/205.shtml",
+    "credit": "Illustration by Taiga Kayama"
+  },
+  "A3:A3-117": {
+    "images": {
+      "png": "png/a3-117-alolan-diglett.png",
+      "webp": "webp/a3-117-alolan-diglett.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/117.shtml",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A3:A3-119": {
+    "images": {
+      "png": "png/a3-119-excadrill.png",
+      "webp": "webp/a3-119-excadrill.webp"
+    },
+    "artist": "SATOSHI NAKAI",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/119.shtml",
+    "credit": "Illustration by SATOSHI NAKAI"
+  },
+  "A3:A3-146": {
+    "images": {
+      "png": "png/a3-146-poison-barb.png",
+      "webp": "webp/a3-146-poison-barb.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://serebii.net/tcgpocket/celestialguardians/146.shtml",
+    "credit": "Illustration by Toyste Beach"
+  },
   "A3:A3-147": {
     "images": {
       "png": "png/a3-147-leaf-cape.png",
       "webp": "webp/a3-147-leaf-cape.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/147"
+  },
+  "A4:A4-034": {
+    "images": {
+      "png": "png/a4-034-ho-oh-ex.png",
+      "webp": "webp/a4-034-ho-oh-ex.webp"
+    },
+    "artist": "SIE NANAHARA",
+    "sourceUrl": "https://serebii.net/tcgpocket/wisdomofseaandsky/210.shtml",
+    "credit": "Illustration by SIE NANAHARA"
   },
   "A4:A4-099": {
     "images": {
@@ -7723,11 +7867,65 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/10"
   },
+  "B2:B2-063": {
+    "images": {
+      "png": "png/b2-063-ralts.png",
+      "webp": "webp/b2-063-ralts.webp"
+    },
+    "artist": "mingo",
+    "sourceUrl": "https://serebii.net/tcgpocket/fantasticalparade/063.shtml",
+    "credit": "Illustration by mingo"
+  },
+  "B2:B2-064": {
+    "images": {
+      "png": "png/b2-064-kirlia.png",
+      "webp": "webp/b2-064-kirlia.webp"
+    },
+    "artist": "mingo",
+    "sourceUrl": "https://serebii.net/tcgpocket/fantasticalparade/064.shtml",
+    "credit": "Illustration by mingo"
+  },
   "B2:B2-110": {
     "images": {
       "png": "png/b2-110-galarian-meowth.png",
       "webp": "webp/b2-110-galarian-meowth.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B2/110"
+  },
+  "B2:B2-151": {
+    "images": {
+      "png": "png/b2-151-juggler.png",
+      "webp": "webp/b2-151-juggler.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://serebii.net/tcgpocket/fantasticalparade/151.shtml",
+    "credit": "Illustration by Teeziro"
+  },
+  "B2a:B2a-034": {
+    "images": {
+      "png": "png/b2a-034-frigibax.png",
+      "webp": "webp/b2a-034-frigibax.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://serebii.net/tcgpocket/paldeanwonders/034.shtml",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "B2a:B2a-035": {
+    "images": {
+      "png": "png/b2a-035-arctibax.png",
+      "webp": "webp/b2a-035-arctibax.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://serebii.net/tcgpocket/paldeanwonders/035.shtml",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B2a:B2a-036": {
+    "images": {
+      "png": "png/b2a-036-baxcalibur.png",
+      "webp": "webp/b2a-036-baxcalibur.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://serebii.net/tcgpocket/paldeanwonders/036.shtml",
+    "credit": "Illustration by Oswaldo KATO"
   }
 }
