@@ -105,6 +105,8 @@ public sealed partial class MatchController
             var update = await ReadSeatAsync(session, viewer, scope);
             if (update == null) return;
             PublishView(update);
+            // At a shared table nothing is asked of a computer again: go straight on with the moves that arrived meanwhile.
+            if (_shared != null) { if (!ProjectionStale && !Faulted) await ReachDecisionAsync(); return; }
             if (!ProjectionStale && !Faulted && Presentation?.Decision == null && Presentation?.Result == null)
             {
                 _resumePending = true;

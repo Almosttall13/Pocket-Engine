@@ -340,21 +340,41 @@ public sealed partial class PreparedMatchCatalog
         string? level = null, IReadOnlyDictionary<string, SavedDeck>? saved = null)
     {
         ArgumentNullException.ThrowIfNull(controller);
-        string id = rulesetId ?? DefaultRulesetId;
-        if (!_rulesets.TryGetValue(id, out var rules)) throw new ArgumentException("Unknown ruleset '" + id + "'.", nameof(rulesetId));
+        var rules = RulesNamed(rulesetId);
         var opponent = level == null ? new OpponentLevel("easy") : Levels.Find(level) ?? throw new ArgumentException("Unknown opponent level '" + level + "'.", nameof(level));
-        DeckList Playable(string deckId, string parameter)
-        {
-            var own = saved?.GetValueOrDefault(deckId);
-            var option = own?.Option ?? Decks.FirstOrDefault(d => d.Id == deckId) ?? throw new ArgumentException("Unknown deck '" + deckId + "'.", parameter);
-            if (!option.IsPlayableUnder(id) || (own != null ? own.Definition : DeckDefinition(deckId)) is not { } deck)
-                throw new ArgumentException("Deck '" + deckId + "' cannot be played under " + id + ": "
-                    + string.Join("; ", option.Problems.GetValueOrDefault(id, []).Select(p => p.Message)), parameter);
-            return deck;
-        }
-        var player = Playable(playerDeckId, nameof(playerDeckId));
-        var other = Playable(opponentDeckId, nameof(opponentDeckId));
+        var player = Playable(playerDeckId, rules.RulesetId, saved, nameof(playerDeckId));
+        var other = Playable(opponentDeckId, rules.RulesetId, saved, nameof(opponentDeckId));
         return controller.RunAsync(() => controller.StartAsync(player, other, opponent, rules));
+    }
+
+    /// <summary>
+    /// Deals a match for two people at two tables, each of which joins one of its seats (<see cref="MatchController.JoinAsync"/>). Decks and ruleset are refused as
+    /// for a match against the computer. The caller disposes the match.
+    /// </summary>
+    public Task<SharedMatch> ShareAsync(string firstDeckId, string secondDeckId, string? rulesetId = null, long? seed = null,
+        IReadOnlyDictionary<string, SavedDeck>? saved = null)
+    {
+        var rules = RulesNamed(rulesetId);
+        PlayerSetup Setup(string player, string deckId, string parameter)
+        {
+            var deck = Playable(deckId, rules.RulesetId, saved, parameter);
+            return new(player, deck.EnergyTypes, deck.Resolve(_cards));
+        }
+        return SharedMatch.StartAsync(rules, _cards, seed ?? Random.Shared.NextInt64(1, long.MaxValue),
+            Setup("Player 1", firstDeckId, nameof(firstDeckId)), Setup("Player 2", secondDeckId, nameof(secondDeckId)));
+    }
+
+    private Ruleset RulesNamed(string? rulesetId) => _rulesets.TryGetValue(rulesetId ?? DefaultRulesetId, out var rules) ? rules
+        : throw new ArgumentException("Unknown ruleset '" + rulesetId + "'.", nameof(rulesetId));
+
+    private DeckList Playable(string deckId, string rulesetId, IReadOnlyDictionary<string, SavedDeck>? saved, string parameter)
+    {
+        var own = saved?.GetValueOrDefault(deckId);
+        var option = own?.Option ?? Decks.FirstOrDefault(d => d.Id == deckId) ?? throw new ArgumentException("Unknown deck '" + deckId + "'.", parameter);
+        if (!option.IsPlayableUnder(rulesetId) || (own != null ? own.Definition : DeckDefinition(deckId)) is not { } deck)
+            throw new ArgumentException("Deck '" + deckId + "' cannot be played under " + rulesetId + ": "
+                + string.Join("; ", option.Problems.GetValueOrDefault(rulesetId, []).Select(p => p.Message)), parameter);
+        return deck;
     }
     /// <summary>
     /// The table before any match is dealt, under <paramref name="rulesetId"/> (the default when null), one per culture: both boards empty, with

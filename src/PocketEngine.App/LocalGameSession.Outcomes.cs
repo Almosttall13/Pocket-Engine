@@ -39,11 +39,11 @@ public sealed partial class LocalGameSession
                 TokenValidity.NotApplicable, true, original is OperationCanceledException ? "failure.cancelled" : original is TimeoutException ? "failure.timeout" : "failure.agent");
         else if (!mutation && error is ArgumentException)
             outcome = SessionResults.Failure(OutcomeKind.Refused, "request.invalid", FailureDomain.Request, StateChange.Unchanged,
-                _waiting != null ? TokenValidity.Valid : TokenValidity.NotApplicable, false, "failure.request");
+                _waiting.Count > 0 ? TokenValidity.Valid : TokenValidity.NotApplicable, false, "failure.request");
         else
             outcome = SessionResults.Failure(OutcomeKind.InfrastructureFailure, operation == FailureDomain.Persistence ? "capture.failed" : "operation.failed",
                 operation, mutation ? StateChange.MayHaveChanged : StateChange.Unchanged,
-                mutation ? TokenValidity.Unknown : _waiting != null ? TokenValidity.Valid : TokenValidity.NotApplicable,
+                mutation ? TokenValidity.Unknown : _waiting.Count > 0 ? TokenValidity.Valid : TokenValidity.NotApplicable,
                 !mutation && original is not OutOfMemoryException, operation == FailureDomain.Persistence ? "failure.persistence"
                     : !mutation ? "failure.read" : "failure.infrastructure");
         outcome = outcome with { Cancellation = _closeRequested ? _closeReason : outcome.Kind == OutcomeKind.TimedOut ? CancellationReason.AgentTimeBudget
@@ -52,7 +52,7 @@ public sealed partial class LocalGameSession
         {
             _readOnly = outcome;
             _readOnlyDiagnostic = original;
-            _waiting = null;
+            _waiting.Clear();
             _state = SessionState.Faulted;
         }
         _journalOutcome = outcome;

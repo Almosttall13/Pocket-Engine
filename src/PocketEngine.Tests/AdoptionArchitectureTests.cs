@@ -39,7 +39,7 @@ public static class AdoptionArchitectureTests
         yield return ("APP-7 LIF-12 application boundaries have no DI/MVVM packages, undeclared interfaces or network transport", () =>
         {
             var interfaces = new HashSet<string>(StringComparer.Ordinal)
-                { "IMatchSession", "ISessionDiagnostics", "IShutdownDiagnostics", "ILegacyActionSubmission" };
+                { "IMatchSession", "ISharedSeat", "ISessionDiagnostics", "IShutdownDiagnostics", "ILegacyActionSubmission" };
             Check.True(!typeof(PocketEngine.App.ILegacyActionSubmission).IsPublic, "raw action compatibility is an internal test/spike seam");
             foreach (string project in new[] { "PocketEngine.App", "PocketEngine.Presentation" })
             {
