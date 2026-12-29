@@ -1,6 +1,6 @@
 # Milestone 11: LAN play
 
-**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 to N5 done 2026-12-29.
+**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 to N5 done 2026-12-29. N6 started: the [exit review](#exit-review) waits for the Moto G and the owner's two matches.
 **Follows:** [Milestone 10: a stronger computer opponent](milestone-10-stronger-opponent.md), closed 2026-12-28.
 
 ## Goal
@@ -44,7 +44,7 @@ The engine side is mostly ready. The work is in the connection, the waiting, and
 | N3 Host and join | Screens to host, join with a code or QR code, choose decks and play again | Medium | N0, N2 | Done 2026-12-29 (`LanLobbyTests`, `NearbyChecks`, and matches between the Moto G and the PC, each hosting, joined by code and by QR code) |
 | N4 Dropouts | Lost Wi-Fi, a locked phone, a closed app and leaving are all handled | Large | N3 | Done 2026-12-29 (`LanDropTests`, `NearbyChecks`; [how it works](#n4-how-a-match-survives-a-lost-connection)). On the Moto G and the PC a match came back in 10 of 10 tries, and after the phone was locked for 4 minutes |
 | N5 Nearby matches | Join lists the matches on the network, so no code is needed | Small | N0, N3 | Done 2026-12-29 (`LanSearchTests`, `NearbyChecks`, and the Moto G and the PC, each hosting: found within 0.62 s in 10 of 10 tries, and joined from the list) |
-| N6 Exit review | Every target measured, and a playtest | Small | All | Not started |
+| N6 Exit review | Every target measured, and a playtest | Small | All | Started ([results so far](#exit-review)) |
 
 N0 and N1 can start side by side. N4 and N5 can too, once N3 is done. If the milestone has to shrink, N5 goes first: codes still work without it.
 
@@ -129,6 +129,22 @@ Both are inside the 150 ms and 250 ms targets. The times are for the network onl
 | Layout grid violations, new screens included | 0 |
 | Startup on the Moto G Power | No worse than 4.55 s beyond normal variation |
 | Owner playtest | Two matches between Windows and the Moto G, each hosting once, one with Wi-Fi switched off midway |
+
+### Exit review
+
+Started 2026-12-29 on main at `c7f6da6`, which holds every earlier phase.
+
+| Measure | Result | Met |
+| --- | --- | --- |
+| A move reaches the other device | N0 measured the network alone: 95% within 36 ms from the phone, 101 ms from the PC. With the engine and the table: to be measured in the playtest | Open |
+| The guest's own tap is accepted by the host | N0, network alone: 95% within 103 ms with the phone hosting, 36 ms with the PC hosting. With the engine and the table: to be measured in the playtest | Open |
+| Wi-Fi off for 30 seconds, 10 tries | 10 of 10, 5 with each device hosting ([N4](#n4-how-a-match-survives-a-lost-connection), at `ac2dd5c`). Only the phone's Wi-Fi was switched off, because the PC is on a cable | Yes |
+| Hidden cards sent to the guest in 200 matches | 0 (`LanMatchTests`, on every build) | Yes |
+| Layout grid violations | 0 at 17 sizes, in both languages and text sizes, with the host, join and lost connection screens | Yes |
+| Startup on the Moto G Power | To be measured | Open |
+| Owner playtest | To be played | Open |
+
+**The game now times its own moves.** N0 used a throwaway app without the engine, so the review added the timing to the game. Each match writes one line, `PocketEngine.Lan`, to the console (the log on Android). The host's line says how long its moves took until the guest had confirmed them, a little longer than until they arrived. The guest's says how long its own took until the host had accepted them.
 
 ## Owner decisions
 

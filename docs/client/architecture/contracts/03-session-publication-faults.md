@@ -132,7 +132,9 @@ A code is the host's IPv4 address, its port and a check character that finds eve
 - **Every version** sends and reads these two packets alike. Another version's match is listed, and joining it says to update.
 - **Not vital:** when the port is taken or the network drops such questions, the code still works. Android drops them unless asked not to, so a phone asks while it waits for a guest (`ClientHost.HearNetwork`).
 
-Tests: `LanMatchTests`, `LanWireTests`, `LanLobbyTests`, `LanSearchTests`, and `NearbyChecks` between two drawn tables.
+**Timed (N6).** Each end of a line confirms what it has read as soon as it arrives, not only with its next sign of life. The host times its moves until the guest has confirmed them (`LanLine.Arrivals`), and the guest times its own until the host has accepted them (`RemoteSeat.Answers`). A move during which the connection was lost does not count. `LanPlay` writes one `PocketEngine.Lan` line to the console for each match, without names or cards.
+
+Tests: `LanMatchTests`, `LanWireTests`, `LanLobbyTests`, `LanDropTests`, `LanSearchTests`, and `NearbyChecks` between two drawn tables.
 
 ## 9. Typed results
 

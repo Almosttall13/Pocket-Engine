@@ -54,10 +54,11 @@ public sealed class SeatHost : IAsyncDisposable
         }
     }
 
-    private void Push() => _ = PushAsync();
+    private void Push() => _ = PushAsync(Stopwatch.GetTimestamp());
 
     /// <summary>Sends the guest what the seat has and the guest has not.</summary>
-    internal async Task PushAsync()
+    /// <param name="since">When it was there to be sent, to time its way.</param>
+    internal async Task PushAsync(long? since = null)
     {
         try
         {
@@ -65,7 +66,7 @@ public sealed class SeatHost : IAsyncDisposable
             try
             {
                 var (updates, stopped) = await TakeAsync().ConfigureAwait(false);
-                foreach (var update in updates) await SendAsync(new Moved(update)).ConfigureAwait(false);
+                foreach (var update in updates) await SendAsync(new Moved(update), since).ConfigureAwait(false);
                 if (stopped != null) await SendAsync(new Stopped(stopped)).ConfigureAwait(false);
             }
             finally { _turn.Release(); }
@@ -142,11 +143,11 @@ public sealed class SeatHost : IAsyncDisposable
         finally { _turn.Release(); }
     }
 
-    private async Task SendAsync(HostMessage message)
+    private async Task SendAsync(HostMessage message, long? since = null)
     {
         var bytes = Wire.Write(message);
         await _sending.WaitAsync().ConfigureAwait(false);
-        try { await _connection.WriteAsync(bytes).ConfigureAwait(false); }
+        try { await (_connection is LanLine line ? line.Write(bytes, since) : _connection.WriteAsync(bytes)).ConfigureAwait(false); }
         finally { _sending.Release(); }
     }
 

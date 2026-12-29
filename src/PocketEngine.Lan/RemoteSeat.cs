@@ -13,7 +13,7 @@ namespace PocketEngine.Lan;
 /// </summary>
 public sealed class RemoteSeat : ISharedSeat
 {
-    private sealed record Request(TaskCompletionSource<Reply?> Answered, bool Move, bool Concede);
+    private sealed record Request(TaskCompletionSource<Reply?> Answered, bool Move, bool Concede, long Since, int Losses);
 
     private readonly Stream _connection;
     private readonly SeatFeed _feed;
@@ -29,6 +29,8 @@ public sealed class RemoteSeat : ISharedSeat
     public string RulesetId { get; }
     public bool HasNews => _feed.HasNews;
     public event Action? Arrived;
+    /// <summary>How long it took until the host had accepted each of this player's moves. One during which the connection was lost does not count.</summary>
+    public LanTimes Answers { get; } = new();
     /// <summary>The match is over and the host's player waits for another one.</summary>
     public bool HostWaits { get; private set; }
     /// <summary><see cref="HostWaits"/> changed. From any thread.</summary>
@@ -106,7 +108,11 @@ public sealed class RemoteSeat : ISharedSeat
     {
         // Id 0 answers a message the host could not read, and this seat waits for none of those.
         if (!_requests.TryRemove(reply.Id, out var request)) return;
-        if (request.Move && reply.Outcome.Succeeded) _feed.Accepted(request.Concede);
+        if (request.Move && reply.Outcome.Succeeded)
+        {
+            _feed.Accepted(request.Concede);
+            if (request.Losses == Losses) Answers.Add(request.Since);
+        }
         foreach (var update in reply.Updates ?? []) Add(update);
         if (reply.Stopped != null) _feed.Fail(reply.Stopped);
         request.Answered.TrySetResult(reply);
@@ -118,7 +124,7 @@ public sealed class RemoteSeat : ISharedSeat
     private async Task<Reply?> AskAsync(Func<long, GuestMessage> message, bool move = false, bool concede = false)
     {
         long id = Interlocked.Increment(ref _lastRequest);
-        var request = new Request(new(TaskCreationOptions.RunContinuationsAsynchronously), move, concede);
+        var request = new Request(new(TaskCreationOptions.RunContinuationsAsynchronously), move, concede, Stopwatch.GetTimestamp(), (_connection as LanLine)?.Away == null ? Losses : -1);
         _requests[id] = request;
         if (_lost != null) { _requests.TryRemove(id, out _); return null; }
         try
@@ -132,6 +138,9 @@ public sealed class RemoteSeat : ISharedSeat
         catch (Exception error) when (error is IOException or ObjectDisposedException) { await _connection.DisposeAsync().ConfigureAwait(false); }
         return await request.Answered.Task.ConfigureAwait(false);
     }
+
+    /// <summary>How often the connection was lost. A request made while it is away has no such number to compare with.</summary>
+    private int Losses => (_connection as LanLine)?.Losses ?? 0;
 
     private SessionResult<T> Lost<T>() => _feed.IsClosed ? SeatFeed.Closed<T>() : new(_lost!);
 

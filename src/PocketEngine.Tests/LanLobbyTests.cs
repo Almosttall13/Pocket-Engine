@@ -158,6 +158,8 @@ public static class LanLobbyTests
             await Task.WhenAll(first.PlayAsync(), second.PlayAsync());
             Check.Eq(first.Controller.Presentation!.Result!.WinnerId, second.Controller.Presentation!.Result!.WinnerId);
             key = joined.Key;
+            Check.True(joined.Seat.Answers.Read() is { Count: > 3 } answers && answers.Median <= answers.Within95 && answers.Within95 <= answers.Longest, "the guest's moves are timed");
+            await Until(() => host.Line!.Arrivals.Read() is { Count: > 3, Longest: > 0 }, "the times of the host's moves, which are confirmed as they arrive");
             // Each hears that the other waits: the guest by a word on the old connection, the host by the guest's asking.
             Check.False(joined.Seat.HostWaits);
             await host.WishAsync(true); await Until(() => joined.Seat.HostWaits, "the host's wish");
