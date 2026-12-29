@@ -260,6 +260,15 @@ internal sealed class LanPlay
         Set(LanStage.Idle);
     }
 
+    /// <summary>The player wants no other match with this one, after the result: they can host or join again, and the other one hears that they have left.</summary>
+    public void PlaySomeoneElse()
+    {
+        if (!Playing || Stage != LanStage.Idle || _session.Controller.HasActiveMatch) return;
+        if (_joined is { } joined) _ = Task.Run(async () => await joined.Seat.HangUpAsync());
+        LeaveMatch();
+        Set(LanStage.Idle);
+    }
+
     private void CloseHost()
     {
         if (_host is not { } host) return;

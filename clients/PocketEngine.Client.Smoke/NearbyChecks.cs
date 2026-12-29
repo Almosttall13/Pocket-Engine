@@ -157,6 +157,24 @@ public static class NearbyChecks
         host.Tap("result_change_decks"); host.Tap("newmatch_nearby");
         Until(() => host.Find<Button>("nearby_host") != null, "another invitation", both);
 
+        // After a match either can turn to someone else, so that the two can also change who hosts.
+        host.Tap("nearby_host"); Until(() => host.Find<TextBlock>("nearby_host_code") != null, "the fourth code", both);
+        code = host.Find<TextBlock>("nearby_host_code")!.Text!;
+        guest.OpenNearby(); guest.Tap("nearby_join"); Ask(); host.Tap("nearby_accept");
+        Until(() => both.All(t => t.Seated("Mia", "Leo")), "the match before the change", both);
+        Concede(host);
+        guest.Tap("result_change_decks"); Until(() => guest.Find<Button>("nearby_other") != null, "the way to someone else", both);
+        guest.Save("nearby-other-" + suffix);
+        guest.Tap("nearby_other");
+        Until(() => guest.Find<Button>("nearby_host") != null && host.Find<TextBlock>("result_left") != null, "the guest's first page, and the host's word that they left", both);
+        guest.Tap("nearby_host"); Until(() => guest.Find<TextBlock>("nearby_host_code") != null, "the other one's code", both);
+        code = guest.Find<TextBlock>("nearby_host_code")!.Text!;
+        host.OpenNearby(); host.Tap("nearby_join"); host.Type("nearby_code", code); host.Tap("nearby_join_go");
+        Until(() => guest.Title is { } asks && asks == T("nearby-asks", guest.Session is { } own ? LanPlay.Of(own)!.Other : ""), "the question the other way round", both);
+        guest.Tap("nearby_accept");
+        Until(() => both.All(t => t.View.Presentation is { Result: null } model && t.Session.CanAdmit(DisplayStamp.Of(model)) && !t.View.NearbyShown), "the match the other way round", both);
+        Concede(guest);
+
         // Hosts that turn the guest away for its version and its deck: what the guest reads.
         foreach (var problem in Enum.GetValues<JoinProblem>()) Require(T("nearby-problem-" + problem.ToString().ToLowerInvariant()) is { Length: > 10 } text && !text.StartsWith("nearby-", StringComparison.Ordinal), "No words for " + problem + ".");
 

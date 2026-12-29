@@ -249,6 +249,7 @@
   "nearby-asking": "Waiting for {0} to accept…",
   "nearby-dealing": "Dealing the cards…",
   "nearby-again": "Play {0} again",
+  "nearby-other": "Play someone else",
   "nearby-again-waiting": "Waiting for {0} to play again…",
   "nearby-again-wanted": "{0} wants to play again",
   "nearby-lost": "The connection to {0} was lost, so this match can't go on.",

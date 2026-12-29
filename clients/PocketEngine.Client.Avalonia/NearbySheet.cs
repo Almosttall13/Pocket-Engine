@@ -255,6 +255,7 @@ internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
             var again = Button("nearby_again", "play-again", true, PlayAgain);
             again.Margin = new Thickness(0, 8, 0, 0);
             again.IsEnabled = Deck() != null;
+            Button("nearby_other", "nearby-other", false, play.PlaySomeoneElse);
         }
     }
 }

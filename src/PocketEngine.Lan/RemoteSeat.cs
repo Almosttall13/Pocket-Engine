@@ -165,6 +165,9 @@ public sealed class RemoteSeat : ISharedSeat
     /// <summary>Refused: a recording holds both players' cards, and only the host has it.</summary>
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Task.FromResult(_feed.IsClosed ? SeatFeed.Closed<LocalMatchFile>() : SeatFeed.Refused<LocalMatchFile>());
 
+    /// <summary>After the result: closes the connection, so that the host hears that this player wants no other match. The table keeps the board it shows.</summary>
+    public ValueTask HangUpAsync() => _connection.DisposeAsync();
+
     /// <summary>Leaves: the connection closes, and the host is told nothing more than that.</summary>
     public async ValueTask DisposeAsync()
     {

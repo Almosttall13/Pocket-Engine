@@ -249,6 +249,7 @@
   "nearby-asking": "Esperando a que {0} acepte…",
   "nearby-dealing": "Repartiendo las cartas…",
   "nearby-again": "Otra partida con {0}",
+  "nearby-other": "Jugar con otra persona",
   "nearby-again-waiting": "Esperando a que {0} quiera otra partida…",
   "nearby-again-wanted": "{0} quiere jugar otra vez",
   "nearby-lost": "Se perdió la conexión con {0}, así que esta partida no puede continuar.",
