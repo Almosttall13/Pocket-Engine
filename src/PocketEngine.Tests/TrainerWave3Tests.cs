@@ -238,7 +238,7 @@ public static class TrainerWave3Tests
             {
                 var w = Ready(w => { Real(w, "p1", "t:Dummy", "active"); Real(w, "p2", "t:Dummy", "active"); });
                 var hit1 = Mk(w, matchKey); var hit2 = Mk(w, matchKey); var miss1 = Mk(w, wrongKeys[0]); var miss2 = Mk(w, wrongKeys[1]);
-                foreach (var c in new[] { hit1, miss1, miss2, hit2 }.Reverse()) w.P1.Deck.Insert(0, c); w.Engine.RebaselineInvariants(); int deck = w.P1.Deck.Count, hand = w.P1.Hand.Count;
+                foreach (var c in new[] { hit2, miss2, miss1, hit1 }) w.P1.Deck.Insert(0, c); w.Engine.RebaselineInvariants(); int deck = w.P1.Deck.Count, hand = w.P1.Hand.Count;
                 Play(w, "p1", key);
                 Check.True(w.P1.Hand.Any(c => c.InstanceId == hit1.InstanceId) && w.P1.Hand.Any(c => c.InstanceId == hit2.InstanceId), "both matches in the hand");
                 Check.False(w.P1.Hand.Any(c => c.InstanceId == miss1.InstanceId || c.InstanceId == miss2.InstanceId), "no other card in the hand"); Check.Eq(hand + 2, w.P1.Hand.Count, "the Supporter left, two cards came");

@@ -121,7 +121,9 @@ public static class LanWireTests
         Check.Eq(Kind(sent), Kind(got), where);
         if (sent is IEnumerable and not string)
             foreach (var (a, b) in ((IEnumerable)sent).Cast<object?>().Zip(((IEnumerable)got!).Cast<object?>()))
-                if (a is KeyValuePair<string, object?> x && b is KeyValuePair<string, object?> y) Same(x.Value, y.Value, where + "." + x.Key); else Same(a, b, where);
+                if (a is KeyValuePair<string, object?> x && b is KeyValuePair<string, object?> y) Same(x.Value, y.Value, where + "." + x.Key);
+                else if (a is KeyValuePair<string, string> k && b is KeyValuePair<string, string> l) { Check.Eq(k.Key, l.Key, where); Same(k.Value, l.Value, where + "." + k.Key); }
+                else Same(a, b, where);
         static string Kind(object? value) => value switch
         {
             null => "null", string => "word", IEnumerable<string> => "words", IEnumerable<bool> => "flips",

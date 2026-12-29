@@ -1,9 +1,12 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using PocketEngine.Client.DeckCodes;
 
 namespace PocketEngine.Client.Avalonia;
@@ -35,7 +38,44 @@ internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
         _followed = play; play.Changed += Changed;
     }
     /// <summary>The view is gone. What it showed goes on.</summary>
-    public void Leave() { if (_followed != null) _followed.Changed -= Changed; _followed = null; }
+    public void Leave()
+    {
+        if (_followed != null) _followed.Changed -= Changed;
+        _followed = null;
+        if (_keyboard != null) _keyboard.StateChanged -= KeyboardMoved;
+        _keyboard = null; _covered = default;
+    }
+
+    // ---- The on-screen keyboard, which comes up over the sheet's boxes ----
+
+    private IInputPane? _keyboard;
+    /// <summary>The part of the window the keyboard covers.</summary>
+    private Rect _covered;
+    private Border? _sheet;
+
+    private void KeyboardMoved(object? sender, InputPaneStateEventArgs e) => Cover(e.NewState == InputPaneState.Open ? e.EndRect : default);
+    /// <summary>The keyboard covers this much now: the sheet stands on it, and what is typed in stays in view.</summary>
+    internal void Cover(Rect covered)
+    {
+        _covered = covered;
+        MakeRoom();
+        Dispatcher.UIThread.Post(() => (table.TopLevel?.FocusManager?.GetFocusedElement() as TextBox)?.BringIntoView(), DispatcherPriority.Background);
+    }
+    /// <summary>Puts the sheet above the keyboard.</summary>
+    /// <param name="sheet">The one that is being opened.</param>
+    public void MakeRoom(Border? sheet = null)
+    {
+        if (sheet != null)
+        {
+            _sheet = sheet;
+            if (_keyboard == null && table.TopLevel?.InputPane is { } keyboard) { _keyboard = keyboard; keyboard.StateChanged += KeyboardMoved; }
+        }
+        if (_sheet == null || overlay.Drawer != DrawerKind.Nearby || table.TopLevel is not { } window) return;
+        // The layer may end above the window's edge, over the system's own bar.
+        double bottom = overlay.Layer.TranslatePoint(new Point(0, overlay.Layer.Bounds.Height), window)?.Y ?? window.Bounds.Height;
+        double under = _covered.Height > 0 ? Math.Max(0, bottom - _covered.Y) : 0, margin = OverlaySurface.NewMatch.Margin;
+        _sheet.Margin = new Thickness(margin, margin, margin, margin + under);
+    }
 
     private void Changed()
     {

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Interactivity;
@@ -56,6 +57,12 @@ public static class NearbyChecks
         host.OpenNearby();
         Require(host.Find<Button>("nearby_host") is { IsEnabled: false }, "A match can be hosted without a name.");
         host.Type("nearby_name", " Mia: "); Pump();
+        // A phone's keyboard covers the lower half: the box that is typed in stands above it.
+        host.Find<TextBox>("nearby_name")!.Focus();
+        host.Cover(.45);
+        Until(() => host.Above("nearby_name", .55), "the name above the keyboard", both);
+        host.Save("nearby-keyboard-" + suffix);
+        host.Cover(0);
         host.Save("nearby-" + suffix);
         NearbySheet.ExplainsFirewall = true;
         host.Tap("nearby_host");
@@ -197,6 +204,12 @@ public static class NearbyChecks
             Until(() => Find<TextBox>(name) != null, "the box " + name, [this]);
             Find<TextBox>(name)!.Text = text; Pump();
         }
+        /// <summary>An on-screen keyboard over this much of the window, from below.</summary>
+        public void Cover(double part)
+        {
+            View.CoverNearby(part == 0 ? default : new Rect(0, _window.Height * (1 - part), _window.Width, _window.Height * part)); Pump();
+        }
+        public bool Above(string name, double part) => Find<TextBox>(name) is { } box && box.TranslatePoint(default, _window) is { } top && top.Y >= 0 && top.Y + box.Bounds.Height <= _window.Height * part;
         public void Place(Table[] tables)
         {
             var opening = View.Presentation!.Decision!.Opening!;

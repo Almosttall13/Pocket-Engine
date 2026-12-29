@@ -110,6 +110,7 @@ public sealed class BattlefieldView : UserControl
     /// <summary>Raised after Settings changes one of them; the app keeps them in <see cref="SettingsStore"/>.</summary>
     public event Action<ClientSettings>? SettingsChanged;
 
+    internal void CoverNearby(Rect covered) => _table.Overlay.Nearby.Cover(covered);
     /// <summary>Whether the sheet for playing with someone nearby is open.</summary>
     internal bool NearbyShown => _table.Overlay is { Drawer: DrawerKind.Nearby, Visible: true };
     public void OpenNewMatch() => _table.Overlay.Open(DrawerKind.NewMatch);

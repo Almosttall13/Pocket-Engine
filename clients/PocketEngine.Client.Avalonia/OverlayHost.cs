@@ -146,6 +146,7 @@ internal sealed class OverlayHost
         var sheet = Placed(surface, new Border { Name = drawer switch { DrawerKind.NewMatch => "new_match_sheet", DrawerKind.Nearby => "nearby_sheet", _ => null }, Background = ClientTheme.Brush("surface"),
             CornerRadius = new CornerRadius(14), Padding = new Thickness(6), Child = root });
         // Each comes from an edge of its own: the menu and the Battle Log from the left, where their buttons are, and New match from the bottom, where it stays.
+        if (drawer == DrawerKind.Nearby) Nearby.MakeRoom(sheet);
         Layer.Show(sheet, sheet, drawer switch { DrawerKind.NewMatch or DrawerKind.Nearby => SheetWay.Bottom, DrawerKind.Settings or DrawerKind.Status or DrawerKind.Results => SheetWay.Right, _ => SheetWay.Left }, again: again);
         close.Focus();
     }
@@ -188,6 +189,7 @@ internal sealed class OverlayHost
     {
         _width = size.Width;
         if (_placed is var (surface, border)) border.MaxWidth = surface.MaxWidthIn(_width);
+        Nearby.MakeRoom();
     }
 
     /// <summary>Gives a surface the room <paramref name="surface"/> allows it, which is its rectangle in the table's geometry.</summary>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The portable suite, published with the framework trimmed as in the phone's release build (Android project, ProfiledAot and FullAot), so that what the messages between
+       two devices find by reflection is known to be still there. An ordinary build keeps the whole framework and cannot show that. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SelfContained>true</SelfContained>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- As the Android SDK sets them for a release build. -->
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <DebuggerSupport>false</DebuggerSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+    <!-- The suite is a program too. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <!-- Partial trimming leaves the game's own assemblies whole; its warnings are about code of the framework. -->
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/PocketEngine.Tests/PocketEngine.Tests.csproj" />
+  </ItemGroup>
+</Project>

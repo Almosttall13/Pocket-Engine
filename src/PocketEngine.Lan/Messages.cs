@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PocketEngine.Actions;
@@ -122,7 +124,18 @@ internal static class Wire
     /// <summary>A message over its limit but no longer than this is read past. A length beyond it is not a message at all, and the connection ends.</summary>
     public const int SkipLimit = 16 * 1024 * 1024;
 
-    private static readonly JsonSerializerOptions Options = new(ActionJson.Options) { Converters = { new EventJson(), new EventJson.OpenValue() } };
+    private static readonly JsonSerializerOptions Options = MakeOptions();
+
+    /// <summary>
+    /// The serializer makes immutable collections with methods it looks up by name. The phone's release build leaves out what no code calls, so they are named here.
+    /// PocketEngine.Client.TrimCheck runs the LAN tests on a framework trimmed like the phone's.
+    /// </summary>
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableArray))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableDictionary))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableHashSet))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableList))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableSortedDictionary))]
+    private static JsonSerializerOptions MakeOptions() => new(ActionJson.Options) { Converters = { new EventJson(), new EventJson.OpenValue() } };
 
     public static byte[] Write<T>(T message)
     {
