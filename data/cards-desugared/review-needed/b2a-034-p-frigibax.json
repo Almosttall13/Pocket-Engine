@@ -1,0 +1,37 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-034",
+      "name": "Frigibax",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "chilly",
+            "name": {
+              "en": "Chilly"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 20
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Frigibax"
+      }
+    }
+  ]
+}

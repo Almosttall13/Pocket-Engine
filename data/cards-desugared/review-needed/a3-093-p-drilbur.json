@@ -1,0 +1,37 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-093",
+      "name": "Drilbur",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "scratch",
+            "name": {
+              "en": "Scratch"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Drilbur"
+      }
+    }
+  ]
+}
