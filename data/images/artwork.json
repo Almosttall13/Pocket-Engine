@@ -7586,6 +7586,31 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-B/84"
   },
+  "P-C:P-C-015": {
+    "images": {
+      "png": "png/p-c-015-bellsprout.png",
+      "webp": "webp/p-c-015-bellsprout.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/015.shtml",
+    "credit": "Illustration by Sekio"
+  },
+  "P-C:P-C-016": {
+    "images": {
+      "png": "png/p-c-016-weepinbell.png",
+      "webp": "webp/p-c-016-weepinbell.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/016.shtml",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "P-C:P-C-017": {
+    "images": {
+      "png": "png/p-c-017-mega-victreebel-ex.png",
+      "webp": "webp/p-c-017-mega-victreebel-ex.webp"
+    },
+    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/017.shtml"
+  },
   "A2:A2-091": {
     "images": {
       "png": "png/a2-091-riolu.png",
