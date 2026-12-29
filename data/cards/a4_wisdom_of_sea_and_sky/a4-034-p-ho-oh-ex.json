@@ -20,7 +20,10 @@
           {
             "id": "phoenix-turbo",
             "name": {
-              "en": "Phoenix Turbo"
+              "en": "Phoenix Turbo",
+              "es": "Turbofénix",
+              "fr": "Accélération du Phénix",
+              "de": "Phönix-Turbo"
             },
             "cost": [
               "colorless",
@@ -121,14 +124,20 @@
               }
             ],
             "text": {
-              "en": "Take a [R], [W], and [L] Energy from your Energy Zone and attach them to your Benched Basic Pokémon in any way you like."
+              "en": "Take a [R], [W], and [L] Energy from your Energy Zone and attach them to your Benched Basic Pokémon in any way you like.",
+              "es": "Une a tus Pokémon Básicos en Banca, de la manera que desees, 1 Energía [R], [W] y [L] de tu área de Energía.",
+              "fr": "Prenez une Énergie [R], [W] et [L] de votre zone Énergie et attachez-les à vos Pokémon de base de Banc comme il vous plaît.",
+              "de": "Lege jeweils 1 [R]-, [W]- und [L]-Energie aus deinem Energiebereich beliebig an deine Basis-Pokémon auf der Bank an."
             }
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Ho-Oh ex"
+        "en": "Ho-Oh ex",
+        "es": "Ho-Oh ex",
+        "fr": "Ho-Oh-ex",
+        "de": "Ho-Oh-ex"
       }
     }
   ]

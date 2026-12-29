@@ -20,7 +20,10 @@
           {
             "id": "storm-blade",
             "name": {
-              "en": "Storm Blade"
+              "en": "Storm Blade",
+              "es": "Tormenta Cuchilla",
+              "fr": "Lame Orageuse",
+              "de": "Sturmklinge"
             },
             "cost": [
               "lightning",
@@ -31,22 +34,26 @@
             "effects": [
               {
                 "type": "EnergyDiscard",
-                "target": {
-                  "type": "self"
-                },
+                "target": "self",
                 "energyType": "lightning",
                 "amount": 1
               }
             ],
             "text": {
-              "en": "Discard a [L] Energy from this Pokémon."
+              "en": "Discard a [L] Energy from this Pokémon.",
+              "es": "Descarta 1 Energía [L] de este Pokémon.",
+              "fr": "Défaussez une Énergie [L] de ce Pokémon.",
+              "de": "Lege 1 [L]-Energie von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Magnezone ex"
+        "en": "Magnezone ex",
+        "es": "Magnezone ex",
+        "fr": "Magnézone-ex",
+        "de": "Magnezone-ex"
       }
     }
   ]

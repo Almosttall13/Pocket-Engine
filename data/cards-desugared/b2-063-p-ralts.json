@@ -3,13 +3,13 @@
   "setVersion": 1,
   "cards": [
     {
-      "id": "B2-064",
-      "name": "Kirlia",
+      "id": "B2-063",
+      "name": "Ralts",
       "cardType": "pokemon",
       "pokemon": {
-        "stage": "stage1",
-        "evolvesFrom": "Ralts",
-        "hp": 80,
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
         "types": [
           "psychic"
         ],
@@ -17,14 +17,16 @@
         "retreatCost": 1,
         "attacks": [
           {
-            "id": "psybeam",
+            "id": "confuse-ray",
             "name": {
-              "en": "Psybeam"
+              "en": "Confuse Ray",
+              "es": "Rayo Confuso",
+              "fr": "Onde Folie",
+              "de": "Konfusstrahl"
             },
             "cost": [
               "psychic"
             ],
-            "damage": 20,
             "effects": [
               {
                 "type": "ApplyStatus",
@@ -47,14 +49,20 @@
               }
             ],
             "text": {
-              "en": "Your opponent's Active Pokémon is now Confused."
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
             }
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Kirlia"
+        "en": "Ralts",
+        "es": "Ralts",
+        "fr": "Tarsal",
+        "de": "Trasla"
       }
     }
   ]

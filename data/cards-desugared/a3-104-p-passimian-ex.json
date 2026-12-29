@@ -20,7 +20,10 @@
           {
             "id": "seismic-toss",
             "name": {
-              "en": "Seismic Toss"
+              "en": "Seismic Toss",
+              "es": "Sísmico",
+              "fr": "Frappe Atlas",
+              "de": "Geowurf"
             },
             "cost": [
               "fighting",
@@ -33,7 +36,10 @@
           {
             "id": "offload-pass",
             "name": {
-              "en": "Offload Pass"
+              "en": "Offload Pass",
+              "es": "Pase de Energía",
+              "fr": "Passe Latérale",
+              "de": "Offload-Pass"
             },
             "usage": "passive",
             "effects": [
@@ -87,13 +93,19 @@
               }
             ],
             "text": {
-              "en": "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, move all [F] Energy from this Pokémon to 1 of your Benched Pokémon."
+              "en": "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, move all [F] Energy from this Pokémon to 1 of your Benched Pokémon.",
+              "es": "Si este Pokémon está en el Puesto Activo y queda Fuera de Combate por el daño de un ataque de los Pokémon de tu rival, mueve todas las Energías\u00A0[F] de este Pokémon a 1 de tus Pokémon en Banca.",
+              "fr": "Si ce Pokémon est sur le Poste Actif et qu'il est mis K.O. par les dégâts d'une attaque d'un Pokémon de votre adversaire, déplacez toute l'Énergie\u00A0[F] de ce Pokémon vers l'un de vos Pokémon de Banc.",
+              "de": "Wenn dieses Pokémon in der Aktiven Position ist und durch Schaden einer Attacke von Pokémon deines Gegners kampfunfähig wird, verschiebe alle [F]-Energien von diesem Pokémon auf 1 Pokémon auf deiner Bank."
             }
           }
         ]
       },
       "displayName": {
-        "en": "Passimian ex"
+        "en": "Passimian ex",
+        "es": "Passimian ex",
+        "fr": "Quartermac-ex",
+        "de": "Quartermak-ex"
       }
     }
   ]

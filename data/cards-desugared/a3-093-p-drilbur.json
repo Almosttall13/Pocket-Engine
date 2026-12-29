@@ -1,36 +1,42 @@
 {
-  "setId": "B2a",
+  "setId": "A3",
   "setVersion": 1,
   "cards": [
     {
-      "id": "B2a-034",
-      "name": "Frigibax",
+      "id": "A3-093",
+      "name": "Drilbur",
       "cardType": "pokemon",
       "pokemon": {
         "stage": "basic",
         "evolvesFrom": null,
         "hp": 60,
         "types": [
-          "water"
+          "fighting"
         ],
-        "weakness": "metal",
+        "weakness": "grass",
         "retreatCost": 1,
         "attacks": [
           {
-            "id": "chilly",
+            "id": "scratch",
             "name": {
-              "en": "Chilly"
+              "en": "Scratch",
+              "es": "Arañazo",
+              "fr": "Griffe",
+              "de": "Kratzer"
             },
             "cost": [
-              "water"
+              "colorless"
             ],
-            "damage": 20
+            "damage": 10
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Frigibax"
+        "en": "Drilbur",
+        "es": "Drilbur",
+        "fr": "Rototaupe",
+        "de": "Rotomurf"
       }
     }
   ]

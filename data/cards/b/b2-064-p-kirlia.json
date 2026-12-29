@@ -19,7 +19,10 @@
           {
             "id": "psybeam",
             "name": {
-              "en": "Psybeam"
+              "en": "Psybeam",
+              "es": "Psicorrayo",
+              "fr": "Rafale Psy",
+              "de": "Psystrahl"
             },
             "cost": [
               "psychic"
@@ -33,14 +36,20 @@
               }
             ],
             "text": {
-              "en": "Your opponent's Active Pokémon is now Confused."
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
             }
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Kirlia"
+        "en": "Kirlia",
+        "es": "Kirlia",
+        "fr": "Kirlia",
+        "de": "Kirlia"
       }
     }
   ]

@@ -19,7 +19,10 @@
           {
             "id": "slash",
             "name": {
-              "en": "Slash"
+              "en": "Slash",
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
             },
             "cost": [
               "metal"
@@ -30,7 +33,10 @@
         "abilities": []
       },
       "displayName": {
-        "en": "Excadrill"
+        "en": "Excadrill",
+        "es": "Excadrill",
+        "fr": "Minotaupe",
+        "de": "Stalobor"
       }
     }
   ]

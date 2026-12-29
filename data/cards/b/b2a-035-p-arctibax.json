@@ -19,7 +19,10 @@
           {
             "id": "frost-smash",
             "name": {
-              "en": "Frost Smash"
+              "en": "Frost Smash",
+              "es": "Golpe Gélido",
+              "fr": "Impact Glacial",
+              "de": "Frostschlag"
             },
             "cost": [
               "water",
@@ -31,7 +34,10 @@
         "abilities": []
       },
       "displayName": {
-        "en": "Arctibax"
+        "en": "Arctibax",
+        "es": "Arctibax",
+        "fr": "Cryodo",
+        "de": "Cryospino"
       }
     }
   ]

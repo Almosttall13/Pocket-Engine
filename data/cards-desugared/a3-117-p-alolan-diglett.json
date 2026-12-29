@@ -19,7 +19,10 @@
           {
             "id": "headbutt",
             "name": {
-              "en": "Headbutt"
+              "en": "Headbutt",
+              "es": "Golpe Cabeza",
+              "fr": "Coup d'Boule",
+              "de": "Kopfnuss"
             },
             "cost": [
               "metal"
@@ -30,7 +33,10 @@
         "abilities": []
       },
       "displayName": {
-        "en": "Alolan Diglett"
+        "en": "Alolan Diglett",
+        "es": "Diglett de Alola",
+        "fr": "Taupiqueur d'Alola",
+        "de": "Alola-Digda"
       }
     }
   ]

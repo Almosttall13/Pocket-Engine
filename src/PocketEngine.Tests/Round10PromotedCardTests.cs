@@ -3,7 +3,7 @@ using static PocketEngine.Tests.TestRunner;
 namespace PocketEngine.Tests;
 
 /// <summary>
-/// Round 10: the 14 cards written for the six QR decks of 2026-12-28 that were waiting for them.
+/// Round 10: the 14 cards written for the six QR decks of 2026-12-28 that were waiting for them. The owner passed them on 2026-12-29.
 /// <see cref="CardBehaviorTests"/> holds one entry for each attack and Ability; <see cref="QrDeckRound3CardPlayTests"/> plays them all.
 /// </summary>
 public static class Round10PromotedCardTests

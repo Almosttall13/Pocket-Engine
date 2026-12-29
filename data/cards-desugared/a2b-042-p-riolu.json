@@ -19,7 +19,10 @@
           {
             "id": "punch",
             "name": {
-              "en": "Punch"
+              "en": "Punch",
+              "es": "Puño",
+              "fr": "Koud'Poing",
+              "de": "Boxhieb"
             },
             "cost": [
               "fighting",
@@ -31,7 +34,10 @@
         "abilities": []
       },
       "displayName": {
-        "en": "Riolu"
+        "en": "Riolu",
+        "es": "Riolu",
+        "fr": "Riolu",
+        "de": "Riolu"
       }
     }
   ]

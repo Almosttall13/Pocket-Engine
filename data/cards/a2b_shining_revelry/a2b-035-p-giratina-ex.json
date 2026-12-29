@@ -20,7 +20,10 @@
           {
             "id": "chaotic-impact",
             "name": {
-              "en": "Chaotic Impact"
+              "en": "Chaotic Impact",
+              "es": "Impacto Caótico",
+              "fr": "Impact du Chaos",
+              "de": "Chaoseinschlag"
             },
             "cost": [
               "psychic",
@@ -39,7 +42,10 @@
               }
             ],
             "text": {
-              "en": "This Pokémon also does 20 damage to itself."
+              "en": "This Pokémon also does 20 damage to itself.",
+              "es": "Este Pokémon también se hace 20 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 20 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 20 Schadenspunkte zu."
             }
           }
         ],
@@ -47,7 +53,10 @@
           {
             "id": "broken-space-bellow",
             "name": {
-              "en": "Broken-Space Bellow"
+              "en": "Broken-Space Bellow",
+              "es": "Bramido de Espacio Fracturado",
+              "fr": "Cri Espace-Brisé",
+              "de": "Raumzerfetzender Schrei"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -63,13 +72,19 @@
               }
             ],
             "text": {
-              "en": "Once during your turn, you may take a [P] Energy from your Energy Zone and attach it to this Pokémon. If you use this Ability, your turn ends."
+              "en": "Once during your turn, you may take a [P] Energy from your Energy Zone and attach it to this Pokémon. If you use this Ability, your turn ends.",
+              "es": "Una vez durante tu turno, puedes unir 1 Energía [P] de tu área de Energía a este Pokémon. Si usas esta habilidad, tu turno termina.",
+              "fr": "Une fois pendant votre tour, vous pouvez prendre une Énergie [P] de votre zone Énergie et l'attacher à ce Pokémon. Si vous utilisez ce talent, votre tour se termine.",
+              "de": "Einmal während deines Zuges kannst du 1 [P]-Energie aus deinem Energiebereich an dieses Pokémon anlegen. Wenn du diese Fähigkeit einsetzt, endet dein Zug."
             }
           }
         ]
       },
       "displayName": {
-        "en": "Giratina ex"
+        "en": "Giratina ex",
+        "es": "Giratina ex",
+        "fr": "Giratina-ex",
+        "de": "Giratina-ex"
       }
     }
   ]

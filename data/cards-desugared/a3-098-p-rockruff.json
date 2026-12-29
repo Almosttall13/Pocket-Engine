@@ -19,7 +19,10 @@
           {
             "id": "signs-of-evolution",
             "name": {
-              "en": "Signs of Evolution"
+              "en": "Signs of Evolution",
+              "es": "Indicios de Evolución",
+              "fr": "Signes d'Évolution",
+              "de": "Spuren der Evolution"
             },
             "cost": [
               "fighting"
@@ -36,14 +39,20 @@
               }
             ],
             "text": {
-              "en": "Put a random card that evolves from Rockruff from your deck into your hand."
+              "en": "Put a random card that evolves from Rockruff from your deck into your hand.",
+              "es": "Pon 1 carta aleatoria que evolucione de Rockruff de tu baraja en tu mano.",
+              "fr": "Ajoutez au hasard une carte Évolution de Rocabot de votre deck à votre main.",
+              "de": "Nimm 1\u00A0zufällige Karte, die sich aus Wuffels entwickelt, aus deinem Deck auf deine Hand."
             }
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Rockruff"
+        "en": "Rockruff",
+        "es": "Rockruff",
+        "fr": "Rocabot",
+        "de": "Wuffels"
       }
     }
   ]

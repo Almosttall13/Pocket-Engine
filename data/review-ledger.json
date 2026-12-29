@@ -1566,10 +1566,20 @@
       "reviewed": "2026-12-25",
       "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
+    "A2b-035": {
+      "hash": "db2ae5f89772627e",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "A2b-036": {
       "hash": "8f7b79232f2ab3bb",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "A2b-042": {
+      "hash": "fc5ce702433466d2",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A2b-070": {
       "hash": "c4fd44585e2087a6",
@@ -1641,6 +1651,16 @@
       "reviewed": "2026-12-25",
       "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
+    "A3-093": {
+      "hash": "832d73546da27d18",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "A3-098": {
+      "hash": "8f4209846041fe67",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "A3-099": {
       "hash": "d94a7462764c5f69",
       "reviewed": "2026-12-23",
@@ -1651,10 +1671,25 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "A3-104": {
+      "hash": "6134c4edd80f4a15",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "A3-112": {
       "hash": "ed4635d3bedb5642",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "A3-117": {
+      "hash": "061a8d7a14db8e29",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "A3-119": {
+      "hash": "4d9e78146505dc0d",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A3-123": {
       "hash": "5cb3725a409e356a",
@@ -2110,6 +2145,11 @@
       "hash": "51083a136ce60840",
       "reviewed": "2026-11-24",
       "by": "Codex (automated localization import)"
+    },
+    "A4-034": {
+      "hash": "cd9a2eb6a487892b",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A4-062": {
       "hash": "37ed671100d4220c",
@@ -2791,6 +2831,16 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "B2-063": {
+      "hash": "01957c1d8892d849",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B2-064": {
+      "hash": "d87b9c5e334cf183",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "B2-096": {
       "hash": "1d79cc20fcd4cded",
       "reviewed": "2026-12-23",
@@ -2926,6 +2976,21 @@
       "reviewed": "2026-12-22",
       "by": "Claude"
     },
+    "B2a-034": {
+      "hash": "e3b1143c2eeeb536",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B2a-035": {
+      "hash": "305f8efc4baeeddf",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B2a-036": {
+      "hash": "f3fa684760153aa9",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "B2a-086": {
       "hash": "906978e51089c399",
       "reviewed": "2026-12-23",
@@ -2970,6 +3035,11 @@
       "hash": "f00a3f30fcb8c1cc",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "B3-054": {
+      "hash": "a1444fe21cc21cf4",
+      "reviewed": "2026-12-29",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "B3-097": {
       "hash": "84247794e7a0eeee",

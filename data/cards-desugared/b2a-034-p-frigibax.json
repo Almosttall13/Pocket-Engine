@@ -1,36 +1,42 @@
 {
-  "setId": "A3",
+  "setId": "B2a",
   "setVersion": 1,
   "cards": [
     {
-      "id": "A3-093",
-      "name": "Drilbur",
+      "id": "B2a-034",
+      "name": "Frigibax",
       "cardType": "pokemon",
       "pokemon": {
         "stage": "basic",
         "evolvesFrom": null,
         "hp": 60,
         "types": [
-          "fighting"
+          "water"
         ],
-        "weakness": "grass",
+        "weakness": "metal",
         "retreatCost": 1,
         "attacks": [
           {
-            "id": "scratch",
+            "id": "chilly",
             "name": {
-              "en": "Scratch"
+              "en": "Chilly",
+              "es": "Fresquito",
+              "fr": "Glacial",
+              "de": "Frösteln"
             },
             "cost": [
-              "colorless"
+              "water"
             ],
-            "damage": 10
+            "damage": 20
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Drilbur"
+        "en": "Frigibax",
+        "es": "Frigibax",
+        "fr": "Frigodo",
+        "de": "Frospino"
       }
     }
   ]

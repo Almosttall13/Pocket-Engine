@@ -19,7 +19,10 @@
           {
             "id": "confuse-ray",
             "name": {
-              "en": "Confuse Ray"
+              "en": "Confuse Ray",
+              "es": "Rayo Confuso",
+              "fr": "Onde Folie",
+              "de": "Konfusstrahl"
             },
             "cost": [
               "psychic"
@@ -32,14 +35,20 @@
               }
             ],
             "text": {
-              "en": "Your opponent's Active Pokémon is now Confused."
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
             }
           }
         ],
         "abilities": []
       },
       "displayName": {
-        "en": "Ralts"
+        "en": "Ralts",
+        "es": "Ralts",
+        "fr": "Tarsal",
+        "de": "Trasla"
       }
     }
   ]
