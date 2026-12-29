@@ -1,9 +1,10 @@
 namespace PocketEngine.App;
 
-internal static class SessionIdentity
+/// <summary>Issues the process-local identity of a session, one held at the other end of a connection included.</summary>
+public static class SessionIdentity
 {
     private static long _last;
-    internal static SessionId Create()
+    public static SessionId Create()
     {
         while (true)
         {

@@ -109,6 +109,17 @@ Do not move projection off the UI thread until a measurement shows it matters. B
 
 Tests: `SharedMatchTests`.
 
+**The same match over a connection (implemented 2026-12-29, Milestone 11 N2).** `SeatHost` plays one seat of a `SharedMatch` for the guest at the other end of a connection, and `RemoteSeat` is that seat in the guest's program: an `ISharedSeat` like the one it stands for. Both keep a seat's updates in the same `SeatFeed`.
+
+- **Messages:** a 4-byte length, then JSON. The host sends a welcome, each update as it comes, and one reply to each request. The guest sends a draft to check, an answer or a concede. The reply to an accepted move carries the updates it led to, so a table never sees its answer accepted and the board still without it.
+- **Identity:** a request names the decision it answers and nobody it speaks for; a message with a player's name in it is refused. `SessionId` stays local to each program and is not sent.
+- **Refusals:** a message that cannot be read, is over 64 KB, or answers a decision that is gone is refused, and the match goes on. A length over 16 MB is not a message, and the connection ends.
+- **Events** keep their exact type. An event type with an open-ended field needs an entry in `EventJson.OpenFields`; `LanWireTests` fails without it.
+- **A lost connection** stops the guest's table like any other failure (`connection.lost`), unless the match was over. The host's match and the seat stay open. Coming back is Milestone 11 N4.
+- **Not yet here:** who may join, player names, and the check that both devices have the same cards and rules (N3).
+
+Tests: `LanMatchTests`, `LanWireTests`.
+
 ## 9. Typed results
 
 **SES-21 [next P2a]** Session operations return typed outcomes: progressed, waiting for decision, completed, stale token, refused (incomplete or illegal, with code), cancelled, timed out, faulted, closed, infrastructure failure. A refusal is data, not an exception.
