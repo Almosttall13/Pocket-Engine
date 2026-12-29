@@ -84,6 +84,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Milestone 8: deck builder and match setup](client/roadmap/milestone-8-deck-builder.md)
 - [Milestone 9: energy effects and motion everywhere](client/roadmap/milestone-9-energy-effects-and-motion.md)
 - [Milestone 10: a stronger computer opponent](client/roadmap/milestone-10-stronger-opponent.md)
+- [Milestone 11: LAN play](client/roadmap/milestone-11-lan-play.md)
 - [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
 
 ## Simulation
