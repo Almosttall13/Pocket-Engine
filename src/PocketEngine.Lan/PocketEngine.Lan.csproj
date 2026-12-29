@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Playing a shared match over a network connection (Milestone 11). The only project under src/ that may use System.Net (APP-14), and only what .NET includes. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PocketEngine.Tests" />
+    <ProjectReference Include="..\PocketEngine.App\PocketEngine.App.csproj" />
+  </ItemGroup>
+</Project>

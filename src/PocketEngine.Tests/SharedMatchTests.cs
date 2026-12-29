@@ -13,7 +13,7 @@ namespace PocketEngine.Tests;
 /// <summary>Two tables, each with its own controller and UI thread, at the two seats of one match (Milestone 11, phase N1).</summary>
 public static class SharedMatchTests
 {
-    private const int Matches = 200;
+    internal const int Matches = 200;
 
     public static IEnumerable<(string, Action)> All()
     {
@@ -29,20 +29,20 @@ public static class SharedMatchTests
         yield return ("Shared match (client): a session joins a seat, waits for the opponent without being busy, and goes on when they move", () => Complete(JoinFromClient()));
     }
 
-    private static void Complete(Task test) => test.WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
-    private static string Json(object value) => JsonSerializer.Serialize(value, value.GetType(), ActionJson.Options);
-    private static string EventJson(PocketEngine.Events.GameEvent evt) => JsonSerializer.Serialize(new { evt.Seq, evt.Type, evt.Payload });
+    internal static void Complete(Task test) => test.WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
+    internal static string Json(object value) => JsonSerializer.Serialize(value, value.GetType(), ActionJson.Options);
+    internal static string EventJson(PocketEngine.Events.GameEvent evt) => JsonSerializer.Serialize(new { evt.Seq, evt.Type, evt.Payload });
 
     private static readonly Lazy<PreparedMatchCatalog> Content = new(() => ClientCoreTests.Catalog());
     private static readonly Lazy<string[]> Decks = new(() => [.. Content.Value.Decks.Where(d => d.IsPlayableUnder(Content.Value.DefaultRulesetId)).Select(d => d.Id)]);
     /// <summary>A match between two decks named here, so that a deck added to the game does not deal these tests another match.</summary>
-    private static Task<SharedMatch> Deal(long seed) => Content.Value.ShareAsync("honey-gather", "mega-greninja-ex", seed: seed);
+    internal static Task<SharedMatch> Deal(long seed) => Content.Value.ShareAsync("honey-gather", "mega-greninja-ex", seed: seed);
     /// <summary>A match between two of all the decks the game has, picked by the seed.</summary>
     private static Task<SharedMatch> DealAny(long seed) =>
         Content.Value.ShareAsync(Decks.Value[(int)(seed % Decks.Value.Length)], Decks.Value[(int)((seed * 7 + 3) % Decks.Value.Length)], seed: seed);
 
     /// <summary>One player's table. Alone it answers nothing; <see cref="PlayAsync"/> lets a simple player answer every decision.</summary>
-    private sealed class Table : IAsyncDisposable
+    internal sealed class Table : IAsyncDisposable
     {
         public Host Host { get; } = new();
         public MatchController Controller { get; private init; } = null!;
@@ -137,24 +137,32 @@ public static class SharedMatchTests
         }
     }
 
-    private static void PlayMatches()
+    /// <summary>How a match ended at each table, without the id that every match has of its own, and whether a table showed the other's opening placement before its own.</summary>
+    internal sealed record Ending(string First, string Second, bool SawPlacement);
+
+    /// <summary>The endings of the matches in one program, for the same matches over a connection to be compared with.</summary>
+    internal static readonly Lazy<Ending[]> Endings = new(() => PlayAll(seed => PlayMatch(seed)));
+
+    private static void PlayMatches() => Check.True(Endings.Value.Any(ending => ending.SawPlacement), "in some matches a table saw the other's placement before its own");
+
+    internal static Ending[] PlayAll(Func<long, Task<Ending>> play)
     {
-        int together = 0;
+        var endings = new Ending[Matches];
         Parallel.For(0, Matches, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 4) }, index =>
         {
             long seed = 9000 + index;
-            try { if (PlayMatch(seed).WaitAsync(TimeSpan.FromSeconds(120)).GetAwaiter().GetResult()) Interlocked.Increment(ref together); }
+            try { endings[index] = play(seed).WaitAsync(TimeSpan.FromSeconds(120)).GetAwaiter().GetResult(); }
             catch (Exception error) { throw new Exception("seed " + seed + ": " + error.Message, error); }
         });
-        Check.True(together > 0, "in some matches a table saw the other's placement before its own");
+        return endings;
     }
 
-    /// <summary>Whether a table showed the other player's opening placement while its own was still asked for.</summary>
-    private static async Task<bool> PlayMatch(long seed)
+    /// <summary>Plays the match of a seed to its end. The second table sits at the seat <paramref name="reach"/> makes of the match's own.</summary>
+    internal static async Task<Ending> PlayMatch(long seed, Func<ISharedSeat, Task<ISharedSeat>>? reach = null, Action<RecordedGame, Ruleset>? played = null)
     {
         await using var match = await DealAny(seed);
         await using var first = await Table.SitAsync(match.First, scriptSeed: seed);
-        await using var second = await Table.SitAsync(match.Second, scriptSeed: seed + 1);
+        await using var second = await Table.SitAsync(reach == null ? match.Second : await reach(match.Second), scriptSeed: seed + 1);
         await Task.WhenAll(first.PlayAsync(), second.PlayAsync());
 
         var recording = (await match.CaptureResultAsync()).Value!.ReadRecording();
@@ -178,7 +186,9 @@ public static class SharedMatchTests
             Check.True(shown.All(update => update.View.Player(other).Hand.Count == 0 && update.View.Players.Values.All(p => p.Deck.Count == 0)),
                 "neither the other hand nor a deck's order reaches the table");
         }
-        return sawPlacement;
+        played?.Invoke(recording, rules);
+        return new(Last(first), Last(second), sawPlacement);
+        static string Last(Table table) => Json(table.Shown[^1].View with { GameId = "" });
     }
 
     private static async Task PlaceTogether()
@@ -233,7 +243,7 @@ public static class SharedMatchTests
     }
 
     /// <summary>Plays the opening at both tables; returns the table to move and the one that waits.</summary>
-    private static async Task<(Table Playing, Table Waiting)> Open(Table first, Table second)
+    internal static async Task<(Table Playing, Table Waiting)> Open(Table first, Table second)
     {
         await first.AnswerAsync(); await second.AnswerAsync();
         foreach (var table in new[] { first, second }) await table.Until(c => c.Presentation!.Decision is { Opening: null } || c.AwaitingOpponent && c.Presentation.Player.SetupReady && c.Presentation.Opponent.Active.Pokemon != null, "turn 1");
@@ -322,7 +332,7 @@ public static class SharedMatchTests
         return true;
     }
 
-    private static PlayerSetup Setup(string player, string deckId)
+    internal static PlayerSetup Setup(string player, string deckId)
     {
         var deck = DeckList.LoadFromFile(Path.Combine(World.RepoRoot(), "data/decks", deckId + ".json"));
         return new(player, deck.EnergyTypes, deck.Resolve(TestData.Released));

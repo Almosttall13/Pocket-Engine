@@ -17,6 +17,7 @@ Say which code lives where, which way dependencies point, and how that is checke
 |---|---|---|---|
 | Rules engine | `PocketEngine` | Rules, legal actions, effects, state, events, randomness, agents | .NET only |
 | Application | `PocketEngine.App` | Session, match controller, interaction model, projector, match files, content catalog facade | Engine, Presentation |
+| LAN play | `PocketEngine.Lan` | The connection between two devices that play one shared match: messages, the host's end, the guest's end | App, Engine, Presentation |
 | Presentation | `PocketEngine.Presentation` | Viewer-scoped DTOs, intents, semantic values, message references | .NET only |
 | Windows client | `PocketEngine.Client` | Composition root, controls, input adapters, accessibility adapter, artwork provider, dialogs | App, Presentation |
 
@@ -26,6 +27,7 @@ Say which code lives where, which way dependencies point, and how that is checke
 **APP-4 [next P3]** `PocketEngine.Client` MUST NOT reference engine namespaces outside the composition root (`Program.cs` and one `CompositionRoot` type). The file/namespace allow-list may only shrink. At P3 entry (2026-11-25) it is empty: `MatchForm` takes App `ContentCatalog`/`DeckHandle` values; `ReplayForm` takes App `ReplayContent`; instrumentation uses the App `ClientMetrics` port over the existing sink. `Program.cs` remains the concrete composition root and loads engine content. The source check rejects all non-root engine namespaces, including instrumentation references. `ChoiceEditor`, `DecisionPanel` and `MatchRenderer` do not use engine types. App content handles keep definition/recording interpretation in App; they do not authorize client-owned rules.
 **APP-12 [now]** Projects under `src/` and `tools/` MUST target .NET 8 only, MUST NOT take NuGet packages and MUST NOT reference `clients/`. The root `global.json` pins the .NET 8 SDK, the root `NuGet.Config` clears every package source and `PocketEngine.sln` holds no `clients/` project. The .NET 10 SDK pin, the nuget.org feed and the Avalonia packages live only in `clients/`.
 **APP-13 [now]** `PocketEngine.Client.Core` (Milestone 4 B1) holds the client logic that needs no UI: the session adapter (`ClientSession`, `DisplayStamp`), the choice and opening drafts, and the settings and New match picks. It lives under `src/`, so APP-12 applies to it, and it MUST reference only `PocketEngine.App`; its source MUST NOT name Avalonia, SkiaSharp, Android, WinForms, `System.Drawing`, the shared scene or engine namespaces. The shared Avalonia project references App and Client.Core only. The portable runner tests Client.Core on every platform CI runs.
+**APP-14 [now]** `PocketEngine.Lan` (Milestone 11 N2) holds all code that talks to another device, and uses only what .NET includes. It lives under `src/`, so APP-12 applies to it. No other project under `src/`, `clients/` or `tools/` may open a socket. The engine, App, Presentation and the client core MUST NOT reference it: a table joins an `ISharedSeat` and cannot tell whether the match is in its own program. Only a host project that starts or joins a match may reference it (phase N3).
 
 D19 explicitly authorizes one shared Avalonia UI project and thin Desktop/Android host projects under clients/. Other splits still need a dependency reason. Engine/App/Presentation remain UI-free; graphics packages belong only to the new UI/host verification projects.
 
@@ -71,4 +73,4 @@ Checks, all in the portable suite where possible:
 
 ## 7. Non-goals
 
-MVVM, CQRS, plugin systems, one assembly per logical box, and network transport remain non-goals. D19 supersedes the former prohibition on a replacement UI framework and adds only the specified shared UI/platform hosts.
+MVVM, CQRS, plugin systems, and one assembly per logical box remain non-goals. Network transport was one until Milestone 11: it is allowed in `PocketEngine.Lan` alone (APP-14), for two devices on one local network. D19 supersedes the former prohibition on a replacement UI framework and adds only the specified shared UI/platform hosts.

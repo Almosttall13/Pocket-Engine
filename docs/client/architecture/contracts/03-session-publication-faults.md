@@ -105,9 +105,20 @@ Do not move projection off the UI thread until a measurement shows it matters. B
 - **Updates:** each accepted move becomes one redacted update for each seat, kept until that table takes it. `AdvanceResultAsync` steps to the next update and never moves the game. The one exception to one update per move: a table that sends its own placement before it has shown the other's gets both in one update. A concede keeps the moves a table has not shown yet as their own updates, and the result follows them.
 - **Waiting:** `MatchController.JoinAsync` never shows the hand-off screen. While the other player decides, `AwaitingOpponent` is true and the controller is not busy. `ISharedSeat.Arrived` starts the next step, so a concede also shows while this player is deciding.
 - **Limits of a seat:** it refuses the other player's reads, answers and concede, and any capture, because a recording holds both hands. The match id does not contain the seed, and the controller's `Seed` is 0.
-- **Failures:** a move that fails after admission stops both tables. A seat that leaves is closed; the other keeps waiting, and the match ends with its last seat. What leaving means for the players is Milestone 11 N4.
+- **Failures:** a move that fails after admission stops both tables, and so does a check of an answer that itself fails (a wrong or late answer is only refused). No move is made after that. A seat that leaves is closed; the other keeps waiting, and the match ends with its last seat. What leaving means for the players is Milestone 11 N4.
 
 Tests: `SharedMatchTests`.
+
+**The same match over a connection (implemented 2026-12-29, Milestone 11 N2).** `SeatHost` plays one seat of a `SharedMatch` for the guest at the other end of a connection, and `RemoteSeat` is that seat in the guest's program: an `ISharedSeat` like the one it stands for. Both keep a seat's updates in the same `SeatFeed`.
+
+- **Messages:** a 4-byte length, then JSON. The host sends a welcome, each update as it comes, and one reply to each request. The guest sends a draft to check, an answer or a concede. The reply to an accepted move carries the updates it led to, so a table never sees its answer accepted and the board still without it.
+- **Identity:** a request names the decision it answers and nobody it speaks for; a message with a player's name in it is refused. `SessionId` stays local to each program and is not sent.
+- **Refusals:** a message that cannot be read, is over 64 KB, or answers a decision that is gone is refused, and the match goes on. A length over 16 MB is not a message, and the connection ends.
+- **Events** keep their exact type. An event type with an open-ended field needs an entry in `EventJson.OpenFields`; `LanWireTests` fails without it.
+- **A lost connection** stops the guest's table like any other failure (`connection.lost`), unless the match was over. The host's match and the seat stay open. Coming back is Milestone 11 N4.
+- **Not yet here:** who may join, player names, and the check that both devices have the same cards and rules (N3).
+
+Tests: `LanMatchTests`, `LanWireTests`.
 
 ## 9. Typed results
 
