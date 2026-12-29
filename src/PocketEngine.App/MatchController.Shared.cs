@@ -10,6 +10,8 @@ public sealed partial class MatchController
     private Action? _arrived;
     /// <summary>When the last step of a shared match came on screen; 0 when the next one need not wait for it.</summary>
     private long _shownAt;
+    /// <summary>This player gave up: a decision that is gone was not answered, so the update that asked for it is still shown.</summary>
+    private bool _conceding;
     /// <summary>The call that is showing a shared match's steps, so that a second one waits for it instead of taking every other step.</summary>
     private TaskCompletionSource? _showing;
 
@@ -35,7 +37,7 @@ public sealed partial class MatchController
     {
         ExecutionContext.VerifyAccess();
         if (_shared != null) _shared.Arrived -= _arrived;
-        _shared = seat; _arrived = null; _shownAt = 0; _showing = null;
+        _shared = seat; _arrived = null; _shownAt = 0; _showing = null; _conceding = false;
         if (seat == null) return;
         _arrived = () => _ = ObserveAsync(ExecutionContext.InvokeAsync(() => { if (_shared == seat) ShowNews(); return Task.CompletedTask; }));
         seat.Arrived += _arrived;

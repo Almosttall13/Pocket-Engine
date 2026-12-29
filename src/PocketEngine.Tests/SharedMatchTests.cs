@@ -22,6 +22,7 @@ public static class SharedMatchTests
         yield return ("Shared match: a seat speaks for its own player only, and gives away neither the recording nor the seed", () => Complete(SeatScope()));
         yield return ("Shared match: quick moves wait at the seat, each with its own events, and a paced table shows them one at a time", () => Complete(QuickMoves()));
         yield return ("Shared match: a concede shows at the other table at once, also while that player is deciding", () => Complete(ConcedeOnOtherTurn()));
+        yield return ("Shared match: a concede while a table is still catching up leaves every queued move its own update, before the result", () => Complete(ConcedeWhileCatchingUp()));
         yield return ("Shared match: an engine fault stops both tables without a result", () => Complete(FaultStopsBoth()));
         yield return ("Shared match: a board that could not be drawn is drawn again and catches up with the moves made meanwhile", () => Complete(RecoverDisplay()));
         yield return ("Shared match: the match ends with its last seat, and a table that leaves does not end it for the other", () => Complete(Leaving()));
@@ -271,6 +272,36 @@ public static class SharedMatchTests
                 && c.Presentation.Result!.WinnerId == playing.Seat.PlayerId && c.Presentation.Result.Reason == PocketEngine.Presentation.WinReason.Concede));
         }
         Check.True(await waiting.Controller.ReadFinishedMatchAsync() == null, "a table has no recording to open");
+    }
+
+    private static async Task ConcedeWhileCatchingUp()
+    {
+        // The waiting table is held at its first or second step, with the turn still going on or already handed over (its last queued update then asks it to move).
+        foreach (bool handedOver in new[] { false, true })
+            foreach (int steps in new[] { 0, 1 })
+            {
+                await using var match = await Deal(77);
+                await using var first = await Table.SitAsync(match.First, TimeSpan.FromMilliseconds(1));
+                await using var second = await Table.SitAsync(match.Second, TimeSpan.FromMilliseconds(1));
+                var (playing, waiting) = await Open(first, second);
+                using var drawn = new SemaphoreSlim(steps);
+                await waiting.Host.On(() => waiting.Controller.ViewSeen = async () => { await drawn.WaitAsync(); return true; });
+                int seen = await waiting.Host.On(() => waiting.Shown.Count), own = await playing.Host.On(() => playing.Shown.Count), moves = 0;
+                while ((handedOver || moves < 3) && await playing.Host.On(() => playing.Controller.Presentation!.Decision != null)) { await playing.AnswerAsync(); moves++; }
+                Check.True(moves >= 3, "several moves are made");
+                await waiting.Until(_ => waiting.Shown.Count == seen + steps, "the step it is held at");
+                Check.True(waiting.Seat.HasNews, "the other table is still catching up");
+                var conceded = waiting.Controller.ConcedeAsync();
+                await playing.Until(c => c.Presentation!.Result != null, "the result, which does not wait for the slower table");
+                drawn.Release(100);
+                await conceded;
+                await waiting.Until(c => c.Presentation!.Result != null, "the result");
+                var expected = (await playing.Host.On(() => playing.Shown.ToArray()))[own..];
+                var late = (await waiting.Host.On(() => waiting.Shown.ToArray()))[seen..];
+                Check.Eq(moves + 1, expected.Length);
+                Check.Seq(expected.Select(u => u.NextEventSequence), late.Select(u => u.NextEventSequence), $"each move, then the concede (handed over {handedOver}, held at step {steps})");
+                Check.True(late[..^1].All(u => u.View.Status == GameStatus.InProgress) && late[^1].View.Status == GameStatus.Finished && late[^1].Decision == null);
+            }
     }
 
     private static PlayerSetup Setup(string player, string deckId)

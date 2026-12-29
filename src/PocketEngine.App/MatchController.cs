@@ -404,11 +404,15 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         if (!CanConcede || _viewer is not { } viewer || _session is not { } session) return;
         var scope = ViewScope;
         ClearDecisionRefusalCore();
+        // At a shared table moves may still be waiting their turn on screen; they keep their pace, and the result follows them.
+        bool caughtUp = _shared is not { HasNews: true } && _showing == null;
+        _conceding = true;
         var conceded = await session.ConcedeResultAsync(viewer);
         if (!IsCurrent(session, scope)) return;
+        _conceding = conceded.Outcome.Succeeded;
         LastOutcome = conceded.Outcome;
         if (!conceded.Outcome.Succeeded) { await HandleOutcomeAsync(WithOperation(conceded.Outcome, R("operation.concede")), scope); return; }
-        _shownAt = 0;
+        if (caughtUp) _shownAt = 0;
         // A running command (the opponent's turn being shown, or a response being applied) advances into the finished match itself; otherwise show it now.
         if (!Busy) await RunCoreAsync(ReachDecisionAsync);
     }
@@ -567,7 +571,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 ? await ReadSeatAsync(session, viewer, scope) : null;
             if (!IsCurrent(session, scope)) return;
             // Answered since the step was taken (both players place at once): the answer's own update shows it.
-            if (shared && progress.WaitingPlayerId != null && update is { Decision: null }) continue;
+            if (shared && !_conceding && progress.WaitingPlayerId != null && update is { Decision: null }) continue;
             // An advance that returns no waiting player applied an AI move, and one of a shared seat shows a move: hold it until the previous step has been on screen long enough.
             bool step = shared || progress.WaitingPlayerId == null;
             if (paced && step && shown != 0 && AiPacing - Stopwatch.GetElapsedTime(shown) is { Ticks: > 0 } remaining)

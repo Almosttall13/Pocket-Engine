@@ -57,7 +57,7 @@ public sealed class SharedMatch : IAsyncDisposable
 
     private SharedSeat Other(SharedSeat seat) => seat == _first ? _second : _first;
 
-    private async Task<SessionResult<DecisionRefusal?>> MoveAsync(SharedSeat seat, Func<IMatchSession, Task<SessionResult<DecisionRefusal?>>> move)
+    private async Task<SessionResult<DecisionRefusal?>> MoveAsync(SharedSeat seat, Func<IMatchSession, Task<SessionResult<DecisionRefusal?>>> move, bool concede = false)
     {
         SessionResult<DecisionRefusal?> result;
         await _moves.WaitAsync().ConfigureAwait(false);
@@ -65,7 +65,7 @@ public sealed class SharedMatch : IAsyncDisposable
         {
             result = await move(_session).ConfigureAwait(false);
             if (result.Outcome.Kind is OutcomeKind.Refused or OutcomeKind.StaleToken) return result;
-            if (result.Outcome.Succeeded) { seat.Accepted(); await PublishAsync().ConfigureAwait(false); }
+            if (result.Outcome.Succeeded) { seat.Accepted(concede); await PublishAsync().ConfigureAwait(false); }
             else Stop(result.Outcome);
         }
         finally { _moves.Release(); }
@@ -123,12 +123,19 @@ public sealed class SharedMatch : IAsyncDisposable
         }
 
         /// <summary>
-        /// This player's move was accepted, so the decision on this table is used up. An update from before the move that the table has not taken yet (the
-        /// other player's opening placement) would show the board without it; the move's own update carries those events too.
+        /// This player's answer or concede was accepted, so no decision this table holds counts any more. An update from before an answer that the table has not
+        /// taken yet (the other player's opening placement) would show the board without it; the answer's own update carries those events too. A concede
+        /// answers nothing and may come while the table is still catching up: the moves before it stay updates of their own.
         /// </summary>
-        internal void Accepted()
+        internal void Accepted(bool concede)
         {
-            lock (_gate) { _shown = _shown! with { Decision = null }; _unseen.Clear(); }
+            lock (_gate)
+            {
+                _shown = _shown! with { Decision = null };
+                var before = concede ? _unseen.Select(update => update with { Decision = null }).ToArray() : [];
+                _unseen.Clear();
+                foreach (var update in before) _unseen.Enqueue(update);
+            }
         }
 
         internal void Fail(OperationOutcome outcome) { lock (_gate) _failure ??= outcome; }
@@ -167,7 +174,7 @@ public sealed class SharedMatch : IAsyncDisposable
         public Task<SessionResult<DecisionRefusal?>> SubmitResponseResultAsync(DecisionToken token, MatchIntent? response) =>
             SubmitAsync(token, session => session.SubmitResponseResultAsync(token, response));
         public Task<SessionResult<DecisionRefusal?>> ConcedeResultAsync(string viewer) => Closed ? Task.FromResult(Gone<DecisionRefusal?>())
-            : viewer != playerId ? Task.FromResult(NotHere<DecisionRefusal?>()) : match.MoveAsync(this, session => session.ConcedeResultAsync(playerId));
+            : viewer != playerId ? Task.FromResult(NotHere<DecisionRefusal?>()) : match.MoveAsync(this, session => session.ConcedeResultAsync(playerId), concede: true);
         public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) =>
             Closed ? Task.FromResult(Gone<ResponseValidation>()) : token.ViewerId != playerId ? Task.FromResult(NotHere<ResponseValidation>())
             : match._session.ValidateResponseResultAsync(token, draft);
