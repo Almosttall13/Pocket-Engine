@@ -33,8 +33,8 @@ public sealed class LanHost : IAsyncDisposable
         public Task<bool> WatchAsync() => _gone = WatchCoreAsync();
         private async Task<bool> WatchCoreAsync()
         {
-            // Reads no bytes: it only waits until there are some, or the connection ends.
-            try { await connection.ReadAsync(Memory<byte>.Empty, _answered.Token).ConfigureAwait(false); return true; }
+            // One byte, not none: whether a read of nothing waits is up to the kind of stream. A byte is speaking out of turn, and none is the end of the connection.
+            try { await connection.ReadAsync(new byte[1], _answered.Token).ConfigureAwait(false); return true; }
             catch (OperationCanceledException) { return false; }
             catch (Exception error) when (error is IOException or ObjectDisposedException) { return true; }
         }

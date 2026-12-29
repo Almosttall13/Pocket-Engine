@@ -22,6 +22,7 @@ public static class LanLobbyTests
         yield return ("LAN host: another version, an illegal deck, a second visitor and a no are each told apart", () => SharedMatchTests.Complete(TurnedAway()));
         yield return ("LAN host: a code where nobody or something else answers says so", () => SharedMatchTests.Complete(WrongPlace()));
         yield return ("LAN host: a visitor who leaves is no longer asked about, and a host who closes tells the visitor", () => SharedMatchTests.Complete(LeaveEarly()));
+        yield return ("LAN host: a guest keeps their connection while the host's player thinks, and plays once they are let in; one who speaks out of turn does not", () => SharedMatchTests.Complete(KeepWaiting()));
         yield return ("LAN host: ends that say nothing or nonsense neither stop it nor keep a guest out", () => SharedMatchTests.Complete(Noise()));
         yield return ("LAN host: a guest lost in the middle stops the match at the host's table; after the result it stays", () => SharedMatchTests.Complete(LoseGuest()));
     }
@@ -246,6 +247,34 @@ public static class LanLobbyTests
             await Refuses(second, JoinProblem.Left);
         }
         await Refuses(LanGuest.JoinAsync(At(host), Guest()), JoinProblem.NoAnswer);
+    }
+
+    private static async Task KeepWaiting()
+    {
+        await using var host = Host();
+        int changes = 0;
+        host.Changed += () => Interlocked.Increment(ref changes);
+        var join = LanGuest.JoinAsync(At(host), Guest());
+        await Until(() => host.Visitor != null && Volatile.Read(ref changes) == 1, "the question");
+        // Long enough for a watcher that takes silence for the end to have thrown the guest out.
+        for (int i = 0; i < 30; i++)
+        {
+            await Task.Delay(50);
+            Check.True(host.Visitor is { Name: "Ana" } && !join.IsCompleted && Volatile.Read(ref changes) == 1, "still waiting");
+        }
+        var seat = await host.AcceptAsync(Deck("honey-gather"));
+        Check.True(seat != null, "the guest is still there");
+        await using (var first = await Table.SitAsync(seat!))
+        await using (var second = await Table.SitAsync((await join).Seat))
+            await Task.WhenAll(first.PlayAsync(), second.PlayAsync());
+
+        // Whoever sends something while they wait is no guest of this program.
+        await using var other = Host();
+        await using var loud = await LanConnection.ConnectAsync(IPAddress.Loopback, other.Port);
+        await loud.WriteAsync(Wire.Write(new Hello(Wire.Protocol, "Eve", Content.Value.ContentIdentities(), Deck("honey-gather"), null)));
+        await Until(() => other.Visitor != null, "the question about the loud one");
+        await loud.WriteAsync(new byte[] { 1 });
+        await Until(() => other.Visitor == null, "the loud one to be gone");
     }
 
     private static async Task Noise()
