@@ -1,0 +1,37 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-119",
+      "name": "Excadrill",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Drilbur",
+        "hp": 110,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "slash",
+            "name": {
+              "en": "Slash"
+            },
+            "cost": [
+              "metal"
+            ],
+            "damage": 50
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Excadrill"
+      }
+    }
+  ]
+}

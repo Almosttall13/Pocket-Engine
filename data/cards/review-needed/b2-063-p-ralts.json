@@ -1,0 +1,46 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-063",
+      "name": "Ralts",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "confuse-ray",
+            "name": {
+              "en": "Confuse Ray"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Confused."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ralts"
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-104",
+      "name": "Passimian ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "seismic-toss",
+            "name": {
+              "en": "Seismic Toss"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 60
+          }
+        ],
+        "abilities": [
+          {
+            "id": "offload-pass",
+            "name": {
+              "en": "Offload Pass"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "knockedOut",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventSourceZone",
+                    "value": [
+                      "active",
+                      "bench"
+                    ]
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "MoveEnergy",
+                    "source": {
+                      "ref": "holder",
+                      "of": "target"
+                    },
+                    "destination": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "bench"
+                        },
+                        "owner": "self"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        },
+                        "selectionMode": "choose",
+                        "chooser": "controller",
+                        "prompt": "Choose the Benched Pokémon that gets the Fighting Energy"
+                      }
+                    },
+                    "energyType": "fighting",
+                    "amount": "all"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, move all [F] Energy from this Pokémon to 1 of your Benched Pokémon."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Passimian ex"
+      }
+    }
+  ]
+}

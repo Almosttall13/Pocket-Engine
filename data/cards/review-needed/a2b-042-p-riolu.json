@@ -1,0 +1,38 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-042",
+      "name": "Riolu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "punch",
+            "name": {
+              "en": "Punch"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 40
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Riolu"
+      }
+    }
+  ]
+}

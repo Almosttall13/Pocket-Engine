@@ -31,7 +31,9 @@
       "png": "png/a1/a1-004-venusaur-ex.png",
       "webp": "webp/a1/a1-004-venusaur-ex.webp"
     },
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/4"
+    "artist": "Unknown",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/4",
+    "credit": "Illustration by Unknown"
   },
   "A1:A1-005": {
     "images": {
@@ -200,7 +202,9 @@
       "png": "png/a1/a1-023-exeggutor-ex.png",
       "webp": "webp/a1/a1-023-exeggutor-ex.webp"
     },
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/23"
+    "artist": "Unknown",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/23",
+    "credit": "Illustration by Unknown"
   },
   "A1:A1-024": {
     "images": {
@@ -360,7 +364,9 @@
       "png": "png/a1/a1-041-arcanine-ex.png",
       "webp": "webp/a1/a1-041-arcanine-ex.webp"
     },
-    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/41"
+    "artist": "Unknown",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/41",
+    "credit": "Illustration by Unknown"
   },
   "A1:A1-042": {
     "images": {
@@ -493,7 +499,9 @@
       "png": "png/a1/a1-056-blastoise-ex.png",
       "webp": "webp/a1/a1-056-blastoise-ex.webp"
     },
-    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/056.shtml"
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/056.shtml",
+    "credit": "Illustration by Unknown"
   },
   "A1:A1-057": {
     "images": {
@@ -671,7 +679,9 @@
       "png": "png/a1/a1-076-starmie-ex.png",
       "webp": "webp/a1/a1-076-starmie-ex.webp"
     },
-    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/076.shtml"
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/076.shtml",
+    "credit": "Illustration by Unknown"
   },
   "A1:A1-077": {
     "images": {
@@ -1362,7 +1372,9 @@
       "png": "png/a1/a1-153-marowak-ex.png",
       "webp": "webp/a1/a1-153-marowak-ex.webp"
     },
-    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/153.shtml"
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/geneticapex/153.shtml",
+    "credit": "Illustration by Unknown"
   },
   "A1:A1-154": {
     "images": {
@@ -7609,7 +7621,9 @@
       "png": "png/p-c-017-mega-victreebel-ex.png",
       "webp": "webp/p-c-017-mega-victreebel-ex.webp"
     },
-    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/017.shtml"
+    "artist": "Unknown",
+    "sourceUrl": "https://serebii.net/tcgpocket/promo-c/017.shtml",
+    "credit": "Illustration by Unknown"
   },
   "A2:A2-091": {
     "images": {

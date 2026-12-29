@@ -1,0 +1,66 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-036",
+      "name": "Baxcalibur",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Arctibax",
+        "hp": 140,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "buster-tail",
+            "name": {
+              "en": "Buster Tail"
+            },
+            "cost": [
+              "water",
+              "water",
+              "water"
+            ],
+            "damage": 90
+          }
+        ],
+        "abilities": [
+          {
+            "id": "ice-maker",
+            "name": {
+              "en": "Ice Maker"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "activeSelf",
+                "energyType": "water",
+                "amount": 1,
+                "source": "energyZone",
+                "condition": [
+                  {
+                    "subject": "activeSelf",
+                    "check": "type",
+                    "value": "water"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may take a [W] Energy from your Energy Zone and attach it to the [W] Pokémon in the Active Spot."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Baxcalibur"
+      }
+    }
+  ]
+}

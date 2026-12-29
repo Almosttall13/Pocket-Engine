@@ -150,8 +150,7 @@ internal sealed class TrainerResolver
         else State.Player(ctx.ActingPlayerId).Discard.Add(card);
         // "Your turn ends" (Kiawe, or a Supporter copied by Penny): after the card is in the discard pile, unless the game is already over. `list` is the card whose effects ran (the copied one, for a copy).
         if (State.Status != GameStatus.InProgress || list.Kind != EffectListKind.Trainer) return;
-        var effects = list.Resolve(_cardDB);
-        if (effects.Count > 0 && _cardDB.Registries.Effects.TryGet(effects[^1].Type, out var last) && last.EndsTurn) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
+        if (_cardDB.Registries.Effects.EndsTurn(list.Resolve(_cardDB))) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
     }
 
     /// <summary>

@@ -26,10 +26,11 @@ internal sealed class AbilityResolver
     private readonly IEffectHost _host;
     private readonly IWorkScheduler _work;
     private readonly IChoiceIds _choiceIds;
+    private readonly ITurnFlow _turns;
 
     public AbilityResolver(IGameStateSource game, CardDatabase cardDB, EventBus events, IRandomProvider rng, Legality legality, AdmissionChecks admission, ContextFactory contexts,
-        IEffectHost host, IWorkScheduler work, IChoiceIds choiceIds)
-    { _game = game; _cardDB = cardDB; _events = events; _rng = rng; _legality = legality; _admission = admission; _contexts = contexts; _host = host; _work = work; _choiceIds = choiceIds; }
+        IEffectHost host, IWorkScheduler work, IChoiceIds choiceIds, ITurnFlow turns)
+    { _game = game; _cardDB = cardDB; _events = events; _rng = rng; _legality = legality; _admission = admission; _contexts = contexts; _host = host; _work = work; _choiceIds = choiceIds; _turns = turns; }
 
     private GameState State => _game.State;
 
@@ -102,9 +103,15 @@ internal sealed class AbilityResolver
         _work.Defer(new EffectsFrame(new EffectListRef(EffectListKind.Ability, instance.DefinitionKey, ability.Id), 0, followUp, ResolutionSnapshot.Of(ctx)));
     }
 
-    /// <summary>The follow-up of a once-each-turn ability: it is marked used when its effects are done.</summary>
-    internal void MarkUsed(FollowUp followUp, ResolutionContext ctx, EffectListRef list) =>
+    /// <summary>
+    /// The follow-up of a once-each-turn ability: it is marked used when its effects are done. "If you use this Ability, your turn ends" (Giratina ex) happens here too, after everything
+    /// else the Ability does, unless the game is already over.
+    /// </summary>
+    internal void MarkUsed(FollowUp followUp, ResolutionContext ctx, EffectListRef list)
+    {
         State.Player(ctx.ActingPlayerId).FindInstance(followUp.CardInstanceId)?.AbilitiesUsedThisTurn.Add(followUp.AbilityId!);
+        if (State.Status == GameStatus.InProgress && list.Kind == EffectListKind.Ability && _cardDB.Registries.Effects.EndsTurn(list.Resolve(_cardDB))) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
+    }
 
     /// <summary>The follow-up of a Stadium's ability: the player who used it has used it this turn (each player may use it once a turn).</summary>
     internal void MarkStadiumUsed(FollowUp followUp, ResolutionContext ctx, EffectListRef list)

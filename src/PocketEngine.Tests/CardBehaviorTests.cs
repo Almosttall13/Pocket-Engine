@@ -57,7 +57,7 @@ public static class CardBehaviorTests
         return byName[0].Key;
     }
     /// <summary>Every promoted set, newest last, including the remaining Round 5 mechanic prints.</summary>
-    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards).Concat(Round7PromotedCardTests.Cards).Concat(Round8PromotedCardTests.Cards).Concat(Round9PromotedCardTests.Cards);
+    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards).Concat(Round7PromotedCardTests.Cards).Concat(Round8PromotedCardTests.Cards).Concat(Round9PromotedCardTests.Cards).Concat(Round10PromotedCardTests.Cards);
     /// <summary>Energy that pays for `attack` of `mon` exactly: its own types, and Grass for each Colorless.</summary>
     private static string[] Pay(string mon, string attack) => TestData.All.Get(KeyOf(mon)).Pokemon!.Attacks.First(a => a.Id == attack).Cost.Select(t => t == "colorless" ? "grass" : t).ToArray();
     /// <summary>`tool` (a real card) attached to the Active Pokemon of the duel, as if it had been played.</summary>
@@ -1362,10 +1362,10 @@ public static class CardBehaviorTests
             Assert.Equal(30, CoinDamage("Meditite", "trip-over", true), "heads");
             Assert.Equal(10, CoinDamage("Meditite", "trip-over", false), "tails");
         });
-        Row("Alolan Diglett", "happened-to-headbutt", "flip a coin; tails does nothing, heads 40 damage", () =>
+        Row("A3a-046", "happened-to-headbutt", "flip a coin; tails does nothing, heads 40 damage", () =>
         {
-            Assert.Equal(40, CoinDamage("Alolan Diglett", "happened-to-headbutt", true), "heads");
-            Assert.Equal(0, CoinDamage("Alolan Diglett", "happened-to-headbutt", false), "tails: nothing");
+            Assert.Equal(40, CoinDamage("A3a-046", "happened-to-headbutt", true), "heads");
+            Assert.Equal(0, CoinDamage("A3a-046", "happened-to-headbutt", false), "tails: nothing");
         });
 
         // "20/70 damage to 1 of your opponent's Pokemon": the player chooses the Active or a Benched Pokemon, and only that one takes it
@@ -2148,6 +2148,25 @@ public static class CardBehaviorTests
                 Assert.Equal(1, d.W.Rng.ShuffleCalls - shuffles, "the deck is shuffled once");
             }
         });
+
+        // ---- Round 10: the cards of the six QR decks of 2026-12-28 (Round10PromotedCardTests), all played in QrDeckRound3CardPlayTests.
+        Elsewhere("A2b-035", "chaotic-impact", "Giratina ex (A2b-035) Chaotic Impact");
+        Elsewhere("A2b-035", "broken-space-bellow", "Giratina ex (A2b-035) Broken-Space Bellow");
+        Elsewhere("A2b-042", "punch", "QR decks 3: A2b:A2b-042 punch does");
+        Elsewhere("A3-093", "scratch", "QR decks 3: A3:A3-093 scratch does");
+        Elsewhere("A3-098", "signs-of-evolution", "Rockruff (A3-098) Signs of Evolution");
+        Elsewhere("A3-104", "seismic-toss", "QR decks 3: A3:A3-104 seismic-toss does");
+        Elsewhere("A3-104", "offload-pass", "Passimian ex (A3-104) Offload Pass");
+        Elsewhere("A3-117", "headbutt", "QR decks 3: A3:A3-117 headbutt does");
+        Elsewhere("A3-119", "slash", "QR decks 3: A3:A3-119 slash does");
+        Elsewhere("A4-034", "phoenix-turbo", "Ho-Oh ex (A4-034) Phoenix Turbo");
+        Elsewhere("B2-063", "confuse-ray", "Ralts (B2-063) Confuse Ray");
+        Elsewhere("B2-064", "psybeam", "Kirlia (B2-064) Psybeam");
+        Elsewhere("B2a-034", "chilly", "QR decks 3: B2a:B2a-034 chilly does");
+        Elsewhere("B2a-035", "frost-smash", "QR decks 3: B2a:B2a-035 frost-smash does");
+        Elsewhere("B2a-036", "buster-tail", "QR decks 3: B2a:B2a-036 buster-tail does");
+        Elsewhere("B2a-036", "ice-maker", "Baxcalibur (B2a-036) Ice Maker");
+        Elsewhere("B3-054", "storm-blade", "Magnezone ex (B3-054) Storm Blade");
 
         // ---- Round 9: the cards of the nine QR decks of 2026-12-25 (Round9PromotedCardTests), all played in QrDeckRound2CardPlayTests.
         Elsewhere("A2-091", "jab", "QR decks 2: A2:A2-091 jab does");

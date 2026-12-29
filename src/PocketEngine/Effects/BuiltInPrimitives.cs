@@ -174,7 +174,7 @@ internal static class BuiltInPrimitives
             reads: Array.Empty<string>(),
             pauseDoc: new(46));
         yield return new EffectPrimitive { Type = "ReturnTrainerToHand", PauseDoc = new(35), Reads = Array.Empty<string>(), Execute = (ctx, _) => { ctx.Outcome.TrainerToHand = true; return EffectResult.None; }, Produces = ResultKinds.None };
-        // "Your turn ends." (Kiawe). A marker: it does nothing where it stands, and the Trainer's follow-up ends the turn once the card is in the discard pile.
+        // "Your turn ends." (Kiawe, and Giratina ex's Ability). A marker: it does nothing where it stands, and the Trainer's or the Ability's follow-up ends the turn when the rest is done.
         yield return new EffectPrimitive
         {
             Type = "EndTurn", PauseDoc = new(47), Reads = Array.Empty<string>(), Execute = (_, _) => EffectResult.None, Produces = ResultKinds.None, EndsTurn = true,
