@@ -48,7 +48,7 @@ internal sealed class AbilityResolver
             return _admission.CheckEffectsSatisfiable(action.SourceInstanceId, action.PlayerId, stadiumAbility.Effects, feasibility: true);
         }
         var player = State.Player(action.PlayerId);
-        var instance = player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == action.SourceInstanceId);
+        var instance = player.OnBoard(action.SourceInstanceId);
         if (instance == null) return new Refusal("Source Pokemon not in play");
         var def = _cardDB.Get(instance.DefinitionKey);
         var ability = def.InPlayPokemon?.Abilities.FirstOrDefault(a => a.Id == action.AbilityId);
@@ -75,7 +75,7 @@ internal sealed class AbilityResolver
             return;
         }
         var player = State.Player(action.PlayerId);
-        var instance = player.AllBoardPokemon().First(p => p.InstanceId == action.SourceInstanceId);
+        var instance = player.OnBoard(action.SourceInstanceId)!;
         var ability = _cardDB.Get(instance.DefinitionKey).InPlayPokemon!.Abilities.First(a => a.Id == action.AbilityId);
         var followUp = ability.Usage == AbilityUsage.OnceEachTurn
             ? new FollowUp(FollowUpKind.MarkAbilityUsed, instance.InstanceId, AbilityId: ability.Id)
@@ -132,7 +132,7 @@ internal sealed class AbilityResolver
 
     internal void OnTriggerOffer(TriggerOfferFrame frame, ChoiceResponse? answer)
     {
-        var instance = State.Player(frame.PlayerId).AllBoardPokemon().FirstOrDefault(p => p.InstanceId == frame.InstanceId);
+        var instance = State.Player(frame.PlayerId).OnBoard(frame.InstanceId);
         var ability = instance == null ? null : _cardDB.Get(instance.DefinitionKey).InPlayPokemon?.Abilities.FirstOrDefault(a => a.Id == frame.AbilityId);
         if (instance == null || ability == null) return; // it left play (or changed) while the offer waited
 

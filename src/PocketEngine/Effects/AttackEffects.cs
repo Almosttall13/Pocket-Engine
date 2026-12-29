@@ -23,7 +23,7 @@ internal static class AttackEffects
         if (ctx.CurrentAttackId == null || ctx.SourceInstanceId == null) return EffectResult.None; // only an attack can use another attack
         var user = ctx.State.Player(ctx.ActingPlayerId).FindInstance(ctx.SourceInstanceId);
         var foe = ctx.State.OpponentOf(ctx.ActingPlayerId);
-        var defender = foe.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ctx.Outcome.PinnedDefenderId) ?? foe.Active;
+        var defender = foe.OnBoard(ctx.Outcome.PinnedDefenderId) ?? foe.Active;
         if (user == null || defender == null || ctx.Outcome.CopiedAttackId != null) return EffectResult.None;
 
         // "1 attack from among the Pokemon in your opponent's hand and deck is chosen at random, and you use the chosen attack as this attack" (Mew). Every attack printed on a Pokemon card in

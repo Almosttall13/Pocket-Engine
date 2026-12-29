@@ -65,7 +65,7 @@ public sealed partial class RulesEngine
         if (_ctx.Admission.CheckActing(action.PlayerId) is { } notActing) return notActing;
         var player = State.Player(action.PlayerId);
 
-        var target = player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == action.TargetInstanceId);
+        var target = player.OnBoard(action.TargetInstanceId);
         if (target == null) return new Refusal("Target Pokemon not in play");
         if (_ctx.Admission.CheckNotDenied(DenialKinds.Evolve, action.PlayerId, "evolve this Pokemon", target) is { } denied) return denied;
         var evolveBlock = _legality.EvolveBlockReason(target, player, State.TurnNumber, State);
@@ -83,7 +83,7 @@ public sealed partial class RulesEngine
     private void ApplyEvolvePokemon(EvolvePokemonAction action)
     {
         var player = State.Player(action.PlayerId);
-        var target = player.AllBoardPokemon().First(p => p.InstanceId == action.TargetInstanceId);
+        var target = player.OnBoard(action.TargetInstanceId)!;
         int handIdx = player.Hand.FindIndex(c => c.InstanceId == action.HandCardInstanceId);
         var evoInstance = player.Hand[handIdx];
         player.Hand.RemoveAt(handIdx);
@@ -97,7 +97,7 @@ public sealed partial class RulesEngine
         var player = State.Player(action.PlayerId);
         if (player.EnergyAttachedThisTurn >= _ruleset.Turn.EnergyPerTurn) return new Refusal("Already attached Energy this turn");
         if (player.NextEnergy == null) return new Refusal("No Energy available in the Energy Zone");
-        var target = player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == action.TargetInstanceId);
+        var target = player.OnBoard(action.TargetInstanceId);
         if (target == null) return new Refusal("Target Pokemon not in play");
         if (_ctx.Admission.CheckNotDenied(DenialKinds.AttachEnergyFromZone, action.PlayerId, "take Energy from the Energy Zone to attach to this Pokemon", target) is { } denied) return denied;
         return null;
@@ -106,7 +106,7 @@ public sealed partial class RulesEngine
     private void ApplyAttachEnergy(AttachEnergyAction action)
     {
         var player = State.Player(action.PlayerId);
-        var target = player.AllBoardPokemon().First(p => p.InstanceId == action.TargetInstanceId);
+        var target = player.OnBoard(action.TargetInstanceId)!;
 
         target.AttachedEnergy.Add(player.NextEnergy!);
         player.EnergyAttachedThisTurn += 1;

@@ -7,6 +7,8 @@ public enum RolloutPolicy
     UniformRandom,
     /// <summary><see cref="HeuristicAgent"/>'s priority list: attach, evolve, play Basics, attack before ending the turn. Plays better, so a rollout says more about a position.</summary>
     Heuristic,
+    /// <summary><see cref="TacticalAgent"/>'s better habits, for both players.</summary>
+    Tactical,
 }
 
 /// <summary>Where a search gets its first guess of which actions are best (and so which to try first).</summary>
@@ -16,6 +18,8 @@ public enum PriorKind
     None,
     /// <summary>The heuristic's preferences (<see cref="ActionScorer"/>) as a probability for each action: the actions it likes are tried first and more often, and an unpromising action may not be tried at all in a small budget (PUCT).</summary>
     Heuristic,
+    /// <summary>As Heuristic, with the preferences of <see cref="TacticalScorer"/>.</summary>
+    Tactical,
 }
 
 /// <summary>How a rollout (with <see cref="RolloutPolicy.Heuristic"/>) answers the questions an effect asks, which the heuristic's priority list has no rule for.</summary>
@@ -27,11 +31,20 @@ public enum ChoicePolicy
     Heuristic,
 }
 
+/// <summary>How a position that was not played to its end is judged (<see cref="MctsEvaluation"/>).</summary>
+public enum EvaluationKind
+{
+    /// <summary>The points lead, the HP left and the Energy in play.</summary>
+    Basic,
+    /// <summary>Those, and what is about to happen: the Knock Outs each side can score next and what they are worth, how close the Active Pokemon are to a good attack, and the damage on Pokemon worth more points.</summary>
+    Board,
+}
+
 /// <summary>
 /// How hard <see cref="MctsAgent"/> thinks, and how. The one knob that matters for strength is <see cref="Iterations"/>: a named difficulty level is just a set of these.
 /// Everything is a plain value. The defaults were picked from a first sweep against <see cref="HeuristicAgent"/> (see docs/agents-and-replay.md): heuristic rollouts clearly beat uniform ones, and the other settings could not be told apart at 50 games each, so they are starting points to tune with <c>MctsArena</c>, not measured optima.
 /// </summary>
-public sealed class MctsOptions
+public sealed record MctsOptions
 {
     /// <summary>Playouts per decision, over all determinizations together. The budget that decides strength (and thinking time).</summary>
     public int Iterations { get; init; } = 200;
@@ -62,6 +75,15 @@ public sealed class MctsOptions
     /// <summary>How rollouts answer pending choices (only with <see cref="RolloutPolicy.Heuristic"/>; uniform rollouts answer at random).</summary>
     public ChoicePolicy RolloutChoices { get; init; } = ChoicePolicy.Random;
 
+    /// <summary>How a playout that <see cref="RolloutDepth"/> cut short is judged.</summary>
+    public EvaluationKind Evaluation { get; init; } = EvaluationKind.Basic;
+
+    /// <summary>Weigh more of the answers to a choice of several things (<see cref="ChoiceAnswers"/>): the engine's own list holds only a few standing for the rest, and for handing out Energy or damage a single one.</summary>
+    public bool WideChoices { get; init; }
+
+    /// <summary>Playouts spent on the opening placement, shared equally among the Basic Pokemon that could start in the Active Spot, at least one each (<see cref="OpeningSearch"/>); 0 places the first Basic in the hand, as <see cref="HeuristicAgent"/> does.</summary>
+    public int OpeningPlayouts { get; init; }
+
     /// <summary>Threads to search on (root parallelism: each determinization is searched whole on one thread). With an iteration budget the result is the same for any number of threads.</summary>
     public int Threads { get; init; } = 1;
 
@@ -86,6 +108,8 @@ public sealed class MctsOptions
         if (RolloutDepth < 0) throw new ArgumentOutOfRangeException(nameof(RolloutDepth));
         if (!double.IsFinite(Exploration) || Exploration < 0) throw new ArgumentOutOfRangeException(nameof(Exploration));
         if (!Enum.IsDefined(Rollout)) throw new ArgumentOutOfRangeException(nameof(Rollout));
+        if (!Enum.IsDefined(Evaluation)) throw new ArgumentOutOfRangeException(nameof(Evaluation));
+        if (OpeningPlayouts < 0) throw new ArgumentOutOfRangeException(nameof(OpeningPlayouts));
         if (PointsToWin < 1) throw new ArgumentOutOfRangeException(nameof(PointsToWin));
         if (TimeBudget is { } t && t <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(TimeBudget));
         if (!(PriorWeight > 0)) throw new ArgumentOutOfRangeException(nameof(PriorWeight), "Above 0");

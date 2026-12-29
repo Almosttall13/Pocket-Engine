@@ -1,0 +1,6 @@
+{
+  "id": "mcts-800-prior-choices",
+  "kind": "mcts",
+  "description": "The search of mcts-200-prior-choices with four times its budget: a trial for the Hard level.",
+  "mcts": { "iterations": 800, "determinizations": 8, "depth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20, "rolloutChoices": "heuristic" }
+}

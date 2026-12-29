@@ -41,7 +41,6 @@ public sealed class EventBus
         {
             Type = eventName,
             Data = data,
-            Payload = data.ToPayload(),
             Seq = _log.Count,
         };
         _log.Add(evt);

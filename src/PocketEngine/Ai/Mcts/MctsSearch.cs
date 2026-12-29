@@ -57,8 +57,7 @@ internal sealed class MctsSearch
     private readonly Rng _rng;
     private readonly Dictionary<ulong, Position> _table = new();
     private readonly ulong _rootKey;
-    private readonly Dictionary<string, HeuristicAgent>? _heuristics;
-    private readonly ActionScorer _scorer;
+    private readonly ActionScorer _priorScorer, _rolloutScorer;
 
     internal TreeStats Stats { get; } = new();
     private IterationStats _it;
@@ -74,11 +73,10 @@ internal sealed class MctsSearch
     {
         _metrics = metrics;
         _origin = sampledGame; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
-        _scorer = new ActionScorer(db);
+        _priorScorer = options.Prior == PriorKind.Tactical ? new TacticalScorer(db) : new ActionScorer(db);
+        _rolloutScorer = options.Rollout == RolloutPolicy.Tactical ? new TacticalScorer(db) : _priorScorer.GetType() == typeof(ActionScorer) ? _priorScorer : new ActionScorer(db);
         _rootKey = StateFingerprint.Of(sampledGame.State);
         _table[_rootKey] = new Position();
-        if (options.Rollout == RolloutPolicy.Heuristic)
-            _heuristics = sampledGame.State.Players.Keys.ToDictionary(id => id, id => new HeuristicAgent(id, db, _rng));
     }
 
     /// <summary>The root's actions with their counts, keyed by <see cref="Key"/>.</summary>
@@ -110,11 +108,12 @@ internal sealed class MctsSearch
     /// free one: the engine names every empty slot so a player can pick, but which slot it is changes nothing a search can weigh, and searching each would split
     /// the same move into as many branches as there are empty slots.
     /// </summary>
-    private static IReadOnlyList<PlayerAction> Legal(RulesEngine game, string who)
+    private static IReadOnlyList<PlayerAction> Legal(RulesEngine game, string who, bool wideChoices = false)
     {
         var all = game.GenerateLegalActions(who);
-        if (game.State.PendingChoice != null) return all.OfType<SubmitChoiceAction>().Cast<PlayerAction>().ToList();
-        return FirstBenchSlotOnly(all);
+        if (game.State.PendingChoice == null) return FirstBenchSlotOnly(all);
+        var answers = all.OfType<SubmitChoiceAction>().Cast<PlayerAction>().ToList();
+        return wideChoices ? ChoiceAnswers.Widen(game.State, answers) : answers;
     }
 
     /// <summary>`legal` with each Bench placement (a Basic played, a Trainer played as a Pokemon) kept in the first slot offered for it only.</summary>
@@ -158,7 +157,7 @@ internal sealed class MctsSearch
             if (!_table.TryGetValue(key, out var position)) _table[key] = position = new Position();
             if (arrivedBy is { } via && position.Via.Add(via) && position.Via.Count > 1) Merges++;
             var who = Actor(game.State);
-            var legal = Legal(game, who);
+            var legal = Legal(game, who, _options.WideChoices);
             if (legal.Count == 0) { _it.TerminalInTree = true; break; }
             _it.BranchingSum += legal.Count; _it.BranchingCount++;
             var keyed = legal.Select(a => (Action: a, Key: Key(a))).ToList();
@@ -221,17 +220,19 @@ internal sealed class MctsSearch
 
     private static void Play(RulesEngine game, PlayerAction action)
     {
-        if (!game.TryPerformAction(action, out _, out var refusal))
+        if (!game.TryAdvance(action, out var refusal))
             throw new InvalidOperationException($"A legal action was refused in a simulated game: {Key(action)}: {refusal}");
     }
 
     /// <summary>PUCT's choice among the legal actions of a position: the best of value (the action's own average, or for one not yet tried its parent's average less the first-play urgency) plus the prior's share of the exploration.</summary>
     private (PlayerAction Action, string Key) PickByPrior(RulesEngine game, string who, Position position, List<(PlayerAction Action, string Key)> keyed)
     {
-        if (position.Priors == null)
+        // The table takes two boards that differ only in WHICH Bench slot is empty for one position, but the actions name the slot: reached by another route, a position can offer "play it in slot 1"
+        // where it offered "in slot 0" the first time. Those actions get their prior now.
+        if (position.Priors == null || keyed.Any(k => !position.Priors.ContainsKey(k.Key)))
         {
-            var p = _scorer.Priors(game.ViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
-            position.Priors = new Dictionary<string, double>(keyed.Count);
+            var p = _priorScorer.Priors(game.PlainViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
+            position.Priors ??= new Dictionary<string, double>(keyed.Count);
             for (int i = 0; i < keyed.Count; i++) position.Priors[keyed[i].Key] = p[i];
         }
         long total = 0; double sum = 0;
@@ -254,10 +255,18 @@ internal sealed class MctsSearch
     private PlayerAction AnswerChoice(RulesEngine game, string who, IReadOnlyList<PlayerAction> legal)
     {
         if (_options.RolloutChoices != ChoicePolicy.Heuristic) return legal[_rng.IntRange(legal.Count)];
-        var scores = _scorer.ScoreChoices(game.ViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
+        var scores = _rolloutScorer.ScoreChoices(game.PlainViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
         double top = scores.Max();
         var best = Enumerable.Range(0, legal.Count).Where(i => scores[i] == top).ToList();
         return legal[best[_rng.IntRange(best.Count)]];
+    }
+
+    /// <summary>One game played out from the start position with dice of its own, no tree: how it went for the root player (0..1).</summary>
+    internal double Playout(SearchControl control)
+    {
+        control.Check();
+        _it = default;
+        return Rollout(_origin.ForkWith(null, new Rng(_rng.IntRange(int.MaxValue))), control);
     }
 
     /// <summary>Plays the game on from the edge of the tree (up to <see cref="MctsOptions.RolloutDepth"/> decisions) and returns how it stands for the root player.</summary>
@@ -268,19 +277,20 @@ internal sealed class MctsSearch
         {
             control.Check();
             var who = Actor(game.State);
-            var legal = Legal(game, who);
+            bool rules = _options.Rollout != RolloutPolicy.UniformRandom, answering = game.State.PendingChoice != null;
+            // A rule-based playout tries what it likes best and asks the engine about nothing else: the same moves as from the full legal list, in much less time.
+            var legal = rules && !answering ? FirstBenchSlotOnly(game.TurnCandidates(who)) : Legal(game, who);
             if (legal.Count == 0) break;
             _it.RolloutSteps++; _it.RolloutBranchingSum += legal.Count; _it.RolloutBranchingCount++;
-            PlayerAction action;
-            if (_heuristics == null) action = legal[_rng.IntRange(legal.Count)];
-            else if (game.State.PendingChoice != null) action = AnswerChoice(game, who, legal);
-            else action = _heuristics[who].DecideAction(game.ViewFor(who), legal) ?? new EndTurnAction(who);
-            Play(game, action);
+            if (answering && rules) Play(game, AnswerChoice(game, who, legal));
+            else if (!rules) Play(game, legal[_rng.IntRange(legal.Count)]);
+            else if (!_rolloutScorer.PlayBest(game.PlainViewFor(who), who, legal, action => game.TryAdvance(action, out _))) Play(game, new EndTurnAction(who));
         }
         long t1 = Stopwatch.GetTimestamp();
         _it.RolloutTicks = t1 - t0;
         _it.RolloutCutoff = game.State.Status == GameStatus.InProgress;
-        double value = MctsEvaluation.Of(game.State, _root, _db, _options.PointsToWin);
+        double value = _options.Evaluation == EvaluationKind.Board
+            ? MctsEvaluation.OfBoard(game.State, _root, _db, _options.PointsToWin) : MctsEvaluation.Of(game.State, _root, _db, _options.PointsToWin);
         _it.EvalTicks = Stopwatch.GetTimestamp() - t1;
         return value;
     }

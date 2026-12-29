@@ -16,7 +16,12 @@ public sealed class SnakeCaseEnumConverter<T> : JsonStringEnumConverter<T> where
 public static class EnumWire
 {
     /// <summary>The persisted / on-the-wire spelling of an enum value: snake_case, e.g. <c>GameStatus.InProgress</c> is "in_progress".</summary>
-    public static string Wire<T>(this T value) where T : struct, Enum => NameOf(value);
+    public static string Wire<T>(this T value) where T : struct, Enum => Names<T>.Known.TryGetValue(value, out var name) ? name : NameOf(value);
+
+    private static class Names<T> where T : struct, Enum
+    {
+        public static readonly Dictionary<T, string> Known = Enum.GetValues<T>().Distinct().ToDictionary(v => v, v => NameOf(v));
+    }
 
     /// <summary>The same spelling for an enum value whose type is only known at run time (the event payload builder).</summary>
     public static string NameOf(Enum value) =>

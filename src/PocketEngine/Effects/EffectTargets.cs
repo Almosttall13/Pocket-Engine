@@ -14,11 +14,18 @@ public static class EffectTargets
 {
     public static TargetSpec For(EffectTarget? target, string defaultKeyword)
     {
+        if (Written(target) is { } spec) return spec;
+        return TargetSpecs.FromKeyword(target?.Keyword ?? defaultKeyword);
+    }
+
+    /// <summary>The target of an effect that does not name it by a keyword; null when it does (or names none).</summary>
+    private static TargetSpec? Written(EffectTarget? target)
+    {
         if (target?.Spec != null) return target.Spec; // canonical object form, parsed at load time
         if (target?.IsRef == true)
             // Only {ref, of: "target"} names targets. Any other ref resolves to nothing (a no-op, as before).
             return new ResultReferenceTarget(target.RefOf == "target" && target.RefId != null ? target.RefId : "");
-        return TargetSpecs.FromKeyword(target?.Keyword ?? defaultKeyword);
+        return null;
     }
 
     /// <summary>
@@ -30,9 +37,6 @@ public static class EffectTargets
         For(target, defaultKeyword) is QueryTarget q && q.Query.Owner == "opponent" ? "opponent" : "self";
 
     /// <summary>Non-throwing variant for legality checks, where an unknown keyword must not break GenerateLegalActions.</summary>
-    public static TargetSpec? TryFor(EffectTarget? target, string defaultKeyword)
-    {
-        try { return For(target, defaultKeyword); }
-        catch (InvalidOperationException) { return null; }
-    }
+    public static TargetSpec? TryFor(EffectTarget? target, string defaultKeyword) =>
+        Written(target) ?? (TargetSpecs.TryFromKeyword(target?.Keyword ?? defaultKeyword, out var spec) ? spec : null);
 }

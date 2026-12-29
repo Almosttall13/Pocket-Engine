@@ -24,7 +24,8 @@ public static class DenialKinds
 /// <summary>One table of denial kinds, owned by one <see cref="Registries"/>. Built-ins below; anything can add more via <see cref="Register"/>.</summary>
 public sealed class DenialRegistry
 {
-    private readonly Dictionary<string, DenialKind> Kinds = new(StringComparer.Ordinal);
+    /// <summary>Never changed once it can be read (a registration puts a changed copy in its place), so readers need no lock.</summary>
+    private volatile Dictionary<string, DenialKind> Kinds = new(StringComparer.Ordinal);
     private readonly object Gate = new();
 
     internal DenialRegistry()
@@ -51,10 +52,14 @@ public sealed class DenialRegistry
     public void Register(DenialKind kind)
     {
         lock (Gate)
-            if (!Kinds.TryAdd(kind.Name, kind)) throw new InvalidOperationException($"A denial kind named '{kind.Name}' is already registered.");
+        {
+            var changed = new Dictionary<string, DenialKind>(Kinds, StringComparer.Ordinal);
+            if (!changed.TryAdd(kind.Name, kind)) throw new InvalidOperationException($"A denial kind named '{kind.Name}' is already registered.");
+            Kinds = changed;
+        }
     }
-    public bool TryGet(string name, out DenialKind kind) { lock (Gate) return Kinds.TryGetValue(name, out kind!); }
-    public IReadOnlyList<string> Names { get { lock (Gate) return Kinds.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList(); } }
+    public bool TryGet(string name, out DenialKind kind) => Kinds.TryGetValue(name, out kind!);
+    public IReadOnlyList<string> Names => Kinds.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList();
 }
 
 /// <summary>

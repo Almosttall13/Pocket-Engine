@@ -89,18 +89,19 @@ public sealed class ResultHistory
         public int Turns { get; set; }
         public Side? You { get; set; }
         public Side? Opponent { get; set; }
+        public string? Level { get; set; }
 
         public static Entry Of(PastResult result) => new()
         {
             Ended = result.Ended, Turns = result.Summary.Turns, You = Side.Of(result.Summary.You), Opponent = Side.Of(result.Summary.Opponent),
-            Outcome = Outcomes[result.Summary.Outcome], Reason = result.Summary.Reason is { } reason ? Reasons[reason] : null,
+            Outcome = Outcomes[result.Summary.Outcome], Reason = result.Summary.Reason is { } reason ? Reasons[reason] : null, Level = result.Summary.Level,
         };
 
         /// <summary>The result, or null when the entry does not say who won or against whom. A reason from a later version is left out.</summary>
         public PastResult? Result()
         {
             if (You == null || Opponent == null || Key(Outcomes, Outcome) is not { } outcome) return null;
-            return new(Ended, new(outcome, Key(Reasons, Reason), Turns, You.Facts(), Opponent.Facts()));
+            return new(Ended, new(outcome, Key(Reasons, Reason), Turns, You.Facts(), Opponent.Facts()) { Level = Level });
         }
 
         private static T? Key<T>(ImmutableDictionary<T, string> names, string? name) where T : struct =>

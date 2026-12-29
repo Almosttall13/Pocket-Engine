@@ -18,6 +18,7 @@ Commands:
   status <dir>         what a run holds so far: games done, errors and each agent's wins, losses and draws
   report <dir>         the full report of a run: scores with intervals, agent ratings, agent-against-agent and deck tables, who moves first,
                        how games ended and how long they were. Prints markdown and writes report.md, report.json and CSV files
+  merge <out> <dir> <dir..>   join the parts of one run that were played with --shard on different machines into a new run directory
   compare <baseline> <candidate>   is the candidate better than the baseline? Plays rounds until a sequential test decides (see below)
 
 Schedule options (plan, run):
@@ -26,6 +27,7 @@ Schedule options (plan, run):
     --pairs <n>        pairs of games per matchup; a pair is one seed played twice with the seats swapped (default 1)
     --deck-pairs <unordered|ordered>   which deck pairs to play, mirrors included (default unordered: 21 for 6 decks; ordered: 36)
     --decks <a,b,..>   deck ids (default: every deck in data/decks)
+    --deck-set <name>  the decks of a named set in data/ai/deck-sets.json instead (tuning, held-out). Also for compare
     --seed <n>         master seed every game seed derives from (default 1)
     --agents-dir <dir> where the agent specs are (default data/ai/agents)
 
@@ -33,6 +35,7 @@ Run options (run, resume):
     --out <dir>        run: the run directory (default sim-results/<date-time>; must not already hold a run)
     --games-parallel <n>  games played at the same time (default: the number of cores)
     --limit <n>        play at most n games in this call, then stop (the run can be resumed)
+    --shard <i>/<n>    play only the i-th of n equal parts of the schedule (1/8 to 8/8), both games of a pair together; join the parts with merge
     --ruleset <id>     run: pocket-v1 | pocket-v2 | pocket-v3 | pocket-v4 (default pocket-v2: it has a turn limit, so no game goes on for ever)
     --max-steps <n>    run: decisions after which a game counts as a draw (default 1500)
     --search-log       also write every decision of the search agents to search.jsonl (what was asked, the answer, the root actions' visits, how the search went);
@@ -80,6 +83,7 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
                 case "resume": return Resume(args, repoRoot, output, cancel);
                 case "status": return Status(args, output);
                 case "report": return Report(args, output);
+                case "merge": return Merge(args, output);
                 case "compare": return Compare(args, repoRoot, output, cancel);
                 default:
                     output.WriteLine($"Unknown tournament command '{args[0]}'.");
@@ -97,7 +101,7 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
     private static (Schedule Schedule, string Description, string[] AgentIds, string[] DeckIds, string? Gauntlet, DeckPairs Pairs) BuildSchedule(string[] args, SimulationEnvironment env)
     {
         var agentIds = List(Arg(args, "--agents")) is { Length: > 0 } a ? a : env.Specs.Select(s => s.Id).ToArray();
-        var deckIds = List(Arg(args, "--decks")) is { Length: > 0 } d ? d : env.Decks.Select(x => x.DeckId).ToArray();
+        var deckIds = DeckIds(args, env);
         int pairs = int.Parse(Arg(args, "--pairs") ?? "1");
         long seed = long.Parse(Arg(args, "--seed") ?? "1");
         var deckPairs = (Arg(args, "--deck-pairs") ?? "unordered") switch
@@ -112,6 +116,35 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
             : Schedule.RoundRobin(agentIds, deckIds, deckPairs, pairs, seed);
         string description = $"{(gauntlet != null ? $"gauntlet of {gauntlet} against" : "round robin of")} {string.Join(", ", agentIds)}; decks {string.Join(", ", deckIds)}; {pairs} pairs; {deckPairs.ToString().ToLowerInvariant()} deck pairs; master seed {seed}";
         return (schedule, description, agentIds, deckIds, gauntlet, deckPairs);
+    }
+
+    private static string[] DeckIds(string[] args, SimulationEnvironment env)
+    {
+        var listed = List(Arg(args, "--decks"));
+        if (Arg(args, "--deck-set") is not { } name) return listed.Length > 0 ? listed : env.Decks.Select(x => x.DeckId).ToArray();
+        if (listed.Length > 0) throw new ArgumentException("Give --decks or --deck-set, not both");
+        return env.DeckSets.TryGetValue(name, out var set) ? set.ToArray()
+            : throw new ArgumentException($"Unknown --deck-set '{name}': {string.Join(" or ", env.DeckSets.Keys)}");
+    }
+
+    /// <summary>`i/n`: which games of the schedule belong to the i-th of n parts. The two games of a pair stay together, so every part is a fair sample of its own.</summary>
+    private static Func<PlannedGame, bool>? Shard(string? value, Schedule schedule)
+    {
+        if (value == null) return null;
+        var parts = value.Split('/');
+        if (parts.Length != 2 || !int.TryParse(parts[0], out int part) || !int.TryParse(parts[1], out int of) || of < 1 || part < 1 || part > of)
+            throw new ArgumentException($"--shard '{value}' is not a part such as 1/8");
+        var mine = schedule.Games().Where((_, index) => index / 2 % of == part - 1).Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
+        return g => mine.Contains(g.Id);
+    }
+
+    private static int Merge(string[] args, TextWriter output)
+    {
+        if (args.Length < 3 || args.Skip(1).Any(a => a.StartsWith("--"))) { output.WriteLine("merge needs a new directory and the parts: tournament merge <out> <dir> <dir..>"); return 1; }
+        var merged = RunStore.Merge(args[1], args.Skip(2).Select(RunStore.Open).ToList());
+        int done = merged.ReadRecords().Count, total = merged.ReadManifest().ToSchedule().GameCount;
+        output.WriteLine($"{done}/{total} games in {merged.Directory}");
+        return done == total ? 0 : 3;
     }
 
     private static int Plan(string[] args, string repoRoot, TextWriter output)
@@ -158,17 +191,25 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
     {
         int parallel = int.Parse(Arg(args, "--games-parallel") ?? Environment.ProcessorCount.ToString());
         int? limit = Arg(args, "--limit") is { } l ? int.Parse(l) : null;
+        var schedule = store.ReadManifest().ToSchedule();
+        var shard = Shard(Arg(args, "--shard"), schedule);
         var lastPrint = Stopwatch.StartNew(); int firstDone = -1;
         var summary = TournamentRunner.Run(store, env.Player(maxSteps), new RunOptions(parallel, limit, cancel, p =>
         {
             if (firstDone < 0) firstDone = p.Done - 1;
+            if (p.Last.Status == RecordStatus.Error) output.WriteLine($"  error in {p.Last.Id}: {p.Last.Error}"); // here too: the run directory of another machine may be out of reach
             if (lastPrint.Elapsed < TimeSpan.FromSeconds(5) && p.Done < p.Total) return;
             lastPrint.Restart();
             int playedNow = p.Done - firstDone;
             var eta = playedNow > 0 ? TimeSpan.FromSeconds(p.Elapsed.TotalSeconds / playedNow * (p.Total - p.Done)) : TimeSpan.Zero;
             output.WriteLine($"  {p.Done}/{p.Total} games ({100.0 * p.Done / p.Total:F1}%), {p.Errors} errors, {p.Elapsed:hh\\:mm\\:ss} elapsed, about {eta:hh\\:mm\\:ss} left");
-        }, null, args.Contains("--search-log")));
+        }, shard, args.Contains("--search-log")));
         output.WriteLine($"{summary.Done}/{summary.Total} games done ({summary.PlayedNow} played now, {summary.AlreadyDone} already there), {summary.Errors} errors, {summary.Elapsed:hh\\:mm\\:ss}");
+        if (shard != null && !summary.Complete && PartDone(store, schedule, shard))
+        {
+            output.WriteLine($"Part {Arg(args, "--shard")} is complete. Join the parts with: tournament merge <out> <dir> <dir..>");
+            return summary.Errors > 0 ? 2 : 0;
+        }
         if (!summary.Complete)
         {
             output.WriteLine($"Stopped with {summary.Remaining} games to go. Continue with: tournament resume {store.Directory}");
@@ -177,6 +218,12 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
         if (summary.Errors > 0) { output.WriteLine($"{summary.Errors} games threw; `tournament status {store.Directory}` lists them."); return 2; }
         output.WriteLine($"Complete. `tournament status {store.Directory}` summarises it.");
         return 0;
+    }
+
+    private static bool PartDone(RunStore store, Schedule schedule, Func<PlannedGame, bool> shard)
+    {
+        var done = store.ReadRecords().Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        return schedule.Games().Where(shard).All(g => done.Contains(g.Id));
     }
 
     private static int Status(string[] args, TextWriter output)
@@ -230,7 +277,7 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
             (Arg(args, "--test") ?? "better") switch { "better" => SprtTest.Better, "not-worse" => SprtTest.NotWorse, var x => throw new ArgumentException($"Unknown --test '{x}': better or not-worse") },
             double.Parse(Arg(args, "--margin") ?? "0.05", ci), double.Parse(Arg(args, "--alpha") ?? "0.05", ci), double.Parse(Arg(args, "--beta") ?? "0.05", ci),
             int.Parse(Arg(args, "--min-rounds") ?? "2"), int.Parse(Arg(args, "--max-rounds") ?? "20"));
-        var decks = List(Arg(args, "--decks")) is { Length: > 0 } d ? d : env.Decks.Select(x => x.DeckId).ToArray();
+        var decks = DeckIds(args, env);
         var spec = new ComparisonSpec(args[1], args[2], decks, long.Parse(Arg(args, "--seed") ?? "1"), sprt);
         var missing = env.Player().Missing(Comparison.BuildSchedule(spec));
         if (missing.Count > 0) { output.WriteLine($"Cannot play this comparison: unknown {string.Join(", ", missing)}"); return 1; }

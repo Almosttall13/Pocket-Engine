@@ -79,6 +79,8 @@ A new library **`src/PocketEngine.Simulation`** (references the engine; the engi
 
 ### Phase 2: MCTS decision quality (L, experiment-driven)
 
+**The rest of this phase (2b to 2f) continues in [Milestone 10](../client/roadmap/milestone-10-stronger-opponent.md), which also gives the result to the player.**
+
 Order matters: each step is measured against the Phase 0 baseline with Phase 1's tools before the next starts. Defaults change only when a step passes the acceptance bar below; until then new behaviour is behind `MctsOptions` flags.
 
 **2a. Action scoring and priors (M) - done and confirmed, behind flags (`simulation-confirmation-2a.md`: `mcts-200-prior-choices` scores 62.6%, 95% interval 57.9 to 67.1, over 420 games against `mcts-200`, at 1.05x the time per decision; 78.8% against the heuristic over 210). Making it the default is the maintainers' choice and is not done.**

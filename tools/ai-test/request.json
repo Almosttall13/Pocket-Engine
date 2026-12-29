@@ -1,0 +1,6 @@
+{
+  "runs": [
+    { "name": "final-hard", "candidate": "mcts-260-tactical-short", "against": "mcts-200-prior-choices", "deckSet": "tuning", "pairs": 3, "seed": 61 },
+    { "name": "final-held-out", "candidate": "mcts-260-tactical-short", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 62 }
+  ]
+}

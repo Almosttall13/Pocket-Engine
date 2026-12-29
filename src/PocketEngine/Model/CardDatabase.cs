@@ -454,7 +454,8 @@ public sealed class CardDatabase
     internal ulong StandingChannels(string key)
     {
         int version = Registries.Effects.Version;
-        lock (_standingGate) if (_standingVersion != version) { _standingChannels.Clear(); _standingVersion = version; }
+        if (Volatile.Read(ref _standingVersion) != version)
+            lock (_standingGate) if (_standingVersion != version) { _standingChannels.Clear(); Volatile.Write(ref _standingVersion, version); }
         if (_standingChannels.TryGetValue(key, out var cached)) return cached;
         ulong mask = 0;
         var def = Get(key);

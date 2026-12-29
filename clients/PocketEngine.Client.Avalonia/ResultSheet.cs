@@ -151,7 +151,7 @@ internal sealed class ResultSheet
         if (again)
             ClientTheme.Primary(Action("result_play_again", "play-again", () =>
             {
-                if (_table.Session is { Busy: false, CanPlayAgain: true, LastDecks: { } same } live) _table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
+                if (_table.Session is { Busy: false, CanPlayAgain: true, LastDecks: { } same } live) _table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId, same.Level));
             }));
         var change = Action("result_change_decks", "change-decks", () => _table.Overlay.Open(DrawerKind.NewMatch));
         if (!again) ClientTheme.Primary(change);

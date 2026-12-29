@@ -175,7 +175,7 @@ public static class EffectToolkit
         // Only from the attacker's side: a passive ability reads this same context from its holder's side, where "the opponent" is the attacker.
         if (!ctx.IsAttack || pinned == null || ownerId == null || ownerId == ctx.ActingPlayerId || candidates.IsEmpty) return candidates;
         var opponent = ctx.State.Player(ownerId);
-        if (opponent.AllBoardPokemon().Any(p => p.InstanceId == pinned)) return candidates;
+        if (opponent.OnBoard(pinned) != null) return candidates;
         var replacement = opponent.Active?.InstanceId;
         if (replacement == null) return candidates;
         var kept = candidates.Candidates.Where(c => !(CandidateIds.TryPokemon(c.Id, out var raw) && raw == replacement)).ToList();

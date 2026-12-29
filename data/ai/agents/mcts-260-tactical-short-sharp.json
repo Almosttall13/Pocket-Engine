@@ -1,0 +1,16 @@
+{
+  "id": "mcts-260-tactical-short-sharp",
+  "kind": "mcts",
+  "description": "mcts-260-tactical-short whose first guesses favour the best action more: a trial for Milestone 10, C5.",
+  "mcts": {
+    "iterations": 260,
+    "determinizations": 8,
+    "depth": 20,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 10,
+    "rolloutChoices": "heuristic"
+  }
+}

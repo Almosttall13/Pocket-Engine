@@ -41,14 +41,15 @@ public readonly record struct ScoredAction(PlayerAction Action, double Score, Ac
 /// The heuristic's preferences as numbers, for anything that wants to rank actions: <see cref="HeuristicAgent"/> plays the best-scoring action it lists, and a search can use the scores as priors
 /// and to answer questions in its rollouts. It holds no game-rule logic and no state: it ranks what it is handed (the legal actions) from what a player can see, and is safe to share between threads.
 /// </summary>
-public sealed class ActionScorer
+public class ActionScorer
 {
     private readonly CardDatabase _db;
+    protected CardDatabase Cards => _db;
 
     public ActionScorer(CardDatabase db) => _db = db;
 
     /// <summary>Scores each legal action for `playerId`, in the order given.</summary>
-    public ScoredAction[] Score(GameView view, string playerId, IReadOnlyList<PlayerAction> legal)
+    public virtual ScoredAction[] Score(GameView view, string playerId, IReadOnlyList<PlayerAction> legal)
     {
         var player = view.Player(playerId);
         var result = new ScoredAction[legal.Count];
@@ -60,7 +61,7 @@ public sealed class ActionScorer
     /// The action the heuristic would play: the best-scoring one in its list, the first of equals in the order given; null when none of the legal actions is in the list (it ends the turn).
     /// `tier` is the tier of the action returned.
     /// </summary>
-    public PlayerAction? Best(GameView view, string playerId, IReadOnlyList<PlayerAction> legal, out ActionTier tier)
+    public virtual PlayerAction? Best(GameView view, string playerId, IReadOnlyList<PlayerAction> legal, out ActionTier tier)
     {
         var player = view.Player(playerId);
         PlayerAction? best = null; double bestScore = double.NegativeInfinity; tier = ActionTier.EndTurn;
@@ -71,6 +72,29 @@ public sealed class ActionScorer
         }
         return best;
     }
+
+    /// <summary>
+    /// <see cref="Best"/> for a list that may hold actions the engine would refuse: hands them to `play`, best first (the first of equals first), until it says one was played. Returns false when none was.
+    /// A Potion for the hurt Active is aimed at it, as <see cref="HeuristicAgent"/> aims it.
+    /// </summary>
+    internal bool PlayBest(GameView view, string playerId, IReadOnlyList<PlayerAction> candidates, Func<PlayerAction, bool> play)
+    {
+        var scored = Score(view, playerId, candidates);
+        while (true)
+        {
+            int best = -1;
+            for (int i = 0; i < scored.Length; i++)
+                if (scored[i].InHeuristic && (best < 0 || scored[i].Score > scored[best].Score)) best = i;
+            if (best < 0) return false;
+            if (play(Aimed(view, playerId, scored[best].Action, scored[best].Tier))) return true;
+            scored[best] = scored[best] with { InHeuristic = false };
+        }
+    }
+
+    /// <summary>A Potion played because the Active is hurt is aimed at it.</summary>
+    internal static PlayerAction Aimed(GameView view, string playerId, PlayerAction action, ActionTier tier) =>
+        tier == ActionTier.PotionOnHurtActive && action is PlayTrainerAction potion && view.Player(playerId).Active is { } active
+            ? potion with { Choice = new ChoiceData { TargetInstanceId = active.InstanceId } } : action;
 
     private ScoredAction ScoreOne(PlayerView player, PlayerAction action)
     {
@@ -114,7 +138,7 @@ public sealed class ActionScorer
     /// a promotion (the chooser has no Active) prefers the Pokemon with the most Energy, then the most HP left; an opponent's Pokemon picked as a target prefers the weakest; "yes" to an offer; the hardest-hitting attack
     /// of a copied-attack choice. Any other choice (which card to discard, how to divide Energy, which of my own Pokemon to heal) says nothing here, and the caller treats the answers as equal.
     /// </summary>
-    public double[] ScoreChoices(GameView view, string playerId, IReadOnlyList<SubmitChoiceAction> legal)
+    public virtual double[] ScoreChoices(GameView view, string playerId, IReadOnlyList<SubmitChoiceAction> legal)
     {
         var scores = new double[legal.Count];
         var pending = view.PendingChoice;

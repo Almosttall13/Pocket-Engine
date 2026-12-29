@@ -64,6 +64,9 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     /// </summary>
     public GameView ViewFor(string? viewerId) { RequireGame(); return GameView.Of(State, viewerId, BoardValuesNow()) with { TurnLimits = FirstTurnLimits() }; }
 
+    /// <summary><see cref="ViewFor"/> for the simulated games of a search, whose player reads only some of it: it hides the same things, and leaves out what <see cref="GameView.PlainOf"/> says.</summary>
+    internal GameView PlainViewFor(string viewerId) { RequireGame(); return GameView.PlainOf(State, viewerId); }
+
     /// <summary>True once <see cref="StartGame"/> or <see cref="Load"/> has given the engine a game.</summary>
     public bool HasGame => _ctx.State != null;
 
@@ -130,6 +133,15 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     {
         RequireGame();
         return _fault != null ? Array.Empty<PlayerAction>() : _generator.GenerateLegalActions(playerId);
+    }
+
+    /// <summary>What `playerId` might do on their turn, before admission: everything legal is in it, in the order <see cref="GenerateLegalActions(string)"/> lists it, among things that are not. For a playout,
+    /// which tries the action it likes best and only goes on to the next when the engine refuses it, instead of asking about every one first. Empty when it is not their turn to act.</summary>
+    internal IReadOnlyList<PlayerAction> TurnCandidates(string playerId)
+    {
+        RequireGame();
+        return _fault != null || State.Status != GameStatus.InProgress || State.PendingChoice != null || State.ActivePlayerId != playerId || State.Phase != TurnPhase.Action
+            ? Array.Empty<PlayerAction>() : _generator.Candidates(playerId).ToList();
     }
 
     /// <summary>For code in this assembly's friends (tests) that holds the game it is asking about: it must be the engine's current one - the generator reads no other.</summary>
@@ -231,7 +243,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     /// For a client that shows "HP 40/70": the printed HP alone would be wrong under a Stadium, and a client must not re-derive the modifiers itself.
     /// </summary>
     public int? MaxHpInPlay(string instanceId) =>
-        (HasGame ? State : throw new InvalidOperationException("There is no game yet: call StartGame (or Load a save) first.")).Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(c => c.InstanceId == instanceId) is { } mon ? MaxHpOf(mon) : null;
+        (HasGame ? State : throw new InvalidOperationException("There is no game yet: call StartGame (or Load a save) first.")).OnBoard(instanceId) is { } mon ? MaxHpOf(mon) : null;
 
     private void VerifyAfter(string what, int eventsBefore, bool history = true)
     {
@@ -267,7 +279,8 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         RequireGame();
         RequireNotFaulted();
         Refusal? refused = null;
-        var transition = Exclusively(nameof(PerformAction), () => PerformActionNow(action, out refused));
+        StateTransition? transition = null;
+        Exclusively(nameof(PerformAction), () => PerformActionNow(action, true, out transition, out refused));
         return transition ?? throw refused!.ToException();
     }
 
@@ -287,9 +300,21 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         RequireGame();
         RequireNotFaulted();
         Refusal? refused = null;
-        transition = Exclusively(nameof(TryPerformAction), () => PerformActionNow(action, out refused));
+        StateTransition? result = null;
+        bool accepted = Exclusively(nameof(TryPerformAction), () => PerformActionNow(action, true, out result, out refused));
+        transition = result; refusal = refused;
+        return accepted;
+    }
+
+    /// <summary><see cref="TryPerformAction"/> without the <see cref="StateTransition"/>, which costs more than most actions do: for the simulated games of a search, which read the state itself.</summary>
+    internal bool TryAdvance(PlayerAction action, out Refusal? refusal)
+    {
+        RequireGame();
+        RequireNotFaulted();
+        Refusal? refused = null;
+        bool accepted = Exclusively(nameof(TryAdvance), () => PerformActionNow(action, false, out _, out refused));
         refusal = refused;
-        return transition != null;
+        return accepted;
     }
 
     private void RequireNotFaulted()
@@ -344,8 +369,9 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         if (owner != 0 && owner != Environment.CurrentManagedThreadId) throw OnAnotherThread(what);
     }
 
-    private StateTransition? PerformActionNow(PlayerAction action, out Refusal? refused)
+    private bool PerformActionNow(PlayerAction action, bool describe, out StateTransition? transition, out Refusal? refused)
     {
+        transition = null;
         int eventsBefore = _events.Count;
         // The card-count history starts at the state the FIRST action finds, so a board a test arranged by hand before acting is the baseline, not a violation.
         if (VerifyInvariants) _monitor.EnsureBaseline(State!);
@@ -371,16 +397,15 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
             if (refusal != null) VerifyAfter($"after a REFUSED {action.GetType().Name} by {action.PlayerId}", eventsBefore);
             if (unexpected != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(unexpected).Throw();
             refused = refusal;
-            return null;
+            return false;
         }
         refused = null;
 
-        StateTransition transition;
         try
         {
             Resolve(action);
             _ctx.Runtime.Drain(); // run whatever the action scheduled, up to the next pending choice (or to the end)
-            transition = BuildTransition(action, eventsBefore);
+            if (describe) transition = BuildTransition(action, eventsBefore);
         }
         catch (EngineFault fault) { _fault = fault; throw; }
         catch (Exception ex)
@@ -392,7 +417,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         }
         VerifyAfter($"after {action.GetType().Name} by {action.PlayerId}", eventsBefore);
         _recorder?.Actions.Add(action);
-        return transition;
+        return true;
     }
 
     /// <summary>Set when resolution fails: the game may be half-changed, so nothing more is accepted until StartGame or Load replaces it.</summary>

@@ -32,6 +32,9 @@ public static class MotionTrialChecks
             Require(trial.Failure == null, move + ": " + trial.Failure);
             Require(trial.Layer.Children.Count == 0, move + " left something on the motion layer.");
         }
+        var thinking = trial.MeasureThinkingAsync("normal", matches: 1);
+        for (var wait = Stopwatch.StartNew(); !thinking.IsCompleted;) { Pump(); Require(wait.Elapsed < TimeSpan.FromMinutes(2), "Measuring the opponent's thinking did not finish."); }
+        thinking.GetAwaiter().GetResult(); Require(trial.Failure == null, "Thinking: " + trial.Failure);
         var measured = trial.MeasureAsync();
         var time = Stopwatch.StartNew(); int shots = 0;
         while (!measured.IsCompleted)

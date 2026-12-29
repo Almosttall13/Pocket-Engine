@@ -2,6 +2,7 @@
 
 **Status:** Done on 2026-12-28. Accepted by the owner on 2026-12-27.
 **Follows:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md), closed 2026-12-27.
+**Next:** [Milestone 10: a stronger computer opponent](milestone-10-stronger-opponent.md).
 
 ## Goal
 

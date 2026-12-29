@@ -13,7 +13,7 @@ namespace PocketEngine.Ai.Mcts;
 /// Each decision it draws <see cref="MctsOptions.Determinizations"/> such games, searches each with its own tree, adds the trees' counts at the root and plays the most visited action.
 ///
 /// Decisions are reproducible: the same game, seed and iteration budget give the same action, whatever <see cref="MctsOptions.Threads"/> says (a time budget breaks that, by nature).
-/// The opening placement is not searched (it is a choice among combinations, made before any card is open) and uses <see cref="HeuristicAgent"/>'s.
+/// The opening placement is <see cref="HeuristicAgent"/>'s, unless <see cref="MctsOptions.OpeningPlayouts"/> asks for the Active Pokemon to be tried out first (<see cref="OpeningSearch"/>).
 /// </summary>
 public sealed partial class MctsAgent : IAgent
 {
@@ -48,7 +48,8 @@ public sealed partial class MctsAgent : IAgent
     public SetupPlacementAction DecideSetup(GameView view)
     {
         EnsureNoWorker();
-        var result = _opening.DecideSetup(view);
+        var result = _options.OpeningPlayouts > 0
+            ? OpeningSearch.Prepare(view, _determinizer, _options, _db, new SearchControl(default)).Run(new SearchControl(default)) : _opening.DecideSetup(view);
         _epoch++;
         return result;
     }
@@ -58,7 +59,7 @@ public sealed partial class MctsAgent : IAgent
         EnsureNoWorker();
         if (legal.Count == 0) throw new InvalidOperationException("There is no legal answer to the pending choice");
         var where = new DecisionContext("choice", view.PendingChoice?.Kind.ToString(), view.TurnNumber);
-        return legal.Count == 1 ? Only(legal[0], where) : (SubmitChoiceAction)Search(legal.Cast<PlayerAction>().ToList(), where);
+        return legal.Count == 1 && !CouldWiden(view) ? Only(legal[0], where) : (SubmitChoiceAction)Search(legal.Cast<PlayerAction>().ToList(), where);
     }
 
     public PlayerAction? DecideAction(GameView view, IReadOnlyList<PlayerAction> legal)
@@ -69,6 +70,9 @@ public sealed partial class MctsAgent : IAgent
         var where = new DecisionContext("action", null, view.TurnNumber);
         return legal.Count == 1 ? Only(legal[0], where) : Search(legal, where);
     }
+
+    /// <summary>One listed answer can stand for many: a distribution is listed as "fill them in order".</summary>
+    private bool CouldWiden(GameView view) => _options.WideChoices && view.PendingChoice?.Kind == ChoiceKind.Distribute;
 
     internal readonly record struct DecisionContext(string Source, string? ChoiceKind, int Turn);
 
@@ -83,7 +87,7 @@ public sealed partial class MctsAgent : IAgent
     private PlayerAction Search(IReadOnlyList<PlayerAction> legal, DecisionContext where)
     {
         using var prepared = PrepareSearch(legal, where, new SearchControl(default), DecisionKind.Action);
-        return FinishSearch(prepared, new SearchControl(default), legacyBudget: true);
+        return prepared.Searches.Length == 0 ? Only(prepared.Legal[0], where) : FinishSearch(prepared, new SearchControl(default), legacyBudget: true);
     }
 
     private PreparedMctsDecision PrepareSearch(IReadOnlyList<PlayerAction> legal, DecisionContext where, SearchControl control, DecisionKind kind)
@@ -102,6 +106,9 @@ public sealed partial class MctsAgent : IAgent
             samples[d] = _determinizer.Sample(new Rng(seedRng.IntRange(int.MaxValue)));
             control.Check();
         }
+        // The samples offer what the real choice offers: a sample keeps every card a choice names where it is.
+        if (_options.WideChoices && where.Source == "choice") legal = ChoiceAnswers.Widen(samples[0].State, legal);
+        if (legal.Count == 1) return new PreparedMctsDecision(_ownerId, _epoch, kind, legal, [], where, _options, clock, clock.Elapsed.TotalMilliseconds, legal[0]); // nothing to weigh after all
         var searches = new MctsSearch[dets];
         for (int d = 0; d < dets; d++)
         {

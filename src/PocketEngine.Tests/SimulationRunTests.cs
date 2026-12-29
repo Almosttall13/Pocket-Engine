@@ -40,6 +40,34 @@ public static class SimulationRunTests
 
     public static IEnumerable<(string, Action)> All()
     {
+        // ---- parts of a run ----
+        yield return ("Run parts: a schedule played as three --shard parts and merged is the run played in one go", () => WithTemp(dir =>
+        {
+            string root = World.RepoRoot();
+            string At(string name) => Path.Combine(dir, name);
+            int Tournament(params string[] args) => TournamentCommand.Run(args, root, TextWriter.Null);
+            string[] run = ["run", "--gauntlet", "heuristic", "--agents", "uniform", "--decks", "pikachu-ex,rabbit-jumping", "--pairs", "2", "--ruleset", "pocket-v4", "--out"];
+            Check.Eq(0, Tournament([.. run, At("whole")]));
+            for (int part = 1; part <= 3; part++) Check.Eq(0, Tournament([.. run, At("p" + part), "--shard", part + "/3"]), "part " + part);
+            var parts = Enumerable.Range(1, 3).Select(i => RunStore.Open(At("p" + i))).ToList();
+            foreach (var part in parts)
+                Check.True(part.ReadRecords().GroupBy(r => r.Id[..r.Id.LastIndexOf('.')]).All(pair => pair.Count() == 2), "the two games of a pair are in one part");
+            Check.Eq(3, Tournament("merge", At("some"), At("p1"), At("p2")), "a part is missing");
+            Check.Eq(0, Tournament("merge", At("merged"), At("p1"), At("p2"), At("p3")));
+            Check.True(Sorted(RunStore.Open(At("whole"))).SequenceEqual(Sorted(RunStore.Open(At("merged")))));
+            Check.Throws<InvalidDataException>(() => RunStore.Merge(At("twice"), [parts[0], parts[0]]));
+            Check.Eq(1, Tournament([.. run, At("bad"), "--shard", "4/3"]));
+        }));
+
+        yield return ("Deck sets: tuning has 12 decks and held-out 6 others, all of them real", () =>
+        {
+            var env = SimulationEnvironment.Load(World.RepoRoot(), "pocket-v4");
+            var tuning = env.DeckSets["tuning"]; var kept = env.DeckSets["held-out"];
+            Check.Eq(12, tuning.Count); Check.Eq(6, kept.Count);
+            Check.Eq(18, tuning.Concat(kept).Distinct().Count());
+            Check.True(tuning.Concat(kept).All(id => env.Decks.Any(d => d.DeckId == id)));
+        });
+
         // ---- records ----
         yield return ("Run records: a game's record round-trips, matches its planned game, and is one JSON line", () =>
         {
