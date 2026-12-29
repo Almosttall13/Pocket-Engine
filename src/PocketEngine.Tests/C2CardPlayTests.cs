@@ -148,6 +148,23 @@ public static class C2CardPlayTests
             }
         });
 
+        Test("C2 Venomoth (C2-005, P-C-014) Stinging Scales cannot be used, or used up, while none of the opponent's Pokemon has damage on it; with damage anywhere it can, once a turn", () =>
+        {
+            foreach (var key in new[] { C2(5), PC(14) })
+            {
+                var (w, me, foe) = Setup(key);
+                var use = new UseAbilityAction("p1", me.InstanceId, "stinging-scales");
+                me.Damage = 10; Ready(w);
+                Assert.False(w.Engine.WouldAdmit(use, out _), "only its own side has damage");
+                Assert.False(w.Engine.GenerateLegalActions("p1").OfType<UseAbilityAction>().Any(), "so it is not offered");
+                var bench = w.S.Player("p2").Bench[0];
+                bench.Damage = 10; Ready(w);
+                w.Engine.Act(use);
+                Assert.Equal(20, bench.Damage, "a damaged Benched Pokemon is enough"); Assert.Equal(0, foe.Damage);
+                Assert.False(w.Engine.WouldAdmit(use, out _), "once a turn");
+            }
+        });
+
         // Review: Sunken Temple, whoever's Stadium it is, covers BOTH Benches against the other player's attacks and Abilities; never an Active, and never a player's own attack.
         Test("C2 Sunken Temple (C2-088): both players' Benches are safe from the other player's attacks and Abilities, Actives are not, and your own attack still hits your own Bench", () =>
         {

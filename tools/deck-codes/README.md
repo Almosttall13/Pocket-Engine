@@ -106,7 +106,7 @@ promoted the same day (`Round9PromotedCardTests`):
 
 | Image | Deck | Energy |
 | --- | --- | --- |
-| hariyama-hala.jpg | `hariyama-hala` | Fighting, Metal |
+| hariyama-hala.jpg | `hariyama-hala` | Fighting (the code also selects Metal) |
 | hitmonchan-ex.jpg | `hitmonchan-ex` | Fighting |
 | jolteon-ex.jpg | `jolteon-ex` | Lightning |
 | mega-absol-ex.jpg | `mega-absol-ex` | Darkness |
