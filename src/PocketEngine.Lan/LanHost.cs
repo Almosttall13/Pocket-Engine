@@ -239,6 +239,14 @@ public sealed class LanHost : IAsyncDisposable
         await game.Match.Second.DisposeAsync().ConfigureAwait(false);
     }
 
+    /// <summary>Tells the guest of the last match whether the host's player waits for another one.</summary>
+    public Task WishAsync(bool wanted)
+    {
+        Game? game;
+        lock (_gate) game = _game;
+        return game is { Match.IsOver: true } ? game.Guest.WishAsync(wanted) : Task.CompletedTask;
+    }
+
     /// <summary>Tells the visitor no.</summary>
     public async Task DeclineAsync()
     {

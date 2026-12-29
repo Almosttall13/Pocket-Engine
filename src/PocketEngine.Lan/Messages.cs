@@ -20,6 +20,7 @@ namespace PocketEngine.Lan;
 [JsonDerivedType(typeof(Reply), "reply")]
 [JsonDerivedType(typeof(Asked), "asked")]
 [JsonDerivedType(typeof(Refused), "refused")]
+[JsonDerivedType(typeof(Again), "again")]
 internal abstract record HostMessage;
 /// <summary>The first message: whose seat this is, and the board as it stands.</summary>
 internal sealed record Welcome(int Protocol, string PlayerId, string RulesetId, WireUpdate Update) : HostMessage;
@@ -38,6 +39,9 @@ internal sealed record Reply(long Id, OperationOutcome Outcome, DecisionRefusal?
 internal sealed record Asked(string HostName, string Key) : HostMessage;
 /// <summary>The visitor cannot play, and the connection ends.</summary>
 internal sealed record Refused([property: JsonRequired] JoinProblem Problem) : HostMessage;
+
+/// <summary>After the result: whether the host's player waits for another match. The guest asks for it as for the first one, with <see cref="Asked.Key"/>.</summary>
+internal sealed record Again([property: JsonRequired] bool Wanted) : HostMessage;
 
 /// <summary>What a visitor says first (<see cref="LanHost"/>), before there is a seat to speak for.</summary>
 /// <param name="Content">The cards and rules on the guest's device, by ruleset (<see cref="PreparedMatchCatalog.ContentIdentities"/>).</param>

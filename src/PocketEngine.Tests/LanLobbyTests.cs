@@ -158,6 +158,10 @@ public static class LanLobbyTests
             await Task.WhenAll(first.PlayAsync(), second.PlayAsync());
             Check.Eq(first.Controller.Presentation!.Result!.WinnerId, second.Controller.Presentation!.Result!.WinnerId);
             key = joined.Key;
+            // Each hears that the other waits: the guest by a word on the old connection, the host by the guest's asking.
+            Check.False(joined.Seat.HostWaits);
+            await host.WishAsync(true); await Until(() => joined.Seat.HostWaits, "the host's wish");
+            await host.WishAsync(false); await Until(() => !joined.Seat.HostWaits, "the wish to be over");
             // Only the same guest may come back.
             await Refuses(LanGuest.JoinAsync(At(host), Guest("Eve")), JoinProblem.Busy);
             await Refuses(LanGuest.JoinAsync(At(host), Guest("Eve"), "a guess"), JoinProblem.Busy);

@@ -111,7 +111,10 @@ public static class NearbyChecks
         Again(() => host.Tap("result_play_again"));
         Concede(guest);
         host.Tap("result_play_again");
-        Until(() => host.Title == T("nearby-again-waiting", "Leo"), "the host's wish", both);
+        Until(() => host.Title == T("nearby-again-waiting", "Leo") && guest.Find<TextBlock>("result_wanted")?.Text == T("nearby-again-wanted", "Mia"), "the host's wish at both tables", both);
+        host.Tap("nearby_cancel");
+        Until(() => guest.Find<TextBlock>("result_wanted") == null, "the host's wish to be over", both);
+        host.Tap("result_play_again");
         Again(() => guest.Tap("result_play_again"));
 
         // The guest starts something else: the host's match cannot go on, and says so. Coming back is phase N4.
@@ -144,6 +147,7 @@ public static class NearbyChecks
         // The other player leaves after the result, which then offers no other match with them. The host can wait for someone else at once.
         host.OpenNearby(); host.Tap("nearby_host");
         Until(() => host.Find<TextBlock>("nearby_host_code") != null, "the third code", both);
+        code = host.Find<TextBlock>("nearby_host_code")!.Text!; // the port is another one when something else took the first
         Ask(); host.Tap("nearby_accept");
         Until(() => both.All(t => t.Seated("Mia", "Leo")), "the last match", both);
         host.View.OpenNewMatch(); Until(() => host.Find<Button>("newmatch_nearby") is { IsEnabled: false }, "one opponent at a time", both); host.View.CloseOverlay();

@@ -42,18 +42,26 @@ internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
     {
         if (_followed != null) _followed.Changed -= Changed;
         _followed = null;
-        if (_keyboard != null) _keyboard.StateChanged -= KeyboardMoved;
-        _keyboard = null; _covered = default;
+        _watch?.Stop(); _keyboard = null; _covered = default;
     }
 
     // ---- The on-screen keyboard, which comes up over the sheet's boxes ----
 
     private IInputPane? _keyboard;
+    /// <summary>
+    /// Looks where the keyboard is while the sheet is open. Its event does not come on every phone: Avalonia raises it on Android 12 only for a keyboard that slides in,
+    /// which it did not on the Moto G. Where it is can always be read.
+    /// </summary>
+    private DispatcherTimer? _watch;
     /// <summary>The part of the window the keyboard covers.</summary>
     private Rect _covered;
     private Border? _sheet;
 
-    private void KeyboardMoved(object? sender, InputPaneStateEventArgs e) => Cover(e.NewState == InputPaneState.Open ? e.EndRect : default);
+    private void Look()
+    {
+        if (overlay.Drawer != DrawerKind.Nearby) { _watch?.Stop(); _covered = default; return; }
+        if (_keyboard?.OccludedRect is { } now && (now.Height > 0 ? now : default) is var covered && covered != _covered) Cover(covered);
+    }
     /// <summary>The keyboard covers this much now: the sheet stands on it, and what is typed in stays in view.</summary>
     internal void Cover(Rect covered)
     {
@@ -68,7 +76,11 @@ internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
         if (sheet != null)
         {
             _sheet = sheet;
-            if (_keyboard == null && table.TopLevel?.InputPane is { } keyboard) { _keyboard = keyboard; keyboard.StateChanged += KeyboardMoved; }
+            if ((_keyboard ??= table.TopLevel?.InputPane) != null)
+            {
+                _watch ??= new DispatcherTimer(TimeSpan.FromMilliseconds(150), DispatcherPriority.Background, (_, _) => Look());
+                _watch.Start();
+            }
         }
         if (_sheet == null || overlay.Drawer != DrawerKind.Nearby || table.TopLevel is not { } window) return;
         // The layer may end above the window's edge, over the system's own bar.

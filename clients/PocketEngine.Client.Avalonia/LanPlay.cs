@@ -77,8 +77,8 @@ internal sealed class LanPlay
     public SessionId? Left { get; private set; }
     /// <summary>An invitation or a question is open, so its sheet belongs on screen.</summary>
     public bool Inviting => Stage != LanStage.Idle;
-    /// <summary>The guest of the match that is over asks for another one.</summary>
-    public bool Wanted => Playing && _host?.Visitor is { Returning: true } && Stage == LanStage.Idle;
+    /// <summary>The match is over and the other player waits for another one.</summary>
+    public bool Wanted => Playing && Stage == LanStage.Idle && (_host?.Visitor is { Returning: true } || _joined?.Seat.HostWaits == true);
     /// <summary>Something above changed.</summary>
     public event Action? Changed;
 
@@ -203,6 +203,7 @@ internal sealed class LanPlay
         Other = joined.HostName;
         Set(LanStage.Dealing);
         _joined = joined;
+        joined.Seat.HostWaitsChanged += () => Dispatcher.UIThread.Post(() => { if (_joined == joined) Changed?.Invoke(); });
         await SitAsync(joined.Seat, wanted);
     }
 
@@ -243,6 +244,7 @@ internal sealed class LanPlay
         if (_host is not { } host) return Task.CompletedTask;
         Begin();
         Set(LanStage.Again);
+        _ = Task.Run(() => host.WishAsync(true));
         HostChanged(host);
         return Task.CompletedTask;
     }
@@ -254,6 +256,7 @@ internal sealed class LanPlay
         if (Stage == LanStage.Idle) return;
         _waiting.Cancel(); _wants = false;
         if (!Playing) CloseHost();
+        else if (Stage == LanStage.Again && _host is { } host) _ = Task.Run(() => host.WishAsync(false));
         Set(LanStage.Idle);
     }
 

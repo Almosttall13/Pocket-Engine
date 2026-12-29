@@ -29,6 +29,10 @@ public sealed class RemoteSeat : ISharedSeat
     public string RulesetId { get; }
     public bool HasNews => _feed.HasNews;
     public event Action? Arrived;
+    /// <summary>The match is over and the host's player waits for another one.</summary>
+    public bool HostWaits { get; private set; }
+    /// <summary><see cref="HostWaits"/> changed. From any thread.</summary>
+    public event Action? HostWaitsChanged;
 
     private RemoteSeat(Stream connection, Welcome welcome)
     {
@@ -81,6 +85,7 @@ public sealed class RemoteSeat : ISharedSeat
                     case Moved moved: Add(moved.Update); Arrived?.Invoke(); break;
                     case Stopped stopped: _feed.Fail(stopped.Outcome); Arrived?.Invoke(); break;
                     case Reply reply: Accept(reply); break;
+                    case Again again: HostWaits = again.Wanted; HostWaitsChanged?.Invoke(); break;
                     default: throw new InvalidDataException("The host sent a second welcome.");
                 }
             Trace.TraceWarning("The host closed the connection.");
@@ -93,6 +98,7 @@ public sealed class RemoteSeat : ISharedSeat
             if (!_over) _feed.Fail(lost);
             foreach (long id in _requests.Keys) if (_requests.TryRemove(id, out var request)) request.Answered.TrySetResult(null);
             Arrived?.Invoke();
+            if (HostWaits) { HostWaits = false; HostWaitsChanged?.Invoke(); }
         }
     }
 
