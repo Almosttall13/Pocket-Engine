@@ -110,12 +110,12 @@ public sealed class SeatHost : IAsyncDisposable
         switch (request)
         {
             case Validate validate:
-                var validation = await CheckAsync(Token(validate.Decision), intent).ConfigureAwait(false);
+                var validation = await _seat.ValidateResponseResultAsync(Token(validate.Decision), intent).ConfigureAwait(false);
                 await SendAsync(new Reply(validate.Id, validation.Outcome, Validation: validation.Value)).ConfigureAwait(false);
                 break;
             case Submit submit:
-                // Checked before it is made: an error while checking changes nothing, and one while making a move would stop the match.
-                var check = await CheckAsync(Token(submit.Decision), intent).ConfigureAwait(false);
+                // Checked before it is made. When the check itself fails the match stops (SharedMatch), and the guest hears that from this reply and from the seat.
+                var check = await _seat.ValidateResponseResultAsync(Token(submit.Decision), intent).ConfigureAwait(false);
                 if (!check.Outcome.Succeeded && check.Outcome.Kind != OutcomeKind.StaleToken) await SendAsync(new Reply(submit.Id, check.Outcome)).ConfigureAwait(false);
                 else await MoveAsync(submit.Id, () => _seat.SubmitResponseResultAsync(Token(submit.Decision), intent)).ConfigureAwait(false);
                 break;
@@ -126,12 +126,6 @@ public sealed class SeatHost : IAsyncDisposable
     }
 
     private DecisionToken Token(long decision) => new(_seat.SessionId, decision, _seat.PlayerId);
-
-    private async Task<SessionResult<ResponseValidation>> CheckAsync(DecisionToken token, MatchIntent? intent)
-    {
-        var result = await _seat.ValidateResponseResultAsync(token, intent).ConfigureAwait(false);
-        return result.Outcome.Kind == OutcomeKind.InfrastructureFailure ? SeatFeed.Refused<ResponseValidation>() : result;
-    }
 
     private async Task MoveAsync(long id, Func<Task<SessionResult<DecisionRefusal?>>> move)
     {

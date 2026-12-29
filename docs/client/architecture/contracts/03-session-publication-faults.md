@@ -105,7 +105,7 @@ Do not move projection off the UI thread until a measurement shows it matters. B
 - **Updates:** each accepted move becomes one redacted update for each seat, kept until that table takes it. `AdvanceResultAsync` steps to the next update and never moves the game. The one exception to one update per move: a table that sends its own placement before it has shown the other's gets both in one update. A concede keeps the moves a table has not shown yet as their own updates, and the result follows them.
 - **Waiting:** `MatchController.JoinAsync` never shows the hand-off screen. While the other player decides, `AwaitingOpponent` is true and the controller is not busy. `ISharedSeat.Arrived` starts the next step, so a concede also shows while this player is deciding.
 - **Limits of a seat:** it refuses the other player's reads, answers and concede, and any capture, because a recording holds both hands. The match id does not contain the seed, and the controller's `Seed` is 0.
-- **Failures:** a move that fails after admission stops both tables. A seat that leaves is closed; the other keeps waiting, and the match ends with its last seat. What leaving means for the players is Milestone 11 N4.
+- **Failures:** a move that fails after admission stops both tables, and so does a check of an answer that itself fails (a wrong or late answer is only refused). No move is made after that. A seat that leaves is closed; the other keeps waiting, and the match ends with its last seat. What leaving means for the players is Milestone 11 N4.
 
 Tests: `SharedMatchTests`.
 

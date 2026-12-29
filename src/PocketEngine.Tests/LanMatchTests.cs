@@ -27,6 +27,7 @@ public static class LanMatchTests
         yield return ("LAN match: a concede on either side ends the match at both tables, and the result stays when the host closes", () => Complete(Concede()));
         yield return ("LAN match: a lost connection stops the guest's table and leaves the host's match open", () => Complete(LoseConnection()));
         yield return ("LAN match: an engine fault stops the guest's table too, and says nothing of what went wrong", () => Complete(Fault()));
+        yield return ("LAN match: a failure while the host checks an answer stops both tables, whichever asked, and no move is made after it", () => Complete(FailCheck()));
         yield return ("LAN match: a guest turns away an end that is no host, or speaks another protocol, and can give up waiting", () => Complete(NoHost()));
         yield return ("LAN match: a second copy of the program joins and plays a match to the same end", () => Complete(TwoPrograms()));
         yield return ("APP-14 only the LAN project uses the network, and only the test project depends on it so far", NetworkBoundary);
@@ -226,6 +227,30 @@ public static class LanMatchTests
         yield return Framed(new byte[2_000_000]);
     }
 
+    /// <summary>
+    /// After a guest checks an answer, checks of answers a changed guest could send to the same decision: well-formed, and wrong in every way the message allows. The host has
+    /// to judge each one. One that made the check itself fail would stop the match.
+    /// </summary>
+    private static byte[] OddAnswers(ReadOnlySpan<byte> message)
+    {
+        if (Wire.Read<GuestMessage>(message.ToArray()) is not Validate { Answer: { } answer } asked) return [];
+        string context = answer.Choice?.ContextId ?? "choice-1";
+        string[] real = [.. answer.Choice?.InstanceIds ?? [], .. (answer.Choice?.Selected ?? []).Select(pick => pick.Id), .. (answer.Choice?.Allocations ?? []).Select(pick => pick.Id), .. answer.Bench ?? []];
+        string[] ids = [.. real, "", "x", "ci-1", "pokemon:", "pokemon:ci-1", "card:ci-1", "energy:", "energy::", "energy:ci-1:nothing", "energy:discard:Player 1:fire", "assign:ci-1:", "tool:/", "tool:ci-1/", "yes"];
+        var odd = new List<Answer> { new(AnswerKind.Action, Action: ""), new(AnswerKind.Choice), new(AnswerKind.Opening, Active: "", Bench: ids) };
+        void Choose(ChoiceAnswer choice) => odd.Add(new(AnswerKind.Choice, Choice: choice));
+        Choose(new() { ContextId = "" }); Choose(new() { ContextId = context });
+        Choose(ChoiceAnswer.ForInstances(context, [])); Choose(ChoiceAnswer.ForInstances(context, ids)); Choose(ChoiceAnswer.ForInstances(context, [.. real, .. real]));
+        Choose(ChoiceAnswer.ForEnergyType(context, "")); Choose(ChoiceAnswer.ForEnergyType(context, "nothing"));
+        foreach (string id in ids) Choose(ChoiceAnswer.ForInstance(context, id));
+        foreach (int count in new[] { 0, 1, 1000 })
+        {
+            Choose(ChoiceAnswer.ForSelected(context, ids.Select(id => new ChoiceQuantity(id, count)))); Choose(ChoiceAnswer.ForAllocations(context, ids.Select(id => new ChoiceQuantity(id, count))));
+            foreach (string id in ids) { Choose(ChoiceAnswer.ForSelected(context, [new(id, count)])); Choose(ChoiceAnswer.ForAllocations(context, [new(id, count)])); }
+        }
+        return [.. odd.SelectMany(wrong => Wire.Write<GuestMessage>(new Validate(900, asked.Decision, wrong)))];
+    }
+
     private static void PlayThroughNoise()
     {
         Parallel.For(0, 12, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 4) }, index =>
@@ -238,7 +263,7 @@ public static class LanMatchTests
                 Sending = message =>
                 {
                     var noise = Noise(0).ToArray();
-                    return [.. message.Span, .. noise[next++ % noise.Length]];
+                    return [.. message.Span, .. noise[next++ % noise.Length], .. OddAnswers(message.Span[4..])];
                 },
             })).WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
             link!.DisposeAsync().AsTask().GetAwaiter().GetResult();
@@ -359,6 +384,56 @@ public static class LanMatchTests
             await second.Until(c => c.Faulted, "the stop");
         }
         Check.False((await link.MessagesAsync()).Any(message => Encoding.UTF8.GetString(message).Contains("private marker")));
+    }
+
+    /// <summary>A session whose check of an answer can be made to fail.</summary>
+    private sealed class Checks(IMatchSession inner) : IMatchSession
+    {
+        public bool Fail { get; set; }
+        public SessionId SessionId => inner.SessionId;
+        public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => inner.AdvanceResultAsync();
+        public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0) => inner.ReadResultAsync(viewer, cursor);
+        public Task<SessionResult<DecisionRefusal?>> SubmitOfferResultAsync(DecisionToken token, ActionId actionId) => inner.SubmitOfferResultAsync(token, actionId);
+        public Task<SessionResult<DecisionRefusal?>> SubmitResponseResultAsync(DecisionToken token, MatchIntent? response) => inner.SubmitResponseResultAsync(token, response);
+        public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) => !Fail ? inner.ValidateResponseResultAsync(token, draft)
+            : Task.FromResult(new SessionResult<ResponseValidation>(new(OutcomeKind.InfrastructureFailure, "operation.failed", FailureDomain.Request, StateChange.Unchanged, TokenValidity.Valid, true,
+                MessageRef.Create("failure.read"), "test")));
+        public Task<SessionResult<DecisionRefusal?>> ConcedeResultAsync(string viewer) => inner.ConcedeResultAsync(viewer);
+        public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => inner.CaptureResultAsync();
+        public ValueTask DisposeAsync() => inner.DisposeAsync();
+    }
+
+    private static async Task FailCheck()
+    {
+        var rules = Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data/rulesets/pocket-v4.json"));
+        foreach (string way in new[] { "guest's draft", "guest's answer", "host's draft" })
+        {
+            var session = new Checks(new LocalGameSession(rules, TestData.Released, "shared-check", 3, new(SharedMatchTests.Setup("Player 1", "honey-gather"), SeatController.Human),
+                new(SharedMatchTests.Setup("Player 2", "mega-greninja-ex"), SeatController.Human)) { PeoplePlaceTogether = true });
+            await using var match = await SharedMatch.OpenAsync(session, rules.RulesetId, "Player 1", "Player 2");
+            await using var link = await Link.OpenAsync(match.Second);
+            await using var first = await Table.SitAsync(match.First);
+            var seat = await RemoteSeat.JoinAsync(link.Guest);
+            await using var second = await Table.SitAsync(seat);
+            var asking = way == "host's draft" ? first : second;
+            var (update, decision) = await asking.Host.On(() => (asking.Controller.Update!, asking.Controller.Presentation!.Decision!));
+            var answer = asking.Answer(update);
+            session.Fail = true;
+            if (way == "guest's answer")
+            {
+                var outcome = (await seat.SubmitResponseResultAsync(decision.Token, answer)).Outcome;
+                Check.True(outcome is { Kind: OutcomeKind.InfrastructureFailure, RetrySafe: false, TokenValidity: TokenValidity.Invalid }, "the guest is told that it is final, not that the answer is wrong");
+            }
+            else await asking.Controller.UpdateDraftAsync(decision.Token, answer);
+            foreach (var table in new[] { first, second })
+            {
+                await table.Until(c => c.Faulted, "the stop after the " + way);
+                Check.True(await table.Host.On(() => table.Controller is { CanRetry: false, AwaitingOpponent: false } c && c.Presentation is { IsReadOnly: true, Decision: null, Result: null }), way);
+            }
+            session.Fail = false;
+            Check.Eq(OutcomeKind.InfrastructureFailure, (await asking.Seat.SubmitResponseResultAsync(decision.Token, answer)).Outcome.Kind, "no move is made in a match that has stopped");
+            Check.Eq(OutcomeKind.InfrastructureFailure, (await match.First.ConcedeResultAsync("Player 1")).Outcome.Kind);
+        }
     }
 
     private static async Task NoHost()

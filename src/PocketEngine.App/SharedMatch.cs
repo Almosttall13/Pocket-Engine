@@ -16,6 +16,9 @@ public sealed class SharedMatch : IAsyncDisposable
     /// <summary>Held from a move's submission until both seats have its update, so the seats see the same moves in the same order.</summary>
     private readonly SemaphoreSlim _moves = new(1);
 
+    /// <summary>Why the match cannot go on, once it cannot. Set while <see cref="_moves"/> is held.</summary>
+    private OperationOutcome? _stopped;
+
     private SharedMatch(IMatchSession session, string rulesetId, string first, string second)
     {
         _session = session;
@@ -62,6 +65,7 @@ public sealed class SharedMatch : IAsyncDisposable
         await _moves.WaitAsync().ConfigureAwait(false);
         try
         {
+            if (_stopped is { } stopped) return new(stopped);
             result = await move(_session).ConfigureAwait(false);
             if (result.Outcome.Kind is OutcomeKind.Refused or OutcomeKind.StaleToken) return result;
             if (result.Outcome.Succeeded) { seat.Accepted(concede); await PublishAsync().ConfigureAwait(false); }
@@ -71,6 +75,22 @@ public sealed class SharedMatch : IAsyncDisposable
         // The mover reads its own result when this returns; only the other table has to be told.
         Other(seat).Announce();
         return result;
+    }
+
+    /// <summary>
+    /// Checks a draft. A draft that is wrong or late is refused, and changes nothing. When the check itself fails, the session can no longer be relied on to judge an answer, so
+    /// the match stops at both tables, the one that asked included.
+    /// </summary>
+    private async Task<SessionResult<ResponseValidation>> CheckAsync(DecisionToken token, MatchIntent? draft)
+    {
+        var result = await _session.ValidateResponseResultAsync(token, draft).ConfigureAwait(false);
+        if (result.Outcome.Succeeded || result.Outcome.Kind is OutcomeKind.Refused or OutcomeKind.StaleToken or OutcomeKind.Closed) return result;
+        OperationOutcome stopped;
+        await _moves.WaitAsync().ConfigureAwait(false);
+        try { stopped = Stop(result.Outcome); }
+        finally { _moves.Release(); }
+        _first.Announce(); _second.Announce();
+        return new(stopped);
     }
 
     /// <summary>Issues the next decision and gives each seat its update. A failure stops the match at both tables, and is returned.</summary>
@@ -89,7 +109,8 @@ public sealed class SharedMatch : IAsyncDisposable
     /// <summary>The move may have been made without both tables knowing: neither can go on, and trying again could not repair it.</summary>
     private OperationOutcome Stop(OperationOutcome outcome)
     {
-        var stopped = outcome with { StateChange = StateChange.MayHaveChanged, TokenValidity = TokenValidity.Invalid, RetrySafe = false };
+        if (_stopped != null) return _stopped;
+        var stopped = _stopped = outcome with { StateChange = StateChange.MayHaveChanged, TokenValidity = TokenValidity.Invalid, RetrySafe = false };
         _first.Fail(stopped); _second.Fail(stopped);
         return stopped;
     }
@@ -122,7 +143,7 @@ public sealed class SharedMatch : IAsyncDisposable
             : viewer != playerId ? Task.FromResult(SeatFeed.Refused<DecisionRefusal?>()) : match.MoveAsync(this, session => session.ConcedeResultAsync(playerId), concede: true);
         public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) =>
             _feed.IsClosed ? Task.FromResult(SeatFeed.Closed<ResponseValidation>()) : token.ViewerId != playerId ? Task.FromResult(SeatFeed.Refused<ResponseValidation>())
-            : match._session.ValidateResponseResultAsync(token, draft);
+            : match.CheckAsync(token, draft);
         /// <summary>Refused: a recording holds both players' cards. The program that holds the match captures it (<see cref="SharedMatch.CaptureResultAsync"/>).</summary>
         public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Task.FromResult(_feed.IsClosed ? SeatFeed.Closed<LocalMatchFile>() : SeatFeed.Refused<LocalMatchFile>());
 
