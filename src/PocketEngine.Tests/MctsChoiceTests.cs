@@ -134,6 +134,28 @@ public static class MctsChoiceTests
             Check.True(searched >= 5 && other >= 1, $"searched {searched}, another than the first {other}");
         });
 
+        yield return ("Mcts opening: every placement is tried out equally often, and at least once however small the budget", () =>
+        {
+            int hands = 0;
+            for (long seed = 1; seed <= 24; seed++)
+            {
+                var engine = Dealt(seed, (int)seed % 18, (int)(seed * 7 + 3) % 18);
+                int placements = DifferentBasics(engine, "A");
+                if (placements < 2) continue;
+                hands++;
+                foreach (var (budget, each) in new[] { (1, 1), (placements - 1, 1), (placements, 1), (2 * placements + 1, 2), (40 * placements, 40) })
+                {
+                    var options = Options() with { OpeningPlayouts = budget, RolloutDepth = 2 };
+                    using var sampler = new Determinizer(engine, "A", includeHistory: true);
+                    var search = OpeningSearch.Prepare(engine.ViewFor("A"), sampler, options, TestData.All, new SearchControl(default));
+                    var pick = search.Run(new SearchControl(default));
+                    Check.Eq(each * placements, search.Played, $"{budget} playouts for {placements} placements");
+                    Check.True(engine.WouldAdmit(pick, out var why), why ?? "");
+                }
+            }
+            Check.True(hands >= 5, $"{hands} hands");
+        });
+
         yield return ("Mcts judgment: the board judgment is fair to both sides, and sees a Knock Out coming", () =>
         {
             var db = TestData.All; int seen = 0;

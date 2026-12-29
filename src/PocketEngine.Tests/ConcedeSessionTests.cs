@@ -22,6 +22,7 @@ public static class ConcedeSessionTests
         yield return ("Concede (session): during setup, with the opening placement pending, the AI seat wins and the held decision goes stale", () => Run(DuringSetup()));
         yield return ("Concede (session): on the human's own turn; a second concede and a concede for the AI seat are refused; the match saves, verifies and restores finished", () => Run(OnOwnTurn()));
         yield return ("Concede (session): while the AI is thinking, the AI stops without a move and the match is over at once", () => Run(WhileAiThinks()));
+        yield return ("Concede (session): while the AI is still preparing its decision, the preparation stops too", () => Run(WhileAiPrepares()));
     }
 
     private static void Run(Task task) => task.WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
@@ -135,6 +136,42 @@ public static class ConcedeSessionTests
         var progress = await session.AdvanceAsync();
         Check.Eq(GameStatus.Finished, progress.Status);
         Check.True(progress.WaitingPlayerId == null);
+    }
+
+    /// <summary>Prepares until it is cancelled, as a search with many samples to deal does for a while.</summary>
+    private sealed class PreparingAgent : ITwoPhaseAgent
+    {
+        internal readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public string PlayerId => Ai;
+        public IPreparedAgentDecision Prepare(DecisionRequest request, CancellationToken cancellation = default)
+        {
+            Entered.TrySetResult();
+            cancellation.WaitHandle.WaitOne(TimeSpan.FromSeconds(20));
+            cancellation.ThrowIfCancellationRequested();
+            throw new InvalidOperationException("Nothing stopped the preparation.");
+        }
+        public Task<PlayerAction?> DecideAsync(IPreparedAgentDecision prepared, CancellationToken cancellation = default) => throw new InvalidOperationException("Nothing was prepared.");
+    }
+
+    private static async Task WhileAiPrepares()
+    {
+        var (cards, rules) = Data();
+        await using var session = NewSession(cards, rules);
+        var decision = await ReachHumanAction(session, cards);
+        Check.True(await session.SubmitDecisionAsync(decision.Token, new EndTurnAction(Human)) == null);
+        var agent = new PreparingAgent();
+        session.SetAgentForTest(Ai, agent);
+        var advance = session.AdvanceResultAsync();
+        await agent.Entered.Task;
+
+        var concede = session.ConcedeResultAsync(Human);
+        Check.True(await Task.WhenAny(concede, Task.Delay(10_000)) == concede, "the concede does not wait for the preparation to finish");
+        Check.True((await concede).Outcome.Succeeded);
+        var advanced = await advance;
+        Check.True(advanced.Outcome.Succeeded && advanced.Value!.WaitingPlayerId == null, $"the AI makes no move, and nothing failed ({advanced.Outcome.Code})");
+        Check.False(session.IsAiThinking);
+        AssertConceded((await session.ReadSeatAsync(Human)).View, Ai);
+        Check.Eq(GameStatus.Finished, (await session.AdvanceAsync()).Status);
     }
 
     /// <summary>Plays both seats' setup (the human's by a scripted heuristic) and stops at the human's first action decision of the game.</summary>

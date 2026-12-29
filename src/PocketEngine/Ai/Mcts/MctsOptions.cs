@@ -81,7 +81,7 @@ public sealed record MctsOptions
     /// <summary>Weigh more of the answers to a choice of several things (<see cref="ChoiceAnswers"/>): the engine's own list holds only a few standing for the rest, and for handing out Energy or damage a single one.</summary>
     public bool WideChoices { get; init; }
 
-    /// <summary>Playouts spent on the opening placement, shared among the Basic Pokemon that could start in the Active Spot (<see cref="OpeningSearch"/>); 0 places the first Basic in the hand, as <see cref="HeuristicAgent"/> does.</summary>
+    /// <summary>Playouts spent on the opening placement, shared equally among the Basic Pokemon that could start in the Active Spot, at least one each (<see cref="OpeningSearch"/>); 0 places the first Basic in the hand, as <see cref="HeuristicAgent"/> does.</summary>
     public int OpeningPlayouts { get; init; }
 
     /// <summary>Threads to search on (root parallelism: each determinization is searched whole on one thread). With an iteration budget the result is the same for any number of threads.</summary>

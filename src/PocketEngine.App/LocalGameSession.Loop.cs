@@ -41,7 +41,7 @@ public sealed partial class LocalGameSession
         }
         finally { _mutations.Release(); }
     }
-    /// <summary>Concedes waiting for the mutation gate, and the AI decision that holds it; both under <see cref="_closeGate"/>.</summary>
+    /// <summary>Concedes waiting for the mutation gate, and the AI decision (its preparation included) that holds it; both under <see cref="_closeGate"/>.</summary>
     private int _concedesWaiting;
     private CancellationTokenSource? _thinking;
 
@@ -85,6 +85,10 @@ public sealed partial class LocalGameSession
         DecisionToken token = default;
         long revision = 0;
         HashSet<string>? offers = null;
+        CancellationTokenSource? thinking = null;
+        var status = GameStatus.InProgress;
+        // The player gave up while the AI was preparing or thinking: it makes no move, and the concede waiting behind this call is applied next.
+        bool GaveUp() => thinking is { IsCancellationRequested: true } && !_closing.IsCancellationRequested;
         try
         {
             await EnterCommandAsync().ConfigureAwait(false);
@@ -92,7 +96,7 @@ public sealed partial class LocalGameSession
             {
                 RequireOperation(mutation: true);
                 _submissionAttempted = false;
-                var status = _engine.State.Status;
+                status = _engine.State.Status;
                 if (_waiting is { } waiting) return new(status, waiting.PlayerId);
                 if (status == GameStatus.Finished) { _state = SessionState.Completed; return new(status, null); }
                 string who = Actor();
@@ -118,27 +122,28 @@ public sealed partial class LocalGameSession
                 _aiThinking = true;
                 revision = _revision;
                 offers = legal.Select(OfferKey).ToHashSet(StringComparer.Ordinal);
+                // Before the preparation, so that a concede stops that too: it deals the hidden cards many times over, with the engine gate held.
+                thinking = BeginThinking();
                 try
                 {
                     if (agent is MctsAgent search) search.Metrics = Metrics;
                     using var prepareTiming = Metrics?.Measure("agent.prepare") ?? default;
-                    prepared = agent.Prepare(request, _closing.Token);
+                    prepared = agent.Prepare(request, thinking.Token);
                 }
+                catch (OperationCanceledException) when (GaveUp()) { return new(status, null); }
                 catch (Exception error) { throw new AgentFailure(error); }
             }
             catch (Exception error) { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
             finally { _commands.Release(); }
 
             PlayerAction? proposal;
-            var thinking = BeginThinking();
             try
             {
                 using var decisionTiming = Metrics?.Measure("agent.decision") ?? default;
-                if (BeforeAgentDecisionForTest is { } before) await before().WaitAsync(thinking.Token).ConfigureAwait(false);
+                if (BeforeAgentDecisionForTest is { } before) await before().WaitAsync(thinking!.Token).ConfigureAwait(false);
                 proposal = await agent!.DecideAsync(prepared!, thinking.Token).ConfigureAwait(false);
             }
-            // The player gave up while the AI was thinking: it makes no move, and the concede waiting behind this call is applied next.
-            catch (OperationCanceledException) when (thinking.IsCancellationRequested && !_closing.IsCancellationRequested) { return new(GameStatus.InProgress, null); }
+            catch (OperationCanceledException) when (GaveUp()) { return new(status, null); }
             catch (Exception error)
             {
                 await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
@@ -171,7 +176,7 @@ public sealed partial class LocalGameSession
         finally
         {
             // DecideAsync has joined its worker on every completion path. Never dispose a running payload.
-            try { prepared?.Dispose(); }
+            try { EndThinking(); prepared?.Dispose(); }
             finally { _activeAiToken = null; _aiThinking = false; }
         }
     }
