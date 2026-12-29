@@ -1,6 +1,6 @@
 # Milestone 11: LAN play
 
-**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N1 done 2026-12-29.
+**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 and N1 done 2026-12-29.
 **Follows:** [Milestone 10: a stronger computer opponent](milestone-10-stronger-opponent.md), closed 2026-12-28.
 
 ## Goal
@@ -38,7 +38,7 @@ The engine side is mostly ready. The work is in the connection, the waiting, and
 
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
-| N0 Trial | The Moto G and the PC talk to each other over Wi-Fi, each hosting once | Small | Phone and PC on the same Wi-Fi | Not started |
+| N0 Trial | The Moto G and the PC talk to each other over Wi-Fi, each hosting once | Small | Phone and PC on the same Wi-Fi | Done 2026-12-29 ([results](#n0-results)) |
 | N1 Two players, one match | Two tables play one match inside one program: each waits for the other, both place at once, every move is animated | Medium | – | Done 2026-12-29 (`SharedMatchTests`) |
 | N2 Connection | Two copies on one computer play full matches over a real connection | Medium | N1 | Not started |
 | N3 Host and join | Screens to host, join with a code or QR code, choose decks and play again | Medium | N0, N2 | Not started |
@@ -57,6 +57,37 @@ N0 and N1 can start side by side. N4 and N5 can too, once N3 is done. If the mil
 - **N4:** with the connection cut at any point in a simulated match, the guest returns and the match goes on with nothing lost or played twice.
 - **N5:** a hosted match shows up on the other device within 3 seconds.
 - **N6:** every exit target below has a measured result.
+
+## N0 results
+
+Measured on 2026-12-29 with a throwaway app, since removed: the Moto G Power (Android 12) on 5 GHz Wi-Fi and the Windows 10 PC on a network cable, on the same home router. Updates were 6 KB, with an occasional 14 KB one.
+
+| Measure | Phone hosts, PC joins | PC hosts, phone joins |
+| --- | --- | --- |
+| Guest's tap to the host, and the new view back (60 taps) | Median 32 ms, 95% within 103 ms | Median 14 ms, 95% within 36 ms |
+| Host's move to the guest, and its confirmation back (60 moves) | Median 11 ms, 95% within 36 ms | Median 45 ms, 95% within 101 ms |
+| Host found when the guest asks the network | 60 of 60 | 60 of 60 |
+
+Both are inside the 150 ms and 250 ms targets. The times are for the network only, without the engine or the table.
+
+**Windows Firewall**
+
+- It asks nothing when the PC joins a match or asks the network for one.
+- It asks as soon as the PC hosts, or listens for hosts announcing themselves. Until the prompt is answered, nothing gets in.
+- The prompt has separate boxes for private and public networks. The PC's home network was marked Public in Windows, and the answer given allowed only private ones, so the phone stayed blocked. Setting the network to Private in Windows Settings fixed it.
+
+**Phone in the background or locked**
+
+- In the background with the screen on, the connection held for the full 8 minutes, with no pause over a second.
+- Locked and on battery, the app was paused for up to 20 seconds at a time, and the connection was lost after about 2 minutes. In the next 23 minutes it came back twice by itself, for 3 to 4 seconds each. It came back again shortly before the phone was plugged in. This was one run, with the phone as guest.
+
+**Android version:** the build targets Android 16 (API 36), so Android 17's local network permission doesn't apply yet.
+
+**What this means for the later phases**
+
+- **N3:** when the PC hosts and nobody can connect, say that Windows may be blocking it: allow the app, and set a home network to Private. Suggest that the phone hosts instead.
+- **N4:** treat a locked phone as a dropout. Keep the screen on during a match, and reconnect when the app is back in front.
+- **N5:** the guest asks and the host answers. Listening for announcements would show the firewall prompt to a player who only wants to join.
 
 ## Rules
 
@@ -100,9 +131,9 @@ The host's device holds both hands, so a player who changes the app could look. 
 
 | Risk | Handling |
 | --- | --- |
-| Windows Firewall blocks the PC from hosting | N0 shows what it asks. The app then suggests that the phone hosts, because joining from the PC is an outgoing connection |
-| Android cuts the connection when the phone is locked or the app is in the background | N0 measures it. The screen stays on during a LAN match, and N4 reconnects |
+| Windows Firewall blocks the PC from hosting | Confirmed in N0, also after Allow if the network is marked Public. The app explains it and suggests that the phone hosts, because joining from the PC needs no permission |
+| Android cuts the connection when the phone is locked or the app is in the background | N0 lost the connection about 2 minutes after locking. The screen stays on during a LAN match, and N4 reconnects |
 | Some routers and guest networks keep devices apart | The app says that the devices can't reach each other, and suggests another network or a phone hotspot |
 | The PC has several network addresses, such as a VPN | The QR code carries all of them, and Join tries each one |
 | Event data loses its exact type when it is sent | N2 sends every event type both ways in a test, and a new type without support fails the build |
-| Newer Android versions ask permission to use the local network | Only once the app targets Android 17 ([Android's page](https://developer.android.com/privacy-and-security/local-network-permission)). N0 confirms which version the build targets |
+| Newer Android versions ask permission to use the local network | Only once the app targets Android 17 ([Android's page](https://developer.android.com/privacy-and-security/local-network-permission)). N0 confirmed that the build targets Android 16 |
