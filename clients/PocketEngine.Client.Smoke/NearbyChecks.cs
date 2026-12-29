@@ -274,6 +274,12 @@ public static class NearbyChecks
             host.Tap("away_end");
             Until(() => host.Find<StackPanel>("stopped_notice") != null, "the end at the host's table", both);
         }
+        // The host leaves in the middle: the guest has won, and is not offered another match with someone who is gone.
+        using (var network = Sit())
+        {
+            var alone = host.Session.StartNewMatchAsync("pikachu-ex", "honey-gather"); Until(() => alone.IsCompleted, "the host's own match", both);
+            Until(() => guest.Find<TextBlock>("result_left") != null && guest.Find<Button>("result_play_again") == null && guest.View.Presentation?.Result?.WinnerId == "Leo", "the match the host gave up", both);
+        }
         // After the result nothing is said until the other one has been away for long: then there is no other match with them.
         using (var network = Sit())
         {

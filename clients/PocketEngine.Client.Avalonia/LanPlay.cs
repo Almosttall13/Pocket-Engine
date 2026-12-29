@@ -341,6 +341,7 @@ internal sealed class LanPlay
     private void LineChanged()
     {
         _patience?.Stop();
+        if (HostLeft) { OtherLeft(); return; }
         if (Line?.Away is { } away)
         {
             _patience ??= new DispatcherTimer(DispatcherPriority.Normal);
@@ -350,6 +351,9 @@ internal sealed class LanPlay
         }
         Changed?.Invoke();
     }
+    /// <summary>The host has left, and this guest's table shows the result: there is no other match with them. While this player asks for one, the answer to that says so.</summary>
+    private bool HostLeft => _host == null && Playing && !_sitting && Stage == LanStage.Idle && _joined is { Line.Over: true } && !_session.Controller.HasActiveMatch
+        && _session.Controller.Presentation?.Result != null;
     private void OutOfPatience(object? sender, EventArgs e)
     {
         _patience!.Stop();
@@ -404,6 +408,8 @@ internal sealed class LanPlay
             if (_endedMatch != null) { _match = null; Set(LanStage.Idle); }
             else OtherLeft();
         }
+        // The result may come on screen after the word that the host has left.
+        else if (HostLeft) OtherLeft();
         else KeepScreenOn();
     }
 }

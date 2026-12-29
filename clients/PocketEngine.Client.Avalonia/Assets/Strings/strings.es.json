@@ -255,7 +255,7 @@
   "nearby-other": "Jugar con otra persona",
   "nearby-again-waiting": "Esperando a que {0} quiera otra partida…",
   "nearby-again-wanted": "{0} quiere jugar otra vez",
-  "nearby-lost": "Se perdió la conexión con {0}, así que esta partida no puede continuar.",
+  "nearby-lost": "Se perdió la conexión con {0}, así que esta partida terminó sin ganador.",
   "nearby-away": "Se perdió la conexión con {0}. La partida seguirá en cuanto vuelva.",
   "nearby-away-long": "{0} lleva un rato sin conexión. Puedes seguir esperando o terminar la partida sin ganador.",
   "nearby-end": "Terminar la partida",
