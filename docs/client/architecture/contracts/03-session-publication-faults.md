@@ -126,7 +126,13 @@ Tests: `SharedMatchTests`.
 
 A code is the host's IPv4 address, its port and a check character that finds every single wrong character (`LanCode`). `LanPlay` in the shared client holds all of this for a session, so it outlives an Android activity.
 
-Tests: `LanMatchTests`, `LanWireTests`, `LanLobbyTests`, and `NearbyChecks` between two drawn tables.
+**Found without a code (N5).** A guest's device asks everyone on its networks once a second, over UDP on the same eight ports (`LanSearch`), and a host answers that guest alone with its name, from the port it hosts on. So the guest never listens, which Windows would ask about.
+
+- **Listed** only while someone new could ask: not while the host answers someone, deals or has had a guest. A host that stops answering goes from the list after 3.5 seconds.
+- **Every version** sends and reads these two packets alike. Another version's match is listed, and joining it says to update.
+- **Not vital:** when the port is taken or the network drops such questions, the code still works. Android drops them unless asked not to, so a phone asks while it waits for a guest (`ClientHost.HearNetwork`).
+
+Tests: `LanMatchTests`, `LanWireTests`, `LanLobbyTests`, `LanSearchTests`, and `NearbyChecks` between two drawn tables.
 
 ## 9. Typed results
 

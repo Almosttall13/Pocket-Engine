@@ -13,7 +13,7 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// The sheet for playing someone on the same network (Milestone 11 N3), opened from New match: your name and deck, then Host or Join. Hosting shows a code to type and to
-/// scan, and asks before anyone is let in; joining takes the code. After a match it waits for the other player to want another one. It shows <see cref="LanPlay"/>, which
+/// scan, and asks before anyone is let in; joining lists the matches on the network (N5) and takes a code. After a match it waits for the other player to want another one. It shows <see cref="LanPlay"/>, which
 /// does the work and lives longer; closing the sheet withdraws whatever was still open.
 /// </summary>
 internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
@@ -35,12 +35,12 @@ internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
     {
         if (table.Lan is not { } play || _followed == play) return;
         Leave();
-        _followed = play; play.Changed += Changed;
+        _followed = play; play.Changed += Changed; play.FoundChanged += ListFound;
     }
     /// <summary>The view is gone. What it showed goes on.</summary>
     public void Leave()
     {
-        if (_followed != null) _followed.Changed -= Changed;
+        if (_followed != null) { _followed.Changed -= Changed; _followed.FoundChanged -= ListFound; _followed.StopLooking(); }
         _followed = null;
         _watch?.Stop(); _keyboard = null; _covered = default;
     }
@@ -87,6 +87,45 @@ internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
         double bottom = overlay.Layer.TranslatePoint(new Point(0, overlay.Layer.Bounds.Height), window)?.Y ?? window.Bounds.Height;
         double under = _covered.Height > 0 ? Math.Max(0, bottom - _covered.Y) : 0, margin = OverlaySurface.NewMatch.Margin;
         _sheet.Margin = new Thickness(margin, margin, margin, margin + under);
+    }
+
+    // ---- The matches on this network ----
+
+    /// <summary>The list on screen, which is filled by itself: the rest of the page stays, and the keyboard with it.</summary>
+    private StackPanel? _found;
+    /// <summary>Joins the match with this code.</summary>
+    private Action<string>? _join;
+
+    /// <summary>The list, which looks for matches as long as it is on screen, whatever takes it away.</summary>
+    private StackPanel FoundList(LanPlay play, Action<string> join)
+    {
+        var list = _found = new StackPanel { Name = "nearby_found", Spacing = 8 };
+        _join = join;
+        AutomationProperties.SetLiveSetting(list, AutomationLiveSetting.Polite);
+        list.AttachedToVisualTree += (_, _) => { if (_found == list) play.Look(); };
+        // The page may only be drawn again, with a list of its own that goes on looking.
+        list.DetachedFromVisualTree += (_, _) => { if (_found == list) { _found = null; play.StopLooking(); } };
+        ListFound();
+        return list;
+    }
+
+    private void ListFound()
+    {
+        if (_found is not { } list || Play is not { } play) return;
+        double scale = table.TextScale;
+        list.Children.Clear();
+        if (play.Found.Count == 0)
+        {
+            var none = SceneText.Prose(table.T("nearby-searching"), 14 * scale); none.Name = "nearby_searching";
+            list.Children.Add(none);
+        }
+        foreach (var (host, code) in play.Found)
+        {
+            var row = overlay.NewMatch.Row("nearby_match", host, null, wraps: true);
+            AutomationProperties.SetName(row, table.T("nearby-join-found").Replace("{0}", host, StringComparison.Ordinal));
+            row.Click += (_, _) => _join?.Invoke(code);
+            list.Children.Add(row);
+        }
     }
 
     private void Changed()
@@ -213,19 +252,21 @@ internal sealed class NearbySheet(TableContext table, OverlayHost overlay)
         void Joining()
         {
             Title(table.T("nearby-join")); Problem();
-            void Go(string code) { if (Keep() is { } name && Deck() is { } deck) table.Run(IntentKind.StartMatch, () => play.JoinAsync(code, name, deck)); }
+            void Go(string code, bool found = false) { if (Keep() is { } name && Deck() is { } deck) table.Run(IntentKind.StartMatch, () => play.JoinAsync(code, name, deck, found)); }
+            Label("nearby-found");
+            panel.Children.Add(FoundList(play, code => Go(code, found: true)));
+            Label("nearby-by-code");
             if (DeckCodeHost.Scan is { } scan)
-                Button("nearby_scan", "nearby-scan", true, () => table.Run(IntentKind.Lifecycle, async () =>
+                Button("nearby_scan", "nearby-scan", false, () => table.Run(IntentKind.Lifecycle, async () =>
                 {
                     var found = await scan(new(table.T("nearby-scan"), table.T("nearby-scan-hint"), table.T("nearby-scan-other"), table.T("back")) { ForMatch = true });
                     // The game was paused behind the camera: its sheet may have been drawn again, but nothing it knows has changed.
                     if (found.Failure != DeckCodeScanFailure.None) play.Fail(found.Failure == DeckCodeScanFailure.NotAllowed ? "deck-scan-not-allowed" : "deck-scan-no-camera");
                     else if (found.Text != null) Go(found.Text);
                 }));
-            Say("nearby-code-about");
             var box = Box("nearby_code", "nearby-code", _code, 100, text => _code = text, () => Go(_code));
             box.PlaceholderText = "ABCD-EFGH";
-            Button("nearby_join_go", "nearby-join-go", DeckCodeHost.Scan == null, () => Go(_code));
+            Button("nearby_join_go", "nearby-join-go", false, () => Go(_code));
             Button("nearby_back", "back", false, () => Back());
         }
 

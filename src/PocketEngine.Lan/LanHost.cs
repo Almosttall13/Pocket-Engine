@@ -54,6 +54,8 @@ public sealed class LanHost : IAsyncDisposable
     private readonly PreparedMatchCatalog _catalog;
     private readonly string _name, _rulesetId;
     private readonly LanListener _listener;
+    /// <summary>Tells guests who look for a match about this one.</summary>
+    private readonly LanAnswers? _answers;
     private readonly CancellationTokenSource _closing = new();
     private readonly Task _listening;
     private readonly object _gate = new();
@@ -63,12 +65,13 @@ public sealed class LanHost : IAsyncDisposable
     private bool _dealing, _closed;
     private int _greetings;
 
-    private LanHost(PreparedMatchCatalog catalog, string name, string rulesetId, LanListener listener, ImmutableArray<IPAddress> addresses)
+    private LanHost(PreparedMatchCatalog catalog, string name, string rulesetId, LanListener listener, IPAddress address, ImmutableArray<IPAddress> addresses)
     {
         var ends = addresses.Select(own => new IPEndPoint(own, listener.Port)).ToArray();
         if (ends.Length > 0) (Code, QrText) = (LanCode.Write(ends[0]), LanCode.WriteAll(ends));
         _catalog = catalog; _name = name; _rulesetId = rulesetId; _listener = listener;
         _listening = Task.Run(ListenAsync);
+        _answers = LanAnswers.Open(address, listener.Port, name, () => Free);
     }
 
     /// <summary>Starts to listen, on the first free one of <see cref="LanCode.Ports"/>. Throws <see cref="IOException"/> when there is none.</summary>
@@ -76,7 +79,7 @@ public sealed class LanHost : IAsyncDisposable
     public static LanHost Open(PreparedMatchCatalog catalog, string name, string? rulesetId = null, IPAddress? address = null)
     {
         for (int i = 0; ; i++)
-            try { return new(catalog, name, rulesetId ?? catalog.DefaultRulesetId, new LanListener(address ?? IPAddress.Any, LanCode.Ports[i]), address == null ? LanNetwork.Addresses() : [address]); }
+            try { return new(catalog, name, rulesetId ?? catalog.DefaultRulesetId, new LanListener(address ?? IPAddress.Any, LanCode.Ports[i]), address ?? IPAddress.Any, address == null ? LanNetwork.Addresses() : [address]); }
             catch (SocketException) when (i < LanCode.Ports.Length - 1) { /* The next one may be free. */ }
             catch (SocketException error) { throw new IOException("This device cannot listen for another one.", error); }
     }
@@ -91,6 +94,9 @@ public sealed class LanHost : IAsyncDisposable
 
     /// <summary>Whether the guest of the last match dealt is still connected.</summary>
     public bool GuestHere { get { lock (_gate) return _game is { Guest.Ended.IsCompleted: false }; } }
+
+    /// <summary>Whether someone new could ask to play now. After the first match only its guest can.</summary>
+    private bool Free { get { lock (_gate) return !_closed && !_dealing && _knock == null && _guestKey == null; } }
 
     /// <summary><see cref="Visitor"/> or <see cref="GuestHere"/> changed. From any thread.</summary>
     public event Action? Changed;
@@ -275,6 +281,7 @@ public sealed class LanHost : IAsyncDisposable
         }
         await _closing.CancelAsync().ConfigureAwait(false);
         _listener.Dispose();
+        if (_answers != null) await _answers.DisposeAsync().ConfigureAwait(false);
         await _listening.ConfigureAwait(false);
         if (knock != null) await knock.DisposeAsync().ConfigureAwait(false);
         if (game != null) await RetireAsync(game).ConfigureAwait(false);

@@ -5,6 +5,8 @@ using PocketEngine.Client.Avalonia;
 
 // For a match with someone on the same network, which is the only thing the game connects to.
 [assembly: UsesPermission(global::Android.Manifest.Permission.Internet)]
+// Hears those who look for a match while this phone hosts one (AndroidApp.HearNetwork). Android grants both without asking.
+[assembly: UsesPermission(global::Android.Manifest.Permission.ChangeWifiMulticastState)]
 
 namespace PocketEngine.Client.Android;
 
