@@ -90,10 +90,12 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
     }
 
     /// <summary>A button as wide as the sheet with an arrow, which says that it leads on.</summary>
-    private Button Row(string name, string shown, Control? icons)
+    /// <param name="wraps">What is shown takes another line instead of ending in dots.</param>
+    internal Button Row(string name, string shown, Control? icons, bool wraps = false)
     {
         double textScale = table.TextScale;
         var text = SceneText.Name(shown, 15 * textScale); text.VerticalAlignment = VerticalAlignment.Center;
+        if (wraps) { text.TextWrapping = global::Avalonia.Media.TextWrapping.Wrap; text.TextTrimming = global::Avalonia.Media.TextTrimming.None; }
         var content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8, Children = { text } };
         if (icons != null) { Grid.SetColumn(icons, 1); content.Children.Add(icons); }
         var arrow = SceneText.Prose("›", 20 * textScale); arrow.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(arrow, 2); content.Children.Add(arrow);

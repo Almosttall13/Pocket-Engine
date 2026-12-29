@@ -14,7 +14,7 @@ namespace PocketEngine.Client.Smoke;
 
 /// <summary>
 /// Playing someone nearby (Milestone 11 N3), between two drawn tables over a real connection on this computer: from New match to a match, with the name, the code, the
-/// question and each problem in words, then another match from the result, and a lost connection. Once in English at 1x on two phones, and once in Spanish at 1.5x with
+/// question and each problem in words, the list of matches nearby (N5), then another match from the result, and a lost connection. Once in English at 1x on two phones, and once in Spanish at 1.5x with
 /// the host on a desktop window.
 /// </summary>
 public static class NearbyChecks
@@ -26,7 +26,7 @@ public static class NearbyChecks
         string? previous = NewMatchPreferences.Folder;
         string folder = Path.Combine(Path.GetTempPath(), "pocket-nearby-" + Guid.NewGuid().ToString("N"));
         NewMatchPreferences.Folder = folder;
-        var (open, explains, screenOn) = (LanPlay.Open, NearbySheet.ExplainsFirewall, ClientHost.KeepScreenOn);
+        var (open, search, explains, screenOn, hear) = (LanPlay.Open, LanPlay.Search, NearbySheet.ExplainsFirewall, ClientHost.KeepScreenOn, ClientHost.HearNetwork);
         try
         {
             OnThisComputer();
@@ -37,18 +37,23 @@ public static class NearbyChecks
         }
         finally
         {
-            (LanPlay.Open, NearbySheet.ExplainsFirewall, ClientHost.KeepScreenOn) = (open, explains, screenOn);
+            (LanPlay.Open, LanPlay.Search, NearbySheet.ExplainsFirewall, ClientHost.KeepScreenOn, ClientHost.HearNetwork) = (open, search, explains, screenOn, hear);
             NewMatchPreferences.Folder = previous; try { Directory.Delete(folder, true); } catch (IOException) { }
         }
-        Console.WriteLine("Playing nearby: two drawn tables host and join by code, ask, decline, accept, play again from either side, and say what is wrong with a code, a version and a deck; a lost connection says so at both tables, comes back, or ends the match without a winner (EN 1x, ES 1.5x with a desktop host).");
+        Console.WriteLine("Playing nearby: two drawn tables host and join by code and from the list, ask, decline, accept, play again from either side, and say what is wrong with a code, a version and a deck; a lost connection says so at both tables, comes back, or ends the match without a winner (EN 1x, ES 1.5x with a desktop host).");
     }
 
-    /// <summary>Hosts listen on this computer alone.</summary>
-    internal static void OnThisComputer() => LanPlay.Open = (catalog, name, ruleset) => LanHost.Open(catalog, name, ruleset, System.Net.IPAddress.Loopback);
+    /// <summary>Hosts listen, and guests look for them, on this computer alone.</summary>
+    internal static void OnThisComputer()
+    {
+        LanPlay.Open = (catalog, name, ruleset) => LanHost.Open(catalog, name, ruleset, System.Net.IPAddress.Loopback);
+        LanPlay.Search = () => LanSearch.Start(System.Net.IPAddress.Loopback);
+    }
 
     private static void CheckMatches(PreparedScenes scenes, bool spanish, double scale, string suffix)
     {
         var lit = new List<bool>(); ClientHost.KeepScreenOn = lit.Add;
+        var hears = new List<bool>(); ClientHost.HearNetwork = hears.Add;
         using var host = new Table(scenes, spanish, scale, spanish ? (1366, 768) : (360, 640));
         using var guest = new Table(scenes, spanish, scale, (360, 640));
         var both = new[] { host, guest };
@@ -119,6 +124,9 @@ public static class NearbyChecks
         host.Tap("result_play_again");
         Again(() => guest.Tap("result_play_again"));
 
+        // While a guest asks or a match goes on, nobody looks for one or is heard.
+        Require(hears.Count > 0 && !hears.Last() && both.All(t => LanPlay.Of(t.Session)!.Found.Count == 0), "A match goes on, and matches are still looked for.");
+
         // The guest starts something else in the middle, which gives the match up.
         var alone = guest.Session.StartNewMatchAsync("pikachu-ex", "honey-gather"); Until(() => alone.IsCompleted, "the guest's own match", both);
         Until(() => host.Find<TextBlock>("result_left") != null && host.View.Presentation?.Result?.WinnerId == "Mia", "the match the guest gave up", both);
@@ -131,8 +139,28 @@ public static class NearbyChecks
         Until(() => guest.Problem == T("nearby-problem-noanswer"), "nobody's answer", both);
         guest.Save("nearby-no-answer-" + suffix);
 
-        // The scanned text is taken as if it were typed, and closing the sheet stops hosting.
+        // The match comes into the list and goes from it while the guest types a code, whose box and text stay as they are.
+        guest.OpenNearby(); guest.Tap("nearby_join");
+        Until(() => guest.Find<TextBlock>("nearby_searching") != null, "the search", both);
+        guest.Type("nearby_code", "ABC"); var box = guest.Find<TextBox>("nearby_code")!;
         host.OpenNearby(); host.Tap("nearby_host");
+        Until(() => guest.Find<Button>("nearby_match") != null, "the match in the list", both);
+        Require(hears.Last(), "The host does not hear who looks for a match.");
+        Require(guest.Find<TextBox>("nearby_code") == box && box.Text == "ABC", "The list took the box from the player who types.");
+        guest.Save("nearby-found-" + suffix);
+        host.View.CloseOverlay();
+        Until(() => guest.Find<Button>("nearby_match") == null && guest.Find<TextBlock>("nearby_searching") != null, "the match to go from the list", both);
+        // A host who closes just as their match is chosen has left: there is no code to check.
+        var late = LanPlay.Of(guest.Session)!.JoinAsync(code, "Leo", guest.Session.Decks[0].Id, found: true);
+        Until(() => late.IsCompleted && guest.Problem == T("nearby-problem-left"), "the host who has just left", both);
+        host.OpenNearby(); host.Tap("nearby_host");
+        guest.Tap("nearby_match");
+        Until(() => host.Title == T("nearby-asks", "Leo") && guest.Title == T("nearby-asking", "Mia"), "the question from the list", both);
+        host.Tap("nearby_decline");
+        Until(() => guest.Problem == T("nearby-problem-declined") && guest.Find<Button>("nearby_match") != null, "the match in the list again", both);
+        guest.View.CloseOverlay(); Until(() => guest.Find<StackPanel>("nearby_found") == null && LanPlay.Of(guest.Session)!.Found.Count == 0, "the search to end", both);
+
+        // The scanned text is taken as if it were typed, and closing the sheet stops hosting.
         Until(() => host.Find<TextBlock>("nearby_host_code") != null, "the second code", both);
         string scanned = host.Session is { } s ? LanPlay.Of(s)!.QrText : "";
         Require(DeckCodeScanTexts.Accepts(scanned, forMatch: true) && !DeckCodeScanTexts.Accepts(scanned, forMatch: false) && !DeckCodeScanTexts.Accepts("https://example.com", forMatch: true), "The camera does not tell a match's code from others.");

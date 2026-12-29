@@ -1,6 +1,6 @@
 # Milestone 11: LAN play
 
-**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 to N3 done 2026-12-29. N4 built, and waiting for its test on the Moto G and the PC.
+**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 to N3 and N5 done 2026-12-29. N4 built, and waiting for its test on the Moto G and the PC.
 **Follows:** [Milestone 10: a stronger computer opponent](milestone-10-stronger-opponent.md), closed 2026-12-28.
 
 ## Goal
@@ -43,7 +43,7 @@ The engine side is mostly ready. The work is in the connection, the waiting, and
 | N2 Connection | Two copies on one computer play full matches over a real connection | Medium | N1 | Done 2026-12-29 (`LanMatchTests`, `LanWireTests`) |
 | N3 Host and join | Screens to host, join with a code or QR code, choose decks and play again | Medium | N0, N2 | Done 2026-12-29 (`LanLobbyTests`, `NearbyChecks`, and matches between the Moto G and the PC, each hosting, joined by code and by QR code) |
 | N4 Dropouts | Lost Wi-Fi, a locked phone, a closed app and leaving are all handled | Large | N3 | Built 2026-12-29 (`LanDropTests`, `NearbyChecks`; [how it works](#n4-how-a-match-survives-a-lost-connection)). Not yet tried on the Moto G and the PC |
-| N5 Nearby matches | Join lists the matches on the network, so no code is needed | Small | N0, N3 | Not started |
+| N5 Nearby matches | Join lists the matches on the network, so no code is needed | Small | N0, N3 | Done 2026-12-29 (`LanSearchTests`, `NearbyChecks`, and the Moto G and the PC, each hosting: found within 0.62 s in 10 of 10 tries, and joined from the list) |
 | N6 Exit review | Every target measured, and a playtest | Small | All | Not started |
 
 N0 and N1 can start side by side. N4 and N5 can too, once N3 is done. If the milestone has to shrink, N5 goes first: codes still work without it.

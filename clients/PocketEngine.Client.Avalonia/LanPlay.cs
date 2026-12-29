@@ -45,6 +45,8 @@ internal sealed class LanPlay
 
     /// <summary>Starts to listen; the checks stay on their own computer.</summary>
     internal static Func<PreparedMatchCatalog, string, string, LanHost> Open { get; set; } = (catalog, name, rulesetId) => LanHost.Open(catalog, name, rulesetId);
+    /// <summary>Starts to look for matches; the checks look on their own computer.</summary>
+    internal static Func<LanSearch> Search { get; set; } = LanSearch.Start;
 
     private readonly ClientSession _session;
     private readonly PreparedMatchCatalog _catalog;
@@ -58,7 +60,7 @@ internal sealed class LanPlay
     private string _deck = "", _name = "";
     /// <summary>What is being waited for. Cancelled when the player no longer wants it.</summary>
     private CancellationTokenSource _waiting = new();
-    private bool _screenOn;
+    private bool _screenOn, _hears;
     /// <summary>Looks at a lost connection when <see cref="Patience"/> is over.</summary>
     private DispatcherTimer? _patience;
 
@@ -97,7 +99,8 @@ internal sealed class LanPlay
     private void Set(LanStage stage, string? problem = null)
     {
         Stage = stage; Problem = problem;
-        KeepScreenOn();
+        if (stage != LanStage.Idle) StopLooking();
+        KeepScreenOn(); HearNetwork();
         Changed?.Invoke();
     }
     public void ClearProblem() => Problem = null;
@@ -109,6 +112,13 @@ internal sealed class LanPlay
     {
         bool on = Inviting || Playing && _session.Controller.HasActiveMatch;
         if (on != _screenOn) ClientHost.KeepScreenOn?.Invoke(_screenOn = on);
+    }
+
+    /// <summary>Guests who look for a match are heard while this device waits for one.</summary>
+    private void HearNetwork()
+    {
+        bool on = Stage is LanStage.Hosting or LanStage.Asked;
+        if (on != _hears) ClientHost.HearNetwork?.Invoke(_hears = on);
     }
 
     /// <summary>A deck as its file's text, which is how it is sent.</summary>
@@ -176,19 +186,50 @@ internal sealed class LanPlay
         _ = Task.Run(host.DeclineAsync);
     }
 
+    // ---- Looking for matches nearby ----
+
+    private LanSearch? _search;
+    /// <summary>The matches that wait for a guest on this network, while <see cref="Look"/> is on: the host's name, and what <see cref="JoinAsync"/> takes.</summary>
+    public IReadOnlyList<(string Host, string Code)> Found { get; private set; } = [];
+    /// <summary><see cref="Found"/> changed. Apart from <see cref="Changed"/>, which draws the whole sheet again and would take the keyboard from a player who types a code.</summary>
+    public event Action? FoundChanged;
+
+    /// <summary>Looks for matches until something else is done here or <see cref="StopLooking"/>.</summary>
+    public void Look()
+    {
+        if (_search != null || Stage != LanStage.Idle || _session.Closing) return;
+        var search = _search = Search();
+        void Show() => Dispatcher.UIThread.Post(() =>
+        {
+            if (_search != search) return;
+            Found = [.. search.Matches.Select(match => (match.HostName, match.Code))];
+            FoundChanged?.Invoke();
+        });
+        search.Changed += Show;
+        Show(); // one may have answered already
+    }
+
+    public void StopLooking()
+    {
+        if (_search is not { } search) return;
+        _search = null; Found = [];
+        _ = Task.Run(async () => { try { await search.DisposeAsync(); } catch (Exception error) { ClientErrors.Report("nearby", error); } });
+    }
+
     // ---- Joining ----
 
-    /// <param name="code">What was typed or scanned.</param>
-    public Task JoinAsync(string code, string name, string deckId)
+    /// <param name="code">What was typed or scanned, or the one of a match in <see cref="Found"/>.</param>
+    /// <param name="found">It was in the list a moment ago: if nobody answers, the host has left, and there is no code to check.</param>
+    public Task JoinAsync(string code, string name, string deckId, bool found = false)
     {
         if (Stage != LanStage.Idle) return Task.CompletedTask;
         if (!IsCode(code)) { Set(LanStage.Idle, "nearby-problem-code"); return Task.CompletedTask; }
         LeaveMatch();
         (_name, _deck) = (name, Text(deckId));
-        return AskAsync(code, null, LanStage.Looking);
+        return AskAsync(code, null, LanStage.Looking, found);
     }
 
-    private async Task AskAsync(string code, string? key, LanStage stage)
+    private async Task AskAsync(string code, string? key, LanStage stage, bool found = false)
     {
         var wanted = Begin();
         Set(stage);
@@ -205,7 +246,7 @@ internal sealed class LanPlay
         }
         catch (OperationCanceledException) { return; }
         // Someone who was there a moment ago and does not answer any more has left.
-        catch (JoinException error) { problem = "nearby-problem-" + (key != null && error.Problem == JoinProblem.NoAnswer ? JoinProblem.Left : error.Problem).ToString().ToLowerInvariant(); }
+        catch (JoinException error) { problem = "nearby-problem-" + ((key != null || found) && error.Problem == JoinProblem.NoAnswer ? JoinProblem.Left : error.Problem).ToString().ToLowerInvariant(); }
         catch (Exception error) { ClientErrors.Report("nearby", error); }
         if (wanted.IsCancellationRequested) { if (joined != null) await joined.Seat.DisposeAsync(); return; }
         if (joined == null)
@@ -268,6 +309,7 @@ internal sealed class LanPlay
     public void Cancel()
     {
         Problem = null;
+        StopLooking();
         if (Stage == LanStage.Idle) return;
         _waiting.Cancel(); _wants = false;
         if (!Playing) CloseHost();
@@ -346,6 +388,7 @@ internal sealed class LanPlay
 
     private void TableChanged()
     {
+        if (_session.Closing) StopLooking();
         if (_sitting) return;
         if (_endedMatch is { } ended && (_session.Closing || !_session.Starting && _session.CurrentStamp?.Scope.SessionId != ended)) { _endedMatch = null; CloseHost(); }
         if (_match == null) return;

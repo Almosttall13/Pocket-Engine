@@ -46,6 +46,11 @@ public sealed class ClientHost
     public static Func<bool>? DeviceReducesMotion { get; set; }
     /// <summary>Keeps the device's screen on, or lets it go off again, where the host can (Android). A phone that locks itself loses a match with someone nearby within minutes.</summary>
     public static Action<bool>? KeepScreenOn { get; set; }
+    /// <summary>
+    /// Lets questions that go to every device on the network through to this one, or no longer, where the host has to ask for that (Android). Without it many phones drop them
+    /// to save power, and a match hosted there is found by its code alone.
+    /// </summary>
+    public static Action<bool>? HearNetwork { get; set; }
     /// <summary>The live session, once the first table has loaded its content; one per process.</summary>
     public ClientSession? Session { get; private set; }
 

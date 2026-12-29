@@ -237,6 +237,9 @@ public static class LayoutGridChecks
             Each("nearby", Nearby, () => [("nearby", Sheet())], Close);
             Each("nearby hosting", () => { Nearby(); Press(Named<Button>("nearby_host")); }, () => [("nearby hosting", Sheet())], Close);
             Each("nearby joining", () => { Join(); Named<TextBox>("nearby_code").Text = "?"; Press(Named<Button>("nearby_join_go")); }, () => [("nearby joining", Sheet())], Close);
+            var host = PocketEngine.Lan.LanHost.Open(scenes.Catalog!, "WWWWWWWWWWWWWWWW", address: System.Net.IPAddress.Loopback);
+            try { Each("nearby found", () => { Join(); Until(() => view.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "nearby_match")); }, () => [("nearby found", Sheet())], Close); }
+            finally { Complete(host.DisposeAsync().AsTask()); }
         }
         finally { DeckCodeHost.Scan = null; view.CloseOverlay(); NewMatchPreferences.Save(remembered); }
         // The card browser: its list, and its filters with one chosen. A card it opens to read is the inspection above.
