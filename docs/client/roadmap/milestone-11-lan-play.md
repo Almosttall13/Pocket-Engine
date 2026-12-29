@@ -78,7 +78,7 @@ Both are inside the 150 ms and 250 ms targets. The times are for the network onl
 
 **Phone in the background or locked**
 
-- In the background with the screen on, the connection held for the full 8 minutes, with no pause over a second.
+- In the background with the screen on, the connection held for the full 8 minutes, and every reply came within a second.
 - Locked and on battery, the app was paused for up to 20 seconds at a time, and the connection was lost after about 2 minutes. In the next 23 minutes it came back twice by itself, for 3 to 4 seconds each. It came back again shortly before the phone was plugged in. This was one run, with the phone as guest.
 
 **Android version:** the build targets Android 16 (API 36), so Android 17's local network permission doesn't apply yet.
