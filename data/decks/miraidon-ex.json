@@ -1,0 +1,87 @@
+{
+  "deckId": "miraidon-ex",
+  "displayName": "Miraidon ex",
+  "energyTypes": [
+    "lightning"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "B3A",
+      "id": "B3A-074",
+      "name": "Area Zero",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-147",
+      "name": "Giant Cape",
+      "count": 1
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-073",
+      "name": "Professor Turo",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-225",
+      "name": "Sabrina",
+      "count": 1
+    },
+    {
+      "set": "A1",
+      "id": "A1-097",
+      "name": "Magnemite",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-098",
+      "name": "Magneton",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-066",
+      "name": "Oricorio",
+      "count": 2
+    },
+    {
+      "set": "B3",
+      "id": "B3-054",
+      "name": "Magnezone ex",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-019",
+      "name": "Miraidon ex",
+      "count": 2
+    }
+  ]
+}

@@ -67,6 +67,12 @@ public sealed record CardPartRows(double Text, double Gap, double Below, double 
 /// <summary>A part drawn only when a card needs it, at its corner; Cover is the part of the art window it lies over, if any.</summary>
 public sealed record CardPartPiece(string File, Point At, ImmutableArray<Point> Cover);
 
+/// <summary>
+/// What a card tag adds to a printed Pokémon: its label, and maybe a second background that fades in over the type's own between two fractions
+/// of the card's width, and text outlined in white so it stays readable there.
+/// </summary>
+public sealed record CardPartTag(string File, Point At, string? Background, string? BoardBackground, double BlendFrom, double BlendTo, bool Outlined);
+
 /// <summary>The plate under an attack's cost: its file and left edge, the closing cap's width, and where the Energy sit on it.</summary>
 public sealed record CardPartCost(string File, double X, double Cap, Point IconOffset, double IconSize, double IconStep, int IconCount)
 {
@@ -111,6 +117,8 @@ public sealed class CardParts
     /// <summary>Where the rarity diamonds will go (not drawn yet): the first one's corner, their size, the step and how many.</summary>
     public (Point First, Size Size, double Step, int Count) Rarity { get; }
     public CardPartCost AttackCost { get; }
+    /// <summary>What each card tag adds to a printed Pokémon, by the tag's name; a tag that is not here adds nothing.</summary>
+    public ImmutableDictionary<string, CardPartTag> Tags { get; private init; } = ImmutableDictionary<string, CardPartTag>.Empty;
     public long BudgetBytes { get; }
     public int WidthStep { get; }
     /// <summary>The printed Trainer card's templates, colours and text sizes.</summary>
@@ -294,6 +302,21 @@ public sealed class CardParts
             costData.GetProperty("cap").GetDouble(), new Point(costIcons.GetProperty("first")[0].GetDouble(), costIcons.GetProperty("first")[1].GetDouble()),
             costIcons.GetProperty("size").GetDouble(), costIcons.GetProperty("step").GetDouble(), costIcons.GetProperty("count").GetInt32());
         if (!(cost.IconSize > 0 && cost.IconCount >= 1 && cost.Cap >= 0)) throw Bad("pieces.attackCost needs icons with a size and a count.");
+        var tags = ImmutableDictionary.CreateBuilder<string, CardPartTag>(StringComparer.Ordinal);
+        foreach (var entry in root.GetProperty("tags").EnumerateObject())
+        {
+            var tag = entry.Value;
+            string where = "tags." + entry.Name;
+            string? Text(string name) => tag.TryGetProperty(name, out var value) ? value.GetString() : null;
+            string? background = Text("background"), boardBackground = Text("boardBackground");
+            if ((background == null) != (boardBackground == null)) throw Bad(where + " needs a background for both the Full and the board card, or neither.");
+            double from = 0, to = 1;
+            if (background != null) { var blend = tag.GetProperty("blend"); from = blend[0].GetDouble(); to = blend[1].GetDouble(); }
+            if (!(from >= 0 && from < to && to <= 1)) throw Bad(where + ".blend must go from left to right within the card's width.");
+            var at = tag.GetProperty("at");
+            tags[entry.Name] = new(Text("file") ?? throw Bad(where + " has no file."), new Point(at[0].GetDouble(), at[1].GetDouble()), background, boardBackground, from, to,
+                tag.TryGetProperty("outlined", out var outlined) && outlined.GetBoolean());
+        }
         var bake = root.GetProperty("bake");
         long budget = bake.GetProperty("budgetBytes").GetInt64();
         int step = bake.GetProperty("widthStep").GetInt32();
@@ -314,7 +337,7 @@ public sealed class CardParts
         var plateInk = ParseColor(root.GetProperty("plateInk").GetString(), "plateInk");
         var well = root.TryGetProperty("artWell", out var w) ? ParseColor(w.GetString(), "artWell") : Colors.White;
         var full = new CardParts(size, layers, types.ToImmutable(), plateInk, texts, boxes, icons, rows, budget, step, pieceSet.ToImmutable(), cost, rarity, trainer)
-        { ArtWell = well };
+        { ArtWell = well, Tags = tags.ToImmutable() };
         if (root.TryGetProperty("board", out var board))
         {
             var boardSize = board.GetProperty("size");
@@ -335,7 +358,7 @@ public sealed class CardParts
             if (!tool.Frame.Contains(tool.Art)) throw Bad("board.tool.art must lie inside its frame.");
             if (!(tool.BadgeSize > 0 && tool.BadgeMin > 0)) throw Bad("board.tool.badge needs a positive size and min.");
             full._board = new CardParts(bsize, blayers, full.Types, plateInk, btexts, bboxes, bicons, rows,
-                budget, step, full.Pieces, cost, rarity, trainer) { IsBoard = true, ArtWell = well, _tool = tool };
+                budget, step, full.Pieces, cost, rarity, trainer) { IsBoard = true, ArtWell = well, Tags = full.Tags, _tool = tool };
         }
         return full;
     }

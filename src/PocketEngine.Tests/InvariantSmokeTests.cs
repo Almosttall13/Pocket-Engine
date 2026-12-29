@@ -100,11 +100,15 @@ public static class InvariantSmokeTests
 
         yield return ("CI gate: the gate itself bites - a card silently lost mid-game is reported as a violation for that seed (not swallowed, not an 'illegal action')", () =>
         {
+            // The decks of a seed change when a deck is added, and both hands can be empty at one step: the card goes at the first step from 20 on where there is one.
+            bool lost = false;
             var report = PlayOne(3, (engine, step) =>
             {
-                if (step != 20 || engine.State.Status != GameStatus.InProgress) return;
-                var hand = engine.State.Players.Values.First(p => p.Hand.Count > 0).Hand; hand.RemoveAt(0);
+                if (lost || step < 20 || engine.State.Status != GameStatus.InProgress) return;
+                if (engine.State.Players.Values.FirstOrDefault(p => p.Hand.Count > 0) is not { } holder) return;
+                holder.Hand.RemoveAt(0); lost = true;
             });
+            Check.True(lost, "no hand held a card from step 20 on");
             Check.True(report.Violation != null, "a lost card went unnoticed by the smoke sweep");
             Check.True(report.Violation!.Contains("a card is lost"), report.Violation);
         });

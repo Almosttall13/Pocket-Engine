@@ -1,0 +1,81 @@
+{
+  "deckId": "iron-bundle-ex",
+  "displayName": "Iron Bundle ex",
+  "energyTypes": [
+    "water"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-144",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "B3A",
+      "id": "B3A-074",
+      "name": "Area Zero",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-070",
+      "name": "Future Booster Energy Capsule",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-073",
+      "name": "Professor Turo",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "B2a",
+      "id": "B2a-034",
+      "name": "Frigibax",
+      "count": 2
+    },
+    {
+      "set": "B2a",
+      "id": "B2a-035",
+      "name": "Arctibax",
+      "count": 1
+    },
+    {
+      "set": "B2a",
+      "id": "B2a-036",
+      "name": "Baxcalibur",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-013",
+      "name": "Iron Bundle ex",
+      "count": 2
+    },
+    {
+      "set": "A4a",
+      "id": "A4a-020",
+      "name": "Suicune ex",
+      "count": 2
+    }
+  ]
+}

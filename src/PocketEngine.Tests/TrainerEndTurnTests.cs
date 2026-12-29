@@ -68,10 +68,20 @@ public static class TrainerEndTurnTests
             Check.True(Load(Card("E-11", "item", """{ "type": "EndTurn", "condition": [{ "subject": "player", "check": "points", "operator": ">=", "value": 1 }] }"""))
                 .Contains("EndTurn must be unconditional", StringComparison.Ordinal), "a conditional marker is refused");
         });
-        yield return ("EndTurn: refused on a Pokemon's attack or Ability", () =>
+        yield return ("EndTurn: refused on a Pokemon's attack", () =>
         {
             var attack = $$"""{ "id": "P-1", "name": "Mon", "cardType": "pokemon", "pokemon": { "hp": 60, "stage": "basic", "types": ["colorless"], "retreatCost": 1, "attacks": [ { "id": "hit", "name": "Hit", "cost": [], "damage": 10, "effects": [ {{End}} ] } ] } }""";
             Check.True(Load(attack) != "", "an attack already ends the turn: refused");
+        });
+        yield return ("EndTurn: on a Pokemon's Ability it loads only as the last effect of a once-each-turn Ability that the player activates", () =>
+        {
+            static string Mon(string usage, string effects) => $$"""{ "id": "P-2", "name": "Mon", "cardType": "pokemon", "pokemon": { "hp": 60, "stage": "basic", "types": ["colorless"], "retreatCost": 1, "abilities": [ { "id": "a", "name": "A", {{usage}}, "effects": [ {{effects}} ] } ], "attacks": [] } }""";
+            const string once = "\"usage\": \"onceEachTurn\"";
+            Check.Eq("", Load(Mon(once, Draw1 + ", " + End)), "last: loads");
+            Check.True(Load(Mon(once, End + ", " + Draw1)) != "", "not last: refused");
+            Check.True(Load(Mon(once, """{ "type": "FlipCoins", "coins": 1, "onHeads": [ { "type": "EndTurn" } ] }""")) != "", "inside a coin flip: refused");
+            Check.True(Load(Mon("\"usage\": \"passive\"", End)) != "", "a passive Ability: refused");
+            Check.True(Load(Mon(once + ", \"trigger\": \"onEvolve\"", End)) != "", "a triggered Ability: refused");
         });
     }
 }

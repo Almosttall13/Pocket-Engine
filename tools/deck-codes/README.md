@@ -106,7 +106,7 @@ promoted the same day (`Round9PromotedCardTests`):
 
 | Image | Deck | Energy |
 | --- | --- | --- |
-| hariyama-hala.jpg | `hariyama-hala` | Fighting, Metal |
+| hariyama-hala.jpg | `hariyama-hala` | Fighting (the code also selects Metal) |
 | hitmonchan-ex.jpg | `hitmonchan-ex` | Fighting |
 | jolteon-ex.jpg | `jolteon-ex` | Lightning |
 | mega-absol-ex.jpg | `mega-absol-ex` | Darkness |
@@ -115,6 +115,23 @@ promoted the same day (`Round9PromotedCardTests`):
 | mega-gyarados-ex.jpg | `mega-gyarados-ex` | Water |
 | mega-pinsir-ex.jpg | `mega-pinsir-ex` | Grass |
 | melmetal-ex.jpg | `melmetal-ex` | Metal |
+
+Ten more images were added on 2026-12-28. Their codes all select their own Energy.
+All ten ship in `data/decks/`; the 14 cards that six of them were waiting for were
+written, reviewed and promoted the next day (`Round10PromotedCardTests`):
+
+| Image | Deck | Energy |
+| --- | --- | --- |
+| alolan-dugtrio-ex.jpg | `alolan-dugtrio-ex` | Metal |
+| buzzwole-ex.jpg | `buzzwole-ex` | Grass |
+| fighting-lycanroc-ex.jpg | `fighting-lycanroc-ex` | Fighting |
+| flutter-mane-ex.jpg | `flutter-mane-ex` | Psychic |
+| guzzlord-ex.jpg | `guzzlord-ex` | Darkness |
+| iron-bundle-ex.jpg | `iron-bundle-ex` | Water |
+| koraidon-ex.jpg | `koraidon-ex` | Fighting |
+| miraidon-ex.jpg | `miraidon-ex` | Lightning |
+| tapu-koko-ex.jpg | `tapu-koko-ex` | Lightning |
+| terapagos-ex.jpg | `terapagos-ex` | Lightning, Psychic |
 
 ## Decoding and identity resolution
 

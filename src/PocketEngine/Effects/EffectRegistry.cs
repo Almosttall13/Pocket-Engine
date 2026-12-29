@@ -89,7 +89,11 @@ public sealed class EffectPrimitive
     /// <summary>True for a primitive that only makes sense as a standing (`passive`) ability: it is read, never run. The loader rejects it anywhere else instead of letting it silently do nothing.</summary>
     public bool PassiveOnly { get; init; }
 
-    /// <summary>True for a primitive that ends the turn once the Trainer that played it is resolved and discarded (Kiawe: "Your turn ends"). It marks the card; the Trainer's follow-up acts on it. The loader allows it only as the LAST top-level effect of a Supporter or Item.</summary>
+    /// <summary>
+    /// True for a primitive that ends the turn once what it stands in is done: a played Trainer, resolved and discarded (Kiawe: "Your turn ends"), or a once-each-turn Ability (Giratina ex: "If you use
+    /// this Ability, your turn ends"). It marks the list; the follow-up acts on it (<see cref="EffectRegistry.EndsTurn"/>). The loader allows it only as the LAST top-level effect of a Supporter, an Item
+    /// or a Pokemon's once-each-turn Ability that the player activates.
+    /// </summary>
     public bool EndsTurn { get; init; }
 
     /// <summary>
@@ -266,6 +270,9 @@ public sealed class EffectRegistry
         return all.Select(t => (Type: t, Distance: Levenshtein(t.ToLowerInvariant(), type.ToLowerInvariant())))
                   .Where(x => x.Distance <= 2).OrderBy(x => x.Distance).Select(x => x.Type).FirstOrDefault();
     }
+
+    /// <summary>True if this effect list ends the turn when it is over: its last effect says so (see <see cref="EffectPrimitive.EndsTurn"/>).</summary>
+    public bool EndsTurn(IReadOnlyList<EffectData> effects) => effects.Count > 0 && TryGet(effects[^1].Type, out var last) && last.EndsTurn;
 
     /// <summary>True if `effect` is a primitive that copies `kind` of card (see <see cref="EffectPrimitive.Copies"/>).</summary>
     public bool Copies(EffectData effect, CopyKind kind) => TryGet(effect.Type, out var primitive) && primitive.Copies == kind;

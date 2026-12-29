@@ -320,7 +320,7 @@ internal static class CardEffects
             var def = ctx.CardDB.Get(c.DefinitionKey);
             return def.Trainer is { Kind: TrainerKind.Supporter } t && !t.Effects.Any(e => copies.Copies(e, CopyKind.Supporter))
                 // "Your turn ends" is carried out by a played Trainer, not by an Ability that copies it: such a Supporter is not picked for an Ability.
-                && (ctx.Origin == EffectOrigin.Trainer || !(t.Effects.Count > 0 && copies.TryGet(t.Effects[^1].Type, out var last) && last.EndsTurn));
+                && (ctx.Origin == EffectOrigin.Trainer || !copies.EndsTurn(t.Effects));
         }).ToList();
         if (effect.Source != "opponentHand") foe.Deck = ctx.Rng.Shuffle(foe.Deck); // "shuffle it back into their deck": whatever was found, the deck is shuffled
         if (options.Count == 0) return EffectResult.None;

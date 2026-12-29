@@ -102,6 +102,9 @@ public static class CardFaceChecks
             foreach (var kind in CardTemplates.KindNames)
                 Require(templates.Tier(tier).For(kind).Any(s => s.Name == "name") && templates.Tier(tier).For(kind).Any(s => s.Name == "art"),
                     tier + "/" + kind + " has no name or art slot.");
+        // Every tag that changes a card is a tag a card can have, and has its words for screen readers.
+        foreach (var tag in CardParts.Default.Tags.Keys)
+            Require(ClientContent.HasText("en", "tag-" + tag) && ClientContent.HasText("es", "tag-" + tag), "The card tag " + tag + " has no text.");
         // A typo in a slot name is refused rather than silently drawing nothing.
         bool refused = false;
         try { CardTemplates.Parse(File.ReadAllText(TemplatePath()).Replace("\"weakness\":", "\"weakenss\":", StringComparison.Ordinal)); }
@@ -147,6 +150,14 @@ public static class CardFaceChecks
         var dual = Card("dual-type", Face("Mega Delphox ex", "Stage2", 210, [EnergyType.Fire, EnergyType.Psychic], EnergyType.Water, 2,
             [new("attack:d", "Mystic Flare", "Your opponent's Active Pokémon is now Burned and Confused.", [EnergyType.Fire, EnergyType.Psychic, EnergyType.Colorless], 110)], [],
             evolvesFrom: "Braixen") with { Traits = ["mega-ex"] });
+        // The card tags: the Ultra Beast label beside the Evolves From bar; Future and Ancient with their own background and outlined text, on a dark and a light type.
+        var ultraBeast = Card("ultra-beast", Face("Naganadel", "Stage1", 100, [EnergyType.Darkness], EnergyType.Fighting, 2,
+            [new("attack:u", "Electro House", "Your opponent's Active Pokémon is now Poisoned.", [EnergyType.Darkness], 40)], [], evolvesFrom: "Poipole") with { Traits = ["ultra_beasts"] }, art: basis.ArtworkKey);
+        var future = Card("future", Face("Iron Jugulis", "Basic", 100, [EnergyType.Darkness], EnergyType.Grass, 2,
+            [new("attack:f", "Blasting Wind", "", [EnergyType.Darkness, EnergyType.Darkness, EnergyType.Colorless], 70)],
+            [new("ability:f", "Automated Combat", "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 20 damage to the Attacking Pokémon.", [], null)]) with { Traits = ["future"] }, art: basis.ArtworkKey);
+        var ancient = Card("ancient", Face("Koraidon ex", "Basic", 140, [EnergyType.Fighting], EnergyType.Psychic, 2,
+            [new("attack:n", "Primal Charge", "During your next turn, this Pokémon can't attack.", [EnergyType.Fighting, EnergyType.Fighting, EnergyType.Colorless], 130)], []) with { Traits = ["ex", "ancient"] }, art: basis.ArtworkKey);
         // A Pokémon in play whose values the engine changed: Retreat Cost 2 → 0 (a Tool), the attack 1 [C] cheaper and +30 damage, +20 maximum HP.
         var modified = stage2 with
         {
@@ -163,6 +174,7 @@ public static class CardFaceChecks
             ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
             ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
             ("mega", mega, false, 1), ("dual-type", dual, false, 1), ("stadium", stadium, false, 1),
+            ("ultra-beast", ultraBeast, false, 1), ("future", future, false, 1), ("ancient", ancient, false, 1),
         ];
     }
 
@@ -239,6 +251,11 @@ public static class CardFaceChecks
         Require((Named("part_mega_banner") != null) == isMega, id + "/printed: the Mega banner is " + (isMega ? "missing." : "drawn on a card that is not a Mega ex."));
         string megaBase = cardFace.Name.Replace("Mega ", "", StringComparison.Ordinal).Replace(" ex", "", StringComparison.Ordinal);
         if (isMega) Require(Named("printed_mega_base") is PrintedCard.OutlinedText { Text: var shown } && shown == megaBase, id + "/printed: the Mega banner does not name " + megaBase + ".");
+        // A tag's label, its background and the outlined text, exactly on the cards whose tags ask for them.
+        var tags = cardFace.Traits.Where(parts.Tags.ContainsKey).Select(t => parts.Tags[t]).ToArray();
+        int Count(string name) => printed.GetVisualDescendants().Count(v => v.Name == name);
+        Require(Count("part_tag") == tags.Length && Count("part_tag_background") == tags.Count(t => t.Background != null), id + "/printed: the tag labels or backgrounds are not those of the card's tags.");
+        Require((Count("printed_halo") > 0) == (isMega || tags.Any(t => t.Outlined)), id + "/printed: the text outline is missing or drawn on a card that has none.");
         var credited = Printed(card, spanish, "Golden Artist");
         Require(credited.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "printed_credit") is { } credit
             && credit.Inlines!.OfType<global::Avalonia.Controls.Documents.Run>().Select(r => r.Text).SequenceEqual([SceneText.T(spanish, "illustration-short"), " Golden Artist"])
@@ -308,7 +325,7 @@ public static class CardFaceChecks
                 { Width = 200, Height = 200 * CardParts.Default.Board.Size.Height / CardParts.Default.Board.Size.Width, VerticalAlignment = VerticalAlignment.Top }).ToArray();
             foreach (var face in faces) panel.Children.Add(face);
             SceneTextBlock.SetLocale(panel, spanish ? "es" : "en");
-            var host = new Window { Width = 1180, Height = 520, Content = panel };
+            var host = new Window { Width = 1180, Height = 730, Content = panel };
             host.Show(); Pump(faces);
             foreach (var face in faces) CheckBoard(id + "/" + face.Card!.InstanceId, face.Card, face, spanish);
             string file = id + ".png";
