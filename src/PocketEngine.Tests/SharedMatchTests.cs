@@ -35,7 +35,10 @@ public static class SharedMatchTests
 
     private static readonly Lazy<PreparedMatchCatalog> Content = new(() => ClientCoreTests.Catalog());
     private static readonly Lazy<string[]> Decks = new(() => [.. Content.Value.Decks.Where(d => d.IsPlayableUnder(Content.Value.DefaultRulesetId)).Select(d => d.Id)]);
-    private static Task<SharedMatch> Deal(long seed) =>
+    /// <summary>A match between two decks named here, so that a deck added to the game does not deal these tests another match.</summary>
+    private static Task<SharedMatch> Deal(long seed) => Content.Value.ShareAsync("honey-gather", "mega-greninja-ex", seed: seed);
+    /// <summary>A match between two of all the decks the game has, picked by the seed.</summary>
+    private static Task<SharedMatch> DealAny(long seed) =>
         Content.Value.ShareAsync(Decks.Value[(int)(seed % Decks.Value.Length)], Decks.Value[(int)((seed * 7 + 3) % Decks.Value.Length)], seed: seed);
 
     /// <summary>One player's table. Alone it answers nothing; <see cref="PlayAsync"/> lets a simple player answer every decision.</summary>
@@ -149,7 +152,7 @@ public static class SharedMatchTests
     /// <summary>Whether a table showed the other player's opening placement while its own was still asked for.</summary>
     private static async Task<bool> PlayMatch(long seed)
     {
-        await using var match = await Deal(seed);
+        await using var match = await DealAny(seed);
         await using var first = await Table.SitAsync(match.First, scriptSeed: seed);
         await using var second = await Table.SitAsync(match.Second, scriptSeed: seed + 1);
         await Task.WhenAll(first.PlayAsync(), second.PlayAsync());
@@ -239,8 +242,14 @@ public static class SharedMatchTests
 
     private static async Task QuickMoves()
     {
+        long seed = 77;
+        while (!await QuickMovesAt(seed)) Check.True(++seed < 127, "a first turn with several moves");
+    }
+
+    private static async Task<bool> QuickMovesAt(long seed)
+    {
         var pacing = TimeSpan.FromMilliseconds(150);
-        await using var match = await Deal(77);
+        await using var match = await Deal(seed);
         await using var first = await Table.SitAsync(match.First, pacing);
         await using var second = await Table.SitAsync(match.Second, pacing);
         var (playing, waiting) = await Open(first, second);
@@ -248,7 +257,7 @@ public static class SharedMatchTests
         await waiting.Host.On(() => { waiting.Controller.ViewChanged += () => times.Add(System.Diagnostics.Stopwatch.GetTimestamp()); return true; });
         int before = await waiting.Host.On(() => waiting.Shown.Count), own = await playing.Host.On(() => playing.Shown.Count), moves = 0;
         while (moves < 40 && await playing.Host.On(() => playing.Controller.Presentation!.Decision != null)) { await playing.AnswerAsync(); moves++; }
-        Check.True(moves >= 2, "the first turn has several moves");
+        if (moves < 2) return false;
         await waiting.Until(c => c.Presentation!.Decision != null, "their turn");
         Check.Eq(moves, await playing.Host.On(() => playing.Shown.Count) - own, "the mover sees each move");
         var late = (await waiting.Host.On(() => waiting.Shown.ToArray()))[before..];
@@ -256,6 +265,7 @@ public static class SharedMatchTests
         Check.True(late.All(update => update.Events.Count > 0) && late[..^1].All(update => update.Decision == null));
         for (int i = 1; i < times.Count; i++)
             Check.True(System.Diagnostics.Stopwatch.GetElapsedTime(times[i - 1], times[i]) > pacing * .8, "each stays on screen for a moment");
+        return true;
     }
 
     private static async Task ConcedeOnOtherTurn()
@@ -280,28 +290,36 @@ public static class SharedMatchTests
         foreach (bool handedOver in new[] { false, true })
             foreach (int steps in new[] { 0, 1 })
             {
-                await using var match = await Deal(77);
-                await using var first = await Table.SitAsync(match.First, TimeSpan.FromMilliseconds(1));
-                await using var second = await Table.SitAsync(match.Second, TimeSpan.FromMilliseconds(1));
-                var (playing, waiting) = await Open(first, second);
-                using var drawn = new SemaphoreSlim(steps);
-                await waiting.Host.On(() => waiting.Controller.ViewSeen = async () => { await drawn.WaitAsync(); return true; });
-                int seen = await waiting.Host.On(() => waiting.Shown.Count), own = await playing.Host.On(() => playing.Shown.Count), moves = 0;
-                while ((handedOver || moves < 3) && await playing.Host.On(() => playing.Controller.Presentation!.Decision != null)) { await playing.AnswerAsync(); moves++; }
-                Check.True(moves >= 3, "several moves are made");
-                await waiting.Until(_ => waiting.Shown.Count == seen + steps, "the step it is held at");
-                Check.True(waiting.Seat.HasNews, "the other table is still catching up");
-                var conceded = waiting.Controller.ConcedeAsync();
-                await playing.Until(c => c.Presentation!.Result != null, "the result, which does not wait for the slower table");
-                drawn.Release(100);
-                await conceded;
-                await waiting.Until(c => c.Presentation!.Result != null, "the result");
-                var expected = (await playing.Host.On(() => playing.Shown.ToArray()))[own..];
-                var late = (await waiting.Host.On(() => waiting.Shown.ToArray()))[seen..];
-                Check.Eq(moves + 1, expected.Length);
-                Check.Seq(expected.Select(u => u.NextEventSequence), late.Select(u => u.NextEventSequence), $"each move, then the concede (handed over {handedOver}, held at step {steps})");
-                Check.True(late[..^1].All(u => u.View.Status == GameStatus.InProgress) && late[^1].View.Status == GameStatus.Finished && late[^1].Decision == null);
+                long seed = 77;
+                while (!await ConcedeAt(seed, handedOver, steps)) Check.True(++seed < 127, "a first turn with several moves");
             }
+    }
+
+    /// <summary>False, with nothing checked, when this seed's first turn has too few moves to queue.</summary>
+    private static async Task<bool> ConcedeAt(long seed, bool handedOver, int steps)
+    {
+        await using var match = await Deal(seed);
+        await using var first = await Table.SitAsync(match.First, TimeSpan.FromMilliseconds(1));
+        await using var second = await Table.SitAsync(match.Second, TimeSpan.FromMilliseconds(1));
+        var (playing, waiting) = await Open(first, second);
+        using var drawn = new SemaphoreSlim(steps);
+        await waiting.Host.On(() => waiting.Controller.ViewSeen = async () => { await drawn.WaitAsync(); return true; });
+        int seen = await waiting.Host.On(() => waiting.Shown.Count), own = await playing.Host.On(() => playing.Shown.Count), moves = 0;
+        while ((handedOver || moves < 3) && await playing.Host.On(() => playing.Controller.Presentation!.Decision != null)) { await playing.AnswerAsync(); moves++; }
+        if (moves < 3) return false;
+        await waiting.Until(_ => waiting.Shown.Count == seen + steps, "the step it is held at");
+        Check.True(waiting.Seat.HasNews, "the other table is still catching up");
+        var conceded = waiting.Controller.ConcedeAsync();
+        await playing.Until(c => c.Presentation!.Result != null, "the result, which does not wait for the slower table");
+        drawn.Release(100);
+        await conceded;
+        await waiting.Until(c => c.Presentation!.Result != null, "the result");
+        var expected = (await playing.Host.On(() => playing.Shown.ToArray()))[own..];
+        var late = (await waiting.Host.On(() => waiting.Shown.ToArray()))[seen..];
+        Check.Eq(moves + 1, expected.Length);
+        Check.Seq(expected.Select(u => u.NextEventSequence), late.Select(u => u.NextEventSequence), $"each move, then the concede (handed over {handedOver}, held at step {steps})");
+        Check.True(late[..^1].All(u => u.View.Status == GameStatus.InProgress) && late[^1].View.Status == GameStatus.Finished && late[^1].Decision == null);
+        return true;
     }
 
     private static PlayerSetup Setup(string player, string deckId)
