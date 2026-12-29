@@ -61,6 +61,14 @@ public sealed class SharedMatch : IAsyncDisposable
         _first.Announce(); _second.Announce();
     }
 
+    /// <summary>The player at this seat has left, which counts as conceding, also when their table has closed the seat already. A match that is over or stopped stays as it is.</summary>
+    public async Task LeaveAsync(ISharedSeat seat)
+    {
+        if (_over) return;
+        var leaving = seat == _first ? _first : seat == _second ? _second : throw new ArgumentException("Not a seat of this match.", nameof(seat));
+        await MoveAsync(leaving, session => session.ConcedeResultAsync(leaving.PlayerId), concede: true).ConfigureAwait(false);
+    }
+
     /// <summary>The whole match, both hands and decks included: for the program that holds the engine, never for a seat.</summary>
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => _session.CaptureResultAsync();
 

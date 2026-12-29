@@ -107,7 +107,7 @@ public sealed class App : Application
         {
             if (ClientHost.Process.Session is not { } session || closing) return;
             e.Cancel = true; closing = true;
-            try { await session.CloseAsync(); }
+            try { await session.CloseAsync(); if (LanPlay.Of(session) is { } nearby) await nearby.LeaveAsync(); }
             catch (Exception error) { Console.WriteLine("Client shutdown: " + error.GetType().Name); }
             finally { window.Close(); }
         };

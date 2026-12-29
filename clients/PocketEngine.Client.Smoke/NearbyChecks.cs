@@ -32,13 +32,15 @@ public static class NearbyChecks
             OnThisComputer();
             CheckMatches(scenes, spanish: false, scale: 1, "en");
             CheckMatches(scenes, spanish: true, scale: 1.5, "es-150");
+            CheckDrops(scenes, spanish: false, scale: 1, "en");
+            CheckDrops(scenes, spanish: true, scale: 1.5, "es-150");
         }
         finally
         {
             (LanPlay.Open, NearbySheet.ExplainsFirewall, ClientHost.KeepScreenOn) = (open, explains, screenOn);
             NewMatchPreferences.Folder = previous; try { Directory.Delete(folder, true); } catch (IOException) { }
         }
-        Console.WriteLine("Playing nearby: two drawn tables host and join by code, ask, decline, accept, play again from either side, and say what is wrong with a code, a version, a deck and a lost connection (EN 1x, ES 1.5x with a desktop host).");
+        Console.WriteLine("Playing nearby: two drawn tables host and join by code, ask, decline, accept, play again from either side, and say what is wrong with a code, a version and a deck; a lost connection says so at both tables, comes back, or ends the match without a winner (EN 1x, ES 1.5x with a desktop host).");
     }
 
     /// <summary>Hosts listen on this computer alone.</summary>
@@ -117,10 +119,10 @@ public static class NearbyChecks
         host.Tap("result_play_again");
         Again(() => guest.Tap("result_play_again"));
 
-        // The guest starts something else: the host's match cannot go on, and says so. Coming back is phase N4.
+        // The guest starts something else in the middle, which gives the match up.
         var alone = guest.Session.StartNewMatchAsync("pikachu-ex", "honey-gather"); Until(() => alone.IsCompleted, "the guest's own match", both);
-        Until(() => host.Find<StackPanel>("stopped_notice") != null && host.Texts().Contains(T("nearby-lost", "Leo")), "the lost connection", both);
-        host.Save("nearby-lost-" + suffix);
+        Until(() => host.Find<TextBlock>("result_left") != null && host.View.Presentation?.Result?.WinnerId == "Mia", "the match the guest gave up", both);
+        host.Save("nearby-gave-up-" + suffix);
         Require(!lit.Last(), "The screen stays on without a match.");
 
         // Nobody listens any more.
@@ -189,6 +191,137 @@ public static class NearbyChecks
             last();
             Until(() => both.Zip(before).All(p => p.First.Seated("Mia", "Leo") && p.First.Session.CurrentStamp!.Value.Scope.SessionId != p.Second), "another match", both);
         }
+    }
+
+    /// <summary>
+    /// The connection is lost and comes back (N4): both tables say so and go on after; a long wait offers to end the match, which the other table hears when it is back; and
+    /// after the result a player who stays away has left.
+    /// </summary>
+    private static void CheckDrops(PreparedScenes scenes, bool spanish, double scale, string suffix)
+    {
+        var lit = new List<bool>(); ClientHost.KeepScreenOn = lit.Add;
+        using var host = new Table(scenes, spanish, scale, spanish ? (1366, 768) : (360, 640));
+        using var guest = new Table(scenes, spanish, scale, (360, 640));
+        var both = new[] { host, guest };
+        string T(string key, string name = "") => SceneText.T(spanish, key).Replace("{0}", name, StringComparison.Ordinal);
+        bool Says(string key) => host.Texts().Contains(T(key, "Leo")) && guest.Texts().Contains(T(key, "Mia"));
+        bool Quiet() => both.All(t => t.Find<StackPanel>("away_notice") == null);
+        // Both players would wait two minutes before they may end a match; the check sets how long.
+        void Patience(TimeSpan time) { foreach (var table in both) LanPlay.For(table.Session, scenes.Catalog!).Patience = time; }
+
+        using (var network = Sit())
+        {
+            network.Switch(false);
+            Until(() => Says("nearby-away"), "the word that the connection is lost", both);
+            Require(both.All(t => t.Find<Button>("away_end") == null) && lit.Last(), "A short loss offers to end the match, or lets the screen go off.");
+            host.Save("nearby-away-host-" + suffix); guest.Save("nearby-away-placing-" + suffix);
+            // The host's player goes on with what is theirs to do, and the guest gets it when they are back.
+            host.Place(both);
+            network.Switch(true); LanPlay.Of(guest.Session)!.Awake();
+            Until(() => Quiet() && guest.View.Presentation!.Opponent.SetupReady, "the connection to be back", both);
+            guest.Place(both);
+            Until(() => both.Count(t => t.Session.AwaitingOpponent && t.View.WaitingShown) == 1 && both.All(t => t.View.Presentation is { Turn.Number: 1 }), "turn 1", both);
+
+            network.Switch(false);
+            Until(() => Says("nearby-away"), "the second loss", both);
+            guest.Save("nearby-away-" + suffix);
+            Patience(TimeSpan.FromMilliseconds(10));
+            Until(() => Says("nearby-away-long") && both.All(t => t.Find<Button>("away_end") != null), "the way to end the match", both);
+            Wait(2700); // the banner of the first turn is over it until then
+            guest.Save("nearby-away-long-" + suffix); host.Save("nearby-away-long-host-" + suffix);
+            host.Tap("away_end");
+            Until(() => host.Find<StackPanel>("stopped_notice") != null && host.Texts().Contains(T("nearby-lost", "Leo")), "the end at the host's table", both);
+            Require(guest.Find<StackPanel>("stopped_notice") == null, "The guest hears without a connection.");
+            network.Switch(true);
+            Until(() => guest.Find<StackPanel>("stopped_notice") != null && guest.Texts().Contains(T("nearby-lost", "Mia")) && Quiet(), "the end at the guest's table", both);
+            guest.Save("nearby-lost-" + suffix);
+            Require(both.All(t => t.View.Presentation?.Result == null) && !lit.Last(), "A match that was ended has a winner, or keeps the screen on.");
+        }
+        // The guest may end it as well.
+        using (var network = Sit())
+        {
+            network.Switch(false);
+            guest.Tap("away_end");
+            Until(() => guest.Find<StackPanel>("stopped_notice") != null && host.Find<StackPanel>("away_notice") != null, "the end at the guest's table alone", both);
+            host.Tap("away_end");
+            Until(() => host.Find<StackPanel>("stopped_notice") != null, "the end at the host's table", both);
+        }
+        // After the result nothing is said until the other one has been away for long: then there is no other match with them.
+        using (var network = Sit())
+        {
+            Patience(TimeSpan.FromMilliseconds(600));
+            var gone = host.Session.ConcedeAsync();
+            Until(() => gone.IsCompleted && both.All(t => t.View.ResultShown && t.Find<Button>("result_play_again") != null), "the result", both);
+            network.Switch(false);
+            Until(() => both.All(t => t.Find<TextBlock>("result_left") != null), "the word that the other has left", both);
+            Patience(TimeSpan.FromMilliseconds(10));
+        }
+
+        // A new match between the two, over a network that can be switched off.
+        Network Sit()
+        {
+            host.OpenNearby(); host.Type("nearby_name", "Mia"); host.Tap("nearby_host");
+            Until(() => host.Find<TextBlock>("nearby_host_code") != null, "the code", both);
+            var network = new Network(LanCode.Read(host.Find<TextBlock>("nearby_host_code")!.Text!)!);
+            guest.OpenNearby(); guest.Type("nearby_name", "Leo"); guest.Tap("nearby_join");
+            guest.Type("nearby_code", network.Code); guest.Tap("nearby_join_go");
+            Until(() => host.Title == T("nearby-asks", "Leo"), "the question", both);
+            host.Tap("nearby_accept");
+            Until(() => both.All(t => t.Seated("Mia", "Leo")), "the match at both tables", both);
+            return network;
+        }
+    }
+
+    /// <summary>Stands between a guest and a host, and can be switched off: then every connection through it is cut, and a new one is hung up on.</summary>
+    private sealed class Network : IDisposable
+    {
+        private readonly LanListener _listener;
+        private readonly System.Net.IPEndPoint _host;
+        private readonly CancellationTokenSource _closing = new();
+        private readonly List<Stream> _open = [];
+        private bool _on = true;
+        public string Code { get; }
+
+        public Network(System.Net.IPEndPoint host)
+        {
+            _host = host;
+            (_listener, int port) = Listen();
+            Code = LanCode.Write(new(System.Net.IPAddress.Loopback, port));
+            _ = Task.Run(AcceptAsync);
+            static (LanListener, int) Listen()
+            {
+                foreach (int port in LanCode.Ports)
+                    try { return (new(System.Net.IPAddress.Loopback, port), port); }
+                    catch (Exception) { /* The host, or something else, has this one. */ }
+                throw new InvalidOperationException("No port is free.");
+            }
+        }
+        private async Task AcceptAsync()
+        {
+            try { while (true) _ = CarryAsync(await _listener.AcceptAsync(_closing.Token)); }
+            catch (Exception) { /* Closed. */ }
+        }
+        private async Task CarryAsync(Stream guest)
+        {
+            await using var _ = guest;
+            try
+            {
+                await using var host = await LanConnection.ConnectAsync(_host.Address, _host.Port, _closing.Token);
+                lock (_open) { if (!_on) return; _open.Add(guest); _open.Add(host); }
+                var ways = new[] { guest.CopyToAsync(host, _closing.Token), host.CopyToAsync(guest, _closing.Token) };
+                await Task.WhenAny(ways);
+                await guest.DisposeAsync(); await host.DisposeAsync();
+                await Task.WhenAll(ways);
+            }
+            catch (Exception) { /* Cut. */ }
+        }
+        public void Switch(bool on)
+        {
+            Stream[] cut;
+            lock (_open) { _on = on; cut = on ? [] : [.. _open]; if (!on) _open.Clear(); }
+            foreach (var stream in cut) stream.Dispose();
+        }
+        public void Dispose() { Switch(false); _closing.Cancel(); _listener.Dispose(); }
     }
 
     private sealed class Table : IDisposable

@@ -1,6 +1,6 @@
 # Milestone 11: LAN play
 
-**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 to N3 done 2026-12-29.
+**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 to N3 done 2026-12-29. N4 built, and waiting for its test on the Moto G and the PC.
 **Follows:** [Milestone 10: a stronger computer opponent](milestone-10-stronger-opponent.md), closed 2026-12-28.
 
 ## Goal
@@ -42,7 +42,7 @@ The engine side is mostly ready. The work is in the connection, the waiting, and
 | N1 Two players, one match | Two tables play one match inside one program: each waits for the other, both place at once, every move is animated | Medium | – | Done 2026-12-29 (`SharedMatchTests`) |
 | N2 Connection | Two copies on one computer play full matches over a real connection | Medium | N1 | Done 2026-12-29 (`LanMatchTests`, `LanWireTests`) |
 | N3 Host and join | Screens to host, join with a code or QR code, choose decks and play again | Medium | N0, N2 | Done 2026-12-29 (`LanLobbyTests`, `NearbyChecks`, and matches between the Moto G and the PC, each hosting, joined by code and by QR code) |
-| N4 Dropouts | Lost Wi-Fi, a locked phone, a closed app and leaving are all handled | Large | N3 | Not started |
+| N4 Dropouts | Lost Wi-Fi, a locked phone, a closed app and leaving are all handled | Large | N3 | Built 2026-12-29 (`LanDropTests`, `NearbyChecks`; [how it works](#n4-how-a-match-survives-a-lost-connection)). Not yet tried on the Moto G and the PC |
 | N5 Nearby matches | Join lists the matches on the network, so no code is needed | Small | N0, N3 | Not started |
 | N6 Exit review | Every target measured, and a playtest | Small | All | Not started |
 
@@ -88,6 +88,15 @@ Both are inside the 150 ms and 250 ms targets. The times are for the network onl
 - **N3:** when the PC hosts and nobody can connect, say that Windows may be blocking it: allow the app, and set a home network to Private. Suggest that the phone hosts instead.
 - **N4:** treat a locked phone as a dropout. Keep the screen on during a match, and reconnect when the app is back in front.
 - **N5:** the guest asks and the host answers. Listening for announcements would show the firewall prompt to a player who only wants to join.
+
+## N4: how a match survives a lost connection
+
+- **Nothing is lost or repeated.** Each device keeps what it sent until the other has confirmed it. After a loss the guest connects again, each says how far it had read, and the rest is sent again (`LanLine`).
+- **Noticing a loss.** Each device says every 2 seconds that it is there. After 8 seconds of silence the connection counts as lost.
+- **Coming back.** The guest tries again about once a second for as long as the match is on its table, and at once when the app is back in front. The host keeps listening. Only the guest who was dealt the match can come back to it.
+- **While it lasts** both tables say so. After 2 minutes each player can end the match without a winner. A player who was away hears that when they reconnect, if the match is still on the other's screen.
+- **Leaving on purpose** counts as conceding: starting another match, or closing the window on Windows. The other player sees the result.
+- **An app that is closed by force, or by Android, does not come back** to the match on either side. The other player can end it after 2 minutes.
 
 ## Rules
 

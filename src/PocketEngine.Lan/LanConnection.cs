@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using PocketEngine.Presentation;
@@ -36,6 +37,30 @@ public static class LanConnection
         return Open(socket);
     }
 
+    /// <summary>Tries a host's addresses at the same time and takes the one that answers first. Throws <see cref="SocketException"/> when nobody does before this is cancelled.</summary>
+    internal static async Task<(Stream Connection, IPEndPoint Host)> ConnectAsync(IReadOnlyList<IPEndPoint> hosts, CancellationToken cancellation)
+    {
+        using var search = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        var tries = hosts.Select(host => (Host: host, Connection: ConnectAsync(host.Address, host.Port, search.Token))).ToList();
+        (Stream, IPEndPoint)? first = null;
+        while (tries.Count > 0)
+        {
+            await Task.WhenAny(tries.Select(t => t.Connection)).ConfigureAwait(false);
+            foreach (var done in tries.Where(t => t.Connection.IsCompleted).ToArray())
+            {
+                tries.Remove(done);
+                try
+                {
+                    var connection = await done.Connection.ConfigureAwait(false);
+                    if (first == null) { first = (connection, done.Host); await search.CancelAsync().ConfigureAwait(false); }
+                    else await connection.DisposeAsync().ConfigureAwait(false);
+                }
+                catch (Exception error) when (error is SocketException or OperationCanceledException) { /* Another address may answer. */ }
+            }
+        }
+        return first ?? throw new SocketException((int)SocketError.HostUnreachable);
+    }
+
     /// <summary>The code of the outcome a table stops with when its connection is gone.</summary>
     public const string LostCode = "connection.lost";
     /// <summary>The match may have moved on without the table, so nothing on it counts any more.</summary>
@@ -45,6 +70,15 @@ public static class LanConnection
     internal static NetworkStream Open(Socket socket)
     {
         socket.NoDelay = true; // each message is a whole move: send it now instead of waiting for more
+        // While the host's player thinks about a visitor nothing is sent, and a device that is gone would never be noticed. The match itself has its own watch (LanLine).
+        try
+        {
+            socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
+            socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveTime, 5);
+            socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveInterval, 2);
+            socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveRetryCount, 4);
+        }
+        catch (SocketException error) { Trace.TraceWarning("The connection is not watched by the system: {0}", error.Message); }
         return new(socket, ownsSocket: true);
     }
 }

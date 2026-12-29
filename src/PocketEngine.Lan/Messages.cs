@@ -21,6 +21,8 @@ namespace PocketEngine.Lan;
 [JsonDerivedType(typeof(Asked), "asked")]
 [JsonDerivedType(typeof(Refused), "refused")]
 [JsonDerivedType(typeof(Again), "again")]
+[JsonDerivedType(typeof(LetIn), "letIn")]
+[JsonDerivedType(typeof(Resumed), "resumed")]
 internal abstract record HostMessage;
 /// <summary>The first message: whose seat this is, and the board as it stands.</summary>
 internal sealed record Welcome(int Protocol, string PlayerId, string RulesetId, WireUpdate Update) : HostMessage;
@@ -34,9 +36,15 @@ internal sealed record Stopped(OperationOutcome Outcome) : HostMessage;
 internal sealed record Reply(long Id, OperationOutcome Outcome, DecisionRefusal? Refusal = null, ResponseValidation? Validation = null,
     IReadOnlyList<WireUpdate>? Updates = null, OperationOutcome? Stopped = null) : HostMessage;
 
-/// <summary>The first answer to a <see cref="Hello"/>: the host's player is being asked. A <see cref="Welcome"/> or <see cref="Refused"/> follows.</summary>
+/// <summary>The first answer to a <see cref="Hello"/>: the host's player is being asked. A <see cref="LetIn"/> or <see cref="Refused"/> follows.</summary>
 /// <param name="Key">What the guest says to be known again when they come back for another match.</param>
-internal sealed record Asked(string HostName, string Key) : HostMessage;
+/// <param name="Line">What the guest says to come back to the match this may become (<see cref="Back"/>).</param>
+internal sealed record Asked(string HostName, string Key, string Line) : HostMessage;
+/// <summary>The host's player said yes. From here on the connection carries the frames of a <see cref="LanLine"/>, and the match's messages are in those.</summary>
+internal sealed record LetIn : HostMessage;
+/// <summary>The answer to <see cref="Back"/>, after which the connection carries the line's frames again.</summary>
+/// <param name="Received">How many bytes the host has read of what the guest wrote on the line.</param>
+internal sealed record Resumed([property: JsonRequired] long Received) : HostMessage;
 /// <summary>The visitor cannot play, and the connection ends.</summary>
 internal sealed record Refused([property: JsonRequired] JoinProblem Problem) : HostMessage;
 
@@ -44,9 +52,17 @@ internal sealed record Refused([property: JsonRequired] JoinProblem Problem) : H
 internal sealed record Again([property: JsonRequired] bool Wanted) : HostMessage;
 
 /// <summary>What a visitor says first (<see cref="LanHost"/>), before there is a seat to speak for.</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(Hello), "hello")]
+[JsonDerivedType(typeof(Back), "back")]
+internal abstract record VisitorMessage([property: JsonRequired] int Protocol);
+/// <summary>Asks to play.</summary>
 /// <param name="Content">The cards and rules on the guest's device, by ruleset (<see cref="PreparedMatchCatalog.ContentIdentities"/>).</param>
 /// <param name="Deck">The deck as its file's text.</param>
-internal sealed record Hello([property: JsonRequired] int Protocol, string Name, IReadOnlyDictionary<string, string> Content, string Deck, string? Key = null);
+internal sealed record Hello(int Protocol, string Name, IReadOnlyDictionary<string, string> Content, string Deck, string? Key = null) : VisitorMessage(Protocol);
+/// <summary>The guest of a match that is going on has lost the connection and is back. A <see cref="Resumed"/> or <see cref="Refused"/> follows.</summary>
+/// <param name="Received">How many bytes the guest has read of what the host wrote on the line.</param>
+internal sealed record Back(int Protocol, string Line, [property: JsonRequired] long Received) : VisitorMessage(Protocol);
 
 /// <summary>What the guest asks. Each request gets one <see cref="Reply"/>.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
@@ -120,7 +136,7 @@ internal sealed record WireDecision([property: JsonRequired] long Id, [property:
 internal static class Wire
 {
     /// <summary>Both ends must speak the same one. Raise it when a message changes.</summary>
-    public const int Protocol = 2;
+    public const int Protocol = 3;
     /// <summary>The longest message a guest may send: an answer is a few hundred bytes.</summary>
     public const int GuestLimit = 64 * 1024;
     /// <summary>The longest message a host may send: an update is about 6 KB.</summary>

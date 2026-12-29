@@ -228,6 +228,7 @@ public sealed class BattlefieldView : UserControl
     internal void ShowOperationFailure() => _table.Overlay.Open(DrawerKind.Status);
     internal void ShowErrorNotice(string reference) => _table.Feedback.ShowNotice(reference);
     internal void CheckWaiting() => _table.Feedback.CheckWaiting();
+    internal void PreviewAway((string Other, bool MayEnd)? away) { _table.Feedback.PreviewAway = away; CheckWaiting(); }
     internal void LaidOutWithoutSession() { _table.Choice.Admitted(false); _table.Feedback.Position(); }
     internal void LaidOut() => _table.Interaction.LaidOut();
     internal void ApplyAdmission(bool admitted)

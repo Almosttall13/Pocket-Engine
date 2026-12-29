@@ -16,7 +16,7 @@ namespace PocketEngine.Client.Avalonia;
 /// What the table tells the player without asking anything (Milestone 4 B4, TD-12): card moments on the cards themselves, the match-start banners
 /// (who goes first, the boards revealed, your first turn's limits), "Waiting for opponent…" and the safe error notice.
 /// What shows and for how long is the Core <see cref="FeedbackQueue"/>'s, keyed by session and event sequence and timed by the host's clock with
-/// the host's <see cref="FeedbackTimings"/>; this presenter only draws it, in three layers: the status layer (waiting, or a match that cannot go on) where a choice
+/// the host's <see cref="FeedbackTimings"/>; this presenter only draws it, in three layers: the status layer (waiting, a lost connection, or a match that cannot go on) where a choice
 /// would be, the banner layer under the overlay and the notice layer over everything. None of it takes input except a
 /// tap on the notice, which hides it. The finished match's result is the <see cref="ResultSheet"/>'s.
 /// </summary>
@@ -79,14 +79,24 @@ internal sealed class FeedbackPresenter
         var session = _table.Session;
         if (session is { Trouble: not MatchTrouble.None }) { _queue.WaitingInterrupted(); SetStatus(StoppedNotice.Create(_table, session)); return; }
         if (model.Result != null && (session == null || session.Started)) { _queue.WaitingInterrupted(); SetStatus(null); return; } // the results view shows it
+        if (Lost is var lost && lost != AwayKind.None) { _queue.WaitingInterrupted(); SetStatus(StoppedNotice.Away(_table, PreviewAway?.Other ?? model.Opponent.PlayerId, lost == AwayKind.MayEnd)); _away = lost; return; }
         if (_table.Choice.PendingChoice != null || _table.Choice.PendingOpening != null || session?.IsTargeting == true) _queue.WaitingInterrupted();
         // The wait is over with the board that ends it, not with the next look at the clock.
         if (session is { Busy: false, AwaitingOpponent: false }) _queue.Waiting(false);
         SetStatus(_queue.WaitingShown ? Waiting() : null, waiting: true);
     }
 
+    /// <summary>What the status layer says about a lost connection to a player nearby (Milestone 11 N4).</summary>
+    private enum AwayKind { None, Waiting, MayEnd }
+    private AwayKind _away;
+    /// <summary>The checks draw the notice of a lost connection without one.</summary>
+    internal (string Other, bool MayEnd)? PreviewAway { get; set; }
+    private AwayKind Lost => PreviewAway is { } preview ? preview.MayEnd ? AwayKind.MayEnd : AwayKind.Waiting : _table.Session is { Started: true, Starting: false, Trouble: MatchTrouble.None } && _table.Presentation is { Result: null } && _table.Lan is { Away: true } play
+        ? play.MayEnd ? AwayKind.MayEnd : AwayKind.Waiting : AwayKind.None;
+
     private void SetStatus(Control? status, bool waiting = false)
     {
+        _away = AwayKind.None;
         StatusLayer.Children.Clear();
         _status = status; _statusWaiting = waiting && status != null;
         if (status != null) { StatusLayer.Children.Add(status); Position(); }
@@ -100,6 +110,9 @@ internal sealed class FeedbackPresenter
     public void CheckWaiting()
     {
         var session = _table.Session;
+        // Nothing is published when a connection is lost or found again.
+        if (Lost != _away && _table.Machine.Surface == SurfaceState.Ready && _table.Presentation is { } model) ShowStatus(model);
+        if (_away != AwayKind.None) return;
         // While cards move there is something to look at, and the engine waits for them.
         bool busy = !_table.Motion.Playing && _table.Machine.Surface == SurfaceState.Ready && _table.Model != null && session is { Started: true, Peeking: false, IsTargeting: false } && (session.Busy || session.AwaitingOpponent)
             && _table.Choice.PendingChoice == null && _table.Choice.PendingOpening == null && _table.Presentation?.Result == null;

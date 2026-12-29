@@ -119,6 +119,7 @@ internal sealed class SceneCoordinator
         {
             // The machine resumes the session (which synchronizes and notifies, so the table is drawn again); a preview just redraws.
             if (Machine.Resume() && Session == null) _view.Render();
+            if (Session is { } session) LanPlay.Of(session)?.Awake();
         }
         else if (Machine.Suspend())
         {

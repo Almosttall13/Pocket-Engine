@@ -56,7 +56,8 @@ public sealed class SeatHost : IAsyncDisposable
 
     private void Push() => _ = PushAsync();
 
-    private async Task PushAsync()
+    /// <summary>Sends the guest what the seat has and the guest has not.</summary>
+    internal async Task PushAsync()
     {
         try
         {
