@@ -38,11 +38,11 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
         // Only a Pokemon that is IN PLAY takes damage. (PlayerState.FindInstance also finds cards in the hand, deck and discard pile: a Poisoned Pokemon the
         // Poison just Knocked Out would otherwise take its Burn damage in the discard pile, and a stale target could "damage" a card that is not on the board.)
         var player = State.Player(playerId);
-        var instance = player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == instanceId);
+        var instance = player.OnBoard(instanceId);
         if (instance == null) return false;
 
         // Damage from an OPPONENT's attack (a Pokemon's own recoil is not "damaged by an attack from your opponent's Pokemon").
-        bool opponentAttack = fromAttack && amount > 0 && sourceInstanceId != null && State.OpponentOf(playerId).AllBoardPokemon().Any(p => p.InstanceId == sourceInstanceId);
+        bool opponentAttack = fromAttack && amount > 0 && sourceInstanceId != null && State.OpponentOf(playerId).OnBoard(sourceInstanceId) != null;
 
         // The hit is announced BEFORE it lands, so a Reaction can change it ("takes -100 damage", "prevent that damage"). A hit cut to nothing is not damage: nothing lands, nothing
         // reacts to it - but it still counts as the Pokemon's first hit (Mimikyu ex's Disguise is used up).
@@ -113,7 +113,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
     public void RecheckKnockout(string playerId, string instanceId)
     {
         if (State.Continuations.Frames.Concat(State.Continuations.Deferred).Any(f => f is KnockoutFrame k && k.InstanceId == instanceId)) return; // it is Knocked Out already, and that waits its turn
-        var instance = State.Player(playerId).AllBoardPokemon().FirstOrDefault(i => i.InstanceId == instanceId);
+        var instance = State.Player(playerId).OnBoard(instanceId);
         if (instance != null && State.Status != GameStatus.Finished && Modifiers.IsKnockedOut(_contexts.Read(State, playerId, instanceId), instance)) HandleKnockout(playerId, instanceId);
     }
 
@@ -151,7 +151,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
         var player = State.Player(playerId);
         // What the Knockout is worth is settled while the Pokemon is still in play, so that it (Dusknoir) and the Pokemon that Knocked it Out (Iris) can answer.
         bool toHand = false;
-        int? settledWorth = awardPointToOpponent && player.AllBoardPokemon().Any(p => p.InstanceId == instanceId) ? SettleKnockoutPoints(playerId, instanceId, killedByInstanceId, out toHand) : null;
+        int? settledWorth = awardPointToOpponent && player.OnBoard(instanceId) != null ? SettleKnockoutPoints(playerId, instanceId, killedByInstanceId, out toHand) : null;
         bool wasActive = player.Active?.InstanceId == instanceId;
         int benchIdx = player.Bench.FindIndex(c => c.InstanceId == instanceId);
         string spot = wasActive ? "active" : "bench " + (player.Bench.SlotOf(instanceId) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -317,7 +317,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
     /// </summary>
     internal void HandleKnockout(string playerId, string instanceId, string? killedByInstanceId = null, bool reactionsAsked = false)
     {
-        if (!reactionsAsked && State.Player(playerId).AllBoardPokemon().Any(p => p.InstanceId == instanceId))
+        if (!reactionsAsked && State.Player(playerId).OnBoard(instanceId) != null)
         {
             var ev = new ReactionEvent(ReactionEvents.KnockedOut, instanceId, killedByInstanceId, 0, KnockedOut: true);
             var asking = Reactions.AskingDue(_contexts.Read(State, playerId, instanceId), ev);
@@ -337,7 +337,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
     /// </summary>
     private int SettleKnockoutPoints(string playerId, string instanceId, string? killedByInstanceId, out bool toHand)
     {
-        var instance = State.Player(playerId).AllBoardPokemon().First(p => p.InstanceId == instanceId);
+        var instance = State.Player(playerId).OnBoard(instanceId)!;
         int baseWorth = _cardDB.Get(instance.DefinitionKey).InPlayPokemon?.KnockoutPoints ?? _ruleset.Win.PointsPerKnockout;
         var edit = new ReactionEdit();
         var read = _contexts.Read(State, playerId, instanceId);

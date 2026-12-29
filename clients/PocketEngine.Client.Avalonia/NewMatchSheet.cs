@@ -1,11 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// The New match sheet: your deck and the AI's deck, each shown as it is chosen now, then Start. A tap on one opens the decks (<see cref="DeckScreen"/>), where another is
+/// The New match sheet: your deck and the AI's deck, each shown as it is chosen now, how well the AI plays, then Start. A tap on one opens the decks (<see cref="DeckScreen"/>), where another is
 /// chosen; the AI's starts as Random. The picks and the Developer section's ruleset are remembered between launches (<see cref="NewMatchPreferences"/>).
 /// The same sheet serves every host: anchored to the bottom, as wide as the board up to 440 (more on a large table), scrolling when it is taller than the window.
 /// </summary>
@@ -63,6 +64,7 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
         Choice("newmatch_player", "your-deck", player, "deck-choose", DeckSide.Player, (picks, id) => picks with { PlayerDeck = id });
         Choice("newmatch_opponent", "opponent-deck", opponent, "random-deck", DeckSide.Opponent,
             (picks, id) => id == null ? picks with { OpponentRandom = true } : picks with { OpponentDeck = id, OpponentRandom = false });
+        if (session.Levels.Length > 1) AddLevels(panel, session);
 
         var startButton = ClientTheme.Primary(new Button { Name = "newmatch_start", Content = SceneText.Name(table.T("start"), 16 * textScale),
             MinHeight = 52, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(14, 6, 14, 8) });
@@ -78,12 +80,48 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
             var choices = live.Decks.Where(d => d.IsPlayableUnder(rules)).ToArray();
             if (choices.Length == 0) return;
             string opponentDeck = them ?? choices[Random.Shared.Next(choices.Length)].Id;
+            string level = Level(live);
             NewMatchPreferences.Save(Picks() with { PlayerDeck = you });
             overlay.Close();
-            table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(you, opponentDeck, rules));
+            table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(you, opponentDeck, rules, level));
         };
         start = startButton;
         return panel;
+    }
+
+    /// <summary>The level the sheet shows: the remembered one while the content still has it, else the default.</summary>
+    private string Level(ClientSession session) => Picks().Level is { } id && session.Levels.Contains(id) ? id : session.DefaultLevel;
+
+    /// <summary>A level's name in the language on screen; null for one that has none (from a history kept by another version).</summary>
+    public static string? LevelName(TableContext table, string id) => id is "easy" or "normal" or "hard" ? table.T("level-" + id) : null;
+
+    /// <summary>The levels side by side, the chosen one filled.</summary>
+    private void AddLevels(StackPanel panel, ClientSession session)
+    {
+        double textScale = table.TextScale;
+        var label = SceneText.Prose(table.T("opponent-level"), 13 * textScale); label.Margin = new Thickness(0, 6, 0, 0);
+        panel.Children.Add(label);
+        var row = new UniformGrid { Name = "newmatch_levels", Rows = 1, ColumnSpacing = 8 };
+        string current = Level(session);
+        foreach (string id in session.Levels)
+        {
+            string name = LevelName(table, id) ?? id;
+            var button = new Button { Name = "newmatch_level_" + id, Content = SceneText.Name(name, 14 * textScale), MinHeight = 48, Padding = new Thickness(2, 6),
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, CornerRadius = new CornerRadius(14) };
+            bool selected = id == current;
+            if (selected) ClientTheme.Primary(button);
+            global::Avalonia.Automation.AutomationProperties.SetName(button, table.T("opponent-level") + ": " + name + (selected ? ", " + table.T("level-chosen") : ""));
+            var token = table.Token;
+            button.Click += (_, _) =>
+            {
+                if (!token.IsLive || selected) return;
+                _picks = Picks() with { Level = id };
+                NewMatchPreferences.Save(_picks);
+                overlay.Open(DrawerKind.NewMatch);
+            };
+            row.Children.Add(button);
+        }
+        panel.Children.Add(row);
     }
 
     /// <summary>The Developer section's ruleset for new matches: one button per ruleset the content carries, the chosen one filled.</summary>

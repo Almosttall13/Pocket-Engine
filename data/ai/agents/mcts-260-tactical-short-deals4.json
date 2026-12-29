@@ -1,0 +1,16 @@
+{
+  "id": "mcts-260-tactical-short-deals4",
+  "kind": "mcts",
+  "description": "mcts-260-tactical-short that looks at 4 possible deals of the hidden cards instead of 8, each in more depth: a trial for Milestone 10, C5.",
+  "mcts": {
+    "iterations": 260,
+    "determinizations": 4,
+    "depth": 20,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

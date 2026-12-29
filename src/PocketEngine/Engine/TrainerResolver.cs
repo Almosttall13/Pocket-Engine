@@ -58,7 +58,7 @@ internal sealed class TrainerResolver
         {
             if (action.Choice?.TargetInstanceId is { } targetId)
             {
-                var target = player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == targetId);
+                var target = player.OnBoard(targetId);
                 if (target == null) return new Refusal("Tool target must be one of your Pokemon in play", "TOOL_TARGET_INVALID");
                 if (target.AttachedTools.Count >= _ruleset.Board.EffectiveToolsPerPokemon)
                     return new Refusal("This Pokemon has no room for another Tool", "TOOL_TARGET_FULL");

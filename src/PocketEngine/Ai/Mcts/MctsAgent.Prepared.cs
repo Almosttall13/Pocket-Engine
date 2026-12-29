@@ -50,7 +50,7 @@ public sealed partial class MctsAgent : ITwoPhaseAgent
         var where = new DecisionContext(request.Kind == DecisionKind.PendingChoice ? "choice" : "action",
             request.View.PendingChoice?.Kind.ToString(), request.View.TurnNumber);
         if (request.Kind == DecisionKind.PendingChoice && legal.Count == 0) throw new InvalidOperationException("There is no legal answer to the pending choice");
-        if (request.Kind != DecisionKind.Setup && legal.Count > 1)
+        if (request.Kind != DecisionKind.Setup && (legal.Count > 1 || (legal.Count == 1 && CouldWiden(request.View))))
         {
             var prepared = PrepareSearch(legal, where, control, request.Kind);
             prepared.Control = control;
@@ -58,6 +58,12 @@ public sealed partial class MctsAgent : ITwoPhaseAgent
             return prepared;
         }
         var clock = Stopwatch.StartNew();
+        if (request.Kind == DecisionKind.Setup && _options.OpeningPlayouts > 0)
+        {
+            var opening = OpeningSearch.Prepare(request.View, _determinizer, _options, _db, control);
+            return new(_ownerId, _epoch, request.Kind, legal, [], where, _options, clock, clock.Elapsed.TotalMilliseconds, null)
+                { Opening = opening, Control = control, Preparation = Stopwatch.GetElapsedTime(control.Started) };
+        }
         PlayerAction? immediate = request.Kind == DecisionKind.Setup ? _opening.DecideSetup(request.View) : legal.FirstOrDefault();
         control.Check();
         return new(_ownerId, _epoch, request.Kind, legal, [], where, _options, clock, clock.Elapsed.TotalMilliseconds, immediate)
@@ -85,6 +91,12 @@ public sealed partial class MctsAgent : ITwoPhaseAgent
             return await Task.Run(() =>
             {
                 control.Check();
+                if (prepared.Opening is { } opening)
+                {
+                    var placement = opening.Run(control);
+                    _epoch++;
+                    return placement;
+                }
                 if (prepared.Searches.Length > 0) return FinishSearch(prepared, control, legacyBudget: false);
                 if (prepared.Kind != DecisionKind.Setup && prepared.Legal.Count == 1)
                     return Only(prepared.Immediate!, prepared.Where);
@@ -115,6 +127,8 @@ public sealed partial class MctsAgent : ITwoPhaseAgent
         internal MctsOptions Options { get; }
         internal Stopwatch Clock { get; }
         internal PlayerAction? Immediate { get; private set; }
+        /// <summary>The opening placement to try out, for a setup decision that is searched.</summary>
+        internal OpeningSearch? Opening { get; set; }
         internal SearchControl Control { get; set; }
         private int _state;
 
@@ -128,12 +142,12 @@ public sealed partial class MctsAgent : ITwoPhaseAgent
         {
             if (Interlocked.CompareExchange(ref _state, 1, 0) != 0) throw new InvalidOperationException("Prepared decisions are single-use and must be alive.");
         }
-        internal void Complete() { Searches = []; Legal = []; Immediate = null; Volatile.Write(ref _state, 2); }
+        internal void Complete() { Searches = []; Legal = []; Immediate = null; Opening = null; Volatile.Write(ref _state, 2); }
         public void Dispose()
         {
             int state = Interlocked.CompareExchange(ref _state, 2, 0);
             if (state == 1) throw new InvalidOperationException("Cancel and await the worker before disposing its prepared data.");
-            if (state == 0) { Searches = []; Legal = []; Immediate = null; }
+            if (state == 0) { Searches = []; Legal = []; Immediate = null; Opening = null; }
         }
     }
 }

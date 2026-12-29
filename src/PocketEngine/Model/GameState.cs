@@ -150,6 +150,13 @@ public sealed class PlayerState
     /// <summary>Set once this player has submitted their opening board at setup.</summary>
     public bool SetupReady { get; set; }
 
+    /// <summary>In a sampled game that is still in setup: the opening board goes back into the hand as fresh cards, as if it had not been placed. Nothing in a real game undoes a placement.</summary>
+    internal void TakeBackOpening()
+    {
+        Hand.AddRange(AllBoardPokemon().Select(c => CardInstance.Restore(c.InstanceId, c.DefinitionKey, PlayerId)));
+        Active = null; Bench.Clear(); SetupReady = false;
+    }
+
     // Damage-modifier tags with binding "team" - re-evaluated live against
     // "whichever Pokemon of this player is relevant right now" rather than
     // tagging one specific card (see docs/damage-modifier-schema.md).
@@ -201,18 +208,33 @@ public sealed class PlayerState
     public IReadOnlyList<CardInstance> AllBoardPokemon()
     {
         if (Active == null) return Bench;
-        var list = new List<CardInstance> { Active };
-        list.AddRange(Bench);
-        return list;
+        var all = new CardInstance[1 + Bench.Count]; // the exact size: the rules ask for this many times in every action
+        all[0] = Active;
+        Bench.CopyTo(all, 1);
+        return all;
+    }
+
+    /// <summary>This player's Pokemon in play with this id, or null. It builds no list: the rules look a Pokemon up many times in every action.</summary>
+    public CardInstance? OnBoard(string? instanceId)
+    {
+        if (instanceId == null) return null;
+        if (Active is { } active && active.InstanceId == instanceId) return active;
+        foreach (var benched in Bench)
+            if (benched.InstanceId == instanceId) return benched;
+        return null;
     }
 
     public CardInstance? FindInstance(string? instanceId)
     {
         if (instanceId == null) return null;
-        return AllBoardPokemon().FirstOrDefault(p => p.InstanceId == instanceId)
-               ?? Hand.FirstOrDefault(c => c.InstanceId == instanceId)
-               ?? Discard.FirstOrDefault(c => c.InstanceId == instanceId)
-               ?? Deck.FirstOrDefault(c => c.InstanceId == instanceId);
+        return OnBoard(instanceId) ?? In(Hand) ?? In(Discard) ?? In(Deck);
+
+        CardInstance? In(List<CardInstance> cards)
+        {
+            foreach (var card in cards)
+                if (card.InstanceId == instanceId) return card;
+            return null;
+        }
     }
 }
 
@@ -319,4 +341,12 @@ public sealed class GameState
         Players.Values.First(p => p.PlayerId != playerId);
 
     public PlayerState Player(string playerId) => Players[playerId];
+
+    /// <summary>The Pokemon in play with this id, on either side of the table, or null.</summary>
+    public CardInstance? OnBoard(string? instanceId)
+    {
+        foreach (var player in Players.Values)
+            if (player.OnBoard(instanceId) is { } found) return found;
+        return null;
+    }
 }

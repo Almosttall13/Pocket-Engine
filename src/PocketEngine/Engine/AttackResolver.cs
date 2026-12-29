@@ -179,7 +179,7 @@ internal sealed class AttackResolver
         // The hit lands on the Pokemon that was the Defending Pokemon when the attack was declared, and is credited to the Pokemon that attacked - not on
         // whoever is Active now. A before-damage effect may have moved either (a Switch, a knockout); damage never follows the Active spot.
         var opponent = State.Player(c.Outcome.PinnedDefenderOwnerId ?? State.OpponentOf(c.ActingPlayerId).PlayerId);
-        var defender = opponent.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == c.Outcome.PinnedDefenderId);
+        var defender = opponent.OnBoard(c.Outcome.PinnedDefenderId);
         string attackerId = c.SourceInstanceId!;
 
         int damage = 0;

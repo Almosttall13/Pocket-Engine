@@ -10,6 +10,8 @@ public sealed class SimulationEnvironment
     public IReadOnlyList<DeckList> Decks { get; }
     public Ruleset Ruleset { get; }
     public CardDatabase Cards { get; }
+    /// <summary>Named lists of deck ids (`data/ai/deck-sets.json`): `tuning` is what changes to the search players are measured on, `held-out` is only for the last check.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> DeckSets { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
 
     public SimulationEnvironment(IReadOnlyList<AgentSpec> specs, IReadOnlyList<DeckList> decks, Ruleset ruleset, CardDatabase cards)
     {
@@ -22,8 +24,12 @@ public sealed class SimulationEnvironment
         var ruleset = Ruleset.LoadFromFile(Path.Combine(repoRoot, "data", "rulesets", rulesetId + ".json"));
         var decks = Directory.GetFiles(Path.Combine(repoRoot, "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList();
         return new SimulationEnvironment(AgentSpecs.LoadDirectory(agentsDirectory ?? Path.Combine(repoRoot, "data", "ai", "agents")), decks, ruleset,
-            CardDatabase.FromDirectory(Path.Combine(repoRoot, "data", "cards")));
+            CardDatabase.FromDirectory(Path.Combine(repoRoot, "data", "cards"))) { DeckSets = LoadDeckSets(Path.Combine(repoRoot, "data", "ai", "deck-sets.json")) };
     }
+
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>> LoadDeckSets(string path) =>
+        System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(path))!
+            .ToDictionary(set => set.Key, set => (IReadOnlyList<string>)set.Value, StringComparer.Ordinal);
 
     public GamePlayer Player(int maxSteps = 1500, bool verifyInvariants = false) => new(Specs, Decks, Ruleset, Cards, maxSteps, verifyInvariants);
 }

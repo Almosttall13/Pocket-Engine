@@ -57,7 +57,7 @@ public static class SceneResources
         foreach (var uri in Assets("Data/Decks/", ".json")) decks[Path.GetFileNameWithoutExtension(uri.AbsolutePath)] = Read(uri);
         foreach (string path in ContentFolder.Files(content, "decks", ".json")) decks[Path.GetFileNameWithoutExtension(path)] = File.ReadAllText(path);
         Record("resources.read", phase.Elapsed.TotalMilliseconds);
-        var catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, Record, decks);
+        var catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, Record, decks, Read(new Uri(ResourceRoot + "Data/Ai/levels.json")));
         CultureInfo[] cultures = [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("es")];
         phase.Restart();
         // The start screen replays nothing: it draws the empty table of the default ruleset until a match is dealt.

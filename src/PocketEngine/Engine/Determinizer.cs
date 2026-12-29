@@ -130,6 +130,28 @@ public sealed class Determinizer : IDisposable
         return copy;
     }
 
+    /// <summary>
+    /// During setup: one game as it could go on once the viewer has placed `own`. The viewer's deck and the opponent's hand and deck are dealt again (the opponent's hand with a Basic Pokemon in it, as a
+    /// mulligan sees to), and `placeOpponent` puts down the opponent's opening board from the hand it was dealt. Whether the real opponent has already placed theirs makes no difference: those cards are face
+    /// down, so they go back into the pool they are dealt from.
+    /// </summary>
+    internal RulesEngine SampleOpening(IRandomProvider rng, SetupPlacementAction own, CardDatabase cards, Func<GameView, SetupPlacementAction> placeOpponent)
+    {
+        if (_engine.State.Status != GameStatus.Setup) throw new InvalidOperationException("The game is no longer in setup: use Sample");
+        var copy = _engine.ForkWith(null, rng.Fork());
+        foreach (var player in copy.State.Players.Values.OrderBy(p => p.PlayerId, StringComparer.Ordinal))
+        {
+            if (player.PlayerId == ViewerId) { Redeal(player, rng, null, null, new(), ownHandIsVisible: true); continue; }
+            player.TakeBackOpening();
+            do Redeal(player, rng, null, null, new(), ownHandIsVisible: false);
+            while (!player.Hand.Any(c => cards.Get(c.DefinitionKey).Pokemon?.Stage == PokemonStage.Basic));
+        }
+        foreach (string id in copy.State.TurnOrder)
+            if (!copy.TryAdvance(id == ViewerId ? own : placeOpponent(copy.PlainViewFor(id)), out var refusal))
+                throw new InvalidOperationException($"An opening placement was refused in a simulated game: {refusal}");
+        return copy;
+    }
+
     /// <summary>The cards a choice offers (by instance id), whatever zone they are in.</summary>
     private static HashSet<string> OfferedIds(PendingChoice pc)
     {

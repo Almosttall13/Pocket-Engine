@@ -62,7 +62,7 @@ public static class AttackDamage
         if (amount <= 0) return (Math.Max(0, amount), 0);
         if (target.OwnerId == ctx.ActingPlayerId) return (amount, 0);
 
-        var attacker = ctx.State.Player(ctx.ActingPlayerId).AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ctx.SourceInstanceId);
+        var attacker = ctx.State.Player(ctx.ActingPlayerId).OnBoard(ctx.SourceInstanceId);
         bool targetIsOpponentsActive = ctx.State.OpponentOf(ctx.ActingPlayerId).Active?.InstanceId == target.InstanceId;
         bool ignoresOpposing = IgnoresOpposingEffects(ctx, attacker);
 

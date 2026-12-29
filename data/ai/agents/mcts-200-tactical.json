@@ -1,0 +1,16 @@
+{
+  "id": "mcts-200-tactical",
+  "kind": "mcts",
+  "description": "The search player with the habits of the tactical player in its playouts and its first guesses. Passed the strength test against mcts-200-prior-choices in Milestone 10, C3 (57.3%).",
+  "mcts": {
+    "iterations": 200,
+    "determinizations": 8,
+    "depth": 40,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "mcts-200-tactical-playouts",
+  "kind": "mcts",
+  "description": "mcts-200-prior-choices with the habits of the tactical player in its playouts only: a trial for Milestone 10, C3.",
+  "mcts": {
+    "iterations": 200,
+    "determinizations": 8,
+    "depth": 40,
+    "rollout": "tactical",
+    "prior": "heuristic",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

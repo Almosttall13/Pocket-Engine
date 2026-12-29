@@ -1,0 +1,16 @@
+{
+  "id": "mcts-16-tactical",
+  "kind": "mcts",
+  "description": "mcts-200-tactical with 16 tries for each decision: a trial for the Normal level (Milestone 10, C5).",
+  "mcts": {
+    "iterations": 16,
+    "determinizations": 8,
+    "depth": 40,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

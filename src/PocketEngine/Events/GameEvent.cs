@@ -8,7 +8,9 @@ namespace PocketEngine.Events;
 public sealed class GameEvent
 {
     public string Type { get; init; } = "";
-    public IReadOnlyDictionary<string, object?> Payload { get; init; } = new Dictionary<string, object?>();
+    private IReadOnlyDictionary<string, object?>? _payload;
+    /// <summary>Made from <see cref="Data"/> the first time it is read, unless it was given: a simulated game emits thousands of events whose payload nobody reads.</summary>
+    public IReadOnlyDictionary<string, object?> Payload { get => _payload ??= Data?.ToPayload() ?? new Dictionary<string, object?>(); init => _payload = value; }
     /// <summary>The same event as a typed record (<c>evt.Data is DamageApplied d</c>). Null in a projection that had hidden information removed: that one is only its <see cref="Payload"/>.</summary>
     public GameEventData? Data { get; init; }
     public int Seq { get; init; }

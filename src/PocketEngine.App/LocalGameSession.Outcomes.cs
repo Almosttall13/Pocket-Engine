@@ -95,7 +95,7 @@ public sealed partial class LocalGameSession
     public Task<SessionResult<DecisionRefusal?>> SubmitOfferResultAsync(DecisionToken token, ActionId actionId) =>
         Result(() => RunMutationAsync(() => SubmitCoreAsync(token, null, actionId)), SessionResults.Refusal);
     public Task<SessionResult<DecisionRefusal?>> ConcedeResultAsync(string viewer) =>
-        Result(() => RunMutationAsync(() => ConcedeCoreAsync(viewer)), refusal => refusal == null
+        Result(() => ConcedeNowAsync(viewer), refusal => refusal == null
             ? SessionResults.Success(OutcomeKind.Completed, StateChange.Changed, TokenValidity.NotApplicable) : SessionResults.Refusal(refusal));
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Result(CaptureCoreAsync, _ => SessionResults.Success());
     public async Task<SessionProgress> AdvanceAsync() => SessionResults.Legacy(await AdvanceResultAsync().ConfigureAwait(false));

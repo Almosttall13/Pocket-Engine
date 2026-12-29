@@ -85,7 +85,7 @@ public static class Reactions
 
     public static void Fire(ResolutionContext baseCtx, ReactionEvent ev)
     {
-        var subject = baseCtx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SubjectInstanceId);
+        var subject = baseCtx.State.OnBoard(ev.SubjectInstanceId);
         if (subject == null) return;
         var ctx = baseCtx with { TriggerEvent = ev };
 
@@ -94,12 +94,12 @@ public static class Reactions
         due.AddRange(Modifiers.PassiveSources(ctx, ModifierChannel.Reaction, (holder, e) => e.On?.Camel() == ev.Name && Modifiers.Reaches(e.Binding, holder, subject)));
 
         int turn = ctx.State.TurnNumber;
-        foreach (var holder in ctx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).Where(h => h.InstanceId == subject.InstanceId))
-            foreach (var tag in holder.Reactions.Where(t => t.Effect.On?.Camel() == ev.Name && t.Lifetime.IsValidNow(turn)))
-            {
-                var holderView = ctx with { ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId };
-                if (ConditionEvaluator.EvaluateConditions(holderView, tag.Effect.Condition)) due.Add((holder, tag.Effect));
-            }
+        foreach (var tag in subject.Reactions)
+        {
+            if (tag.Effect.On?.Camel() != ev.Name || !tag.Lifetime.IsValidNow(turn)) continue;
+            var holderView = ctx with { ActingPlayerId = subject.OwnerId, SourceInstanceId = subject.InstanceId };
+            if (ConditionEvaluator.EvaluateConditions(holderView, tag.Effect.Condition)) due.Add((subject, tag.Effect));
+        }
 
         // A reaction that asks the player to choose runs in a frame of its own (AskingDue), so it is not run again here.
         if (MayAsk.Contains(ev.Name)) due.RemoveAll(d => AsksPlayer(ctx, d.Reaction));
@@ -181,7 +181,7 @@ public static class Reactions
     public static List<(EffectListRef List, ResolutionContext Run)> AskingDue(ResolutionContext baseCtx, ReactionEvent ev)
     {
         var result = new List<(EffectListRef, ResolutionContext)>();
-        var subject = baseCtx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SubjectInstanceId);
+        var subject = baseCtx.State.OnBoard(ev.SubjectInstanceId);
         if (subject == null) return result;
         var ctx = baseCtx with { TriggerEvent = ev };
         foreach (var (holder, reaction) in Modifiers.PassiveSources(ctx, ModifierChannel.Reaction, (h, e) => e.On?.Camel() == ev.Name && Modifiers.Reaches(e.Binding, h, subject)))
@@ -254,11 +254,11 @@ public static class Reactions
         var results = new Dictionary<string, ResolvedResult> { [HolderId] = Seed(holder) };
         if (ev.SourceInstanceId != null)
         {
-            var source = ctx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SourceInstanceId);
+            var source = ctx.State.OnBoard(ev.SourceInstanceId);
             if (source != null) results[AttackerId] = Seed(source);
         }
         if (ev.Name == ReactionEvents.EnergyAttachedFromZone)
-            results[AttachedId] = Seed(ctx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).First(i => i.InstanceId == ev.SubjectInstanceId));
+            results[AttachedId] = Seed(ctx.State.OnBoard(ev.SubjectInstanceId)!);
         return ctx with
         {
             ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId, DeclaredOrigin = EffectOrigin.Ability, ReasonOverride = DamageReason.Reaction,

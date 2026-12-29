@@ -13,6 +13,9 @@ public sealed record MatchSide(string? Deck, int Points, int KnockOuts, int Dama
 /// <param name="Turns">Turns played, both players' together; 0 when it ended before the first turn.</param>
 public sealed record MatchSummary(MatchOutcome Outcome, WinReason? Reason, int Turns, MatchSide You, MatchSide Opponent)
 {
+    /// <summary>The id of the level the computer played at; null when it is not known (a prepared match, or one from before there were levels).</summary>
+    public string? Level { get; init; }
+
     /// <summary>The summary of <paramref name="model"/>, or null while its match has no result.</summary>
     public static MatchSummary? Of(BattlefieldPresentation model, string? yourDeck = null, string? opponentDeck = null)
     {

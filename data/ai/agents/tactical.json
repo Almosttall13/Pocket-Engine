@@ -1,0 +1,5 @@
+{
+  "id": "tactical",
+  "kind": "tactical",
+  "description": "A rule-based player with better habits than heuristic: where Energy goes, when to retreat, what a Trainer card is for. What the search player plays its playouts with (Milestone 10, C3)."
+}

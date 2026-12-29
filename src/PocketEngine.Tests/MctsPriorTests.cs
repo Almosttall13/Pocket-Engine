@@ -11,8 +11,9 @@ namespace PocketEngine.Tests;
 /// <summary>
 /// Priors and heuristic choice answers in the search (Phase 2a). Off by default. These tests hold the new modes to the same accounting as any search, and to the one thing a prior is for: the actions it
 /// likes are tried first. (That "off" is exactly what the search did before was checked when the modes were added, by playing the same 12 games with the build before and after, and again on the maintainer's
-/// machine with patched and unpatched sources. It is not a test: a search's games depend on every card, deck and rule, so a pin of them goes stale with any change to the data, and on the maintainer's
-/// Windows machine the pin did not match, while this archived tree matched on Linux: the cause was not established.)
+/// machine with patched and unpatched sources. It is not a test: a search's games depend on every card, deck and rule, so a pin of them goes stale with any change to the data. That is what happened on the maintainer's
+/// Windows machine: its working tree had different card data from the archive the pin was made on (the card-database hash in the run manifest differed), while a clean extract of that archive played the
+/// same games on Windows as on Linux, decision for decision.)
 /// </summary>
 public static class MctsPriorTests
 {
@@ -63,6 +64,35 @@ public static class MctsPriorTests
             Check.Eq(prior.BehaviorHash(), AgentSpec.Parse("{\"id\":\"z\",\"kind\":\"mcts\",\"mcts\":{\"prior\":\"heuristic\",\"priorWeight\":1.5,\"priorTemperature\":20,\"firstPlayUrgency\":0.1}}", "t").BehaviorHash(), "the defaults spelled out");
             string H(string mcts) => AgentSpec.Parse("{\"id\":\"x\",\"kind\":\"mcts\",\"mcts\":{\"prior\":\"heuristic\"," + mcts + "}}", "t").BehaviorHash();
             foreach (var change in new[] { "\"priorWeight\":2", "\"firstPlayUrgency\":0.2", "\"priorTemperature\":30", "\"rolloutChoices\":\"heuristic\"" }) Check.True(H(change) != prior.BehaviorHash(), change);
+        });
+
+        yield return ("Mcts: a simulated game's shortcuts change nothing: the plain view scores every action the same, hides the same, and an action without its transition plays the same", () =>
+        {
+            var db = TestData.All; var scorer = new Ai.ActionScorer(db); int choices = 0, hidden = 0;
+            void Compare(RulesEngine game)
+            {
+                if (game.State.Status != GameStatus.InProgress) return;
+                var who = game.State.PendingChoice?.PlayerId ?? game.State.ActivePlayerId!; var other = game.State.OpponentOf(who).PlayerId;
+                var full = game.ViewFor(who); var plain = game.PlainViewFor(who); var legal = game.GenerateLegalActions(who);
+                Check.Eq(0, plain.Player(other).Hand.Count); Check.Eq(0, plain.Player(who).Deck.Count); hidden++;
+                var answers = legal.OfType<Actions.SubmitChoiceAction>().ToList();
+                if (game.State.PendingChoice != null) { choices++; Check.True(scorer.ScoreChoices(full, who, answers).SequenceEqual(scorer.ScoreChoices(plain, who, answers))); }
+                else Check.True(scorer.Score(full, who, legal).SequenceEqual(scorer.Score(plain, who, legal)));
+                if (legal.Count == 0) return;
+                var (a, b) = (game.Fork(), game.Fork());
+                Check.True(a.TryPerformAction(legal[^1], out _, out _)); Check.True(b.TryAdvance(legal[^1], out _));
+                Check.Eq(a.Save(), b.Save());
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                var (deckA, deckB) = (RealDecks.Value[i], RealDecks.Value[i + 6]);
+                var engine = new RulesEngine(V2(), db, new Events.EventBus(), new Util.Rng(40 + i));
+                engine.StartGame("g", new() { new("A", deckA.EnergyTypes, deckA.Resolve(db)), new("B", deckB.EnergyTypes, deckB.Resolve(db)) }, 40 + i);
+                var driver = new Ai.GameDriver(engine, new[] { MctsArena.Heuristic(db)(engine, "A", 40 + i), MctsArena.Heuristic(db)(engine, "B", 40 + i) });
+                driver.Setup();
+                driver.Run(600, (game, _) => Compare(game));
+            }
+            Check.True(choices > 5 && hidden > 100, $"{choices} choices in {hidden} positions");
         });
 
         yield return ("Mcts prior: settings that would do nothing, or contradict each other, are refused", () =>

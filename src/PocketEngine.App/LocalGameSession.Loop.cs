@@ -41,6 +41,35 @@ public sealed partial class LocalGameSession
         }
         finally { _mutations.Release(); }
     }
+    /// <summary>Concedes waiting for the mutation gate, and the AI decision (its preparation included) that holds it; both under <see cref="_closeGate"/>.</summary>
+    private int _concedesWaiting;
+    private CancellationTokenSource? _thinking;
+
+    private async Task<DecisionRefusal?> ConcedeNowAsync(string viewer)
+    {
+        // Only a seat that may concede stops the AI; ConcedeCoreAsync refuses the others.
+        bool interrupts = viewer != null && _seatIds.Contains(viewer) && !_agents.ContainsKey(viewer);
+        if (interrupts) lock (_closeGate) { _concedesWaiting++; _thinking?.Cancel(); }
+        try { return await RunMutationAsync(() => ConcedeCoreAsync(viewer!)).ConfigureAwait(false); }
+        finally { if (interrupts) lock (_closeGate) _concedesWaiting--; }
+    }
+
+    private CancellationTokenSource BeginThinking()
+    {
+        lock (_closeGate)
+        {
+            if (_closeRequested) throw ClosedFailure();
+            _thinking = CancellationTokenSource.CreateLinkedTokenSource(_closing.Token);
+            if (_concedesWaiting > 0) _thinking.Cancel();
+            return _thinking;
+        }
+    }
+
+    private void EndThinking()
+    {
+        lock (_closeGate) { _thinking?.Dispose(); _thinking = null; }
+    }
+
     internal void SetAgentForTest(string playerId, ITwoPhaseAgent agent)
     {
         if (_activeAiToken != null || agent.PlayerId != playerId || !_agents.ContainsKey(playerId))
@@ -56,6 +85,10 @@ public sealed partial class LocalGameSession
         DecisionToken token = default;
         long revision = 0;
         HashSet<string>? offers = null;
+        CancellationTokenSource? thinking = null;
+        var status = GameStatus.InProgress;
+        // The player gave up while the AI was preparing or thinking: it makes no move, and the concede waiting behind this call is applied next.
+        bool GaveUp() => thinking is { IsCancellationRequested: true } && !_closing.IsCancellationRequested;
         try
         {
             await EnterCommandAsync().ConfigureAwait(false);
@@ -63,7 +96,7 @@ public sealed partial class LocalGameSession
             {
                 RequireOperation(mutation: true);
                 _submissionAttempted = false;
-                var status = _engine.State.Status;
+                status = _engine.State.Status;
                 if (_waiting is { } waiting) return new(status, waiting.PlayerId);
                 if (status == GameStatus.Finished) { _state = SessionState.Completed; return new(status, null); }
                 string who = Actor();
@@ -89,12 +122,15 @@ public sealed partial class LocalGameSession
                 _aiThinking = true;
                 revision = _revision;
                 offers = legal.Select(OfferKey).ToHashSet(StringComparer.Ordinal);
+                // Before the preparation, so that a concede stops that too: it deals the hidden cards many times over, with the engine gate held.
+                thinking = BeginThinking();
                 try
                 {
                     if (agent is MctsAgent search) search.Metrics = Metrics;
                     using var prepareTiming = Metrics?.Measure("agent.prepare") ?? default;
-                    prepared = agent.Prepare(request, _closing.Token);
+                    prepared = agent.Prepare(request, thinking.Token);
                 }
+                catch (OperationCanceledException) when (GaveUp()) { return new(status, null); }
                 catch (Exception error) { throw new AgentFailure(error); }
             }
             catch (Exception error) { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
@@ -104,15 +140,17 @@ public sealed partial class LocalGameSession
             try
             {
                 using var decisionTiming = Metrics?.Measure("agent.decision") ?? default;
-                if (BeforeAgentDecisionForTest is { } before) await before().WaitAsync(_closing.Token).ConfigureAwait(false);
-                proposal = await agent!.DecideAsync(prepared!, _closing.Token).ConfigureAwait(false);
+                if (BeforeAgentDecisionForTest is { } before) await before().WaitAsync(thinking!.Token).ConfigureAwait(false);
+                proposal = await agent!.DecideAsync(prepared!, thinking.Token).ConfigureAwait(false);
             }
+            catch (OperationCanceledException) when (GaveUp()) { return new(status, null); }
             catch (Exception error)
             {
                 await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
                 try { throw Classify(new AgentFailure(error), mutation: true, FailureDomain.Infrastructure); }
                 finally { _commands.Release(); }
             }
+            finally { EndThinking(); }
 
             await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
             try
@@ -121,7 +159,8 @@ public sealed partial class LocalGameSession
                 if (_activeAiToken != token || _revision != revision || Actor() != token.ViewerId)
                     throw new AgentFailure(new InvalidOperationException("The agent proposal is obsolete."));
                 proposal ??= new EndTurnAction(token.ViewerId);
-                if (proposal.PlayerId != token.ViewerId || (offers!.Count > 0 && !offers.Contains(OfferKey(proposal))))
+                // The offers list a few answers to a choice of several things, standing for the rest: any answer is weighed by the engine's admission below.
+                if (proposal.PlayerId != token.ViewerId || (proposal is not SubmitChoiceAction && offers!.Count > 0 && !offers.Contains(OfferKey(proposal))))
                     throw new AgentFailure(new InvalidOperationException("The agent proposal is outside its issued offers."));
                 if (!_engine.WouldAdmit(proposal, out _))
                     throw new AgentFailure(new InvalidOperationException("The agent proposal was refused by engine admission."));
@@ -137,7 +176,7 @@ public sealed partial class LocalGameSession
         finally
         {
             // DecideAsync has joined its worker on every completion path. Never dispose a running payload.
-            try { prepared?.Dispose(); }
+            try { EndThinking(); prepared?.Dispose(); }
             finally { _activeAiToken = null; _aiThinking = false; }
         }
     }

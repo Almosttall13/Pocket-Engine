@@ -1,0 +1,16 @@
+{
+  "id": "mcts-200-tactical-firm",
+  "kind": "mcts",
+  "description": "mcts-200-tactical that trusts its first guesses twice as much: a trial for Milestone 10, C5.",
+  "mcts": {
+    "iterations": 200,
+    "determinizations": 8,
+    "depth": 40,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 3.0,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

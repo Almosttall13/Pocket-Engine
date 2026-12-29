@@ -104,7 +104,7 @@ public sealed partial class ClientSession : ISceneSession
     /// <summary>The result of <paramref name="model"/>, a match of this session, with the names of its decks; null while it has none.</summary>
     public MatchSummary? Summarize(BattlefieldPresentation model)
     {
-        return MatchSummary.Of(model, LastDecks?.PlayerName, LastDecks?.OpponentName);
+        return MatchSummary.Of(model, LastDecks?.PlayerName, LastDecks?.OpponentName) is { } summary ? summary with { Level = LastDecks?.Level } : null;
     }
     private void Notify() { _displayed = null; _pendingSince = _clock.GetTimestamp(); Changed?.Invoke(); }
     public long AttachSurface() { _active = true; _displayed = null; _underway = default; _pendingSince = _clock.GetTimestamp(); return ++_surface; }
@@ -233,16 +233,20 @@ public sealed partial class ClientSession : ISceneSession
     }
     /// <summary>The rulesets a new match can be played under, the default first.</summary>
     public System.Collections.Immutable.ImmutableArray<string> RulesetIds => _catalog.RulesetIds;
+    /// <summary>The ids of the levels the computer can play a new match at, weakest first.</summary>
+    public System.Collections.Immutable.ImmutableArray<string> Levels => [.. _catalog.Levels.All.Select(level => level.Id)];
+    /// <summary>The level New match starts on when none was picked before.</summary>
+    public string DefaultLevel => _catalog.Levels.DefaultId;
     /// <summary>The ruleset a new match uses when none is named.</summary>
     public string DefaultRulesetId => _catalog.DefaultRulesetId;
     /// <summary>
     /// Starts a new match from decks: you play <paramref name="playerDeckId"/>, the AI plays <paramref name="opponentDeckId"/>, under
-    /// <paramref name="rulesetId"/> (the default when null). The engine deals and flips the coin; the first decision is your opening placement.
+    /// <paramref name="rulesetId"/> (the default when null), at <paramref name="level"/>, one of <see cref="Levels"/> (the simple player when null). The engine deals and flips the coin; the first decision is your opening placement.
     /// Ignored while busy. A deck that cannot be played under the ruleset is refused by the catalog (ArgumentException) before anything starts.
     /// </summary>
-    public Task StartNewMatchAsync(string playerDeckId, string opponentDeckId, string? rulesetId = null) =>
-        Controller.ExecutionContext.InvokeAsync(() => StartNewMatchCoreAsync(playerDeckId, opponentDeckId, rulesetId));
-    private async Task StartNewMatchCoreAsync(string playerDeckId, string opponentDeckId, string? rulesetId)
+    public Task StartNewMatchAsync(string playerDeckId, string opponentDeckId, string? rulesetId = null, string? level = null) =>
+        Controller.ExecutionContext.InvokeAsync(() => StartNewMatchCoreAsync(playerDeckId, opponentDeckId, rulesetId, level));
+    private async Task StartNewMatchCoreAsync(string playerDeckId, string opponentDeckId, string? rulesetId, string? level)
     {
         if (Busy || Controller.Closing) return;
         var startup = System.Diagnostics.Stopwatch.StartNew();
@@ -253,8 +257,8 @@ public sealed partial class ClientSession : ISceneSession
         try
         {
             string Name(string id) => Decks.FirstOrDefault(d => d.Id == id)?.DisplayName ?? id;
-            var decks = new MatchDecks(playerDeckId, opponentDeckId, rulesetId ?? DefaultRulesetId) { PlayerName = Name(playerDeckId), OpponentName = Name(opponentDeckId) };
-            await _catalog.StartAsync(Controller, playerDeckId, opponentDeckId, rulesetId, saved: Saved);
+            var decks = new MatchDecks(playerDeckId, opponentDeckId, rulesetId ?? DefaultRulesetId) { PlayerName = Name(playerDeckId), OpponentName = Name(opponentDeckId), Level = level };
+            await _catalog.StartAsync(Controller, playerDeckId, opponentDeckId, rulesetId, level, Saved);
             if (Controller.Presentation is { } model && model.SessionId != previous)
             { Started = true; LastDecks = decks; }
             else RequireStarted(outcome);
@@ -362,6 +366,8 @@ public sealed record MatchDecks(string PlayerDeck, string OpponentDeck, string R
     /// <summary>The decks' names as the match started: a saved deck can be renamed or deleted since.</summary>
     public string PlayerName { get; init; } = PlayerDeck;
     public string OpponentName { get; init; } = OpponentDeck;
+    /// <summary>The level the computer plays at; null when none was named.</summary>
+    public string? Level { get; init; }
 }
 
 /// <summary>Why the match on screen takes no input: nothing is wrong, it can be taken up again, or it is over without a result.</summary>

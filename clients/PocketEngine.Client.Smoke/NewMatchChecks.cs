@@ -27,7 +27,7 @@ public static class NewMatchChecks
         NewMatchPreferences.Folder = folder;
         try
         {
-            Check(scenes, spanish: false, scale: 1, 360, 640, touch: false, "new-match-en-360x640");
+            Check(scenes, spanish: false, scale: 1, 360, 640, touch: false, "new-match-en-360x640", first: true);
             Check(scenes, spanish: true, scale: 1.5, 360, 640, touch: true, "new-match-es-150-360x640");
             Check(scenes, spanish: false, scale: 1, 1366, 768, touch: false, "new-match-1366x768");
             CheckSaved(scenes, spanish: false, scale: 1, "saved-decks-en-360x640");
@@ -35,11 +35,11 @@ public static class NewMatchChecks
         }
         finally { NewMatchPreferences.Folder = previous; try { Directory.Delete(folder, true); } catch (IOException) { } }
         File.WriteAllText("artifacts/new-match-evidence.json", JsonSerializer.Serialize(new { MenuOpensSheet = true, EveryDeckListed = true, RandomIsDefault = true,
-            MousePick = true, TouchPick = true, StartOpensPlacement = true, CoinBannerBothResults = true, PicksRemembered = true, SavedDecks = true, SpanishLargeText = true, Desktop = true }, new JsonSerializerOptions { WriteIndented = true }));
+            MousePick = true, TouchPick = true, StartOpensPlacement = true, CoinBannerBothResults = true, PicksRemembered = true, LevelPicked = true, SavedDecks = true, SpanishLargeText = true, Desktop = true }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("New match: the menu opens the sheet, each side's deck opens the decks, which list every one with Random first for the AI, mouse and touch picks, Start deals a live match at the opening placement with a first-player banner (both results seen), the picks are remembered, and saved decks head the list, with the reason when one cannot be played (EN 1x, ES 1.5x, desktop).");
     }
 
-    private static void Check(PreparedScenes scenes, bool spanish, double scale, double width, double height, bool touch, string capture)
+    private static void Check(PreparedScenes scenes, bool spanish, double scale, double width, double height, bool touch, string capture, bool first = false)
     {
         long seed = 500;
         var session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed);
@@ -70,12 +70,20 @@ public static class NewMatchChecks
 
         Pick("newmatch_player", "pikachu-ex");
         Pick("newmatch_opponent", "honey-gather");
+        Require(Level() == (first ? "normal" : "hard"), "The sheet does not show the default level first, then the one picked last: " + Level() + ".");
+        foreach (string level in new[] { "easy", "hard" })
+        {
+            Tap(Find<Button>("newmatch_level_" + level)!);
+            Until(() => view.NewMatchShown && Named<Button>("newmatch_start") != null && Level() == level);
+            Require(NewMatchPreferences.Load().Level == level, "The level was not remembered.");
+        }
         var energy = Find<Button>("newmatch_player")!.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "energy_lightning");
         Require(energy, "The chosen deck does not show its Energy type.");
         Save(host, capture + "-picked");
         Tap(Named<Button>("newmatch_start")!);
         Until(() => session.Started && !view.NewMatchShown && view.Presentation is { Decision.Opening: not null } && view.OpeningShown);
         var live = view.Presentation!;
+        Require(session.LastDecks?.Level == "hard", "The match was not started at the level picked.");
         Require(live.Turn.Status == MatchStatusView.Setup && live.Hand.Cards.Length == 5 && live.Table?.RulesetId == ruleset, "Start did not deal a new match at the opening placement.");
         Require(view.CoinBannerShown && view.CoinBannerText == ExpectedCoin(), "The first-player banner is missing or names the wrong player.");
         Save(host, capture + "-started");
@@ -114,6 +122,7 @@ public static class NewMatchChecks
         host.Close(); Pump();
         Complete(session.CloseAsync());
 
+        string Level() => session.Levels.Single(id => Find<Button>("newmatch_level_" + id)?.Classes.Contains("primary") == true);
         string Name(string id) => decks.Single(d => d.Id == id).DisplayName;
         string Chosen(string side) => Find<Button>(side)!.GetVisualDescendants().OfType<TextBlock>().First().Text!;
         void Open(string side) { Until(() => Named<Button>(side) is { IsArrangeValid: true }); Tap(Named<Button>(side)!); Until(() => Find<Button>("deck_row_pikachu-ex") != null); }
