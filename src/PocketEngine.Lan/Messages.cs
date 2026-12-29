@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PocketEngine.Actions;
@@ -16,6 +18,9 @@ namespace PocketEngine.Lan;
 [JsonDerivedType(typeof(Moved), "moved")]
 [JsonDerivedType(typeof(Stopped), "stopped")]
 [JsonDerivedType(typeof(Reply), "reply")]
+[JsonDerivedType(typeof(Asked), "asked")]
+[JsonDerivedType(typeof(Refused), "refused")]
+[JsonDerivedType(typeof(Again), "again")]
 internal abstract record HostMessage;
 /// <summary>The first message: whose seat this is, and the board as it stands.</summary>
 internal sealed record Welcome(int Protocol, string PlayerId, string RulesetId, WireUpdate Update) : HostMessage;
@@ -28,6 +33,20 @@ internal sealed record Stopped(OperationOutcome Outcome) : HostMessage;
 /// </summary>
 internal sealed record Reply(long Id, OperationOutcome Outcome, DecisionRefusal? Refusal = null, ResponseValidation? Validation = null,
     IReadOnlyList<WireUpdate>? Updates = null, OperationOutcome? Stopped = null) : HostMessage;
+
+/// <summary>The first answer to a <see cref="Hello"/>: the host's player is being asked. A <see cref="Welcome"/> or <see cref="Refused"/> follows.</summary>
+/// <param name="Key">What the guest says to be known again when they come back for another match.</param>
+internal sealed record Asked(string HostName, string Key) : HostMessage;
+/// <summary>The visitor cannot play, and the connection ends.</summary>
+internal sealed record Refused([property: JsonRequired] JoinProblem Problem) : HostMessage;
+
+/// <summary>After the result: whether the host's player waits for another match. The guest asks for it as for the first one, with <see cref="Asked.Key"/>.</summary>
+internal sealed record Again([property: JsonRequired] bool Wanted) : HostMessage;
+
+/// <summary>What a visitor says first (<see cref="LanHost"/>), before there is a seat to speak for.</summary>
+/// <param name="Content">The cards and rules on the guest's device, by ruleset (<see cref="PreparedMatchCatalog.ContentIdentities"/>).</param>
+/// <param name="Deck">The deck as its file's text.</param>
+internal sealed record Hello([property: JsonRequired] int Protocol, string Name, IReadOnlyDictionary<string, string> Content, string Deck, string? Key = null);
 
 /// <summary>What the guest asks. Each request gets one <see cref="Reply"/>.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
@@ -101,7 +120,7 @@ internal sealed record WireDecision([property: JsonRequired] long Id, [property:
 internal static class Wire
 {
     /// <summary>Both ends must speak the same one. Raise it when a message changes.</summary>
-    public const int Protocol = 1;
+    public const int Protocol = 2;
     /// <summary>The longest message a guest may send: an answer is a few hundred bytes.</summary>
     public const int GuestLimit = 64 * 1024;
     /// <summary>The longest message a host may send: an update is about 6 KB.</summary>
@@ -109,7 +128,18 @@ internal static class Wire
     /// <summary>A message over its limit but no longer than this is read past. A length beyond it is not a message at all, and the connection ends.</summary>
     public const int SkipLimit = 16 * 1024 * 1024;
 
-    private static readonly JsonSerializerOptions Options = new(ActionJson.Options) { Converters = { new EventJson(), new EventJson.OpenValue() } };
+    private static readonly JsonSerializerOptions Options = MakeOptions();
+
+    /// <summary>
+    /// The serializer makes immutable collections with methods it looks up by name. The phone's release build leaves out what no code calls, so they are named here.
+    /// PocketEngine.Client.TrimCheck runs the LAN tests on a framework trimmed like the phone's.
+    /// </summary>
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableArray))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableDictionary))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableHashSet))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableList))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(ImmutableSortedDictionary))]
+    private static JsonSerializerOptions MakeOptions() => new(ActionJson.Options) { Converters = { new EventJson(), new EventJson.OpenValue() } };
 
     public static byte[] Write<T>(T message)
     {

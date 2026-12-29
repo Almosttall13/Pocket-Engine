@@ -79,6 +79,7 @@ internal sealed class SceneCoordinator
     public void Detached()
     {
         Machine.Detach();
+        _view.Leave();
         _view.StopMotion();
         ClientErrors.Shown -= _view.ShowErrorNotice;
         ClientPerf.TargetsRequested -= _view.ReportTargets;

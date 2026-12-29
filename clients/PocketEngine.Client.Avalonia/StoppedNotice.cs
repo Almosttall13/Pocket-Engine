@@ -13,7 +13,11 @@ internal static class StoppedNotice
     public static Control Create(TableContext table, ClientSession session)
     {
         bool paused = session.Trouble == MatchTrouble.Paused;
-        var banner = ChoiceSurfaces.Banner(table.T(paused ? "match-paused" : "match-stopped"), table.TextScale);
+        // The other player's device cannot be reached any more: nothing went wrong with the match.
+        bool lost = !paused && session.Controller.LastOutcome?.Code == LanPlay.LostCode;
+        string text = lost ? table.T("nearby-lost").Replace("{0}", session.Controller.Presentation?.Opponent.PlayerId ?? table.T("opponent"), StringComparison.Ordinal)
+            : table.T(paused ? "match-paused" : "match-stopped");
+        var banner = ChoiceSurfaces.Banner(text, table.TextScale);
         banner.CornerRadius = new(26); banner.MaxWidth = 560;
         AutomationProperties.SetLiveSetting(banner, AutomationLiveSetting.Assertive);
         var next = new WrapPanel { Name = "stopped_actions", HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 10, LineSpacing = 10 };

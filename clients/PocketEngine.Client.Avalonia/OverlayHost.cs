@@ -6,8 +6,8 @@ using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet, Settings, Concede's confirmation, New match, the match history, its Clear's confirmation, the card browser or the decks.</summary>
-internal enum DrawerKind { None = 0, History = 1, Status = 2, Menu = 3, Settings = 4, Concede = 5, NewMatch = 6, Results = 7, ClearResults = 8, Library = 9, Decks = 10 }
+/// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet, Settings, Concede's confirmation, New match, the match history, its Clear's confirmation, the card browser, the decks or playing with someone nearby.</summary>
+internal enum DrawerKind { None = 0, History = 1, Status = 2, Menu = 3, Settings = 4, Concede = 5, NewMatch = 6, Results = 7, ClearResults = 8, Library = 9, Decks = 10, Nearby = 11 }
 
 /// <summary>One thing open over the table: a drawer, an inspected card or the offer chooser, with the publication it was opened on.</summary>
 /// <param name="FromInspection">The offer chooser was opened from an inspected card's row, so Back closes it like the card.</param>
@@ -37,6 +37,7 @@ internal sealed class OverlayHost
         _table = table;
         Sheets = new TableSheets(table, this);
         NewMatch = new NewMatchSheet(table, this);
+        Nearby = new NearbySheet(table, this);
         History = new ResultHistorySheet(table, this);
         Offers = new OfferActions(table, this);
         // A tap on the scrim itself closes a drawer or inspection, or steps back out of targeting (the table's input and router).
@@ -46,6 +47,7 @@ internal sealed class OverlayHost
 
     public TableSheets Sheets { get; }
     public NewMatchSheet NewMatch { get; }
+    public NearbySheet Nearby { get; }
     public ResultHistorySheet History { get; }
     public OfferActions Offers { get; }
     /// <summary>The overlay's layer, over everything else on the table.</summary>
@@ -74,11 +76,16 @@ internal sealed class OverlayHost
     {
         // Such a screen shows no match, so nothing a match does closes it.
         if (_screen?.Fits(_table) == true) return;
+        Nearby.Follow();
         var open = _open;
         bool again = change == PublicationChange.Same;
         // Drawn again, it is not seen to come in again. What a new publication closes was not put away by the player.
         if (again && open != null) Unhold(); else Forget(over: true);
-        if (change != PublicationChange.Same && open?.Drawer is not (DrawerKind.Library or DrawerKind.Decks) || open == null) return;
+        // Someone may be on their way in, whatever the match on the table does meanwhile; the match with them closes it.
+        bool stays = open?.Drawer is DrawerKind.Library or DrawerKind.Decks || open?.Drawer == DrawerKind.Nearby && change != PublicationChange.NewScope;
+        // A table that was made again finds the invitation still open. One that is being dealt is the match drawn here.
+        if (open == null && change == PublicationChange.First && _table.Lan is { Inviting: true, Stage: not LanStage.Dealing }) { Open(DrawerKind.Nearby); return; }
+        if (change != PublicationChange.Same && !stays || open == null) return;
         _again = again;
         try
         {
@@ -105,6 +112,8 @@ internal sealed class OverlayHost
     {
         _table.Interaction.HidePreviewAndParked();
         bool again = _again || Visible && _open?.Drawer == drawer;
+        // An invitation is only open while its sheet is.
+        if (_open?.Drawer == DrawerKind.Nearby && drawer != DrawerKind.Nearby) _table.Lan?.Cancel();
         _open = OverlayEntry.Of(drawer);
         _table.ClearAdmissions(this);
         _returnFocus ??= _table.TopLevel?.FocusManager?.GetFocusedElement() as Control;
@@ -118,7 +127,7 @@ internal sealed class OverlayHost
         Control content = drawer switch
         {
             DrawerKind.Menu => Sheets.Menu(), DrawerKind.Concede => Sheets.Concede(), DrawerKind.Settings => Sheets.Settings(),
-            DrawerKind.NewMatch => NewMatch.Content(out footer),
+            DrawerKind.NewMatch => NewMatch.Content(out footer), DrawerKind.Nearby => Nearby.Content(),
             DrawerKind.Results => History.Content(out footer), DrawerKind.ClearResults => History.Confirm(), _ => _table.Panels.Content(drawer == DrawerKind.History, this),
         };
         var scroll = DrawerScroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
@@ -133,11 +142,12 @@ internal sealed class OverlayHost
         if (drawer == DrawerKind.History) SidePanels.ScrollToEndOnce(scroll);
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
         // New match is a sheet from the bottom edge, only as tall as its list needs.
-        var surface = drawer switch { DrawerKind.Menu or DrawerKind.Concede or DrawerKind.ClearResults => OverlaySurface.Menu, DrawerKind.NewMatch => OverlaySurface.NewMatch, _ => OverlaySurface.Drawer };
-        var sheet = Placed(surface, new Border { Name = drawer == DrawerKind.NewMatch ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"),
+        var surface = drawer switch { DrawerKind.Menu or DrawerKind.Concede or DrawerKind.ClearResults => OverlaySurface.Menu, DrawerKind.NewMatch or DrawerKind.Nearby => OverlaySurface.NewMatch, _ => OverlaySurface.Drawer };
+        var sheet = Placed(surface, new Border { Name = drawer switch { DrawerKind.NewMatch => "new_match_sheet", DrawerKind.Nearby => "nearby_sheet", _ => null }, Background = ClientTheme.Brush("surface"),
             CornerRadius = new CornerRadius(14), Padding = new Thickness(6), Child = root });
         // Each comes from an edge of its own: the menu and the Battle Log from the left, where their buttons are, and New match from the bottom, where it stays.
-        Layer.Show(sheet, sheet, drawer switch { DrawerKind.NewMatch => SheetWay.Bottom, DrawerKind.Settings or DrawerKind.Status or DrawerKind.Results => SheetWay.Right, _ => SheetWay.Left }, again: again);
+        if (drawer == DrawerKind.Nearby) Nearby.MakeRoom(sheet);
+        Layer.Show(sheet, sheet, drawer switch { DrawerKind.NewMatch or DrawerKind.Nearby => SheetWay.Bottom, DrawerKind.Settings or DrawerKind.Status or DrawerKind.Results => SheetWay.Right, _ => SheetWay.Left }, again: again);
         close.Focus();
     }
 
@@ -162,8 +172,8 @@ internal sealed class OverlayHost
     /// <summary>Opens the decks, from the menu or, with a request, to choose one for New match.</summary>
     public void OpenDecks(DeckRequest? request = null) { _request = request; Open(DrawerKind.Decks); }
 
-    /// <summary>The decks close: back to New match when it asked.</summary>
-    private void LeaveDecks() { if (Decks?.Side is null or DeckSide.None) Close(); else Open(DrawerKind.NewMatch); }
+    /// <summary>The decks close: back to the sheet that asked.</summary>
+    private void LeaveDecks() { if (Decks?.Side is null or DeckSide.None) Close(); else Open(_request!.From); }
 
     /// <summary>A setting changed that the table is not drawn again for: the open Settings sheet shows it, where it was scrolled to.</summary>
     public void SettingsChanged()
@@ -179,6 +189,7 @@ internal sealed class OverlayHost
     {
         _width = size.Width;
         if (_placed is var (surface, border)) border.MaxWidth = surface.MaxWidthIn(_width);
+        Nearby.MakeRoom();
     }
 
     /// <summary>Gives a surface the room <paramref name="surface"/> allows it, which is its rectangle in the table's geometry.</summary>
@@ -238,10 +249,11 @@ internal sealed class OverlayHost
     public void Submitted() { _open = null; Inspection = null; _screen = null; }
 
     /// <summary>Back: one step out of what is open. The card browser first closes the card being read, then its filters; the decks go back to New match when it asked for one.</summary>
-    public void Back() { if (_screen?.Back() == true) return; if (Decks != null) LeaveDecks(); else Close(); }
+    public void Back() { if (_screen?.Back() == true) return; if (Decks != null) LeaveDecks(); else if (Drawer != DrawerKind.Nearby || !Nearby.Back()) Close(); }
 
     public void Close()
     {
+        if (Drawer == DrawerKind.Nearby) Nearby.Closed();
         Forget();
         if (_returnFocus is { } previous && TopLevel.GetTopLevel(previous) == _table.TopLevel) previous.Focus();
         _returnFocus = null;

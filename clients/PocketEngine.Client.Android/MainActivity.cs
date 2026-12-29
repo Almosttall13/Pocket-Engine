@@ -3,6 +3,9 @@ using Android.Content.PM;
 using Avalonia.Android;
 using PocketEngine.Client.Avalonia;
 
+// For a match with someone on the same network, which is the only thing the game connects to.
+[assembly: UsesPermission(global::Android.Manifest.Permission.Internet)]
+
 namespace PocketEngine.Client.Android;
 
 [Activity(
@@ -55,6 +58,21 @@ public sealed class MainActivity : AvaloniaMainActivity
         _scan = null;
     }
 
+    // ---- Playing with someone nearby (Milestone 11 N3) ----
+
+    private static bool _screenOn;
+
+    /// <summary>Keeps the screen on, also when Android makes this activity again. UI thread.</summary>
+    internal static void KeepScreenOn(bool on)
+    {
+        _screenOn = on;
+        if (_shown?.TryGetTarget(out var activity) == true) activity.ApplyScreenOn();
+    }
+    private void ApplyScreenOn()
+    {
+        if (_screenOn) Window?.AddFlags(global::Android.Views.WindowManagerFlags.KeepScreenOn); else Window?.ClearFlags(global::Android.Views.WindowManagerFlags.KeepScreenOn);
+    }
+
     protected override void OnPause()
     {
         global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetSurfaceActive(false));
@@ -64,6 +82,7 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         base.OnResume();
         _shown = new(this);
+        ApplyScreenOn();
         global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetSurfaceActive(true));
     }
     protected override void OnNewIntent(global::Android.Content.Intent? intent)

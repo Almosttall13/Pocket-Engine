@@ -115,10 +115,18 @@ Tests: `SharedMatchTests`.
 - **Identity:** a request names the decision it answers and nobody it speaks for; a message with a player's name in it is refused. `SessionId` stays local to each program and is not sent.
 - **Refusals:** a message that cannot be read, is over 64 KB, or answers a decision that is gone is refused, and the match goes on. A length over 16 MB is not a message, and the connection ends.
 - **Events** keep their exact type. An event type with an open-ended field needs an entry in `EventJson.OpenFields`; `LanWireTests` fails without it.
-- **A lost connection** stops the guest's table like any other failure (`connection.lost`), unless the match was over. The host's match and the seat stay open. Coming back is Milestone 11 N4.
-- **Not yet here:** who may join, player names, and the check that both devices have the same cards and rules (N3).
+- **On the phone** the release build leaves out framework code that nothing calls by name, and the serializer looks some up by name. `Wire` names what it needs, and CI plays the LAN tests on a framework trimmed the same way (`clients/PocketEngine.Client.TrimCheck`).
+- **A lost connection** stops the guest's table like any other failure (`connection.lost`), unless the match was over. The seat in the host's program stays open; `LanHost` then stops the match (below). Coming back is Milestone 11 N4.
 
-Tests: `LanMatchTests`, `LanWireTests`.
+**Hosting and joining (N3).** `LanHost` listens on one of eight fixed ports from the moment a player hosts. A guest introduces itself with its name, deck and the identities of its cards and rules, and the host answers before anyone sits down:
+
+- **Turned away:** other cards, rules or protocol (`Version`), a deck the host's own rules refuse (`Deck`), or a host that is playing or answering someone else (`Busy`). The host judges the deck itself; what the guest's device says about it does not count.
+- **Asked:** the host's player sees the name and lets the guest in or says no. The guest gets a key, with which only that guest can come back for another match. It tells guests apart and is no protection against someone who reads the network: the connection is not encrypted, as the plan decided.
+- **Lost:** a guest whose connection ends in the middle of a match stops it at the host's table with the code `connection.lost`. Coming back to a match is phase N4.
+
+A code is the host's IPv4 address, its port and a check character that finds every single wrong character (`LanCode`). `LanPlay` in the shared client holds all of this for a session, so it outlives an Android activity.
+
+Tests: `LanMatchTests`, `LanWireTests`, `LanLobbyTests`, and `NearbyChecks` between two drawn tables.
 
 ## 9. Typed results
 

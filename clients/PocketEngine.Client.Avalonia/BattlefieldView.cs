@@ -110,6 +110,9 @@ public sealed class BattlefieldView : UserControl
     /// <summary>Raised after Settings changes one of them; the app keeps them in <see cref="SettingsStore"/>.</summary>
     public event Action<ClientSettings>? SettingsChanged;
 
+    internal void CoverNearby(Rect covered) => _table.Overlay.Nearby.Cover(covered);
+    /// <summary>Whether the sheet for playing with someone nearby is open.</summary>
+    internal bool NearbyShown => _table.Overlay is { Drawer: DrawerKind.Nearby, Visible: true };
     public void OpenNewMatch() => _table.Overlay.Open(DrawerKind.NewMatch);
     public void Inspect(CardPresentation card) => _table.Overlay.Inspect(card);
     /// <summary>Checks only: expands or collapses the hand, as a touch hold and a press elsewhere do.</summary>
@@ -220,6 +223,8 @@ public sealed class BattlefieldView : UserControl
     }
     /// <summary>Puts a placeholder where the table was; the next render draws the table from scratch. A pause keeps the stage it will replace.</summary>
     private void Replace(Control content, bool keepStage = false) { StopMotion(); if (!keepStage) _root = null; _replaced = true; Content = content; }
+    /// <summary>The view left its window: what lives longer than it must not call it any more.</summary>
+    internal void Leave() => _table.Overlay.Nearby.Leave();
     internal void ShowOperationFailure() => _table.Overlay.Open(DrawerKind.Status);
     internal void ShowErrorNotice(string reference) => _table.Feedback.ShowNotice(reference);
     internal void CheckWaiting() => _table.Feedback.CheckWaiting();

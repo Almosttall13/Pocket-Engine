@@ -133,7 +133,7 @@ src/
     Util/                IRandomProvider, Rng
   PocketEngine.Cli/      console demo: plays full games with GameDriver and prints the event log
   PocketEngine.App/      local session host and viewer-scoped presentation projection
-  PocketEngine.Lan/      a shared match over a network connection: the host's end, the guest's end and their messages (the only project that opens a connection)
+  PocketEngine.Lan/      a shared match over a network connection: hosting and joining by code, the host's end, the guest's end and their messages (the only project that opens a connection)
   PocketEngine.Tests/    the hand-rolled runner (TestRunner.cs: --filter / --skip / --list / --times), fixtures (Fixtures.cs, TestData.cs, GoldenFiles.cs).
                          A test file is a static class named `...Tests` with `All()` returning `(name, body)` pairs (or `RegisterAll()`); the runner finds every
                          such class by reflection, shows its tests as `[group] name` (the group is the class name in kebab case), and fails if a `...Tests` class offers none

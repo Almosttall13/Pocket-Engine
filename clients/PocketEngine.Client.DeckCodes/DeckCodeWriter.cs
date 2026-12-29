@@ -17,7 +17,18 @@ public static class DeckCodeWriter
     public static bool[,] Modules(string text)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
-        var matrix = Encoder.encode(text, ErrorCorrectionLevel.H, new Dictionary<EncodeHintType, object> { [EncodeHintType.QR_VERSION] = GameVersion }).Matrix;
+        return Read(Encoder.encode(text, ErrorCorrectionLevel.H, new Dictionary<EncodeHintType, object> { [EncodeHintType.QR_VERSION] = GameVersion }).Matrix);
+    }
+
+    /// <summary>The modules of an ordinary code, as few as the text needs, so that each is large on a small screen.</summary>
+    public static bool[,] SmallModules(string text)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(text);
+        return Read(Encoder.encode(text, ErrorCorrectionLevel.M).Matrix);
+    }
+
+    private static bool[,] Read(ByteMatrix matrix)
+    {
         var modules = new bool[matrix.Height, matrix.Width];
         for (int y = 0; y < matrix.Height; y++) for (int x = 0; x < matrix.Width; x++) modules[y, x] = matrix[x, y] == 1;
         return modules;

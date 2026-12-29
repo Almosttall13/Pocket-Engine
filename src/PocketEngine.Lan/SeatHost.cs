@@ -149,6 +149,13 @@ public sealed class SeatHost : IAsyncDisposable
         finally { _sending.Release(); }
     }
 
+    /// <summary>Tells the guest whether the host's player waits for another match. A guest who has gone does not hear it.</summary>
+    internal async Task WishAsync(bool wanted)
+    {
+        try { await SendAsync(new Again(wanted)).ConfigureAwait(false); }
+        catch (Exception error) when (error is IOException or ObjectDisposedException) { Trace.TraceWarning("The guest could not be asked for another match: {0}", error.Message); }
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _connection.DisposeAsync().ConfigureAwait(false);

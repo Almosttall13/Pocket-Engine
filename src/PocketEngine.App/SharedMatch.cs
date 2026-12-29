@@ -48,6 +48,19 @@ public sealed class SharedMatch : IAsyncDisposable
         throw new InvalidOperationException("The shared match could not be dealt (" + failure.Code + ", " + failure.CorrelationId + ").");
     }
 
+    /// <summary>Whether the match has a result.</summary>
+    public bool IsOver => _over;
+    private volatile bool _over;
+
+    /// <summary>Ends a match without a result that cannot go on for a reason outside it, such as a player who is gone. Both tables are told. One that is over stays as it is.</summary>
+    public async Task StopAsync(OperationOutcome outcome)
+    {
+        await _moves.WaitAsync().ConfigureAwait(false);
+        try { if (_over) return; Stop(outcome); }
+        finally { _moves.Release(); }
+        _first.Announce(); _second.Announce();
+    }
+
     /// <summary>The whole match, both hands and decks included: for the program that holds the engine, never for a seat.</summary>
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => _session.CaptureResultAsync();
 
@@ -102,6 +115,7 @@ public sealed class SharedMatch : IAsyncDisposable
         if (!first.Outcome.Succeeded) return Stop(first.Outcome);
         var second = await _session.ReadResultAsync(_second.PlayerId, _second.EventCount).ConfigureAwait(false);
         if (!second.Outcome.Succeeded) return Stop(second.Outcome);
+        _over = first.Value!.View.Status == GameStatus.Finished;
         _first.Add(first.Value!); _second.Add(second.Value!);
         return null;
     }

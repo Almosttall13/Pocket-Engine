@@ -44,6 +44,8 @@ public sealed class ClientHost
     public double MotionPace { get; set; } = 1;
     /// <summary>Whether the device asks for less motion, where the host can read it. It holds until the player chooses in Settings, and is asked again for each motion.</summary>
     public static Func<bool>? DeviceReducesMotion { get; set; }
+    /// <summary>Keeps the device's screen on, or lets it go off again, where the host can (Android). A phone that locks itself loses a match with someone nearby within minutes.</summary>
+    public static Action<bool>? KeepScreenOn { get; set; }
     /// <summary>The live session, once the first table has loaded its content; one per process.</summary>
     public ClientSession? Session { get; private set; }
 

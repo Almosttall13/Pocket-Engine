@@ -11,6 +11,7 @@ on:
       - 'src/PocketEngine/**'
       - 'src/PocketEngine.App/**'
       - 'src/PocketEngine.Client.Core/**'
+      - 'src/PocketEngine.Lan/**'
       - 'src/PocketEngine.Presentation/**'
       - 'src/PocketEngine.Tests/**'
       - 'tools/PrepareClientFixtures/**'
@@ -28,6 +29,7 @@ on:
       - 'src/PocketEngine/**'
       - 'src/PocketEngine.App/**'
       - 'src/PocketEngine.Client.Core/**'
+      - 'src/PocketEngine.Lan/**'
       - 'src/PocketEngine.Presentation/**'
       - 'src/PocketEngine.Tests/**'
       - 'tools/PrepareClientFixtures/**'
@@ -75,6 +77,15 @@ jobs:
         working-directory: clients
         shell: pwsh
         run: ./tools/Test-DesktopWindow.ps1
+      # The phone's release build leaves out framework code nothing calls. The messages between two devices must not need any of it.
+      - name: Play over a connection on a framework trimmed like the phone's
+        working-directory: clients
+        shell: pwsh
+        run: |
+          dotnet publish PocketEngine.Client.TrimCheck/PocketEngine.Client.TrimCheck.csproj -c Release -r win-x64 --configfile NuGet.Config -o artifacts/trim
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./artifacts/trim/PocketEngine.Client.TrimCheck.exe --filter "LAN "
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Verify v4 fixture generation
         run: dotnet run --project tools/PrepareClientFixtures -c Release
       - name: Profile content startup on the host (diagnostic only)

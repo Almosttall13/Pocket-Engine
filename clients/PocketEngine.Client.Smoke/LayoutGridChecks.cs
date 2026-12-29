@@ -221,6 +221,24 @@ public static class LayoutGridChecks
         Start("02-attack");
         foreach (var (name, item) in new[] { ("menu", null), ("new match", "new-match"), ("concede", "concede"), ("settings", "settings"), ("battle log", "battle-log"), ("empty match history", "match-history") })
             Each(name, () => Menu(item), () => [(name, Sheet())], Close);
+        // Playing someone nearby: each page while nobody has come, with the longest name, and the wait at the board is SharedTableChecks'.
+        NearbyChecks.OnThisComputer();
+        NearbySheet.ExplainsFirewall = true;
+        DeckCodeHost.Scan = _ => Task.FromResult(new DeckCodeScan(null, DeckCodeScanFailure.NotAllowed));
+        var remembered = NewMatchPreferences.Load();
+        try
+        {
+            void Nearby()
+            {
+                Menu("new-match"); Press(Named<Button>("newmatch_nearby"));
+                Named<TextBox>("nearby_name").Text = "WWWWWWWWWWWWWWWW"; Pump();
+            }
+            void Join() { Nearby(); Press(Named<Button>("nearby_join")); }
+            Each("nearby", Nearby, () => [("nearby", Sheet())], Close);
+            Each("nearby hosting", () => { Nearby(); Press(Named<Button>("nearby_host")); }, () => [("nearby hosting", Sheet())], Close);
+            Each("nearby joining", () => { Join(); Named<TextBox>("nearby_code").Text = "?"; Press(Named<Button>("nearby_join_go")); }, () => [("nearby joining", Sheet())], Close);
+        }
+        finally { DeckCodeHost.Scan = null; view.CloseOverlay(); NewMatchPreferences.Save(remembered); }
         // The card browser: its list, and its filters with one chosen. A card it opens to read is the inspection above.
         void Cards() { Menu("cards"); Until(() => view.CardBrowser is { Shown.Count: > 0 }); }
         Control Browser() => Named<Border>("card_browser_sheet");

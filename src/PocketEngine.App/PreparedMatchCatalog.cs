@@ -351,18 +351,28 @@ public sealed partial class PreparedMatchCatalog
     /// Deals a match for two people at two tables, each of which joins one of its seats (<see cref="MatchController.JoinAsync"/>). Decks and ruleset are refused as
     /// for a match against the computer. The caller disposes the match.
     /// </summary>
+    /// <param name="players">The two players' names, which must differ. They are their ids in the match, so both players see them.</param>
     public Task<SharedMatch> ShareAsync(string firstDeckId, string secondDeckId, string? rulesetId = null, long? seed = null,
-        IReadOnlyDictionary<string, SavedDeck>? saved = null)
+        IReadOnlyDictionary<string, SavedDeck>? saved = null, (string First, string Second)? players = null)
     {
         var rules = RulesNamed(rulesetId);
+        var (one, two) = players ?? ("Player 1", "Player 2");
+        if (string.IsNullOrWhiteSpace(one) || string.IsNullOrWhiteSpace(two) || one == two) throw new ArgumentException("Two players need two names.", nameof(players));
         PlayerSetup Setup(string player, string deckId, string parameter)
         {
             var deck = Playable(deckId, rules.RulesetId, saved, parameter);
             return new(player, deck.EnergyTypes, deck.Resolve(_cards));
         }
         return SharedMatch.StartAsync(rules, _cards, seed ?? Random.Shared.NextInt64(1, long.MaxValue),
-            Setup("Player 1", firstDeckId, nameof(firstDeckId)), Setup("Player 2", secondDeckId, nameof(secondDeckId)));
+            Setup(one, firstDeckId, nameof(firstDeckId)), Setup(two, secondDeckId, nameof(secondDeckId)));
     }
+
+    /// <summary>
+    /// Which cards and rules this content has, by ruleset: two devices can play a match under a ruleset when they have the same identity for it. The first call hashes every
+    /// card, unless a match was started before.
+    /// </summary>
+    public ImmutableDictionary<string, string> ContentIdentities() => _identities ??= _rulesets.ToImmutableDictionary(p => p.Key, p => p.Value.Identity.Hash + "/" + _cards.Identity.Hash, StringComparer.Ordinal);
+    private ImmutableDictionary<string, string>? _identities;
 
     private Ruleset RulesNamed(string? rulesetId) => _rulesets.TryGetValue(rulesetId ?? DefaultRulesetId, out var rules) ? rules
         : throw new ArgumentException("Unknown ruleset '" + rulesetId + "'.", nameof(rulesetId));
