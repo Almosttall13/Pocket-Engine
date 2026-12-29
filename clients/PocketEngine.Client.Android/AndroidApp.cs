@@ -25,6 +25,7 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
             global::Android.Provider.Settings.Global.GetFloat(ContentResolver, global::Android.Provider.Settings.Global.AnimatorDurationScale, 1) == 0;
         global::PocketEngine.Client.Avalonia.DeckCodeHost.Scan = MainActivity.ScanAsync;
         global::PocketEngine.Client.Avalonia.ClientHost.KeepScreenOn = MainActivity.KeepScreenOn;
+        global::PocketEngine.Client.Avalonia.ClientHost.HearNetwork = HearNetwork;
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
         _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
 #if VERIFY_MOTION_TRIAL
@@ -34,5 +35,22 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
 #endif
         base.OnCreate();
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-application-created");
+    }
+
+    private global::Android.Net.Wifi.WifiManager.MulticastLock? _hearing;
+    /// <summary>Android's name for this speaks of multicast; it also covers what is sent to every device, which is how a guest looks for a match.</summary>
+    private void HearNetwork(bool on)
+    {
+        try
+        {
+            if (_hearing == null)
+            {
+                if (!on || GetSystemService(WifiService) is not global::Android.Net.Wifi.WifiManager wifi || wifi.CreateMulticastLock("PocketEngine") is not { } hearing) return;
+                hearing.SetReferenceCounted(false);
+                _hearing = hearing;
+            }
+            if (on) _hearing.Acquire(); else if (_hearing.IsHeld) _hearing.Release();
+        }
+        catch (Java.Lang.Exception error) { global::Android.Util.Log.Warn("PocketEngine", "A match hosted here may be found by its code alone: " + error); }
     }
 }
