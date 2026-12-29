@@ -11,7 +11,13 @@ public sealed record DeckCodeScan(string? Text, DeckCodeScanFailure Failure = De
 public enum DeckCodeScanFailure { None, NotAllowed, NoCamera }
 
 /// <summary>What the camera's screen says, in the player's language.</summary>
-public sealed record DeckCodeScanTexts(string Title, string Hint, string NoDeck, string Back);
+public sealed record DeckCodeScanTexts(string Title, string Hint, string NoDeck, string Back)
+{
+    /// <summary>The camera looks for the code of a match someone nearby hosts, and not for a deck's.</summary>
+    public bool ForMatch { get; init; }
+    /// <summary>Whether a code's text is one of those the camera looks for.</summary>
+    public static bool Accepts(string text, bool forMatch) => forMatch ? LanPlay.IsCode(text) : DeckCode.Parse(text) != null;
+}
 
 /// <summary>Where deck codes come from and go to: the host's camera, and picture files through the platform's own dialogs.</summary>
 public static class DeckCodeHost

@@ -19,13 +19,13 @@ using Intent = Android.Content.Intent;
 namespace PocketEngine.Client.Android;
 
 /// <summary>
-/// The camera over the game until it reads a deck's code or the player goes back (Milestone 8 B5). An activity of its own, so the camera has its surface and the game is
+/// The camera over the game until it reads a deck's code, or that of a match nearby, or the player goes back (Milestone 8 B5). An activity of its own, so the camera has its surface and the game is
 /// paused behind it. The permission is asked for here, at the first scan. No frame is kept.
 /// </summary>
 [Activity(Exported = false, ScreenOrientation = ScreenOrientation.Portrait, Theme = "@android:style/Theme.Black.NoTitleBar")]
 public sealed class DeckScanActivity : Activity, TextureView.ISurfaceTextureListener
 {
-    private const string TitleText = "title", HintText = "hint", OtherText = "other", BackText = "back", CodeText = "code", FailureText = "failure";
+    private const string TitleText = "title", HintText = "hint", OtherText = "other", BackText = "back", CodeText = "code", FailureText = "failure", MatchText = "match";
     private TextureView _preview = null!;
     private TextView _status = null!;
     private View _guide = null!;
@@ -33,12 +33,12 @@ public sealed class DeckScanActivity : Activity, TextureView.ISurfaceTextureList
     private int _frames;
     private bool _shown, _done;
     // On the camera's thread: a deck was read, so the frames that still arrive are not.
-    private bool _found;
+    private bool _found, _forMatch;
     private readonly System.Diagnostics.Stopwatch _open = System.Diagnostics.Stopwatch.StartNew();
     private long _first, _slowest;
 
     internal static Intent Ask(Context context, DeckCodeScanTexts texts) => new Intent(context, typeof(DeckScanActivity))
-        .PutExtra(TitleText, texts.Title)!.PutExtra(HintText, texts.Hint)!.PutExtra(OtherText, texts.NoDeck)!.PutExtra(BackText, texts.Back)!;
+        .PutExtra(TitleText, texts.Title)!.PutExtra(HintText, texts.Hint)!.PutExtra(OtherText, texts.NoDeck)!.PutExtra(BackText, texts.Back)!.PutExtra(MatchText, texts.ForMatch)!;
 
     /// <summary>What this screen gave back; the player's own Back gives nothing.</summary>
     internal static DeckCodeScan Answer(Intent? result) =>
@@ -49,6 +49,7 @@ public sealed class DeckScanActivity : Activity, TextureView.ISurfaceTextureList
         base.OnCreate(savedInstanceState);
         Window!.AddFlags(WindowManagerFlags.KeepScreenOn);
         Title = Intent?.GetStringExtra(TitleText);
+        _forMatch = Intent?.GetBooleanExtra(MatchText, false) == true;
         float dp = Resources!.DisplayMetrics!.Density;
         var root = new SquareGuideLayout(this);
         // The preview is as wide as the screen; the guide is its centre square, which the reader gets.
@@ -118,7 +119,7 @@ public sealed class DeckScanActivity : Activity, TextureView.ISurfaceTextureList
         long began = _open.ElapsedMilliseconds;
         if (_frames == 0) _first = began;
         var read = DeckCodeReader.Read(gray, side, side, quick: _frames++ % 4 != 3, limit: TimeSpan.FromSeconds(1));
-        bool deck = read.Text != null && DeckCode.Parse(read.Text) != null;
+        bool deck = read.Text != null && DeckCodeScanTexts.Accepts(read.Text, _forMatch);
         _slowest = Math.Max(_slowest, _open.ElapsedMilliseconds - began);
         if (deck)
         {

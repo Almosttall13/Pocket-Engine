@@ -112,9 +112,12 @@ internal sealed class FeedbackPresenter
 
     private Grid Waiting()
     {
-        var pill = ChoiceSurfaces.Banner(_table.T("status-waiting"), _table.TextScale, waiting: true); pill.MaxWidth = 560;
+        // A person can think for minutes, in which the board is there to be read: only a wait for the computer, which is short, greys it out.
+        bool person = _table.Session is { AwaitingOpponent: true };
+        string text = person && _table.Presentation is { } model ? _table.T("status-waiting-for").Replace("{0}", model.Opponent.PlayerId, StringComparison.Ordinal) : _table.T("status-waiting");
+        var pill = ChoiceSurfaces.Banner(text, _table.TextScale, waiting: true); pill.MaxWidth = 560;
         pill.VerticalAlignment = VerticalAlignment.Top;
-        return new Grid { Name = "waiting_wash", Children = { new Border { Background = ClientTheme.Brush("scrimLight"), IsHitTestVisible = false }, pill } };
+        return new Grid { Name = "waiting_wash", Children = { new Border { Background = person ? null : ClientTheme.Brush("scrimLight"), IsHitTestVisible = false }, pill } };
     }
 
     /// <summary>Places the waiting pill or the stopped notice in the upper part of the board once the stage is laid out.</summary>

@@ -41,14 +41,17 @@ public sealed class RemoteSeat : ISharedSeat
 
     /// <summary>
     /// Takes the seat the host offers over this connection, which belongs to the seat from here on: it is closed with it, and when this fails. Throws
-    /// <see cref="InvalidDataException"/> when the other end is not a host this program can play with.
+    /// <see cref="InvalidDataException"/> when the other end is not a host this program can play with, and
+    /// <see cref="JoinException"/> when the host says no.
     /// </summary>
     public static async Task<RemoteSeat> JoinAsync(Stream connection, CancellationToken cancellation = default)
     {
         try
         {
             var message = await Wire.ReceiveAsync(connection, Wire.HostLimit, cancellation).ConfigureAwait(false) ?? throw new EndOfStreamException();
-            if (Wire.Read<HostMessage>(message) is not Welcome { PlayerId: not null, RulesetId: not null, Update.View.Players: not null } welcome)
+            var said = Wire.Read<HostMessage>(message);
+            if (said is Refused refused) throw new JoinException(refused.Problem);
+            if (said is not Welcome { PlayerId: not null, RulesetId: not null, Update.View.Players: not null } welcome)
                 throw new InvalidDataException("The host did not offer a seat.");
             if (welcome.Protocol != Wire.Protocol) throw new InvalidDataException("The host speaks protocol " + welcome.Protocol + ", not " + Wire.Protocol + ".");
             return new(connection, welcome);
@@ -86,9 +89,7 @@ public sealed class RemoteSeat : ISharedSeat
         finally
         {
             await _connection.DisposeAsync().ConfigureAwait(false);
-            // The match may have moved on without this table, so nothing on it counts any more.
-            var lost = _lost = new(OutcomeKind.InfrastructureFailure, "connection.lost", FailureDomain.Infrastructure, StateChange.MayHaveChanged, TokenValidity.Invalid, false,
-                MessageRef.Create("failure.infrastructure"), Guid.NewGuid().ToString("N"));
+            var lost = _lost = LanConnection.Lost();
             if (!_over) _feed.Fail(lost);
             foreach (long id in _requests.Keys) if (_requests.TryRemove(id, out var request)) request.Answered.TrySetResult(null);
             Arrived?.Invoke();

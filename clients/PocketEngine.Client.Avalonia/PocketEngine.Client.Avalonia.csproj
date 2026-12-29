@@ -9,6 +9,8 @@
     <ProjectReference Include="../../src/PocketEngine.App/PocketEngine.App.csproj" />
     <!-- The no-UI client core (Milestone 4 B1): session adapter, drafts and settings, tested by the portable runner. -->
     <ProjectReference Include="../../src/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj" />
+    <!-- Playing with someone on the same network (Milestone 11 N3): LanPlay is the only class here that uses it. -->
+    <ProjectReference Include="../../src/PocketEngine.Lan/PocketEngine.Lan.csproj" />
     <!-- Deck QR codes, read and drawn (Milestone 8 B5). -->
     <ProjectReference Include="../PocketEngine.Client.DeckCodes/PocketEngine.Client.DeckCodes.csproj" />
     <Using Include="PocketEngine.Client.Core" />

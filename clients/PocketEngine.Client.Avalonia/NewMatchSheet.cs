@@ -17,10 +17,11 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
     public string Ruleset(ClientSession session) =>
         Picks().RulesetId is { } id && session.RulesetIds.Contains(id) ? id : session.DefaultRulesetId;
 
-    private NewMatchPicks Picks() => _picks ??= NewMatchPreferences.Load();
+    internal NewMatchPicks Picks() => _picks ??= NewMatchPreferences.Load();
+    internal void Pick(NewMatchPicks picks) { _picks = picks; NewMatchPreferences.Save(picks); }
 
     /// <summary>The picks as the sheet shows them: a remembered deck only while it can still be played, else the first playable one.</summary>
-    private (string? Player, string? Opponent) EffectivePicks(ClientSession session, string ruleset)
+    internal (string? Player, string? Opponent) EffectivePicks(ClientSession session, string ruleset)
     {
         var picks = Picks();
         var playable = session.Decks.Where(d => d.IsPlayableUnder(ruleset)).ToArray();
@@ -40,27 +41,13 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
         var (player, opponent) = EffectivePicks(session, ruleset);
         panel.Children.Add(SceneText.Name(table.T("new-match"), 18 * textScale));
 
-        void Choice(string name, string heading, string? deckId, string none, DeckSide side, Func<NewMatchPicks, string?, NewMatchPicks> pick)
-        {
-            var label = SceneText.Prose(table.T(heading), 13 * textScale); label.Margin = new Thickness(0, 6, 0, 0);
-            panel.Children.Add(label);
-            var deck = session.Decks.FirstOrDefault(d => d.Id == deckId);
-            string shown = deck?.DisplayName ?? table.T(none);
-            var text = SceneText.Name(shown, 15 * textScale); text.VerticalAlignment = VerticalAlignment.Center;
-            var content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8, Children = { text } };
-            if (deck != null) { var icons = DeckWords.Icons(deck.EnergyTypes, 20 * textScale); Grid.SetColumn(icons, 1); content.Children.Add(icons); }
-            // The arrow says that the row leads to a list.
-            var arrow = SceneText.Prose("›", 20 * textScale); arrow.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(arrow, 2); content.Children.Add(arrow);
-            var button = new Button { Name = name, Content = content, MinHeight = 52, HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(14, 6), CornerRadius = new CornerRadius(14) };
-            global::Avalonia.Automation.AutomationProperties.SetName(button, table.T(heading) + ": " + shown);
-            button.Click += (_, _) => overlay.OpenDecks(new(side, deckId, chosen =>
-            {
-                _picks = pick(Picks(), chosen); NewMatchPreferences.Save(_picks);
-                overlay.Open(DrawerKind.NewMatch);
-            }));
-            panel.Children.Add(button);
-        }
+        void Choice(string name, string heading, string? deckId, string none, DeckSide side, Func<NewMatchPicks, string?, NewMatchPicks> pick) =>
+            AddDeck(panel, session, name, heading, deckId, none, side, pick, DrawerKind.NewMatch);
+        var nearby = Row("newmatch_nearby", table.T("nearby"), null);
+        // One opponent at a time.
+        nearby.IsEnabled = !session.Busy && !(table.Lan is { Playing: true } && session.Controller.HasActiveMatch);
+        nearby.Click += (_, _) => overlay.Nearby.Enter();
+        panel.Children.Add(nearby);
         Choice("newmatch_player", "your-deck", player, "deck-choose", DeckSide.Player, (picks, id) => picks with { PlayerDeck = id });
         Choice("newmatch_opponent", "opponent-deck", opponent, "random-deck", DeckSide.Opponent,
             (picks, id) => id == null ? picks with { OpponentRandom = true } : picks with { OpponentDeck = id, OpponentRandom = false });
@@ -87,6 +74,31 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
         };
         start = startButton;
         return panel;
+    }
+
+    /// <summary>A deck as it is chosen now, under its heading. A tap opens the decks, and what is chosen there comes back to <paramref name="from"/>.</summary>
+    internal void AddDeck(StackPanel panel, ClientSession session, string name, string heading, string? deckId, string none, DeckSide side, Func<NewMatchPicks, string?, NewMatchPicks> pick, DrawerKind from)
+    {
+        var label = SceneText.Prose(table.T(heading), 13 * table.TextScale); label.Margin = new Thickness(0, 6, 0, 0);
+        panel.Children.Add(label);
+        var deck = session.Decks.FirstOrDefault(d => d.Id == deckId);
+        string shown = deck?.DisplayName ?? table.T(none);
+        var button = Row(name, shown, deck == null ? null : DeckWords.Icons(deck.EnergyTypes, 20 * table.TextScale));
+        global::Avalonia.Automation.AutomationProperties.SetName(button, table.T(heading) + ": " + shown);
+        button.Click += (_, _) => overlay.OpenDecks(new(side, deckId, chosen => { Pick(pick(Picks(), chosen)); overlay.Open(from); }, from));
+        panel.Children.Add(button);
+    }
+
+    /// <summary>A button as wide as the sheet with an arrow, which says that it leads on.</summary>
+    private Button Row(string name, string shown, Control? icons)
+    {
+        double textScale = table.TextScale;
+        var text = SceneText.Name(shown, 15 * textScale); text.VerticalAlignment = VerticalAlignment.Center;
+        var content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8, Children = { text } };
+        if (icons != null) { Grid.SetColumn(icons, 1); content.Children.Add(icons); }
+        var arrow = SceneText.Prose("›", 20 * textScale); arrow.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(arrow, 2); content.Children.Add(arrow);
+        return new Button { Name = name, Content = content, MinHeight = 52, HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(14, 6), CornerRadius = new CornerRadius(14) };
     }
 
     /// <summary>The level the sheet shows: the remembered one while the content still has it, else the default.</summary>

@@ -56,9 +56,11 @@ public static class AppArchitectureTests
                         (reference.Attribute("Include")?.Value ?? "").Replace('\\', '/') is var include
                         && (include.EndsWith("/PocketEngine.App/PocketEngine.App.csproj", StringComparison.Ordinal)
                             || include.EndsWith("/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj", StringComparison.Ordinal)
+                            // Hosting and joining on the local network, which LanPlay alone uses (APP-14).
+                            || include.EndsWith("/PocketEngine.Lan/PocketEngine.Lan.csproj", StringComparison.Ordinal)
                             // Reads and draws QR codes: pixels and text, no engine and no UI.
                             || include.EndsWith("/PocketEngine.Client.DeckCodes/PocketEngine.Client.DeckCodes.csproj", StringComparison.Ordinal))),
-                        "shared Scene references App, the client core (APP-13) and the deck code reader, not engine internals");
+                        "shared Scene references App, the client core (APP-13), LAN play (APP-14) and the deck code reader, not engine internals");
             }
             foreach (string source in projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
                 .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))

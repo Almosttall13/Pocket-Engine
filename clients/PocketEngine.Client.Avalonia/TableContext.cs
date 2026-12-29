@@ -41,6 +41,9 @@ internal sealed class TableContext
     /// <summary>True for a live match (not the start screen's preview).</summary>
     public bool Started => Session?.Started == true;
 
+    /// <summary>Playing with someone on the same network; null until this session has done so.</summary>
+    public LanPlay? Lan => Session is { } session ? LanPlay.Of(session) : null;
+
     public OverlayHost Overlay { get; set; } = null!;
     public CardSheet Cards { get; set; } = null!;
     public ResultSheet Results { get; set; } = null!;

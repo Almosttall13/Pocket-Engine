@@ -11,8 +11,8 @@ namespace PocketEngine.Client.Avalonia;
 /// <summary>Whom New match asked a deck for; nobody when the decks were opened from the menu.</summary>
 internal enum DeckSide { None, Player, Opponent }
 
-/// <summary>What New match asked for: whose deck, the one chosen now (null for Random) and where the answer goes.</summary>
-internal sealed record DeckRequest(DeckSide Side, string? Current, Action<string?> Chosen);
+/// <summary>What New match asked for: whose deck, the one chosen now (null for Random), where the answer goes and the sheet to go back to.</summary>
+internal sealed record DeckRequest(DeckSide Side, string? Current, Action<string?> Chosen, DrawerKind From = DrawerKind.NewMatch);
 
 /// <summary>
 /// The decks (Milestone 8 B4): the player's first, then the built-in ones. From the menu a tap opens a deck, the player's to change (<see cref="DeckEditorPage"/>) and a

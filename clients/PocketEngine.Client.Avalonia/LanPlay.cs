@@ -1,0 +1,295 @@
+using System.Runtime.CompilerServices;
+using Avalonia.Threading;
+using PocketEngine.App;
+using PocketEngine.Lan;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>Where playing with someone nearby is.</summary>
+internal enum LanStage
+{
+    /// <summary>Nothing is open, or the match is on the table.</summary>
+    Idle,
+    /// <summary>This device hosts and waits for someone to ask.</summary>
+    Hosting,
+    /// <summary>Someone asks to play: <see cref="LanPlay.Other"/>.</summary>
+    Asked,
+    /// <summary>The host is being looked for.</summary>
+    Looking,
+    /// <summary>The host's player is being asked.</summary>
+    Asking,
+    /// <summary>The match is over and this player wants another one, which waits for the other player.</summary>
+    Again,
+    /// <summary>The cards are being dealt.</summary>
+    Dealing,
+}
+
+/// <summary>
+/// Playing with someone on the same network (Milestone 11 N3): this device hosts or joins a match and sits down at it, and at another one after it. The sheet for it
+/// (<see cref="NearbySheet"/>) only shows this and asks for things. There is one for a session, so it outlives an Android activity as the session does. Everything here
+/// happens on the UI thread. Nothing is open before a player hosts or joins, and everything is closed when their table shows another match.
+/// </summary>
+internal sealed class LanPlay
+{
+    public const string LostCode = LanConnection.LostCode;
+    private static readonly ConditionalWeakTable<ClientSession, LanPlay> All = [];
+    /// <summary>The session's, once it has played with someone nearby.</summary>
+    public static LanPlay? Of(ClientSession session) => All.TryGetValue(session, out var play) ? play : null;
+    public static LanPlay For(ClientSession session, PreparedMatchCatalog catalog) => All.GetValue(session, s => new(s, catalog));
+    /// <summary>Whether a scanned or typed text names a match.</summary>
+    public static bool IsCode(string text) => !LanCode.ReadAll(text).IsEmpty;
+    public static int NameLength => LanPlayer.NameLength;
+    public static string CleanName(string? name) => LanPlayer.CleanName(name);
+
+    /// <summary>Starts to listen; the checks stay on their own computer.</summary>
+    internal static Func<PreparedMatchCatalog, string, string, LanHost> Open { get; set; } = (catalog, name, rulesetId) => LanHost.Open(catalog, name, rulesetId);
+
+    private readonly ClientSession _session;
+    private readonly PreparedMatchCatalog _catalog;
+    private LanHost? _host;
+    /// <summary>The host of the last match joined, for another one.</summary>
+    private LanJoined? _joined;
+    private SessionId? _match;
+    private bool _wants, _sitting;
+    private string _deck = "", _name = "";
+    /// <summary>What is being waited for. Cancelled when the player no longer wants it.</summary>
+    private CancellationTokenSource _waiting = new();
+    private bool _screenOn;
+
+    private LanPlay(ClientSession session, PreparedMatchCatalog catalog)
+    {
+        _session = session; _catalog = catalog;
+        session.Changed += TableChanged;
+    }
+
+    public LanStage Stage { get; private set; }
+    /// <summary>The other player's name, once it is known.</summary>
+    public string Other { get; private set; } = "";
+    /// <summary>The string that says what went wrong last, or null.</summary>
+    public string? Problem { get; private set; }
+    /// <summary>The code to type on the other device, and the text of the QR code, while this one hosts.</summary>
+    public string Code { get; private set; } = "";
+    public string QrText { get; private set; } = "";
+    /// <summary>The match on the table is one with someone nearby, who is still there for all this device knows.</summary>
+    public bool Playing => _match != null;
+    /// <summary>The match whose other player has left, so that there is no other one with them.</summary>
+    public SessionId? Left { get; private set; }
+    /// <summary>An invitation or a question is open, so its sheet belongs on screen.</summary>
+    public bool Inviting => Stage != LanStage.Idle;
+    /// <summary>The guest of the match that is over asks for another one.</summary>
+    public bool Wanted => Playing && _host?.Visitor is { Returning: true } && Stage == LanStage.Idle;
+    /// <summary>Something above changed.</summary>
+    public event Action? Changed;
+
+    private void Set(LanStage stage, string? problem = null)
+    {
+        Stage = stage; Problem = problem;
+        KeepScreenOn();
+        Changed?.Invoke();
+    }
+    public void ClearProblem() => Problem = null;
+    /// <summary>Something outside went wrong, such as the camera.</summary>
+    public void Fail(string key) { if (Stage == LanStage.Idle) Set(LanStage.Idle, key); }
+
+    /// <summary>The screen stays on while someone is waited for and while a match goes on, not once its result is there.</summary>
+    private void KeepScreenOn()
+    {
+        bool on = Inviting || Playing && _session.Controller.HasActiveMatch;
+        if (on != _screenOn) ClientHost.KeepScreenOn?.Invoke(_screenOn = on);
+    }
+
+    /// <summary>A deck as its file's text, which is how it is sent.</summary>
+    private string Text(string deckId) => _catalog.WriteSavedDeck("deck", _session.DeckContents(deckId) ?? throw new ArgumentException("Unknown deck '" + deckId + "'.", nameof(deckId)));
+
+    private CancellationToken Begin() { _waiting.Cancel(); _waiting = new(); return _waiting.Token; }
+
+    // ---- Hosting ----
+
+    public void Host(string name, string deckId, string rulesetId)
+    {
+        if (Stage != LanStage.Idle) return;
+        LeaveMatch();
+        (_name, _deck) = (name, Text(deckId));
+        LanHost host;
+        try { host = Open(_catalog, name, rulesetId); }
+        catch (IOException error) { Console.WriteLine("Playing nearby: " + error); Set(LanStage.Idle, "nearby-problem-host"); return; }
+        _host = host;
+        if (host is not { Code: { } code, QrText: { } qrText }) { CloseHost(); Set(LanStage.Idle, "nearby-problem-network"); return; }
+        (Code, QrText) = (code, qrText);
+        Begin();
+        host.Changed += () => Dispatcher.UIThread.Post(() => { if (_host == host) HostChanged(host); });
+        Set(LanStage.Hosting);
+        HostChanged(host);
+    }
+
+    private void HostChanged(LanHost host)
+    {
+        var visitor = host.Visitor;
+        if (Playing && Stage is LanStage.Idle or LanStage.Again && visitor == null && !host.GuestHere) { OtherLeft(); return; }
+        if (visitor != null) Other = Playing ? Other : visitor.Name;
+        switch (Stage)
+        {
+            case LanStage.Hosting when visitor != null: Set(LanStage.Asked); break;
+            case LanStage.Asked when visitor == null: Set(LanStage.Hosting, "nearby-problem-left"); break;
+            case LanStage.Asked: Changed?.Invoke(); break; // someone else asks now
+            case LanStage.Again when visitor is { Returning: true }: _ = AcceptAsync(); break;
+            case LanStage.Idle: Changed?.Invoke(); break;
+        }
+    }
+
+    /// <summary>Lets the visitor in, and sits down at the match with them.</summary>
+    public async Task AcceptAsync()
+    {
+        if (_host is not { } host || Stage is not (LanStage.Asked or LanStage.Again)) return;
+        bool again = Stage == LanStage.Again;
+        var wanted = _waiting.Token;
+        Set(LanStage.Dealing);
+        ISharedSeat? seat = null; string problem = "nearby-problem-left";
+        try { string deck = _deck; seat = await Task.Run(() => host.AcceptAsync(deck)); }
+        catch (Exception error) { ClientErrors.Report("nearby", error); problem = "nearby-problem-failed"; }
+        if (wanted.IsCancellationRequested) { if (seat != null) await seat.DisposeAsync(); return; }
+        if (seat != null) { await SitAsync(seat, wanted); return; }
+        // Whoever asked has gone. After a match there is nobody else to wait for.
+        if (again) { _wants = false; Set(LanStage.Idle, problem); HostChanged(host); }
+        else { Set(LanStage.Hosting, problem); HostChanged(host); }
+    }
+
+    public void Decline()
+    {
+        if (Stage != LanStage.Asked || _host is not { } host) return;
+        Set(LanStage.Hosting);
+        _ = Task.Run(host.DeclineAsync);
+    }
+
+    // ---- Joining ----
+
+    /// <param name="code">What was typed or scanned.</param>
+    public Task JoinAsync(string code, string name, string deckId)
+    {
+        if (Stage != LanStage.Idle) return Task.CompletedTask;
+        if (!IsCode(code)) { Set(LanStage.Idle, "nearby-problem-code"); return Task.CompletedTask; }
+        LeaveMatch();
+        (_name, _deck) = (name, Text(deckId));
+        return AskAsync(code, null, LanStage.Looking);
+    }
+
+    private async Task AskAsync(string code, string? key, LanStage stage)
+    {
+        var wanted = Begin();
+        Set(stage);
+        void Asked(string host) => Dispatcher.UIThread.Post(() =>
+        {
+            if (wanted.IsCancellationRequested || Stage != LanStage.Looking) return;
+            Other = host; Set(LanStage.Asking);
+        });
+        LanJoined? joined = null; string problem = "nearby-problem-failed";
+        try
+        {
+            var (name, deck) = (_name, _deck);
+            joined = await Task.Run(() => LanGuest.JoinAsync(LanCode.ReadAll(code), new(name, deck, _catalog.ContentIdentities()), key, Asked, wanted));
+        }
+        catch (OperationCanceledException) { return; }
+        // Someone who was there a moment ago and does not answer any more has left.
+        catch (JoinException error) { problem = "nearby-problem-" + (key != null && error.Problem == JoinProblem.NoAnswer ? JoinProblem.Left : error.Problem).ToString().ToLowerInvariant(); }
+        catch (Exception error) { ClientErrors.Report("nearby", error); }
+        if (wanted.IsCancellationRequested) { if (joined != null) await joined.Seat.DisposeAsync(); return; }
+        if (joined == null)
+        {
+            _wants = false;
+            if (key != null && problem is "nearby-problem-left" or "nearby-problem-nomatch") OtherLeft(); else Set(LanStage.Idle, problem);
+            return;
+        }
+        Other = joined.HostName;
+        Set(LanStage.Dealing);
+        _joined = joined;
+        await SitAsync(joined.Seat, wanted);
+    }
+
+    // ---- At the table ----
+
+    private async Task SitAsync(ISharedSeat seat, CancellationToken wanted)
+    {
+        _sitting = true;
+        bool sat = false;
+        try
+        {
+            // The table takes no other match while it is still busy with the one on it.
+            while (_session.Busy && !wanted.IsCancellationRequested && !_session.Closing) await Task.Delay(50, CancellationToken.None);
+            if (!wanted.IsCancellationRequested && !_session.Closing) await _session.JoinAsync(seat);
+            sat = _session.CurrentStamp?.Scope.SessionId == seat.SessionId;
+        }
+        catch (Exception error) { ClientErrors.Report("nearby", error); }
+        finally { _sitting = false; }
+        if (sat)
+        {
+            _match = seat.SessionId; _wants = false;
+            Other = _session.Controller.Presentation?.Opponent.PlayerId ?? Other;
+            Set(LanStage.Idle);
+            return;
+        }
+        await seat.DisposeAsync();
+        if (wanted.IsCancellationRequested) return;
+        LeaveMatch();
+        Set(LanStage.Idle, "nearby-problem-failed");
+    }
+
+    /// <summary>The match is over and this player wants another one, with this deck: it is dealt once the other player wants one too.</summary>
+    public Task AgainAsync(string deckId)
+    {
+        if (!Playing || Stage != LanStage.Idle || _wants) return Task.CompletedTask;
+        _deck = Text(deckId); _wants = true;
+        if (_joined is { } joined) return AskAsync(LanCode.Write(joined.Host), joined.Key, LanStage.Again);
+        if (_host is not { } host) return Task.CompletedTask;
+        Begin();
+        Set(LanStage.Again);
+        HostChanged(host);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The player no longer waits: an invitation ends, and so does wanting another match. A match on the table goes on.</summary>
+    public void Cancel()
+    {
+        Problem = null;
+        if (Stage == LanStage.Idle) return;
+        _waiting.Cancel(); _wants = false;
+        if (!Playing) CloseHost();
+        Set(LanStage.Idle);
+    }
+
+    private void CloseHost()
+    {
+        if (_host is not { } host) return;
+        _host = null; Code = QrText = "";
+        _ = Task.Run(async () => { try { await host.DisposeAsync(); } catch (Exception error) { ClientErrors.Report("nearby", error); } });
+    }
+
+    /// <summary>The table shows another match now, or is closing: nobody is waited for any more.</summary>
+    private void LeaveMatch()
+    {
+        _match = null; _joined = null; _wants = false;
+        CloseHost();
+    }
+
+    private void OtherLeft()
+    {
+        Left = _match;
+        bool waited = Stage == LanStage.Again;
+        LeaveMatch();
+        Set(LanStage.Idle, waited ? "nearby-problem-left" : null);
+    }
+
+    private void TableChanged()
+    {
+        if (_sitting || _match == null) return;
+        if (_session.Closing || !_session.Starting && _session.CurrentStamp is { } stamp && stamp.Scope.SessionId != _match)
+        {
+            _waiting.Cancel();
+            LeaveMatch();
+            Set(LanStage.Idle);
+        }
+        // The guest's side hears of a lost host from its table.
+        else if (_session.Controller.LastOutcome?.Code == LostCode) OtherLeft();
+        else KeepScreenOn();
+    }
+}

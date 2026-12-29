@@ -65,6 +65,9 @@ internal sealed class ResultSheet
         if (_table.Presentation is { } model && Finished(_table, model)) Draw(model);
     }
 
+    /// <summary>Something the open result says has changed.</summary>
+    public void Refresh() { if (Visible && _table.Presentation is { } model && Finished(_table, model)) Draw(model); }
+
     /// <summary>Puts the result away to look at the final board.</summary>
     public void LookAtBoard()
     {
@@ -153,7 +156,16 @@ internal sealed class ResultSheet
             {
                 if (_table.Session is { Busy: false, CanPlayAgain: true, LastDecks: { } same } live) _table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId, same.Level));
             }));
-        var change = Action("result_change_decks", "change-decks", () => _table.Overlay.Open(DrawerKind.NewMatch));
+        // Against someone nearby, both have to want another match, which the sheet for it waits for.
+        var lan = _table.Lan is { Playing: true } playing ? playing : null;
+        if (lan != null)
+        {
+            if (lan.Wanted) { var wanted = Centred(SceneText.Prose(_table.T("nearby-again-wanted").Replace("{0}", lan.Other, StringComparison.Ordinal), 14 * scale)); wanted.Name = "result_wanted"; actions.Children.Add(wanted); }
+            again = true;
+            ClientTheme.Primary(Action("result_play_again", "play-again", () => { _table.Overlay.Nearby.PlayAgain(); _table.Overlay.Open(DrawerKind.Nearby); }));
+        }
+        else if (_table.Lan is { Left: { } left } && left == model.SessionId) { var gone = Centred(SceneText.Prose(_table.T("nearby-problem-left"), 14 * scale)); gone.Name = "result_left"; actions.Children.Add(gone); }
+        var change = Action("result_change_decks", "change-decks", () => _table.Overlay.Open(lan != null ? DrawerKind.Nearby : DrawerKind.NewMatch));
         if (!again) ClientTheme.Primary(change);
         var look = Action("result_look", "result-look", LookAtBoard);
         Action("result_battle_log", "battle-log", () => _table.Overlay.Open(DrawerKind.History));

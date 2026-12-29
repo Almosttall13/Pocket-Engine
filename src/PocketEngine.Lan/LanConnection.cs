@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using PocketEngine.Presentation;
 
 namespace PocketEngine.Lan;
 
@@ -34,6 +35,12 @@ public static class LanConnection
         catch { socket.Dispose(); throw; }
         return Open(socket);
     }
+
+    /// <summary>The code of the outcome a table stops with when its connection is gone.</summary>
+    public const string LostCode = "connection.lost";
+    /// <summary>The match may have moved on without the table, so nothing on it counts any more.</summary>
+    internal static OperationOutcome Lost() => new(OutcomeKind.InfrastructureFailure, LostCode, FailureDomain.Infrastructure, StateChange.MayHaveChanged, TokenValidity.Invalid, false,
+        MessageRef.Create("failure.infrastructure"), Guid.NewGuid().ToString("N"));
 
     internal static NetworkStream Open(Socket socket)
     {

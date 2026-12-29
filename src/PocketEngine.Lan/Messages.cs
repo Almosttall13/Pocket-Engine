@@ -16,6 +16,8 @@ namespace PocketEngine.Lan;
 [JsonDerivedType(typeof(Moved), "moved")]
 [JsonDerivedType(typeof(Stopped), "stopped")]
 [JsonDerivedType(typeof(Reply), "reply")]
+[JsonDerivedType(typeof(Asked), "asked")]
+[JsonDerivedType(typeof(Refused), "refused")]
 internal abstract record HostMessage;
 /// <summary>The first message: whose seat this is, and the board as it stands.</summary>
 internal sealed record Welcome(int Protocol, string PlayerId, string RulesetId, WireUpdate Update) : HostMessage;
@@ -28,6 +30,17 @@ internal sealed record Stopped(OperationOutcome Outcome) : HostMessage;
 /// </summary>
 internal sealed record Reply(long Id, OperationOutcome Outcome, DecisionRefusal? Refusal = null, ResponseValidation? Validation = null,
     IReadOnlyList<WireUpdate>? Updates = null, OperationOutcome? Stopped = null) : HostMessage;
+
+/// <summary>The first answer to a <see cref="Hello"/>: the host's player is being asked. A <see cref="Welcome"/> or <see cref="Refused"/> follows.</summary>
+/// <param name="Key">What the guest says to be known again when they come back for another match.</param>
+internal sealed record Asked(string HostName, string Key) : HostMessage;
+/// <summary>The visitor cannot play, and the connection ends.</summary>
+internal sealed record Refused([property: JsonRequired] JoinProblem Problem) : HostMessage;
+
+/// <summary>What a visitor says first (<see cref="LanHost"/>), before there is a seat to speak for.</summary>
+/// <param name="Content">The cards and rules on the guest's device, by ruleset (<see cref="PreparedMatchCatalog.ContentIdentities"/>).</param>
+/// <param name="Deck">The deck as its file's text.</param>
+internal sealed record Hello([property: JsonRequired] int Protocol, string Name, IReadOnlyDictionary<string, string> Content, string Deck, string? Key = null);
 
 /// <summary>What the guest asks. Each request gets one <see cref="Reply"/>.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
@@ -101,7 +114,7 @@ internal sealed record WireDecision([property: JsonRequired] long Id, [property:
 internal static class Wire
 {
     /// <summary>Both ends must speak the same one. Raise it when a message changes.</summary>
-    public const int Protocol = 1;
+    public const int Protocol = 2;
     /// <summary>The longest message a guest may send: an answer is a few hundred bytes.</summary>
     public const int GuestLimit = 64 * 1024;
     /// <summary>The longest message a host may send: an update is about 6 KB.</summary>

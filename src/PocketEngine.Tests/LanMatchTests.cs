@@ -30,7 +30,7 @@ public static class LanMatchTests
         yield return ("LAN match: a failure while the host checks an answer stops both tables, whichever asked, and no move is made after it", () => Complete(FailCheck()));
         yield return ("LAN match: a guest turns away an end that is no host, or speaks another protocol, and can give up waiting", () => Complete(NoHost()));
         yield return ("LAN match: a second copy of the program joins and plays a match to the same end", () => Complete(TwoPrograms()));
-        yield return ("APP-14 only the LAN project uses the network, and only the test project depends on it so far", NetworkBoundary);
+        yield return ("APP-14 only the LAN project uses the network, and only the client the hosts share and the test project depend on it", NetworkBoundary);
     }
 
     private static void Complete(Task test) => SharedMatchTests.Complete(test);
@@ -513,9 +513,11 @@ public static class LanMatchTests
             var parts = Path.GetRelativePath(root, file).Split(Path.DirectorySeparatorChar);
             if (parts.Any(part => part is "bin" or "obj") || parts[1] is "PocketEngine.Lan" or "PocketEngine.Tests") continue;
             string text = File.ReadAllText(file);
-            if (file.EndsWith(".csproj", StringComparison.Ordinal)) Check.False(text.Contains("PocketEngine.Lan", StringComparison.Ordinal), file);
+            // The client both hosts share plays through one class, and its checks reach into that.
+            bool may = Path.GetFileName(file) is "PocketEngine.Client.Avalonia.csproj" or "LanPlay.cs" || parts[1] == "PocketEngine.Client.Smoke" && file.EndsWith(".cs", StringComparison.Ordinal);
+            if (!may) Check.False(Regex.IsMatch(text, @"\bPocketEngine\.Lan\b"), file);
             // Asking for a page (ReviewCards fetches its card list) is not a connection between two devices.
-            else Check.False(Regex.IsMatch(text, @"\bSystem\.Net\.Sockets\b|\b(?:TcpClient|TcpListener|UdpClient|NetworkStream)\b"), file);
+            Check.False(Regex.IsMatch(text, @"\bSystem\.Net\.Sockets\b|\b(?:TcpClient|TcpListener|UdpClient|NetworkStream)\b"), file);
         }
     }
 }

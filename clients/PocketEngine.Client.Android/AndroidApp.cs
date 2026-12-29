@@ -24,6 +24,7 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
         global::PocketEngine.Client.Avalonia.ClientHost.DeviceReducesMotion = () =>
             global::Android.Provider.Settings.Global.GetFloat(ContentResolver, global::Android.Provider.Settings.Global.AnimatorDurationScale, 1) == 0;
         global::PocketEngine.Client.Avalonia.DeckCodeHost.Scan = MainActivity.ScanAsync;
+        global::PocketEngine.Client.Avalonia.ClientHost.KeepScreenOn = MainActivity.KeepScreenOn;
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
         _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
 #if VERIFY_MOTION_TRIAL
