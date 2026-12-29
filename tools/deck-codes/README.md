@@ -116,6 +116,17 @@ promoted the same day (`Round9PromotedCardTests`):
 | mega-pinsir-ex.jpg | `mega-pinsir-ex` | Grass |
 | melmetal-ex.jpg | `melmetal-ex` | Metal |
 
+Ten more images were added on 2026-12-28. Their codes all select their own Energy.
+Four ship in `data/decks/`; the other six wait in [`pending-decks.md`](pending-decks.md)
+until the cards they need are written:
+
+| Image | Deck | Energy |
+| --- | --- | --- |
+| buzzwole-ex.jpg | `buzzwole-ex` | Grass |
+| guzzlord-ex.jpg | `guzzlord-ex` | Darkness |
+| koraidon-ex.jpg | `koraidon-ex` | Fighting |
+| tapu-koko-ex.jpg | `tapu-koko-ex` | Lightning |
+
 ## Decoding and identity resolution
 
 The [documented payload format](https://github.com/KevinGutowski/tcgp-deck-qr/blob/main/docs/format.md)

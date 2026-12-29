@@ -1,0 +1,75 @@
+{
+  "deckId": "tapu-koko-ex",
+  "displayName": "Tapu Koko ex",
+  "energyTypes": [
+    "lightning"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-064",
+      "name": "Repel",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-154",
+      "name": "Dawn",
+      "count": 1
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-065",
+      "name": "Electrical Cord",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-066",
+      "name": "Oricorio",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-021",
+      "name": "Zeraora",
+      "count": 2
+    },
+    {
+      "set": "A2b",
+      "id": "A2b-022",
+      "name": "Pikachu ex",
+      "count": 1
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-019",
+      "name": "Tapu Koko ex",
+      "count": 2
+    }
+  ]
+}

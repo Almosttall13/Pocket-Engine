@@ -1,0 +1,81 @@
+{
+  "deckId": "fighting-lycanroc-ex",
+  "displayName": "Fighting Lycanroc ex",
+  "energyTypes": [
+    "fighting"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-146",
+      "name": "Pokémon Communication",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-147",
+      "name": "Giant Cape",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A2b",
+      "id": "A2b-071",
+      "name": "Red",
+      "count": 1
+    },
+    {
+      "set": "A2b",
+      "id": "A2b-042",
+      "name": "Riolu",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-092",
+      "name": "Lucario",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-098",
+      "name": "Rockruff",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-033",
+      "name": "Lycanroc ex",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-104",
+      "name": "Passimian ex",
+      "count": 2
+    }
+  ]
+}

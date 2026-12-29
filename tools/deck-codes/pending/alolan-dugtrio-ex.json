@@ -1,0 +1,69 @@
+{
+  "deckId": "alolan-dugtrio-ex",
+  "displayName": "Alolan Dugtrio ex",
+  "energyTypes": [
+    "metal"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A2a",
+      "id": "A2a-075",
+      "name": "Adaman",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-147",
+      "name": "Giant Cape",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-148",
+      "name": "Rocky Helmet",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-117",
+      "name": "Alolan Diglett",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-111",
+      "name": "Skarmory",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-093",
+      "name": "Drilbur",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-119",
+      "name": "Excadrill",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-047",
+      "name": "Alolan Dugtrio ex",
+      "count": 2
+    }
+  ]
+}
