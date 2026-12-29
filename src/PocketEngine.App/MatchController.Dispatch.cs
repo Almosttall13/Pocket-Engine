@@ -19,6 +19,11 @@ public sealed partial class MatchController
     /// <summary>Starts a new match against the computer at a level, under <paramref name="rules"/>, which need not be the controller's default (the catalog checks the decks against it first).</summary>
     internal Task StartAsync(DeckList first, DeckList second, OpponentLevel opponent, Ruleset rules) =>
         ExecutionContext.InvokeAsync(() => StartCoreAsync(first, second, opponent.Controller, opponent, rules));
+    /// <summary>
+    /// Sits this table down at one seat of a match whose other player has a table of their own (<see cref="SharedMatch"/>). There is no hand-off screen: while
+    /// the other player decides the board stays (<see cref="AwaitingOpponent"/>), and each of their moves is shown when it arrives. The controller owns the seat from here on.
+    /// </summary>
+    public Task JoinAsync(ISharedSeat seat) => ExecutionContext.InvokeAsync(() => JoinCoreAsync(seat));
     public Task SaveAsync(string path) => ExecutionContext.InvokeAsync(() => SaveCoreAsync(path));
     public Task RestoreAsync(string path) => ExecutionContext.InvokeAsync(() => RestoreCoreAsync(path));
     public Task<(RecordedGame Recording, string Viewer)> ReadReplayAsync(string path) =>

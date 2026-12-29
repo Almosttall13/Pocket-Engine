@@ -63,7 +63,8 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
     private readonly List<Determinizer> _determinizers = new();
     private readonly SemaphoreSlim _commands = new(1);
     private readonly CancellationTokenSource _closing = new();
-    private (string PlayerId, LocalDecision Decision)? _waiting;
+    /// <summary>The unanswered decisions, by seat: one at a time, or both opening placements with <see cref="PeoplePlaceTogether"/>.</summary>
+    private readonly Dictionary<string, LocalDecision> _waiting = new(StringComparer.Ordinal);
     private long _requestId;
     private long _revision = 1;
     private volatile bool _disposed;
@@ -184,16 +185,16 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
         {
             _submissionAttempted = false;
             RequireOperation(mutation: true);
-            if (_waiting is not { } waiting || waiting.Decision.Token != token)
+            if (WaitingFor(token) is not { } waiting)
                 return DecisionRefusal.FromMessage("session.stale", stale: true);
             if (typedResponse)
             {
-                action = ResolveResponse(waiting.Decision, response);
+                action = ResolveResponse(waiting, response);
                 if (action == null && response != null) return ResponseValidationAdapter.Refusal(ActionValidation.Illegal("response.selection"));
             }
             if (offer is { } id)
             {
-                var matches = waiting.Decision.Request.Legal.Where(candidate => candidate.PlayerId == token.ViewerId && ActionIdentity.For(candidate) == id).ToArray();
+                var matches = waiting.Request.Legal.Where(candidate => candidate.PlayerId == token.ViewerId && ActionIdentity.For(candidate) == id).ToArray();
                 if (matches.Length != 1) return DecisionRefusal.FromMessage("session.offer.unknown");
                 action = matches[0];
             }
@@ -203,10 +204,11 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
             if (validation.Status != ValidationStatus.Ok) return ResponseValidationAdapter.Refusal(validation);
 
             _journalHumanRequestId = token.DecisionId;
-            _waiting = null;
+            _waiting.Remove(token.ViewerId);
             _revision = checked(_revision + 1);
             using (Metrics?.Measure("engine.apply") ?? default) ApplySubmission(action);
-            _state = _engine.State.Status == GameStatus.Finished ? SessionState.Completed : SessionState.Running;
+            _state = _engine.State.Status == GameStatus.Finished ? SessionState.Completed
+                : _waiting.Count > 0 ? SessionState.WaitingForDecision : SessionState.Running;
             return null;
         }
         catch (Exception error) { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
@@ -232,7 +234,7 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
             if (!_engine.WouldAdmit(action, out _)) return DecisionRefusal.FromMessage("session.concede.refused");
 
             _journalHumanRequestId = null; // not an answer to an issued decision
-            _waiting = null;
+            _waiting.Clear();
             _revision = checked(_revision + 1);
             using (Metrics?.Measure("engine.apply") ?? default) ApplySubmission(action);
             _state = _engine.State.Status == GameStatus.Finished ? SessionState.Completed : SessionState.Running;
@@ -259,9 +261,8 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
             GameView view;
             using (Metrics?.Measure("session.snapshot_read") ?? default) view = _engine.ViewFor(playerId);
             LocalDecision? decision = null;
-            if (_waiting is { } waiting && waiting.PlayerId == playerId)
+            if (_waiting.TryGetValue(playerId, out var issued))
             {
-                var issued = waiting.Decision;
                 var request = issued.Request with { View = view, Legal = issued.Request.Legal.Select(action => ActionJson.Deserialize(ActionJson.Serialize(action))).ToArray() };
                 var opening = issued.Opening is { } setup ? setup with
                 {
@@ -304,7 +305,7 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
             {
                 if (_disposed) return;
                 _disposed = true;
-                _waiting = null;
+                _waiting.Clear();
                 foreach (var determinizer in _determinizers) determinizer.Dispose();
                 lock (_closeGate) _closing.Dispose();
             }

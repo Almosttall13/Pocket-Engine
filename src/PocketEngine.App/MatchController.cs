@@ -105,9 +105,10 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     public Func<Task<bool>>? ViewSeen { get; set; }
     public bool Closing { get => _closing; private set => SetOwned(ref _closing, value); }
     public bool Faulted { get => _faulted; private set => SetOwned(ref _faulted, value); }
-    public bool CanSave => _session != null && !Faulted;
+    /// <summary>Whether the match can be written to a file. One shared with another table cannot: the file would hold the other player's cards.</summary>
+    public bool CanSave => _session != null && _shared == null && !Faulted;
     public bool IsAiThinking => !Closing && _advancing?.IsAiThinking == true;
-    public bool HasActiveMatch => CanSave && _status != GameStatus.Finished;
+    public bool HasActiveMatch => _session != null && !Faulted && _status != GameStatus.Finished;
     /// <summary>
     /// Whether the seat on screen may concede now: a match is running and a person's seat is shown (not the hand-off screen of a hot-seat match). It holds on
     /// either player's turn, with a choice pending and while the AI is thinking; the engine still has the last word (a match that just ended refuses it).
@@ -175,26 +176,28 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 Seat(first, FirstPlayer, SeatController.Human), Seat(second, SecondPlayer, opponent), aiPlacesFirst: true, search: level?.SearchFor(seed))));
             await ReplaceAsync(candidate, rules, seed, FirstPlayer, opponent == SeatController.Human ? null : FirstPlayer, attempt);
         }
-        catch (Exception error)
+        catch (Exception error) { PreparationFailed(error, attempt); }
+    }
+
+    private void PreparationFailed(Exception error, long attempt)
+    {
+        Trace.TraceError("Match preparation failed: {0}", error);
+        if (Closing || attempt != _replacementAttempt) return;
+        if (MessageErrors.Reference(error) is { } validation)
         {
-            Trace.TraceError("Match preparation failed: {0}", error);
-            if (Closing || attempt != _replacementAttempt) return;
-            if (MessageErrors.Reference(error) is { } validation)
-            {
-                LastOutcome = SessionResults.Failure(OutcomeKind.Refused, "deck.invalid", FailureDomain.Request,
-                    StateChange.Unchanged, Presentation?.Decision != null ? TokenValidity.Valid : TokenValidity.NotApplicable, false, "failure.request") with { Message = validation };
-                SetMessage(validation);
-                return;
-            }
-            LastOutcome = SessionResults.Failure(OutcomeKind.InfrastructureFailure, "prepare.failed", FailureDomain.Infrastructure,
-                StateChange.Unchanged, Presentation?.Decision != null ? TokenValidity.Valid : TokenValidity.NotApplicable, false, "failure.prepare");
-            SetMessage(R("failure.prepare"));
+            LastOutcome = SessionResults.Failure(OutcomeKind.Refused, "deck.invalid", FailureDomain.Request,
+                StateChange.Unchanged, Presentation?.Decision != null ? TokenValidity.Valid : TokenValidity.NotApplicable, false, "failure.request") with { Message = validation };
+            SetMessage(validation);
+            return;
         }
+        LastOutcome = SessionResults.Failure(OutcomeKind.InfrastructureFailure, "prepare.failed", FailureDomain.Infrastructure,
+            StateChange.Unchanged, Presentation?.Decision != null ? TokenValidity.Valid : TokenValidity.NotApplicable, false, "failure.prepare");
+        SetMessage(R("failure.prepare"));
     }
 
     private async Task SaveCoreAsync(string path)
     {
-        if (_session is not { } session || Faulted) return;
+        if (_session is not { } session || !CanSave) return;
         var scope = ViewScope;
         SetMessage(R("controller.saving"));
         try
@@ -266,7 +269,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
 
     private async Task<(RecordedGame Recording, string Viewer)?> ReadFinishedMatchCoreAsync()
     {
-        if (_session is not { } session || _status != GameStatus.Finished || Closing || Faulted) return null;
+        if (_session is not { } session || _status != GameStatus.Finished || Closing || !CanSave) return null;
         var scope = ViewScope;
         SetMessage(R("controller.replay"));
         var captured = await session.CaptureResultAsync();
@@ -386,6 +389,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             return;
         }
         if (!submission.Outcome.Succeeded) { await HandleOutcomeAsync(WithOperation(submission.Outcome, R("operation.apply")), scope); return; }
+        _shownAt = 0; // the player's own move is shown at once, however soon after the last one
         if (_hotSeat)
         {
             SetOwned(ref _viewer, null);
@@ -400,10 +404,15 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         if (!CanConcede || _viewer is not { } viewer || _session is not { } session) return;
         var scope = ViewScope;
         ClearDecisionRefusalCore();
+        // At a shared table moves may still be waiting their turn on screen; they keep their pace, and the result follows them.
+        bool caughtUp = _shared is not { HasNews: true } && _showing == null;
+        _conceding = true;
         var conceded = await session.ConcedeResultAsync(viewer);
         if (!IsCurrent(session, scope)) return;
+        _conceding = conceded.Outcome.Succeeded;
         LastOutcome = conceded.Outcome;
         if (!conceded.Outcome.Succeeded) { await HandleOutcomeAsync(WithOperation(conceded.Outcome, R("operation.concede")), scope); return; }
+        if (caughtUp) _shownAt = 0;
         // A running command (the opponent's turn being shown, or a response being applied) advances into the finished match itself; otherwise show it now.
         if (!Busy) await RunCoreAsync(ReachDecisionAsync);
     }
@@ -435,6 +444,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         using var timing = Metrics?.Measure("client.shutdown") ?? default;
         Closing = true;
         _replacementAttempt = checked(_replacementAttempt + 1);
+        Follow(null);
         ChangeView(default, null);
         _views.Dispose();
         NextViewer = null;
@@ -461,7 +471,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
     }
 
-    private async Task ReplaceAsync(IMatchSession candidate, Ruleset rules, long seed, string firstSeatId, string? viewer, long attempt)
+    private async Task ReplaceAsync(IMatchSession candidate, Ruleset rules, long seed, string firstSeatId, string? viewer, long attempt, ISharedSeat? shared = null)
     {
         SessionProgress progress;
         SeatUpdate? update = null;
@@ -482,7 +492,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 progress = advanced.Value!;
             }
             while (!IsBoundary(progress));
-            if (!Closing && attempt == _replacementAttempt && viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == viewer))
+            if (!Closing && attempt == _replacementAttempt && viewer != null && (shared != null || progress.WaitingPlayerId == null || progress.WaitingPlayerId == viewer))
             {
                 var read = await candidate.ReadResultAsync(viewer);
                 if (Closing || attempt != _replacementAttempt) return;
@@ -502,6 +512,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         var previous = _session;
         _lifetime.Retire(previous);
         SetOwned(ref _session, candidate);
+        Follow(shared);
         _shown = rules; _projector = new(cards, rules, culture);
         SetOwned(ref _status, progress.Status);
         Faulted = false;
@@ -520,17 +531,22 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             PublishProgress(progress, update);
         }
         finally { _lifetime.Retire(previous); }
+        ShowNews();
     }
 
-    private Task ReachDecisionAsync() => RunSessionOperationAsync(R("operation.advance"), async () =>
+    private Task ReachDecisionAsync() => _shared == null ? ShowStepsAsync() : ShowSharedStepsAsync();
+
+    private Task ShowStepsAsync() => RunSessionOperationAsync(R("operation.advance"), async () =>
     {
         var session = _session!;
         var scope = ViewScope;
         SetMessage(R("controller.advancing"));
         // With pacing, the viewer first sees the result of their own move, then each AI move at least AiPacing after the last.
         bool paced = AiPacing > TimeSpan.Zero && _viewer != null;
-        long shown = 0;
-        if (paced && _viewer is { } self)
+        // Another table's moves arrive whenever they are made, so the time of the last step outlives this call; and each is already an update of its own.
+        bool shared = _shared != null;
+        long shown = shared ? _shownAt : 0;
+        if (paced && !shared && _viewer is { } self)
         {
             var current = await ReadSeatAsync(session, self, scope);
             if (!IsCurrent(session, scope)) return;
@@ -546,25 +562,38 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             // ends the match (a concede, a winning attack) is already on screen from the read above, so the update below comes back empty
             // and the loop returns early. Concede and HasActiveMatch must still see the match as finished.
             SetOwned(ref _status, progress.Status);
+            if (shared && progress.WaitingPlayerId is { } other && other != _viewer)
+            {
+                SetMessage(MessageRef.Empty); // every move is on screen, and the match waits for the other table (AwaitingOpponent)
+                return;
+            }
             var update = _viewer is { } viewer && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == viewer)
                 ? await ReadSeatAsync(session, viewer, scope) : null;
             if (!IsCurrent(session, scope)) return;
-            // An advance that returns no waiting player applied an AI move: hold it until the previous step has been on screen long enough.
-            if (paced && progress.WaitingPlayerId == null && shown != 0 && AiPacing - Stopwatch.GetElapsedTime(shown) is { Ticks: > 0 } remaining)
+            // Answered since the step was taken (both players place at once): the answer's own update shows it.
+            if (shared && !_conceding && progress.WaitingPlayerId != null && update is { Decision: null }) continue;
+            // An advance that returns no waiting player applied an AI move, and one of a shared seat shows a move: hold it until the previous step has been on screen long enough.
+            bool step = shared || progress.WaitingPlayerId == null;
+            if (paced && step && shown != 0 && AiPacing - Stopwatch.GetElapsedTime(shown) is { Ticks: > 0 } remaining)
             {
                 await Task.Delay(remaining);
                 if (!IsCurrent(session, scope)) return;
             }
-            if (_viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == _viewer) && update == null) return;
+            if (_viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == _viewer) && update == null)
+            {
+                if (shared && !InputBlocked) SetMessage(MessageRef.Empty); // the decision on screen is still the current one
+                return;
+            }
             // The step is worked out while the cards of the last one still move, and published after them.
             if (paced && shown != 0 && ViewSeen is { } seen && await seen())
             {
                 // They have just come to rest: a moment to see the board before the opponent's next ones move.
-                if (progress.WaitingPlayerId == null) await Task.Delay(AiPacing / 3);
+                if (step) await Task.Delay(AiPacing / 3);
                 if (!IsCurrent(session, scope)) return;
             }
             PublishProgress(progress, update);
             shown = Stopwatch.GetTimestamp();
+            if (shared) _shownAt = shown;
             if (ProjectionStale) return;
             if (IsBoundary(progress)) return;
         }
@@ -589,7 +618,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
 
     private void PublishProgress(SessionProgress progress, SeatUpdate? update)
     {
-        if (progress.WaitingPlayerId is { } waiting && waiting != _viewer)
+        if (progress.WaitingPlayerId is { } waiting && waiting != _viewer && _shared == null)
             ShowHandoff(waiting);
         else if (_viewer == null && progress.Status == GameStatus.Finished)
             ShowHandoff(_firstSeatId);

@@ -1,6 +1,6 @@
 # Milestone 11: LAN play
 
-**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. Not started.
+**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N1 done 2026-12-29.
 **Follows:** [Milestone 10: a stronger computer opponent](milestone-10-stronger-opponent.md), closed 2026-12-28.
 
 ## Goal
@@ -39,7 +39,7 @@ The engine side is mostly ready. The work is in the connection, the waiting, and
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
 | N0 Trial | The Moto G and the PC talk to each other over Wi-Fi, each hosting once | Small | Phone and PC on the same Wi-Fi | Not started |
-| N1 Two players, one match | Two tables play one match inside one program: each waits for the other, both place at once, every move is animated | Medium | – | Not started |
+| N1 Two players, one match | Two tables play one match inside one program: each waits for the other, both place at once, every move is animated | Medium | – | Done 2026-12-29 (`SharedMatchTests`) |
 | N2 Connection | Two copies on one computer play full matches over a real connection | Medium | N1 | Not started |
 | N3 Host and join | Screens to host, join with a code or QR code, choose decks and play again | Medium | N0, N2 | Not started |
 | N4 Dropouts | Lost Wi-Fi, a locked phone, a closed app and leaving are all handled | Large | N3 | Not started |

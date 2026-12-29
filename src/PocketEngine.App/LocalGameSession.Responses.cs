@@ -15,9 +15,9 @@ public sealed partial class LocalGameSession
         try
         {
             RequireOperation(mutation: false);
-            if (_waiting is not { } waiting || waiting.Decision.Token != token)
+            if (WaitingFor(token) is not { } waiting)
                 return new(ResponseStatus.Illegal, "decision.stale", [], MessageRef.Create("session.stale"));
-            var action = ResolveResponse(waiting.Decision, draft);
+            var action = ResolveResponse(waiting, draft);
             return ResponseValidationAdapter.ToView(action == null && draft != null
                 ? ActionValidation.Illegal("response.selection") : _engine.DryRun(token.ViewerId, action));
         }

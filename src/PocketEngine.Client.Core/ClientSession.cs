@@ -265,6 +265,26 @@ public sealed partial class ClientSession : ISceneSession
         }
         finally { _starting = false; Notify(); Diagnostics.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
+    /// <summary>
+    /// Sits down at one seat of a match whose other player has a table of their own. The other player's moves arrive as they are made; until then the table
+    /// waits (<see cref="AwaitingOpponent"/>). Ignored while busy.
+    /// </summary>
+    public Task JoinAsync(ISharedSeat seat) => Controller.ExecutionContext.InvokeAsync(async () =>
+    {
+        if (Busy || Controller.Closing) return;
+        _starting = true; Peeking = false; Notify();
+        var previous = Controller.Presentation?.SessionId;
+        var outcome = Controller.LastOutcome;
+        try
+        {
+            await Controller.JoinAsync(seat);
+            if (Controller.Presentation is { } model && model.SessionId != previous) { Started = true; LastDecks = null; }
+            else RequireStarted(outcome);
+        }
+        finally { _starting = false; Notify(); }
+    });
+    /// <summary>Whether the table has nothing to ask because the player at the other table is deciding. Not <see cref="Busy"/>: it can last for minutes, and the menu stays open to the player.</summary>
+    public bool AwaitingOpponent => Started && !_starting && Controller.AwaitingOpponent;
     /// <summary>A match that could not be prepared leaves the table as it was, so the start fails out loud: the table shows its error notice and why.</summary>
     private void RequireStarted(OperationOutcome? before)
     {

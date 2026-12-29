@@ -99,6 +99,16 @@ Do not move projection off the UI thread until a measurement shows it matters. B
 
 **[gated]** At-least-once delivery, event retention and gap/resync protocols apply only if a remote consumer is approved.
 
+**Two tables, one match (implemented 2026-12-29, Milestone 11 N1).** `SharedMatch` owns a session with two human seats and gives each table an `ISharedSeat`, an `IMatchSession` that speaks for one player. It runs inside one program; no network code is involved.
+
+- **Opening:** both people are asked at the same time and may answer in either order (`LocalGameSession.PeoplePlaceTogether`, off for every other match). A placement leaves the other player's decision and draft as they were.
+- **Updates:** each accepted move becomes one redacted update for each seat, kept until that table takes it. `AdvanceResultAsync` steps to the next update and never moves the game. The one exception to one update per move: a table that sends its own placement before it has shown the other's gets both in one update. A concede keeps the moves a table has not shown yet as their own updates, and the result follows them.
+- **Waiting:** `MatchController.JoinAsync` never shows the hand-off screen. While the other player decides, `AwaitingOpponent` is true and the controller is not busy. `ISharedSeat.Arrived` starts the next step, so a concede also shows while this player is deciding.
+- **Limits of a seat:** it refuses the other player's reads, answers and concede, and any capture, because a recording holds both hands. The match id does not contain the seed, and the controller's `Seed` is 0.
+- **Failures:** a move that fails after admission stops both tables. A seat that leaves is closed; the other keeps waiting, and the match ends with its last seat. What leaving means for the players is Milestone 11 N4.
+
+Tests: `SharedMatchTests`.
+
 ## 9. Typed results
 
 **SES-21 [next P2a]** Session operations return typed outcomes: progressed, waiting for decision, completed, stale token, refused (incomplete or illegal, with code), cancelled, timed out, faulted, closed, infrastructure failure. A refusal is data, not an exception.

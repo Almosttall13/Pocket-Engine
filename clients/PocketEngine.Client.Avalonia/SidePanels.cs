@@ -131,7 +131,7 @@ internal sealed class SidePanels(TableContext table)
                 : table.T(model.Decision == null ? "start-help" : "prepared-preview-help"), 14 * scale));
             // The turn number and what the table is waiting for, which the footer status line used to carry.
             panel.Children.Add(SceneText.Prose(table.T("turn") + " " + model.Turn.Number.ToString(CultureInfo.InvariantCulture), 14 * scale));
-            if (session?.Busy == true) panel.Children.Add(SceneText.Prose(table.T("status-waiting"), 14 * scale));
+            if (session is { Busy: true } or { AwaitingOpponent: true }) panel.Children.Add(SceneText.Prose(table.T("status-waiting"), 14 * scale));
             else if (session?.IsTargeting == true) panel.Children.Add(SceneText.Prose(table.T("status-choose-target"), 14 * scale));
             foreach (var board in new[] { model.Player, model.Opponent })
             {

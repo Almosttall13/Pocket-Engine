@@ -97,7 +97,7 @@ public sealed partial class LocalGameSession
                 RequireOperation(mutation: true);
                 _submissionAttempted = false;
                 status = _engine.State.Status;
-                if (_waiting is { } waiting) return new(status, waiting.PlayerId);
+                if (FirstWaiting() is { } waiting) return new(status, waiting);
                 if (status == GameStatus.Finished) { _state = SessionState.Completed; return new(status, null); }
                 string who = Actor();
                 var view = _engine.ViewFor(who);
@@ -108,12 +108,17 @@ public sealed partial class LocalGameSession
                 _revision = checked(_revision + 1);
                 if (!_agents.TryGetValue(who, out agent))
                 {
-                    OpeningPlacement? opening = kind == DecisionKind.Setup ? new(view.Player(who).Hand.Where(card => _engine.WouldAdmit(
-                        new SetupPlacementAction(who, card.InstanceId, []), out _)).ToArray(), _benchLimit) : null;
                     // A person picks which Energy a retreat costs: each canonical retreat the generator names becomes one offer per way to pay it, each admitted
                     // as it stands. Agents keep the generator's single payment, so search and recorded AI play are unchanged.
                     if (kind == DecisionKind.Action) request = request with { Legal = WithRetreatPayments(who, legal) };
-                    _waiting = (who, new(token, request, opening) { Unavailable = kind == DecisionKind.Action ? _engine.UnavailableMoves(who) : [] });
+                    _waiting[who] = new(token, request, kind == DecisionKind.Setup ? OpeningFor(who, view) : null)
+                        { Unavailable = kind == DecisionKind.Action ? _engine.UnavailableMoves(who) : [] };
+                    if (kind == DecisionKind.Setup && PeoplePlaceTogether)
+                        foreach (string other in _players.Where(id => id != who && !_agents.ContainsKey(id) && !_engine.State.Player(id).SetupReady))
+                        {
+                            var hand = _engine.ViewFor(other);
+                            _waiting[other] = new(new(SessionId, checked(++_requestId), other), new(DecisionKind.Setup, hand, []), OpeningFor(other, hand));
+                        }
                     _state = SessionState.WaitingForDecision;
                     return new(status, who);
                 }
@@ -187,6 +192,22 @@ public sealed partial class LocalGameSession
     /// session places in seat order, as recorded matches and fixtures expect; a live match started by <see cref="MatchController"/> turns it on.
     /// </summary>
     public bool AiPlacesFirst { get; set; }
+
+    /// <summary>
+    /// Whether two people are asked for their opening boards at the same time, each on their own table (<see cref="SharedMatch"/>); they may answer in either
+    /// order. Off by default: people who pass one device around place one after the other.
+    /// </summary>
+    internal bool PeoplePlaceTogether { get; init; }
+
+    private OpeningPlacement OpeningFor(string player, GameView view) => new(view.Player(player).Hand.Where(card => _engine.WouldAdmit(
+        new SetupPlacementAction(player, card.InstanceId, []), out _)).ToArray(), _benchLimit);
+
+    /// <summary>The unanswered decision <paramref name="token"/> names; null for a stale, consumed or foreign one.</summary>
+    private LocalDecision? WaitingFor(DecisionToken token) =>
+        token.ViewerId != null && _waiting.TryGetValue(token.ViewerId, out var decision) && decision.Token == token ? decision : null;
+
+    /// <summary>The first seat, in seat order, with an unanswered decision.</summary>
+    private string? FirstWaiting() => _waiting.Count == 0 ? null : _players.First(_waiting.ContainsKey);
 
     private string Actor() => _engine.State.Status == GameStatus.Setup
         ? _players.Where(id => !_engine.State.Player(id).SetupReady).OrderBy(id => AiPlacesFirst && _agents.ContainsKey(id) ? 0 : 1).First()
