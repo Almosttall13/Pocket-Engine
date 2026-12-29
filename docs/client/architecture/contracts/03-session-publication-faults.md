@@ -115,8 +115,7 @@ Tests: `SharedMatchTests`.
 - **Identity:** a request names the decision it answers and nobody it speaks for; a message with a player's name in it is refused. `SessionId` stays local to each program and is not sent.
 - **Refusals:** a message that cannot be read, is over 64 KB, or answers a decision that is gone is refused, and the match goes on. A length over 16 MB is not a message, and the connection ends.
 - **Events** keep their exact type. An event type with an open-ended field needs an entry in `EventJson.OpenFields`; `LanWireTests` fails without it.
-- **A lost connection** stops the guest's table like any other failure (`connection.lost`), unless the match was over. The host's match and the seat stay open. Coming back is Milestone 11 N4.
-- **Not yet here:** who may join, player names, and the check that both devices have the same cards and rules (N3).
+- **A lost connection** stops the guest's table like any other failure (`connection.lost`), unless the match was over. The seat in the host's program stays open; `LanHost` then stops the match (below). Coming back is Milestone 11 N4.
 
 **Hosting and joining (N3).** `LanHost` listens on one of eight fixed ports from the moment a player hosts. A guest introduces itself with its name, deck and the identities of its cards and rules, and the host answers before anyone sits down:
 

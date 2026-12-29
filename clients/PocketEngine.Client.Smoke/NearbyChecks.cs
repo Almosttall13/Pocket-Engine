@@ -171,7 +171,7 @@ public static class NearbyChecks
         {
             Session = new ClientSession(scenes.Catalog!) { AiPacing = TimeSpan.Zero };
             View = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => Session);
-            _window = new Window { Width = size.Width, Height = size.Height, Content = View }; _window.Show(); Pump();
+            _window = new Window { Width = size.Width, Height = size.Height, Content = View }; _window.SetRenderScaling(2); _window.Show(); Pump();
             Until(() => View.Stage?.MenuButton != null, "the first board", [this]);
         }
         public T? Find<T>(string name) where T : Control => View.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
