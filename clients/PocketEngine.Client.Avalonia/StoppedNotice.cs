@@ -17,22 +17,38 @@ internal static class StoppedNotice
         bool lost = !paused && session.Controller.LastOutcome?.Code == LanPlay.LostCode;
         string text = lost ? table.T("nearby-lost").Replace("{0}", session.Controller.Presentation?.Opponent.PlayerId ?? table.T("opponent"), StringComparison.Ordinal)
             : table.T(paused ? "match-paused" : "match-stopped");
+        var next = new List<(string, string, bool, Action)>();
+        if (paused) next.Add(("stopped_try_again", "try-again", true, () => table.Run(IntentKind.Lifecycle, session.TryAgainAsync)));
+        next.Add(("stopped_new_match", "new-match", !paused, () => table.Overlay.Open(DrawerKind.NewMatch)));
+        return Notice(table, "stopped_notice", text, next);
+    }
+
+    /// <summary>
+    /// What the table says while the connection to a player nearby is lost (Milestone 11 N4). The match waits, and nothing has to be done: once the wait is long, it offers to
+    /// end the match.
+    /// </summary>
+    public static Control Away(TableContext table, string other, bool mayEnd)
+    {
+        string text = table.T(mayEnd ? "nearby-away-long" : "nearby-away").Replace("{0}", other, StringComparison.Ordinal);
+        return Notice(table, "away_notice", text, mayEnd ? [("away_end", "nearby-end", false, () => { if (table.Lan is { } play) table.Run(IntentKind.Lifecycle, play.EndAsync); })] : []);
+    }
+
+    private static StackPanel Notice(TableContext table, string name, string text, List<(string Name, string Text, bool Primary, Action Press)> ways)
+    {
         var banner = ChoiceSurfaces.Banner(text, table.TextScale);
         banner.CornerRadius = new(26); banner.MaxWidth = 560;
         AutomationProperties.SetLiveSetting(banner, AutomationLiveSetting.Assertive);
-        var next = new WrapPanel { Name = "stopped_actions", HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 10, LineSpacing = 10 };
+        var next = new WrapPanel { Name = name.Replace("notice", "actions", StringComparison.Ordinal), HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 10, LineSpacing = 10 };
         var token = table.Token;
-        void Add(string name, string text, bool primary, Action press)
+        foreach (var way in ways)
         {
-            var button = ChoiceSurfaces.Pill(name, table.T(text), table.TextScale, double.NaN); // as wide as its text, which Large text needs
+            var button = ChoiceSurfaces.Pill(way.Name, table.T(way.Text), table.TextScale, double.NaN); // as wide as its text, which Large text needs
             button.MinWidth = 160;
-            if (primary) { ClientTheme.Primary(button); button.Classes.Remove("pill"); } // the pill style's own colours would hide the primary ones
-            button.Click += (_, _) => { if (token.IsLive) press(); };
+            if (way.Primary) { ClientTheme.Primary(button); button.Classes.Remove("pill"); } // the pill style's own colours would hide the primary ones
+            button.Click += (_, _) => { if (token.IsLive) way.Press(); };
             next.Children.Add(button);
         }
-        if (paused) Add("stopped_try_again", "try-again", true, () => table.Run(IntentKind.Lifecycle, session.TryAgainAsync));
-        Add("stopped_new_match", "new-match", !paused, () => table.Overlay.Open(DrawerKind.NewMatch));
-        return new StackPanel { Name = "stopped_notice", Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, MaxWidth = 560,
+        return new StackPanel { Name = name, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, MaxWidth = 560,
             Children = { banner, next } };
     }
 }

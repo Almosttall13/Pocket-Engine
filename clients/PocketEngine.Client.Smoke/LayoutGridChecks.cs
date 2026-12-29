@@ -364,6 +364,11 @@ public static class LayoutGridChecks
         }
         Each("final board", () => { Redraw(); if (view.ResultShown) Press(Named<Button>("result_look")); }, () => [("result button", view.Stage!.EndTurnButton)]);
         view.ShowPreview(null); Pump();
+        // The connection to a player nearby is lost, whose name is the longest there is: at first, and once the match may be ended.
+        Start("01-card-energy");
+        foreach (bool mayEnd in new[] { false, true })
+            Each(mayEnd ? "away for long" : "away", () => { view.PreviewAway(("WWWWWWWWWWWWWWWW", mayEnd)); Redraw(); },
+                () => [("away", Named<StackPanel>("away_notice"))], () => { view.PreviewAway(null); Pump(); });
         // A match that cannot go on says so where its result would be: paused, when nothing was lost, and stopped.
         foreach (bool stopped in new[] { false, true })
         {

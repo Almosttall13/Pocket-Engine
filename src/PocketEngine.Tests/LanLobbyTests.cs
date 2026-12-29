@@ -24,16 +24,16 @@ public static class LanLobbyTests
         yield return ("LAN host: a visitor who leaves is no longer asked about, and a host who closes tells the visitor", () => SharedMatchTests.Complete(LeaveEarly()));
         yield return ("LAN host: a guest keeps their connection while the host's player thinks, and plays once they are let in; one who speaks out of turn does not", () => SharedMatchTests.Complete(KeepWaiting()));
         yield return ("LAN host: ends that say nothing or nonsense neither stop it nor keep a guest out", () => SharedMatchTests.Complete(Noise()));
-        yield return ("LAN host: a guest lost in the middle stops the match at the host's table; after the result it stays", () => SharedMatchTests.Complete(LoseGuest()));
+        yield return ("LAN host: a guest who leaves in the middle concedes, and so does a host; a result stays when the other one leaves", () => SharedMatchTests.Complete(LoseGuest()));
     }
 
     private static readonly Lazy<PreparedMatchCatalog> Content = new(() => ClientCoreTests.Catalog());
-    private static string Deck(string id) => Content.Value.WriteSavedDeck("deck", Content.Value.ContentsOf(id)!);
-    private static LanPlayer Guest(string name = "Ana", string? deck = null) => new(name, deck ?? Deck("mega-greninja-ex"), Content.Value.ContentIdentities());
+    internal static string Deck(string id) => Content.Value.WriteSavedDeck("deck", Content.Value.ContentsOf(id)!);
+    internal static LanPlayer Guest(string name = "Ana", string? deck = null) => new(name, deck ?? Deck("mega-greninja-ex"), Content.Value.ContentIdentities());
     private static LanHost Host(string name = "Bo") => LanHost.Open(Content.Value, name, address: IPAddress.Loopback);
     private static IPEndPoint[] At(LanHost host) => [new(IPAddress.Loopback, host.Port)];
 
-    private static async Task Until(Func<bool> there, string what)
+    internal static async Task Until(Func<bool> there, string what)
     {
         for (int i = 0; !there(); i++) { if (i > 1500) throw new Exception("Never reached: " + what); await Task.Delay(10); }
     }
@@ -275,7 +275,7 @@ public static class LanLobbyTests
         // Whoever sends something while they wait is no guest of this program.
         await using var other = Host();
         await using var loud = await LanConnection.ConnectAsync(IPAddress.Loopback, other.Port);
-        await loud.WriteAsync(Wire.Write(new Hello(Wire.Protocol, "Eve", Content.Value.ContentIdentities(), Deck("honey-gather"), null)));
+        await loud.WriteAsync(Wire.Write<VisitorMessage>(new Hello(Wire.Protocol, "Eve", Content.Value.ContentIdentities(), Deck("honey-gather"), null)));
         await Until(() => other.Visitor != null, "the question about the loud one");
         await loud.WriteAsync(new byte[] { 1 });
         await Until(() => other.Visitor == null, "the loud one to be gone");
@@ -288,7 +288,7 @@ public static class LanLobbyTests
         for (int i = 0; i < 4; i++) open.Add(await LanConnection.ConnectAsync(IPAddress.Loopback, host.Port));
         await open[0].WriteAsync(System.Text.Encoding.ASCII.GetBytes("GET / HTTP/1.1\r\n\r\n"));
         await open[1].WriteAsync(new byte[] { 0, 0, 0, 3, (byte)'{', (byte)'}', (byte)'x' });
-        await open[2].WriteAsync(Wire.Write(new Hello(Wire.Protocol + 1, "Old", Content.Value.ContentIdentities(), "", null)));
+        await open[2].WriteAsync(Wire.Write<VisitorMessage>(new Hello(Wire.Protocol + 1, "Old", Content.Value.ContentIdentities(), "", null)));
         var (first, second, _) = await Sit(host, Guest());
         await using var a = first; await using var b = second;
         await first.Until(c => c.Presentation != null, "the match");
@@ -312,8 +312,18 @@ public static class LanLobbyTests
         {
             await first.Until(c => c.Presentation != null, "the match");
             await second.DisposeAsync();
-            await first.Until(c => c.InputBlocked, "the stop");
-            Check.Eq(LanConnection.LostCode, first.Controller.LastOutcome?.Code);
+            await first.Until(c => c.Presentation?.Result != null, "the result");
+            Check.True(await first.Host.On(() => first.Controller is { InputBlocked: false, Presentation.Result: { Reason: PocketEngine.Presentation.WinReason.Concede, WinnerId: "Bo" } }), "the guest gave up");
+            await Until(() => !host.GuestHere, "the guest to be gone");
+        }
+        (first, second, _) = await Sit(host, Guest(), joined.Key);
+        await using (second)
+        {
+            // The host's table goes first, as when it shows another match.
+            await first.DisposeAsync();
+            await host.DisposeAsync();
+            await second.Until(c => c.Presentation?.Result != null, "the result");
+            Check.True(await second.Host.On(() => second.Controller is { InputBlocked: false, Presentation.Result: { Reason: PocketEngine.Presentation.WinReason.Concede, WinnerId: "Ana" } }), "the host gave up");
         }
     }
 }

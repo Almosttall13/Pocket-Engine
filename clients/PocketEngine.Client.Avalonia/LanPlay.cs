@@ -26,7 +26,8 @@ internal enum LanStage
 }
 
 /// <summary>
-/// Playing with someone on the same network (Milestone 11 N3): this device hosts or joins a match and sits down at it, and at another one after it. The sheet for it
+/// Playing with someone on the same network (Milestone 11 N3 and N4): this device hosts or joins a match and sits down at it, and at another one after it. A connection that is
+/// lost comes back by itself; this says that it is away, and ends the match when the player has waited long enough. The sheet for it
 /// (<see cref="NearbySheet"/>) only shows this and asks for things. There is one for a session, so it outlives an Android activity as the session does. Everything here
 /// happens on the UI thread. Nothing is open before a player hosts or joins, and everything is closed when their table shows another match.
 /// </summary>
@@ -53,11 +54,15 @@ internal sealed class LanPlay
     /// <summary>The host of the last match joined, for another one.</summary>
     private LanJoined? _joined;
     private SessionId? _match;
+    /// <summary>The match this device hosted and its player ended while the guest was away. The guest is told if they come back while it is still on the table.</summary>
+    private SessionId? _endedMatch;
     private bool _wants, _sitting;
     private string _deck = "", _name = "";
     /// <summary>What is being waited for. Cancelled when the player no longer wants it.</summary>
     private CancellationTokenSource _waiting = new();
     private bool _screenOn, _hears;
+    /// <summary>Looks at a lost connection when <see cref="Patience"/> is over.</summary>
+    private DispatcherTimer? _patience;
 
     private LanPlay(ClientSession session, PreparedMatchCatalog catalog)
     {
@@ -75,6 +80,13 @@ internal sealed class LanPlay
     public string QrText { get; private set; } = "";
     /// <summary>The match on the table is one with someone nearby, who is still there for all this device knows.</summary>
     public bool Playing => _match != null;
+    /// <summary>The connection to the other player is lost, and the match on the table waits for it to come back.</summary>
+    public bool Away => Playing && Line?.Away != null;
+    /// <summary>The other player has been away for so long that this one may end the match without a winner.</summary>
+    public bool MayEnd => Playing && Line?.Away >= Patience;
+    /// <summary>How long that is (owner decision 2). The checks do not wait for it.</summary>
+    internal TimeSpan Patience { get; set; } = TimeSpan.FromMinutes(2);
+    private LanLine? Line => _host != null ? _host.Line : _joined?.Line;
     /// <summary>The match whose other player has left, so that there is no other one with them.</summary>
     public SessionId? Left { get; private set; }
     /// <summary>An invitation or a question is open, so its sheet belongs on screen.</summary>
@@ -135,6 +147,8 @@ internal sealed class LanPlay
 
     private void HostChanged(LanHost host)
     {
+        LineChanged();
+        if (_endedMatch != null) return;
         var visitor = host.Visitor;
         if (Playing && Stage is LanStage.Idle or LanStage.Again && visitor == null && !host.GuestHere) { OtherLeft(); return; }
         if (visitor != null) Other = Playing ? Other : visitor.Name;
@@ -244,6 +258,7 @@ internal sealed class LanPlay
         Other = joined.HostName;
         Set(LanStage.Dealing);
         _joined = joined;
+        joined.Line.Changed += () => Dispatcher.UIThread.Post(() => { if (_joined == joined) LineChanged(); });
         joined.Seat.HostWaitsChanged += () => Dispatcher.UIThread.Post(() => { if (_joined == joined) Changed?.Invoke(); });
         await SitAsync(joined.Seat, wanted);
     }
@@ -315,13 +330,55 @@ internal sealed class LanPlay
     {
         if (_host is not { } host) return;
         _host = null; Code = QrText = "";
-        _ = Task.Run(async () => { try { await host.DisposeAsync(); } catch (Exception error) { ClientErrors.Report("nearby", error); } });
+        _closing = Task.Run(async () => { try { await host.DisposeAsync(); } catch (Exception error) { ClientErrors.Report("nearby", error); } });
     }
+    private Task _closing = Task.CompletedTask;
+    /// <summary>The app is closing: waits a moment until the other player has been told, so that they do not wait for this one to come back.</summary>
+    public Task LeaveAsync() { LeaveMatch(); return Task.WhenAny(_closing, Task.Delay(TimeSpan.FromSeconds(2))); }
+
+    // ---- A lost connection (N4) ----
+
+    private void LineChanged()
+    {
+        _patience?.Stop();
+        if (HostLeft) { OtherLeft(); return; }
+        if (Line?.Away is { } away)
+        {
+            _patience ??= new DispatcherTimer(DispatcherPriority.Normal);
+            _patience.Tick -= OutOfPatience; _patience.Tick += OutOfPatience;
+            _patience.Interval = away < Patience ? Patience - away + TimeSpan.FromMilliseconds(20) : TimeSpan.FromSeconds(1);
+            if (away < Patience || !_session.Controller.HasActiveMatch) _patience.Start();
+        }
+        Changed?.Invoke();
+    }
+    /// <summary>The host has left, and this guest's table shows the result: there is no other match with them. While this player asks for one, the answer to that says so.</summary>
+    private bool HostLeft => _host == null && Playing && !_sitting && Stage == LanStage.Idle && _joined is { Line.Over: true } && !_session.Controller.HasActiveMatch
+        && _session.Controller.Presentation?.Result != null;
+    private void OutOfPatience(object? sender, EventArgs e)
+    {
+        _patience!.Stop();
+        if (!MayEnd) { if (Away) LineChanged(); return; }
+        // After the result nobody is asked: there is nothing left to wait for but another match.
+        if (!_session.Controller.HasActiveMatch) { if (Stage is LanStage.Idle or LanStage.Again) { _waiting.Cancel(); OtherLeft(); } }
+        else Changed?.Invoke();
+    }
+
+    /// <summary>The player waits no longer for the other one, whose connection is lost: the match ends without a winner.</summary>
+    public async Task EndAsync()
+    {
+        if (!MayEnd) return;
+        if (_host is { } host) { _endedMatch = _match; await Task.Run(host.EndAsync); }
+        else if (_joined is { } joined) await Task.Run(async () => await joined.Line.DisposeAsync());
+    }
+
+    /// <summary>The game is in front again: a phone that was locked may have lost the connection without knowing it.</summary>
+    public void Awake() => Line?.Nudge();
 
     /// <summary>The table shows another match now, or is closing: nobody is waited for any more.</summary>
     private void LeaveMatch()
     {
-        _match = null; _joined = null; _wants = false;
+        _match = _endedMatch = null; _joined = null; _wants = false;
+        _patience?.Stop();
         CloseHost();
     }
 
@@ -336,7 +393,9 @@ internal sealed class LanPlay
     private void TableChanged()
     {
         if (_session.Closing) StopLooking();
-        if (_sitting || _match == null) return;
+        if (_sitting) return;
+        if (_endedMatch is { } ended && (_session.Closing || !_session.Starting && _session.CurrentStamp?.Scope.SessionId != ended)) { _endedMatch = null; CloseHost(); }
+        if (_match == null) return;
         if (_session.Closing || !_session.Starting && _session.CurrentStamp is { } stamp && stamp.Scope.SessionId != _match)
         {
             _waiting.Cancel();
@@ -344,7 +403,13 @@ internal sealed class LanPlay
             Set(LanStage.Idle);
         }
         // The guest's side hears of a lost host from its table.
-        else if (_session.Controller.LastOutcome?.Code == LostCode) OtherLeft();
+        else if (_session.Controller.LastOutcome?.Code == LostCode)
+        {
+            if (_endedMatch != null) { _match = null; Set(LanStage.Idle); }
+            else OtherLeft();
+        }
+        // The result may come on screen after the word that the host has left.
+        else if (HostLeft) OtherLeft();
         else KeepScreenOn();
     }
 }

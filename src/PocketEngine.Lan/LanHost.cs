@@ -13,12 +13,13 @@ public sealed record LanVisitor(string Name, bool Returning);
 /// <summary>
 /// The host's side of playing over the local network: it listens from when it is opened until it is disposed, turns away who cannot play (another version, a deck the rules
 /// do not allow, a second guest), and deals a match when the host's player lets the visitor in. One visitor is asked about at a time. After the first match only its guest
-/// can come back. When the guest's connection is lost in the middle of a match, the match stops.
+/// can come back. A guest who loses the connection in the middle of a match can come back
+/// to it (<see cref="LanLine"/>) until the host's player ends it. One who leaves on purpose concedes.
 /// </summary>
 public sealed class LanHost : IAsyncDisposable
 {
     /// <summary>Someone at the door: they were told that the host's player is being asked.</summary>
-    private sealed class Knock(Stream connection, string name, string key, bool returning, SavedDeck deck) : IAsyncDisposable
+    private sealed class Knock(Stream connection, string name, string key, string line, bool returning, SavedDeck deck) : IAsyncDisposable
     {
         private readonly CancellationTokenSource _answered = new();
         private readonly TaskCompletionSource _told = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -26,6 +27,7 @@ public sealed class LanHost : IAsyncDisposable
         public Stream Connection => connection;
         public string Name => name;
         public string Key => key;
+        public string Line => line;
         public bool Returning => returning;
         public SavedDeck Deck => deck;
 
@@ -45,7 +47,7 @@ public sealed class LanHost : IAsyncDisposable
         public async ValueTask DisposeAsync() { await AnswerAsync().ConfigureAwait(false); await connection.DisposeAsync().ConfigureAwait(false); }
     }
 
-    private sealed record Game(SharedMatch Match, SeatHost Guest);
+    private sealed record Game(SharedMatch Match, SeatHost Guest, LanLine Line);
 
     /// <summary>How many connections may be saying who they are at the same time.</summary>
     private const int MostGreetings = 8;
@@ -53,6 +55,7 @@ public sealed class LanHost : IAsyncDisposable
 
     private readonly PreparedMatchCatalog _catalog;
     private readonly string _name, _rulesetId;
+    private readonly LanTiming _timing;
     private readonly LanListener _listener;
     /// <summary>Tells guests who look for a match about this one.</summary>
     private readonly LanAnswers? _answers;
@@ -65,21 +68,22 @@ public sealed class LanHost : IAsyncDisposable
     private bool _dealing, _closed;
     private int _greetings;
 
-    private LanHost(PreparedMatchCatalog catalog, string name, string rulesetId, LanListener listener, IPAddress address, ImmutableArray<IPAddress> addresses)
+    private LanHost(PreparedMatchCatalog catalog, string name, string rulesetId, LanListener listener, IPAddress address, ImmutableArray<IPAddress> addresses, LanTiming timing)
     {
         var ends = addresses.Select(own => new IPEndPoint(own, listener.Port)).ToArray();
         if (ends.Length > 0) (Code, QrText) = (LanCode.Write(ends[0]), LanCode.WriteAll(ends));
-        _catalog = catalog; _name = name; _rulesetId = rulesetId; _listener = listener;
+        _catalog = catalog; _name = name; _rulesetId = rulesetId; _listener = listener; _timing = timing;
         _listening = Task.Run(ListenAsync);
         _answers = LanAnswers.Open(address, listener.Port, name, () => Free);
     }
 
     /// <summary>Starts to listen, on the first free one of <see cref="LanCode.Ports"/>. Throws <see cref="IOException"/> when there is none.</summary>
     /// <param name="address">All of the device's addresses by default.</param>
-    public static LanHost Open(PreparedMatchCatalog catalog, string name, string? rulesetId = null, IPAddress? address = null)
+    public static LanHost Open(PreparedMatchCatalog catalog, string name, string? rulesetId = null, IPAddress? address = null, LanTiming? timing = null)
     {
         for (int i = 0; ; i++)
-            try { return new(catalog, name, rulesetId ?? catalog.DefaultRulesetId, new LanListener(address ?? IPAddress.Any, LanCode.Ports[i]), address ?? IPAddress.Any, address == null ? LanNetwork.Addresses() : [address]); }
+            try { return new(catalog, name, rulesetId ?? catalog.DefaultRulesetId, new LanListener(address ?? IPAddress.Any, LanCode.Ports[i]), address ?? IPAddress.Any, address == null ? LanNetwork.Addresses() : [address],
+                timing ?? LanTiming.Default); }
             catch (SocketException) when (i < LanCode.Ports.Length - 1) { /* The next one may be free. */ }
             catch (SocketException error) { throw new IOException("This device cannot listen for another one.", error); }
     }
@@ -92,13 +96,16 @@ public sealed class LanHost : IAsyncDisposable
     /// <summary>Who asks to play now, or null.</summary>
     public LanVisitor? Visitor { get { lock (_gate) return _knock is { } knock ? new(knock.Name, knock.Returning) : null; } }
 
-    /// <summary>Whether the guest of the last match dealt is still connected.</summary>
+    /// <summary>Whether the guest of the last match dealt has not left. Their connection may be lost: <see cref="Line"/>.</summary>
     public bool GuestHere { get { lock (_gate) return _game is { Guest.Ended.IsCompleted: false }; } }
 
     /// <summary>Whether someone new could ask to play now. After the first match only its guest can.</summary>
     private bool Free { get { lock (_gate) return !_closed && !_dealing && _knock == null && _guestKey == null; } }
 
-    /// <summary><see cref="Visitor"/> or <see cref="GuestHere"/> changed. From any thread.</summary>
+    /// <summary>The way to the guest of the last match dealt; null before one.</summary>
+    public LanLine? Line { get { lock (_gate) return _game?.Line; } }
+
+    /// <summary><see cref="Visitor"/>, <see cref="GuestHere"/> or the state of the <see cref="Line"/> changed. From any thread.</summary>
     public event Action? Changed;
 
     private async Task ListenAsync()
@@ -122,7 +129,7 @@ public sealed class LanHost : IAsyncDisposable
 
     private async Task GreetAsync(Stream connection)
     {
-        Knock? knock = null;
+        Knock? knock = null; bool taken = false;
         try
         {
             using (var patience = CancellationTokenSource.CreateLinkedTokenSource(_closing.Token))
@@ -130,8 +137,15 @@ public sealed class LanHost : IAsyncDisposable
                 patience.CancelAfter(GreetingTime);
                 var problem = JoinProblem.Version;
                 if (await Wire.ReceiveAsync(connection, Wire.GuestLimit, patience.Token).ConfigureAwait(false) is not { } message) return;
-                if (Understand(message) is { } hello) (knock, problem) = Admit(hello, connection);
-                await connection.WriteAsync(Wire.Write<HostMessage>(knock == null ? new Refused(problem) : new Asked(_name, knock.Key)), patience.Token).ConfigureAwait(false);
+                var said = Understand(message);
+                if (said is Back back)
+                {
+                    taken = await FindAsync(back.Line, patience.Token).ConfigureAwait(false) is { } line && await line.ReturnAsync(connection, back.Received, patience.Token).ConfigureAwait(false);
+                    if (!taken) await connection.WriteAsync(Wire.Write<HostMessage>(new Refused(JoinProblem.Left)), patience.Token).ConfigureAwait(false);
+                    return;
+                }
+                if (said is Hello hello) (knock, problem) = Admit(hello, connection);
+                await connection.WriteAsync(Wire.Write<HostMessage>(knock == null ? new Refused(problem) : new Asked(_name, knock.Key, knock.Line)), patience.Token).ConfigureAwait(false);
                 if (knock == null) return;
             }
             var watching = knock.WatchAsync();
@@ -148,7 +162,17 @@ public sealed class LanHost : IAsyncDisposable
         finally
         {
             Interlocked.Decrement(ref _greetings);
-            if (knock == null) await connection.DisposeAsync().ConfigureAwait(false);
+            if (knock == null && !taken) await connection.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>The line of the match that is going on, if this is its id. A match that is just being dealt is waited for.</summary>
+    private async Task<LanLine?> FindAsync(string id, CancellationToken cancellation)
+    {
+        while (true)
+        {
+            lock (_gate) if (!_dealing || _closed) return _game?.Line is { } line && line.Id == id ? line : null;
+            await Task.Delay(20, cancellation).ConfigureAwait(false);
         }
     }
 
@@ -160,9 +184,9 @@ public sealed class LanHost : IAsyncDisposable
     }
 
     /// <summary>What a visitor says, or null when it is not in this version's words.</summary>
-    private static Hello? Understand(byte[] message)
+    private static VisitorMessage? Understand(byte[] message)
     {
-        try { return Wire.Read<Hello>(message) is { Protocol: Wire.Protocol, Content: not null, Deck: not null } hello ? hello : null; }
+        try { return Wire.Read<VisitorMessage>(message) is { Protocol: Wire.Protocol } said and (Hello { Content: not null, Deck: not null } or Back { Line: not null }) ? said : null; }
         catch (JsonException) { return null; }
     }
 
@@ -177,7 +201,7 @@ public sealed class LanHost : IAsyncDisposable
         {
             bool returning = _guestKey != null && hello.Key == _guestKey;
             if (_closed || _knock != null || _dealing || _game is { Match.IsOver: false } || _guestKey != null && !returning) return (null, JoinProblem.Busy);
-            return (_knock = new(connection, name.Length == 0 ? "?" : name, returning ? _guestKey! : Guid.NewGuid().ToString("N"), returning, deck), default);
+            return (_knock = new(connection, name.Length == 0 ? "?" : name, returning ? _guestKey! : Guid.NewGuid().ToString("N"), Guid.NewGuid().ToString("N"), returning, deck), default);
         }
     }
     private const string GuestDeck = "guest", HostDeck = "host";
@@ -205,11 +229,17 @@ public sealed class LanHost : IAsyncDisposable
                 string guest = string.Equals(knock.Name, _name, StringComparison.OrdinalIgnoreCase) ? knock.Name + " (2)" : knock.Name;
                 match = await _catalog.ShareAsync(HostDeck, GuestDeck, _rulesetId, saved: new Dictionary<string, SavedDeck> { [HostDeck] = own, [GuestDeck] = knock.Deck },
                     players: (_name, guest)).ConfigureAwait(false);
+                using (var patience = new CancellationTokenSource(_timing.Patience))
+                    try { await knock.Connection.WriteAsync(Wire.Write<HostMessage>(new LetIn()), patience.Token).ConfigureAwait(false); }
+                    // Lost just now: the guest comes back to the match, or does not, as at any later time.
+                    catch (Exception error) when (error is IOException or ObjectDisposedException or OperationCanceledException) { await knock.Connection.DisposeAsync().ConfigureAwait(false); }
                 Game game;
                 lock (_gate)
                 {
                     if (_closed) return null;
-                    _game = game = new(match, SeatHost.Serve(match.Second, knock.Connection));
+                    var line = LanLine.ForHost(knock.Line, knock.Connection, _timing);
+                    line.Changed += () => Changed?.Invoke();
+                    _game = game = new(match, SeatHost.Serve(match.Second, line), line);
                     _guestKey = knock.Key;
                 }
                 _ = FollowAsync(game);
@@ -230,12 +260,23 @@ public sealed class LanHost : IAsyncDisposable
         }
     }
 
-    /// <summary>The guest's connection ended: a match that was still going on cannot. Coming back to it is phase N4.</summary>
+    /// <summary>The guest's line ended: a guest who left gives up a match that was still going on. Without a farewell it has no winner.</summary>
     private async Task FollowAsync(Game game)
     {
         await game.Guest.Ended.ConfigureAwait(false);
-        await game.Match.StopAsync(LanConnection.Lost()).ConfigureAwait(false);
+        if (game.Line.Farewell) await game.Match.LeaveAsync(game.Match.Second).ConfigureAwait(false);
+        else await game.Match.StopAsync(LanConnection.Lost()).ConfigureAwait(false);
         Changed?.Invoke();
+    }
+
+    /// <summary>The host's player no longer waits for a guest whose connection is lost: the match ends without a winner, and the guest cannot come back to it. Ignored while the guest is there.</summary>
+    public async Task EndAsync()
+    {
+        Game? game;
+        lock (_gate) game = _game;
+        if (game?.Line.Away == null) return;
+        await game.Match.StopAsync(LanConnection.Lost()).ConfigureAwait(false);
+        await game.Line.DisposeAsync().ConfigureAwait(false);
     }
 
     /// <summary>Lets go of the guest's half. The host's seat belongs to their table.</summary>
@@ -269,7 +310,7 @@ public sealed class LanHost : IAsyncDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Stops listening and hangs up. A match that is going on stops for the guest; the host's seat stays with their table.</summary>
+    /// <summary>Stops listening and hangs up. The host's player gives up a match that is still going on; their seat stays with their table.</summary>
     public async ValueTask DisposeAsync()
     {
         Knock? knock; Game? game;
@@ -284,6 +325,9 @@ public sealed class LanHost : IAsyncDisposable
         if (_answers != null) await _answers.DisposeAsync().ConfigureAwait(false);
         await _listening.ConfigureAwait(false);
         if (knock != null) await knock.DisposeAsync().ConfigureAwait(false);
-        if (game != null) await RetireAsync(game).ConfigureAwait(false);
+        if (game == null) return;
+        await game.Match.LeaveAsync(game.Match.First).ConfigureAwait(false);
+        await game.Guest.PushAsync().ConfigureAwait(false);
+        await RetireAsync(game).ConfigureAwait(false);
     }
 }
