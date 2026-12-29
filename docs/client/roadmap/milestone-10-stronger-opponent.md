@@ -1,6 +1,6 @@
 # Milestone 10: a stronger computer opponent
 
-**Status:** Started. Accepted by the owner on 2026-12-28, with the six decisions below.
+**Status:** Done on 2026-12-28. Accepted by the owner the same day, with the six decisions below.
 **Builds on:** [the simulation platform and AI roadmap](../../simulation/simulation-platform-roadmap.md), Phases 0 to 2a. This milestone does the rest of its Phase 2 (2b to 2f) and gives the result to the player. Its Phase 3, plans for each deck, is not part of it.
 
 ## Goal
@@ -31,7 +31,7 @@ The first Hard is `mcts-200-prior-choices`. It won 62.6% of 420 games against `m
 | C3 Better judgment | Attackers that are nearly ready, Knock Outs worth more points, threats to the Active Pokémon | Medium | Done: better habits kept, the new judgment left off |
 | C4 Better choices | More options for choices such as which Energy to discard; a sensible opening | Medium | Done: nothing passed, so nothing kept |
 | C5 Tuning | Simulated games against looking further ahead; final settings for each level | Small | Done |
-| C6 Exit review | Every target below measured, and a playtest | Small | Started |
+| C6 Exit review | Every target below measured, and a playtest | Small | Done |
 
 C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because each is measured against the one before. If the milestone has to shrink, C5 goes first.
 
@@ -64,8 +64,8 @@ C0 comes first. C1 and C2 can run side by side. C3 to C5 go in order, because ea
 | Final Hard against the first Hard, at least 400 games | 56.4% (51.9–60.8) | Low end of the 95% range above 50% |
 | Normal against Easy | 64.3% | 60 to 70% |
 | Hard's thinking time on the Moto G Power | 2.5 s | 3 s or less for 95% of decisions |
-| Startup on the Moto G Power | Milestone 9's final result | No worse beyond normal variation |
-| Owner playtest | – | One match at each level on the phone and on Windows |
+| Startup on the Moto G Power | 4.55 s, against 4.49 s for the Milestone 9 build in the same sitting (medians of 16 launches each); the difference is within the spread between launches | No worse beyond normal variation |
+| Owner playtest | Passed on 2026-12-28 | One match at each level on the phone and on Windows |
 
 ## Running the test games
 
@@ -172,9 +172,20 @@ Hard missed its 3-second target there. With the settings chosen since (build c72
 
 Hard meets the target. The matches differ from the first ones and the phone started 2.5 °C cooler, so the gain is approximate. The longest decision at each level is the first one of a match.
 
+## Startup on the phone (C6)
+
+Moto G Power, 2026-12-28, 16 launches of each build, alternating with the Milestone 9 build (2909631) in the same sitting. Medians, launch to start screen:
+
+| Build | Milestone 9 | This build | Loading (`resources.total`) |
+| --- | --- | --- | --- |
+| 8bc1e57 | 4.50 s | 4.63 s | 0.43 s longer |
+| 675680c | 4.49 s | 4.55 s | 0.23 s longer |
+
+The first build read the levels file with the serializer, whose preparation cost most of the difference. The second reads it by hand, in 0.04 s. Where the rest of the longer loading comes from is not known; little of it reaches the start screen.
+
 ## Levels on Windows and the emulator (C1)
 
-Checked on the owner's PC on 2026-12-28, at commit 0fd22f5. On the Android emulator (Android 12, two cores) each level played three whole matches inside the app without a failure. On Windows the new match checks passed, a whole Normal match was played in the trial host, and the desktop app opened and closed cleanly. A match at each level in the Windows app itself is part of the owner's playtest.
+Checked on the owner's PC on 2026-12-28, at commit 0fd22f5. On the Android emulator (Android 12, two cores) each level played three whole matches inside the app without a failure. On Windows the new match checks passed, a whole Normal match was played in the trial host, and the desktop app opened and closed cleanly. The owner then played a match at each level on the phone and on Windows, on build 8bc1e57, and passed it.
 
 ## Owner decisions
 
