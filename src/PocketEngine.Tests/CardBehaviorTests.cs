@@ -57,7 +57,7 @@ public static class CardBehaviorTests
         return byName[0].Key;
     }
     /// <summary>Every promoted set, newest last, including the remaining Round 5 mechanic prints.</summary>
-    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards).Concat(Round7PromotedCardTests.Cards).Concat(Round8PromotedCardTests.Cards).Concat(Round9PromotedCardTests.Cards).Concat(Round10PromotedCardTests.Cards).Concat(Round11PromotedCardTests.Cards);
+    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards).Concat(Round7PromotedCardTests.Cards).Concat(Round8PromotedCardTests.Cards).Concat(Round9PromotedCardTests.Cards).Concat(Round10PromotedCardTests.Cards).Concat(Round11PromotedCardTests.Cards).Concat(Round12PromotedCardTests.Cards);
     /// <summary>Energy that pays for `attack` of `mon` exactly: its own types, and Grass for each Colorless.</summary>
     private static string[] Pay(string mon, string attack) => TestData.All.Get(KeyOf(mon)).Pokemon!.Attacks.First(a => a.Id == attack).Cost.Select(t => t == "colorless" ? "grass" : t).ToArray();
     /// <summary>`tool` (a real card) attached to the Active Pokemon of the duel, as if it had been played.</summary>
@@ -2148,6 +2148,33 @@ public static class CardBehaviorTests
                 Assert.Equal(1, d.W.Rng.ShuffleCalls - shuffles, "the deck is shuffled once");
             }
         });
+
+        // ---- Round 12: the 23 cards that needed engine work, played in MissingCardEffectTests.
+        Row("A3B-056", "bite", "30 damage", Hits("A3B-056", "bite", 30));
+        Elsewhere("A2-135", "super-fang", "missing cards: Super Fang halves the remaining HP");
+        Elsewhere("A3B-028", "energy-crush", "missing cards: Energy Crush counts every Energy");
+        Elsewhere("A3B-056", "veevee-volve", "missing cards: Eevee ex takes a card that evolves from Eevee");
+        Elsewhere("A4-082", "life-drain", "missing cards: Life Drain leaves 10 HP");
+        Elsewhere("A4a-041", "cliff-crumbler", "missing cards: Cliff Crumbler adds damage");
+        Elsewhere("B1-136", "heavy-rocket", "missing cards: Heavy Rocket reveals three cards");
+        Elsewhere("B1a-058", "cyberjack", "missing cards: Cyberjack counts the Trainer cards");
+        Elsewhere("B2-059", "photon-laser", "missing cards: Photon Laser needs 5");
+        Elsewhere("B2-113", "heat-up-crunch", "missing cards: Heat-Up Crunch grows by 30");
+        Elsewhere("B2-117", "snapping-trap", "missing cards: Snapping Trap hits the Pokemon that comes in");
+        Elsewhere("B2-127", "double-punching-family", "missing cards: Double-Punching Family hits twice");
+        Elsewhere("B2a-078", "spending-rush", "missing cards: Spending Rush picks once for each");
+        Elsewhere("B2b-044", "energy-crush", "missing cards: Energy Crush counts every Energy");
+        Elsewhere("B3-137", "puppy-pile", "missing cards: Puppy Pile counts itself");
+        Elsewhere("B3B-010", "puppy-pile", "missing cards: Puppy Pile counts itself");
+        Elsewhere("B3B-023", "windup-thunder", "missing cards: Windup Thunder counts");
+        Elsewhere("B3B-038", "puppy-pile", "missing cards: Puppy Pile counts itself");
+        Elsewhere("B4-054", "crackling-snap", "missing cards: Crackling Snap adds damage");
+        Elsewhere("B4-058", "energy-crush", "missing cards: Energy Crush counts every Energy");
+        Elsewhere("B4-077", "mischievous-ring", "missing cards: Mischievous Ring shuffles");
+        Elsewhere("B4-135", "energy-blender", "missing cards: Energy Blender puts your Energy");
+        Elsewhere("B4A-005", "flog", "missing cards: Flog does 60 more on heads");
+        Elsewhere("B4A-005", "regal-bloom", "missing cards: Regal Bloom gives 30 HP");
+        Elsewhere("P-B-091", "rocket-frenzy", "missing cards: Rocket Frenzy counts");
 
         // ---- Round 11: the 789 other prints of 2026-12-30 (MissingVariantCards), all played in PrintedTextCardTests.
         Elsewhere("A1a-002", "psychic", "printed text: A1a-002 Exeggutor psychic does");

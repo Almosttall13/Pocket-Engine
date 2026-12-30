@@ -737,15 +737,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_134_Staraptor_Illustration.png",
     "credit": "Illustration by Sekio"
   },
-  "A2:A2-135": {
-    "images": {
-      "png": "png/a2-135-bidoof.png",
-      "webp": "webp/a2-135-bidoof.webp"
-    },
-    "artist": "Kagemaru Himeno",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_135_Bidoof_Illustration.png",
-    "credit": "Illustration by Kagemaru Himeno"
-  },
   "A2:A2-139": {
     "images": {
       "png": "png/a2-139-glameow.png",
@@ -1799,15 +1790,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_088_Primarina_ex_Illustration.png",
     "credit": "Illustration by DOM"
   },
-  "A3b:A3b-028": {
-    "images": {
-      "png": "png/a3b-028-espeon.png",
-      "webp": "webp/a3b-028-espeon.webp"
-    },
-    "artist": "Ryota Murayama",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_028_Espeon_Illustration.png",
-    "credit": "Illustration by Ryota Murayama"
-  },
   "A3b:A3b-031": {
     "images": {
       "png": "png/a3b-031-swirlix.png",
@@ -1861,15 +1843,6 @@
     "artist": "Oswaldo KATO",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_048_Togedemaru_Illustration.png",
     "credit": "Illustration by Oswaldo KATO"
-  },
-  "A3b:A3b-056": {
-    "images": {
-      "png": "png/a3b-056-eevee-ex.png",
-      "webp": "webp/a3b-056-eevee-ex.webp"
-    },
-    "artist": "Kanami Ogata",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-A/Illustrations/PROMO-A_109_Eevee_ex_Illustration.png",
-    "credit": "Illustration by Kanami Ogata"
   },
   "A3b:A3b-058": {
     "images": {
@@ -2239,15 +2212,6 @@
     "artist": "Orca",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_077_Cleffa_Illustration.png",
     "credit": "Illustration by Orca"
-  },
-  "A4:A4-082": {
-    "images": {
-      "png": "png/a4-082-xatu.png",
-      "webp": "webp/a4-082-xatu.webp"
-    },
-    "artist": "Hajime Kusajima",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_082_Xatu_Illustration.png",
-    "credit": "Illustration by Hajime Kusajima"
   },
   "A4:A4-084": {
     "images": {
@@ -2752,15 +2716,6 @@
     "artist": "rika",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4a_Secluded_Springs/Illustrations/A4a_037_Latios_Illustration.png",
     "credit": "Illustration by rika"
-  },
-  "A4a:A4a-041": {
-    "images": {
-      "png": "png/a4a-041-dugtrio.png",
-      "webp": "webp/a4a-041-dugtrio.webp"
-    },
-    "artist": "Tomokazu Komiya",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4a_Secluded_Springs/Illustrations/A4a_041_Dugtrio_Illustration.png",
-    "credit": "Illustration by Tomokazu Komiya"
   },
   "A4a:A4a-046": {
     "images": {
@@ -5786,15 +5741,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_053_Probopass_Illustration.png",
     "credit": "Illustration by Anesaki Dynamic"
   },
-  "B1a:B1a-058": {
-    "images": {
-      "png": "png/b1a-058-porygon-z.png",
-      "webp": "webp/b1a-058-porygon-z.webp"
-    },
-    "artist": "Shibuzoh.",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_058_Porygon_Z_Illustration.png",
-    "credit": "Illustration by Shibuzoh."
-  },
   "B1a:B1a-059": {
     "images": {
       "png": "png/b1a-059-starly.png",
@@ -6209,15 +6155,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_057_Bellibolt_Illustration.png",
     "credit": "Illustration by Oswaldo KATO"
   },
-  "B2:B2-059": {
-    "images": {
-      "png": "png/b2-059-galarian-rapidash.png",
-      "webp": "webp/b2-059-galarian-rapidash.webp"
-    },
-    "artist": "You Iribi",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_059_Rapidash_Galar_Illustration.png",
-    "credit": "Illustration by You Iribi"
-  },
   "B2:B2-061": {
     "images": {
       "png": "png/b2-061-snubbull.png",
@@ -6434,24 +6371,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_108_Yveltal_Illustration.png",
     "credit": "Illustration by Hajime Kusajima"
   },
-  "B2:B2-113": {
-    "images": {
-      "png": "png/b2-113-mega-mawile-ex.png",
-      "webp": "webp/b2-113-mega-mawile-ex.webp"
-    },
-    "artist": "NC Empire",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_201_Mega_Mawile_ex_Illustration.png",
-    "credit": "Illustration by NC Empire"
-  },
-  "B2:B2-117": {
-    "images": {
-      "png": "png/b2-117-galarian-stunfisk.png",
-      "webp": "webp/b2-117-galarian-stunfisk.webp"
-    },
-    "artist": "HYOGONOSUKE",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_117_Stunfisk_Galar_Illustration.png",
-    "credit": "Illustration by HYOGONOSUKE"
-  },
   "B2:B2-118": {
     "images": {
       "png": "png/b2-118-honedge.png",
@@ -6505,15 +6424,6 @@
     "artist": "kodama",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_123_Salamence_Illustration.png",
     "credit": "Illustration by kodama"
-  },
-  "B2:B2-127": {
-    "images": {
-      "png": "png/b2-127-mega-kangaskhan-ex.png",
-      "webp": "webp/b2-127-mega-kangaskhan-ex.webp"
-    },
-    "artist": "hncl",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_202_Mega_Kangaskhan_ex_Illustration.png",
-    "credit": "Illustration by hncl"
   },
   "B2:B2-128": {
     "images": {
@@ -7100,15 +7010,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_077_Orthworm_Illustration.png",
     "credit": "Illustration by Pani Kobayashi"
   },
-  "B2a:B2a-078": {
-    "images": {
-      "png": "png/b2a-078-gholdengo-ex.png",
-      "webp": "webp/b2a-078-gholdengo-ex.webp"
-    },
-    "artist": "Akira Komayama",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_114_Gholdengo_ex_Illustration.png",
-    "credit": "Illustration by Akira Komayama"
-  },
   "B2a:B2a-080": {
     "images": {
       "png": "png/b2a-080-oinkologne.png",
@@ -7279,15 +7180,6 @@
     "artist": "sui",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_042_Garbodor_Illustration.png",
     "credit": "Illustration by sui"
-  },
-  "B2b:B2b-044": {
-    "images": {
-      "png": "png/b2b-044-zoroark.png",
-      "webp": "webp/b2b-044-zoroark.webp"
-    },
-    "artist": "Misa Tsutsui",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_044_Zoroark_Illustration.png",
-    "credit": "Illustration by Misa Tsutsui"
   },
   "B2b:B2b-046": {
     "images": {
@@ -8099,15 +7991,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_136_Watchog_Illustration.png",
     "credit": "Illustration by Midori Harada"
   },
-  "B3:B3-137": {
-    "images": {
-      "png": "png/b3-137-lillipup.png",
-      "webp": "webp/b3-137-lillipup.webp"
-    },
-    "artist": "Natsumi Yoshida",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_137_Lillipup_Illustration.png",
-    "credit": "Illustration by Natsumi Yoshida"
-  },
   "B3:B3-140": {
     "images": {
       "png": "png/b3-140-audino.png",
@@ -8153,15 +8036,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_005_Tropius_Illustration.png",
     "credit": "Illustration by Shin Nagasawa"
   },
-  "B3b:B3b-010": {
-    "images": {
-      "png": "png/b3b-010-growlithe.png",
-      "webp": "webp/b3b-010-growlithe.webp"
-    },
-    "artist": "Makura Tami",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_010_Growlithe_Illustration.png",
-    "credit": "Illustration by Makura Tami"
-  },
   "B3b:B3b-014": {
     "images": {
       "png": "png/b3b-014-feebas.png",
@@ -8206,15 +8080,6 @@
     "artist": "ryoma uratsuka",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_018_Luvdisc_Illustration.png",
     "credit": "Illustration by ryoma uratsuka"
-  },
-  "B3b:B3b-023": {
-    "images": {
-      "png": "png/b3b-023-emolga.png",
-      "webp": "webp/b3b-023-emolga.webp"
-    },
-    "artist": "Tomokazu Komiya",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_023_Emolga_Illustration.png",
-    "credit": "Illustration by Tomokazu Komiya"
   },
   "B3b:B3b-024": {
     "images": {
@@ -8296,15 +8161,6 @@
     "artist": "USGMEN",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_037_Quagsire_Illustration.png",
     "credit": "Illustration by USGMEN"
-  },
-  "B3b:B3b-038": {
-    "images": {
-      "png": "png/b3b-038-rockruff.png",
-      "webp": "webp/b3b-038-rockruff.webp"
-    },
-    "artist": "MINAMINAMI Take",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_038_Rockruff_Illustration.png",
-    "credit": "Illustration by MINAMINAMI Take"
   },
   "B3b:B3b-042": {
     "images": {
@@ -8657,24 +8513,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_047_Araquanid_Illustration.png",
     "credit": "Illustration by match"
   },
-  "B4:B4-054": {
-    "images": {
-      "png": "png/b4-054-pachirisu.png",
-      "webp": "webp/b4-054-pachirisu.webp"
-    },
-    "artist": "Keisin",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_054_Pachirisu_Illustration.png",
-    "credit": "Illustration by Keisin"
-  },
-  "B4:B4-058": {
-    "images": {
-      "png": "png/b4-058-eelektross.png",
-      "webp": "webp/b4-058-eelektross.webp"
-    },
-    "artist": "Shin Nagasawa",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_058_Eelektross_Illustration.png",
-    "credit": "Illustration by Shin Nagasawa"
-  },
   "B4:B4-059": {
     "images": {
       "png": "png/b4-059-thundurus.png",
@@ -8719,15 +8557,6 @@
     "artist": "Shibuzoh.",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_073_Chimecho_Illustration.png",
     "credit": "Illustration by Shibuzoh."
-  },
-  "B4:B4-077": {
-    "images": {
-      "png": "png/b4-077-hoopa.png",
-      "webp": "webp/b4-077-hoopa.webp"
-    },
-    "artist": "akagi",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_077_Hoopa_Illustration.png",
-    "credit": "Illustration by akagi"
   },
   "B4:B4-083": {
     "images": {
@@ -9044,15 +8873,6 @@
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_133_Ambipom_Illustration.png",
     "credit": "Illustration by Atsuko Nishida"
   },
-  "B4:B4-135": {
-    "images": {
-      "png": "png/b4-135-delcatty.png",
-      "webp": "webp/b4-135-delcatty.webp"
-    },
-    "artist": "Shin Nagasawa",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_135_Delcatty_Illustration.png",
-    "credit": "Illustration by Shin Nagasawa"
-  },
   "B4:B4-136": {
     "images": {
       "png": "png/b4-136-kecleon.png",
@@ -9115,15 +8935,6 @@
     "artist": "Kanako Eo",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_002_Illumise_Illustration.png",
     "credit": "Illustration by Kanako Eo"
-  },
-  "B4a:B4a-005": {
-    "images": {
-      "png": "png/b4a-005-serperior.png",
-      "webp": "webp/b4a-005-serperior.webp"
-    },
-    "artist": "Mizue",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_005_Serperior_Illustration.png",
-    "credit": "Illustration by Mizue"
   },
   "B4a:B4a-008": {
     "images": {
@@ -13660,15 +13471,6 @@
     "artist": "Midori Harada",
     "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-B/Illustrations/PROMO-B_090_Wingull_Illustration.png",
     "credit": "Illustration by Midori Harada"
-  },
-  "P-B:P-B-091": {
-    "images": {
-      "png": "png/p-b-091-team-rockets-wobbuffet.png",
-      "webp": "webp/p-b-091-team-rockets-wobbuffet.webp"
-    },
-    "artist": "cochi8i",
-    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-B/Illustrations/PROMO-B_091_Wobbuffet_Rocket_Illustration.png",
-    "credit": "Illustration by cochi8i"
   },
   "P-B:P-B-092": {
     "images": {

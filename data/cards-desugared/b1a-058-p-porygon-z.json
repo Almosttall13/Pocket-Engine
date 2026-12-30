@@ -1,0 +1,79 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-058",
+      "name": "Porygon-Z",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Porygon2",
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "cyberjack",
+            "name": {
+              "en": "Cyberjack",
+              "es": "Cibersecuestro",
+              "fr": "Cyberpiratage",
+              "de": "Cyberstoß"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "opponent",
+                  "count": "deckSize",
+                  "filter": {
+                    "cardType": "trainer"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each Trainer card in your opponent's deck.",
+              "es": "Este ataque hace 20\u00A0puntos de daño más por cada carta de Entrenador en la baraja de tu rival.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts supplémentaires pour chaque carte Dresseur dans le deck de votre adversaire.",
+              "de": "Diese Attacke fügt für jede Trainerkarte im Deck deines Gegners 20\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Porygon-Z",
+        "es": "Porygon-Z",
+        "fr": "Porygon-Z",
+        "de": "Porygon-Z"
+      }
+    }
+  ]
+}

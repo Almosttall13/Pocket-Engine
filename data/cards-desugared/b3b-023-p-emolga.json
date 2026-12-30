@@ -1,0 +1,75 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-023",
+      "name": "Emolga",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "windup-thunder",
+            "name": {
+              "en": "Windup Thunder",
+              "es": "Trueno a Cuerda",
+              "fr": "Tonnerre Mécanique",
+              "de": "Aufziehdonner"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 30,
+                "per": {
+                  "subject": "player",
+                  "count": "toolsInPlay"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage for each Pokémon Tool attached to all of your Pokémon.",
+              "es": "Este ataque hace 30\u00A0puntos de daño por cada Herramienta Pokémon unida a todos tus Pokémon.",
+              "fr": "Cette attaque inflige 30\u00A0dégâts pour chaque Outil Pokémon attaché à tous vos Pokémon.",
+              "de": "Diese Attacke fügt für jede an alle deine Pokémon angelegte Pokémon-Ausrüstung 30\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Emolga",
+        "es": "Emolga",
+        "fr": "Emolga",
+        "de": "Emolga"
+      }
+    }
+  ]
+}

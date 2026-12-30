@@ -1,0 +1,84 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-078",
+      "name": "Gholdengo ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gimmighoul",
+        "hp": 150,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "spending-rush",
+            "name": {
+              "en": "Spending Rush",
+              "es": "Derroche",
+              "fr": "Ruée Dépensière",
+              "de": "Freudiges Ausgeben"
+            },
+            "cost": [
+              "metal"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 40,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": {
+                        "per": {
+                          "subject": "self",
+                          "count": "energyAttached",
+                          "filter": {
+                            "type": "metal"
+                          }
+                        }
+                      }
+                    },
+                    "selectionMode": "random",
+                    "withReplacement": true
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Pokémon is chosen at random for each [M] Energy attached to this Pokémon. For each time a Pokémon was chosen, do 40 damage to it.",
+              "es": "Se elige a un Pokémon aleatorio de tu rival por cada Energía [M] unida a este Pokémon. Haz a cada uno 40 puntos de daño por cada vez que haya resultado elegido.",
+              "fr": "Un des Pokémon de votre adversaire est choisi au hasard pour chaque Énergie [M] attachée à ce Pokémon. Pour chaque fois où un Pokémon est choisi, il subit 40 dégâts.",
+              "de": "Für jede an dieses Pokémon angelegte [M]-Energie wird zufällig 1 Pokémon des Gegners ausgewählt. Füge jedes Mal, wenn ein Pokémon ausgewählt wird, diesem Pokémon 40 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gholdengo ex",
+        "es": "Gholdengo ex",
+        "fr": "Gromago-ex",
+        "de": "Monetigo-ex"
+      }
+    }
+  ]
+}

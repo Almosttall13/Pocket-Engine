@@ -1,0 +1,97 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-054",
+      "name": "Pachirisu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "crackling-snap",
+            "name": {
+              "en": "Crackling Snap",
+              "es": "Chasquido Chispeante",
+              "fr": "Crépitement Démolissant",
+              "de": "Knisternder Knall"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Discard",
+                "id": "top",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "deck"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "top"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "top",
+                  "of": "target",
+                  "filter": {
+                    "cardType": "item"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard the top card of your deck, and if that card is an Item, this attack does 20 more damage.",
+              "es": "Descarta la primera carta de tu baraja. Si es una carta de Objeto, este ataque hace 20\u00A0puntos de daño más.",
+              "fr": "Défaussez la carte du dessus de votre deck. Si c'est une carte Objet, cette attaque inflige 20\u00A0dégâts supplémentaires.",
+              "de": "Lege die oberste Karte deines Decks ab. Wenn jene Karte ein Item ist, fügt diese Attacke 20\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pachirisu",
+        "es": "Pachirisu",
+        "fr": "Pachirisu",
+        "de": "Pachirisu"
+      }
+    }
+  ]
+}

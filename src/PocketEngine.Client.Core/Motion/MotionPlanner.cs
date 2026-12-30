@@ -423,11 +423,20 @@ public static class MotionPlanner
             for (int i = 0; i < e.Count; i++)
             {
                 string? id = i < e.CardIds.Length ? e.CardIds[i] : i < fromDiscard.Count ? fromDiscard[i] : null;
-                var card = id == null ? null : Card(id);
+                string? key = i < e.DefinitionKeys.Length ? e.DefinitionKeys[i] : null;
+                var card = id == null ? null : Card(id, key);
                 bool discard = Has(side.Discard, id);
-                side = discard ? side with { Discard = side.Discard.RemoveAll(c => c.Id == id) } : LeavesHand(side, id ?? "");
+                MotionPlace from;
+                if (discard) { from = At(MotionPlaceKind.Discard, player); side = side with { Discard = side.Discard.RemoveAll(c => c.Id == id) }; }
+                // A Tool off a Pokémon (Hoopa): it was face up, so the event says which it is.
+                else if (!Has(side.Hand, id) && ToolHost(side, key) is int spot and >= 0)
+                {
+                    from = At(MotionPlaceKind.Spot, player, spot);
+                    side = Put(side, spot, Follow(side.Spots[spot]! with { Tools = side.Spots[spot]!.Tools.Remove(key!) }));
+                }
+                else { from = At(MotionPlaceKind.Hand, player); side = LeavesHand(side, id ?? ""); }
                 side = side with { DeckCount = side.DeckCount + 1 };
-                moves.Add(new(At(discard ? MotionPlaceKind.Discard : MotionPlaceKind.Hand, player), At(MotionPlaceKind.Deck, player), card));
+                moves.Add(new(from, At(MotionPlaceKind.Deck, player), card));
             }
             if (moves.Count > 0) Step(MotionKind.Return, player, With(side), moves);
         }

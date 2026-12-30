@@ -14,12 +14,12 @@ internal static class TestData
     private static readonly Lazy<CardDatabase> _desugared = new(() => CardDatabase.FromDirectory(Path.Combine(World.RepoRoot(), "data", "cards-desugared")));
 
     /// <summary>
-    /// The prints of <see cref="MissingVariantCards"/> come last, wherever their files are: a test that takes "the first card named X" means the print it was written for.
+    /// The prints of <see cref="MissingVariantCards"/> and <see cref="MissingCardEffectTests"/> come last, wherever their files are: a test that takes "the first card named X" means the print it was written for.
     /// </summary>
     private static CardDatabase LoadAll()
     {
         var folder = Path.Combine(World.RepoRoot(), "data", "cards");
-        var later = MissingVariantCards.Ids.Select(key => key[(key.IndexOf(':') + 1)..].ToLowerInvariant()).ToHashSet();
+        var later = MissingVariantCards.Ids.Select(key => key[(key.IndexOf(':') + 1)..]).Concat(MissingCardEffectTests.Ids).Select(id => id.ToLowerInvariant()).ToHashSet();
         bool Later(string path) => later.Contains(Path.GetFileNameWithoutExtension(path) is var stem && stem.LastIndexOf("-p-", StringComparison.Ordinal) is > 0 and var at ? stem[..at] : "");
         return CardDatabase.FromFiles(Directory.GetFiles(folder, "*.json", SearchOption.AllDirectories).OrderBy(Later).ThenBy(p => p, StringComparer.Ordinal), TagVocabulary.FromFile(Path.Combine(World.RepoRoot(), "data", "vocabulary", "tags.json")));
     }

@@ -1,0 +1,74 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-028",
+      "name": "Espeon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "energy-crush",
+            "name": {
+              "en": "Energy Crush",
+              "es": "Comprimir Energía",
+              "fr": "Écras'Énergie",
+              "de": "Zermalmende Energie"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "opponent",
+                  "count": "energyInPlay"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 damage for each Energy attached to all of your opponent's Pokémon.",
+              "es": "Este ataque hace 20\u00A0puntos de daño por cada Energía unida a todos los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts pour chaque Énergie attachée à tous les Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt für jede an alle Pokémon deines Gegners angelegte Energie 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Espeon",
+        "es": "Espeon",
+        "fr": "Mentali",
+        "de": "Psiana"
+      }
+    }
+  ]
+}

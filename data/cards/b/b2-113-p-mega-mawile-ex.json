@@ -1,0 +1,62 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-113",
+      "name": "Mega Mawile ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 170,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "heat-up-crunch",
+            "name": {
+              "en": "Heat-Up Crunch",
+              "es": "Trituración In Crescendo",
+              "fr": "Mâchouille Crescendo",
+              "de": "Aufheizknirscher"
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 30,
+                "duration": "untilLeavesActive",
+                "attackId": "heat-up-crunch"
+              }
+            ],
+            "text": {
+              "en": "Until this Pokémon leaves the Active Spot, this Pokémon's Heat-Up Crunch attack does +30 damage. This effect stacks.",
+              "es": "Hasta que este Pokémon deje el Puesto Activo, el ataque Trituración In Crescendo de este Pokémon hace +30 puntos de daño. Este efecto se acumula.",
+              "fr": "Tant que ce Pokémon est sur le Poste Actif, son attaque Mâchouille Crescendo inflige + 30 dégâts. Cet effet est cumulable.",
+              "de": "Bis dieses Pokémon die Aktive Position verlässt, fügt seine Attacke Aufheizknirscher + 30 Schadenspunkte zu. Dieser Effekt stapelt sich."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Mawile ex",
+        "es": "Mega-Mawile ex",
+        "fr": "Méga-Mysdibule-ex",
+        "de": "Mega-Flunkifer-ex"
+      }
+    }
+  ]
+}

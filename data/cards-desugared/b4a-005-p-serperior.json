@@ -1,0 +1,119 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-005",
+      "name": "Serperior",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Servine",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flog",
+            "name": {
+              "en": "Flog",
+              "es": "Azotar",
+              "fr": "Martinet",
+              "de": "Auspeitscher"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 60,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 60 more damage.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 60\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "regal-bloom",
+            "name": {
+              "en": "Regal Bloom",
+              "es": "Florecimiento Regio",
+              "fr": "Floraison Royale",
+              "de": "Hoheitliches Blühen"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "HpModifier",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "subject": "self",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "grass"
+                  }
+                },
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon gets +30 HP for each [G] Energy attached to it.",
+              "es": "Este Pokémon obtiene 30\u00A0PS más por cada Energía\u00A0[G] unida a él.",
+              "fr": "Chaque Énergie\u00A0[G] attachée à ce Pokémon lui ajoute 30\u00A0PV.",
+              "de": "Dieses Pokémon erhält +\u00A030\u00A0KP für jede an es angelegte [G]-Energie."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Serperior",
+        "es": "Serperior",
+        "fr": "Majaspic",
+        "de": "Serpiroyal"
+      }
+    }
+  ]
+}

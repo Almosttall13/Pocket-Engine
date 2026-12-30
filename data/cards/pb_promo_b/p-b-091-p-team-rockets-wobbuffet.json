@@ -1,0 +1,73 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-091",
+      "name": "Team Rocket's Wobbuffet",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "rocket-frenzy",
+            "name": {
+              "en": "Rocket Frenzy",
+              "es": "Frenesí Rocket",
+              "fr": "Frénésie Rocket",
+              "de": "Rocket-Fieber"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "RevealDeck",
+                "id": "shown",
+                "target": "self",
+                "public": true,
+                "count": 6,
+                "remainder": "shuffle"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 30,
+                "per": {
+                  "ref": "shown",
+                  "of": "target",
+                  "filter": {
+                    "cardType": "pokemon",
+                    "nameContains": "Team Rocket"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Reveal the top 6 cards of your deck. This attack does 30 damage for each Pokémon you find there that has \"Team Rocket\" in its name. Shuffle the revealed cards back into your deck.",
+              "es": "Enseña las 6 primeras cartas de tu baraja. Este ataque hace 30 puntos de daño por cada uno de tus Pokémon con \"Team Rocket\" en su nombre que encuentres entre ellas. Pon las cartas enseñadas de nuevo en tu baraja y barájalas todas.",
+              "fr": "Montrez les 6 premières cartes du dessus de votre deck. Cette attaque inflige 30 dégâts pour chaque Pokémon que vous y trouvez ayant « Team Rocket » dans son nom. Mélangez les cartes montrées avec votre deck.",
+              "de": "Decke die obersten 6 Karten deines Decks auf. Diese Attacke fügt für jedes Pokémon, das du dort findest und bei dem „Team Rocket“ zum Namen gehört, 30 Schadenspunkte zu. Mische die aufgedeckten Karten zurück in dein Deck."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Wobbuffet",
+        "es": "Wobbuffet del Team Rocket",
+        "fr": "Qulbutoké de la Team Rocket",
+        "de": "Team Rockets Woingenau"
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-127",
+      "name": "Mega Kangaskhan ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 180,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "double-punching-family",
+            "name": {
+              "en": "Double-Punching Family",
+              "es": "Puño Doble Familiar",
+              "fr": "Double Poing Familial",
+              "de": "Doppelschlag-Familie"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "RepeatAttack",
+                "amount": 40
+              }
+            ],
+            "text": {
+              "en": "This attack is used twice in a row. The second attack does 40 damage. (If the first attack Knocks Out your opponent's Active Pokémon, the second attack is used after your opponent chooses a new Active Pokémon.)",
+              "es": "Este ataque se usa dos veces consecutivas. El segundo ataque hace 40\u00A0puntos de daño. (Si el primer ataque deja Fuera de Combate al Pokémon Activo de tu rival, el segundo ataque se ejecuta después de que tu rival haya elegido a un nuevo Pokémon Activo).",
+              "fr": "Cette attaque s'active deux fois d'affilée. La deuxième attaque inflige 40\u00A0dégâts.\n(Si la première attaque met K.O. le Pokémon Actif de votre adversaire, la deuxième attaque s'activera après que votre adversaire a choisi un nouveau Pokémon Actif.)",
+              "de": "Diese Attacke wird 2 Mal hintereinander eingesetzt. Die zweite Attacke fügt 40\u00A0Schadenspunkte zu.\n(Wenn die erste Attacke das Aktive Pokémon deines Gegners kampfunfähig macht, kannst du erneut angreifen, nachdem dein Gegner ein neues Aktives Pokémon gewählt hat.)"
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Kangaskhan ex",
+        "es": "Mega-Kangaskhan ex",
+        "fr": "Méga-Kangourex-ex",
+        "de": "Mega-Kangama-ex"
+      }
+    }
+  ]
+}

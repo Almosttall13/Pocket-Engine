@@ -1,0 +1,89 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-136",
+      "name": "Golurk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Golett",
+        "hp": 130,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "heavy-rocket",
+            "name": {
+              "en": "Heavy Rocket",
+              "es": "Cohete Pesado",
+              "fr": "Missile Lourd",
+              "de": "Schwere Rakete"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "RevealDeck",
+                "id": "shown",
+                "target": {
+                  "type": "self"
+                },
+                "public": true,
+                "count": 3,
+                "remainder": "shuffle"
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 60,
+                "per": {
+                  "ref": "shown",
+                  "of": "target",
+                  "filter": {
+                    "cardType": "pokemon",
+                    "retreatCostAtLeast": "3"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Reveal the top 3 cards of your deck. This attack does 60 damage for each Pokémon with a Retreat Cost of 3 or more you find there. Shuffle the revealed cards back into your deck.",
+              "es": "Enseña las 3 primeras cartas de tu baraja. Este ataque hace 60\u00A0puntos de daño por cada Pokémon con un Coste de Retirada de 3 o más que encuentres entre ellas. Pon las cartas enseñadas de nuevo en tu baraja y barájalas todas.",
+              "fr": "Montrez les 3 premières cartes du dessus de votre deck. Cette attaque inflige 60\u00A0dégâts pour chaque Pokémon avec un Coût de Retraite de 3 ou plus que vous y trouvez. Mélangez les cartes montrées avec votre deck.",
+              "de": "Decke die obersten 3 Karten deines Decks auf. Diese Attacke fügt für jedes Pokémon mit Rückzugskosten von\u00A03 oder mehr 60\u00A0Schadenspunkte zu. Mische die aufgedeckten Karten zurück in dein Deck."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Golurk",
+        "es": "Golurk",
+        "fr": "Golemastoc",
+        "de": "Golgantes"
+      }
+    }
+  ]
+}

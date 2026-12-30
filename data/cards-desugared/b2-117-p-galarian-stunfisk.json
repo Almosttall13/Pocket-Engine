@@ -1,0 +1,70 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-117",
+      "name": "Galarian Stunfisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "snapping-trap",
+            "name": {
+              "en": "Snapping Trap",
+              "es": "Trampa de Cepo",
+              "fr": "Piège Pinçant",
+              "de": "Zuschnappfalle"
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "opponentRetreated",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "opponentNextTurn",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "amount": 40,
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, if this Pokémon is in the Active Spot when your opponent's Active Pokémon retreats, this attack does 40 damage to the new Active Pokémon.",
+              "es": "Durante el próximo turno de tu rival, si este Pokémon está en el Puesto Activo cuando el Pokémon Activo de tu rival se retira, este ataque hace 40\u00A0puntos de daño al nuevo Pokémon Activo.",
+              "fr": "Pendant le prochain tour de votre adversaire, si ce Pokémon est sur le Poste Actif lorsque le Pokémon Actif de votre adversaire bat en retraite, cette attaque inflige 40\u00A0dégâts au nouveau Pokémon Actif.",
+              "de": "Wenn dieses Pokémon während des nächsten Zuges deines Gegners in der Aktiven Position ist, wenn sich das Aktive Pokémon deines Gegners zurückzieht, fügt diese Attacke dem neuen Aktiven Pokémon 40\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Galarian Stunfisk",
+        "es": "Stunfisk de Galar",
+        "fr": "Limonde de Galar",
+        "de": "Galar-Flunschlik"
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-010",
+      "name": "Growlithe",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "puppy-pile",
+            "name": {
+              "en": "Puppy Pile",
+              "es": "Camada",
+              "fr": "Chiots à Gogo",
+              "de": "Welpenhaufen"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "RevealHand",
+                "target": "self",
+                "public": true,
+                "filter": {
+                  "hasAttack": "Puppy Pile"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "player",
+                  "count": "boardSize",
+                  "filter": {
+                    "hasAttack": "Puppy Pile"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "player",
+                  "count": "handSize",
+                  "filter": {
+                    "hasAttack": "Puppy Pile"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Reveal all of your Pokémon in play and in your hand that have the Puppy Pile attack, and this attack does 20 damage for each Pokémon you revealed in this way.",
+              "es": "Enseña todos tus Pokémon en juego y en tu mano que tengan el ataque Camada, y este ataque hace 20 puntos de daño por cada Pokémon que hayas enseñado de esta manera.",
+              "fr": "Montrez tous vos Pokémon en jeu et dans votre main dotés de l'attaque Chiots à Gogo. Cette attaque inflige 20 dégâts pour chaque Pokémon montré de cette façon.",
+              "de": "Zeige deinem Gegner alle deine Pokémon im Spiel und auf deiner Hand mit der Attacke Welpenhaufen. Diese Attacke fügt für jedes auf diese Weise gezeigte Pokémon 20 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Growlithe",
+        "es": "Growlithe",
+        "fr": "Caninos",
+        "de": "Fukano"
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-056",
+      "name": "Eevee ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Bite",
+              "es": "Mordisco",
+              "fr": "Morsure",
+              "de": "Biss"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "veevee-volve",
+            "name": {
+              "en": "Veevee 'volve",
+              "es": "Eeveelución",
+              "fr": "Volivolution",
+              "de": "Volivoli-Entwicklung"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "EvolvesAs",
+                "card": "Eevee"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon can evolve into any Pokémon that evolves from Eevee if you play it from your hand onto this Pokémon. (This Pokémon can't evolve during your first turn or the turn you play it.)",
+              "es": "Este Pokémon puede evolucionar a cualquier Pokémon que evolucione de Eevee si pones en juego ese Pokémon sobre este Pokémon desde tu mano. (Este Pokémon no puede evolucionar durante tu primer turno ni durante el turno en que lo pongas en juego).",
+              "fr": "Ce Pokémon peut évoluer en n'importe quel Pokémon qui évolue de Évoli si vous le jouez de votre main sur ce Pokémon. (Ce Pokémon ne peut pas évoluer pendant votre premier tour ou pendant le tour où vous le jouez.)",
+              "de": "Dieses Pokémon kann sich zu einem beliebigen Pokémon entwickeln, das sich aus Evoli entwickelt, wenn du es aus deiner Hand auf dieses Pokémon spielst. (Dieses Pokémon kann sich während deines ersten Zuges oder während des Zuges, in dem du es spielst, nicht entwickeln.)"
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Eevee ex",
+        "es": "Eevee ex",
+        "fr": "Évoli-ex",
+        "de": "Evoli-ex"
+      }
+    }
+  ]
+}

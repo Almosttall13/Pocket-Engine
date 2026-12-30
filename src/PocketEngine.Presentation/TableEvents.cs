@@ -37,6 +37,8 @@ public sealed record TableEventPresentation(int EventSequence, TableEventKind Ki
     public string? OtherPlayerId { get; init; }
     /// <summary>The cards it is about when there are several, as far as the viewer may know them.</summary>
     public ImmutableArray<string> CardIds { get; init; } = [];
+    /// <summary>What each of <see cref="CardIds"/> is, in the same order, when the event says so (cards shuffled into a deck). Empty otherwise.</summary>
+    public ImmutableArray<string> DefinitionKeys { get; init; } = [];
     /// <summary>How many cards, units of Energy or points; also when the cards themselves are hidden.</summary>
     public int Count { get; init; }
     /// <summary>Damage done, healed or moved.</summary>
