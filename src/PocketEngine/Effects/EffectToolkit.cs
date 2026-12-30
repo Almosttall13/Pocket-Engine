@@ -73,7 +73,11 @@ public static class EffectToolkit
         AttackCost = ctx.CurrentAttackCost,
         ToolsPerPokemon = ctx.Engine.ToolsPerPokemon,
         Ctx = ctx,
-        CountResolver = spec => spec.Minus > 0 ? Math.Max(0, CountOf(ctx, spec.Subject, spec.Count) - spec.Minus) : CountOf(ctx, spec.Subject, spec.Count),
+        CountResolver = spec =>
+        {
+            int count = spec.Filter is { Count: > 0 } ? ResolveCount(ctx, new EffectPer { Subject = spec.Subject, Count = spec.Count, Filter = spec.Filter }) : CountOf(ctx, spec.Subject, spec.Count);
+            return spec.Minus > 0 ? Math.Max(0, count - spec.Minus) : count;
+        },
     };
 
     public static CardInstance? FindOnBoard(ResolutionContext ctx, string instanceId) =>

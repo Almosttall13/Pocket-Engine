@@ -69,6 +69,9 @@ public static class TargetSpecValidator
             case DistributeCardinality d when d.Total < 0: errors.Add($"{where}: distribute.total < 0"); break;
             case DistributeCardinality d when d.PerTargetMax is < 1: errors.Add($"{where}: distribute.perTargetMax < 1"); break;
         }
+        if (s.Cardinality is ExactlyCardinality { Per: { Filter: { Count: > 0 } } per }
+            && PocketEngine.Effects.MeasureRegistry.FilterProblem(new PocketEngine.Model.EffectPer { Subject = per.Subject, Count = per.Count, Filter = per.Filter }) is { } problem)
+            errors.Add($"{where}.cardinality.value.per: {problem}");
         bool isAll = s.Cardinality is AllCardinality;
         // `exactly k` of a set that may hold more than k is a decision (or a random pick): with no selectionMode it loads, then throws in the middle of a game.
         // Only a query that can never hold two Pokemon (one side's Active Spot) may leave the mode out.

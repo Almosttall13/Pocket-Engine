@@ -9,7 +9,7 @@ using static PocketEngine.Tests.TestRunner;
 namespace PocketEngine.Tests;
 
 /// <summary>
-/// The engine work the 22 missing cards needed, each card written here from its PRINTED text and played through real actions on a board. The cards are not in data/cards yet: this is the proof that they
+/// The engine work the 23 missing cards needed, each card written here from its PRINTED text and played through real actions on a board. The cards are not in data/cards yet: this is the proof that they
 /// can be, and how each is written. The "X" cards are plain helpers.
 /// Several cards rest on a reading the printed text leaves open; each such test says so: Super Fang (half, rounded down to a whole ten), Snapping Trap (no Weakness), the second Double-Punching Family.
 /// </summary>
@@ -39,6 +39,7 @@ public static class MissingCardEffectTests
       {"id": "M-20", "name": "Delcatty", "cardType": "pokemon", "pokemon": {"stage": "stage1", "evolvesFrom": "Skitty", "hp": 90, "types": ["colorless"], "weakness": "fighting", "retreatCost": 1, "attacks": [{"id": "energy-blender", "name": {"en": "Energy Blender"}, "cost": ["colorless", "colorless"], "damage": 50, "text": {"en": "You may move any amount of Energy from your Pokémon in play to your other Pokémon in any way you like."}, "effects": [{"type": "Choose", "options": [{"id": "move", "label": {"en": "Move Energy"}, "effects": [{"type": "MoveEnergy", "source": "allSelf", "destination": "allSelf", "energyType": "all", "amount": "all", "distribution": "playerChoice"}]}, {"id": "keep", "label": {"en": "Leave it as it is"}, "effects": []}]}]}], "abilities": []}},
       {"id": "M-21", "name": "Mega Kangaskhan ex", "cardType": "pokemon", "pokemon": {"stage": "basic", "hp": 180, "types": ["colorless"], "weakness": "fighting", "retreatCost": 3, "knockoutPoints": 3, "attacks": [{"id": "double-punching-family", "name": {"en": "Double-Punching Family"}, "cost": ["colorless", "colorless", "colorless"], "damage": 80, "text": {"en": "This attack is used twice in a row. The second attack does 40 damage.\n(If the first attack Knocks Out your opponent's Active Pokémon, the second attack is used after your opponent chooses a new Active Pokémon.)"}, "effects": [{"type": "RepeatAttack", "amount": 40}]}], "abilities": []}},
       {"id": "M-22", "name": "Mega Mawile ex", "cardType": "pokemon", "pokemon": {"stage": "basic", "hp": 170, "types": ["metal"], "weakness": "fire", "retreatCost": 1, "knockoutPoints": 3, "attacks": [{"id": "heat-up-crunch", "name": {"en": "Heat-Up Crunch"}, "cost": ["metal", "colorless"], "damage": 60, "text": {"en": "Until this Pokémon leaves the Active Spot, this Pokémon's Heat-Up Crunch attack does +30 damage. This effect stacks."}, "effects": [{"type": "DamageModifier", "direction": "outgoing", "binding": "instance", "target": "self", "amount": 30, "duration": "untilLeavesActive", "attackId": "heat-up-crunch"}]}], "abilities": []}},
+      {"id": "M-23", "name": "Gholdengo ex", "cardType": "pokemon", "pokemon": {"stage": "stage1", "evolvesFrom": "Gimmighoul", "hp": 150, "types": ["metal"], "weakness": "fire", "retreatCost": 2, "knockoutPoints": 2, "attacks": [{"id": "spending-rush", "name": {"en": "Spending Rush"}, "cost": ["metal"], "damage": 0, "text": {"en": "1 of your opponent's Pokémon is chosen at random for each [M] Energy attached to this Pokémon. For each time a Pokémon was chosen, do 40 damage to it."}, "effects": [{"type": "Damage", "amount": 40, "target": {"query": {"entity": "pokemon", "zone": {"location": ["active", "bench"]}, "owner": "opponent"}, "selection": {"cardinality": {"mode": "exactly", "value": {"per": {"subject": "self", "count": "energyAttached", "filter": {"type": "metal"}}}}, "selectionMode": "random", "withReplacement": true}}}]}], "abilities": []}},
       {"id": "X-1", "name": "Dummy", "cardType": "pokemon", "pokemon": {"stage": "basic", "hp": 300, "types": ["colorless"], "retreatCost": 1, "attacks": [{"id": "h20", "name": {"en": "h20"}, "cost": [], "damage": 20, "text": {}, "effects": []}], "abilities": []}},
       {"id": "X-2", "name": "Dummy Seven", "cardType": "pokemon", "pokemon": {"stage": "basic", "hp": 70, "types": ["colorless"], "retreatCost": 1, "attacks": [], "abilities": []}},
       {"id": "X-3", "name": "Fighter", "cardType": "pokemon", "pokemon": {"stage": "basic", "hp": 300, "types": ["fighting"], "retreatCost": 1, "attacks": [], "abilities": []}},
@@ -484,6 +485,40 @@ public static class MissingCardEffectTests
             Assert.Equal(60, Hit(), "back to the printed damage");
         });
 
+        // ---- a random pick for each Energy of one type
+        Test("missing cards: Spending Rush picks once for each [M] Energy, whatever other Energy is attached (Gholdengo ex)", () =>
+        {
+            int Total(params string[] energy)
+            {
+                var w = Table();
+                Place(w, "p1", "Gholdengo ex", "active", energy); Place(w, "p2", "Dummy", "active"); Place(w, "p2", "Dummy", "bench"); Place(w, "p2", "Dummy", "bench");
+                Attack(w, "spending-rush");
+                Assert.True(w.P2.AllBoardPokemon().All(p => p.Damage % 40 == 0), "40 for each time chosen");
+                return w.P2.AllBoardPokemon().Sum(p => p.Damage);
+            }
+            Assert.Equal(40, Total("metal")); Assert.Equal(40, Total("metal", "fire"), "the [R] Energy does not count");
+            Assert.Equal(120, Total("fire", "metal", "metal", "fire", "metal"));
+        });
+        Test("missing cards: Spending Rush can choose the same Pokemon more than once (Gholdengo ex)", () =>
+        {
+            var w = Table();
+            Place(w, "p1", "Gholdengo ex", "active", "metal", "metal", "metal", "fire"); var foe = Place(w, "p2", "Dummy", "active");
+            Attack(w, "spending-rush");
+            Assert.Equal(120, foe.Damage, "alone, it is chosen all three times");
+        });
+        Test("missing cards: a filtered number of picks is written back as it was read, one type or several, and saved with the game", () =>
+        {
+            foreach (var type in new[] { "\"metal\"", "[\"metal\",\"fire\"]" })
+            {
+                string json = "{\"query\":{\"entity\":\"pokemon\",\"zone\":{\"location\":\"bench\"},\"owner\":\"opponent\"},\"selection\":{\"cardinality\":{\"mode\":\"exactly\",\"value\":{\"per\":{\"subject\":\"self\",\"count\":\"energyAttached\",\"filter\":{\"type\":" + type + "}}}},\"selectionMode\":\"random\"}}";
+                var spec = TargetSpecParser.Parse(System.Text.Json.JsonDocument.Parse(json).RootElement);
+                Assert.True(TargetSpecWriter.Write(spec).ToJsonString().Contains("\"filter\":{\"type\":" + type + "}"), "written as authored");
+                var saved = System.Text.Json.JsonSerializer.Serialize(((QueryTarget)spec).Selection);
+                Assert.Equal(saved, System.Text.Json.JsonSerializer.Serialize(System.Text.Json.JsonSerializer.Deserialize<SelectionSpec>(saved)), "the save form");
+                Assert.True(saved.Contains("metal"), "the save keeps the type");
+            }
+        });
+
         // ---- what the loader refuses
         Test("missing cards: the new shapes are refused at load when they would quietly do nothing or the wrong thing", () =>
         {
@@ -492,6 +527,8 @@ public static class MissingCardEffectTests
             Refused("whole number", """{ "type": "RevealDeck", "target": "self", "public": true, "count": 3, "filter": { "retreatCostAtLeast": "three" } }""");
             Refused("remainder", """{ "type": "RevealDeck", "target": "self", "public": true, "count": 3, "remainder": "bottom" }""");
             Refused("not an Energy type", """{ "type": "VariableDamage", "amount": 20, "per": { "subject": "opponent", "count": "energyInPlay", "filter": { "type": "ghost" } } }""");
+            string Picks(string filter) => """{ "type": "Damage", "amount": 40, "target": { "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "opponent" }, "selection": { "cardinality": { "mode": "exactly", "value": { "per": { "subject": "self", "count": "energyAttached", "filter": """ + filter + """ } } }, "selectionMode": "random" } } }""";
+            Refused("not an Energy type", Picks("""{ "type": "ghost" }""")); Refused("one key, `type`", Picks("""{ "stage": "basic" }""")); Refused("filter", Picks("""{ "type": 3 }"""));
             Refused("multiple of 10", """{ "type": "SetRemainingHp", "amount": 15 }""");
             Refused("needs an `amount`", """{ "type": "SetRemainingHp" }""");
             Refused("one effect", """{ "type": "RepeatAttack", "amount": 40 }, { "type": "Heal", "target": "self", "amount": 10 }""");

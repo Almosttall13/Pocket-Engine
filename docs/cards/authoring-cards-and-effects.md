@@ -827,7 +827,7 @@ of anything else is a `VariableDamage`. Counting 0 is no damage at all, so nothi
 "as long as this Pokemon is in the Active Spot" is its `condition` (Eevee, Boosted Evolution: `{ "type": "EarlyEvolution", "condition": [ { "subject": "self", "check": "zone", "value": "active" } ] }`).
 It does not lift the "not twice in a turn" rule, and a `Denial` of evolving still holds.
 
-### Effects added for the 22 cards that had none
+### Effects added for the 23 cards that had none
 
 Each of these is written in full, from the printed text, and played in `src/PocketEngine.Tests/MissingCardEffectTests.cs`. That file is the place to copy from when a card is encoded.
 
@@ -847,6 +847,7 @@ Each of these is written in full, from the printed text, and played in `src/Pock
 | "During your opponent's next turn, ... when your opponent's Active Pokémon retreats, this attack does 40 damage to the new Active Pokémon" (Galarian Stunfisk) | a timed `Reaction` on `opponentRetreated` whose `then` damages `{ "ref": "attacker" }` (see `reaction-schema.md`). Like all damage from a Reaction it has no Weakness: our reading |
 | "You may move any amount of Energy from your Pokémon in play to your other Pokémon in any way you like" (Delcatty) | a last `Choose` (move, or leave it) whose option is a `MoveEnergy` with `source` and `destination` both `"allSelf"`, `energyType: "all"` and `distribution: "playerChoice"`: each type is picked up and put where the player says |
 | "This attack will be used twice in a row ... The second attack does 40 damage" (Mega Kangaskhan ex) | `RepeatAttack` with `amount: 40`, the attack's one effect. The second attack follows the replacement of a Knocked Out Pokémon, hits the Active Pokémon of that moment, and has its own Weakness, modifiers and Reactions |
+| "1 of your opponent's Pokémon is chosen at random for each [M] Energy attached to this Pokémon. For each time a Pokémon was chosen, do 40 damage to it" (Gholdengo ex) | `Damage` of 40 with `selectionMode: "random"`, `withReplacement: true` and `exactly` with `value: { "per": { "subject": "self", "count": "energyAttached", "filter": { "type": "metal" } } }` |
 | "Until this Pokémon leaves the Active Spot, this Pokémon's Heat-Up Crunch attack does +30 damage. This effect stacks" (Mega Mawile ex) | `DamageModifier` on `self` with `attackId` and `duration: "untilLeavesActive"`, which only a modifier on one Pokémon accepts |
 
 ### Intercepting damage and Knockouts

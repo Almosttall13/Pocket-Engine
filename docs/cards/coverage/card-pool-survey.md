@@ -64,7 +64,7 @@ All eight are written as cards in `examples/trigger-primitives.json` and played 
 
 ## Update: random picks, copied effects and coin tricks (2026-10-22)
 
-Correction to the earlier gap list: random targeting with repeats (`selectionMode: "random"`, `withReplacement`, `exactly.per`) and copying an opposing attack (`CopyAttack`) already existed; Wugtrio ex, Mega Ampharos ex, Gholdengo ex's per-Energy hits and Zapdos's any-owner pick needed nothing new. What was built:
+Correction to the earlier gap list: random targeting with repeats (`selectionMode: "random"`, `withReplacement`, `exactly.per`) and copying an opposing attack (`CopyAttack`) already existed; Wugtrio ex, Mega Ampharos ex and Zapdos's any-owner pick needed nothing new. Gholdengo ex's hits count only its [M] Energy, which needed a `filter` on `exactly.per` (built since). What was built:
 
 | Family | Cards | Written as |
 |---|---|---|
