@@ -27,7 +27,7 @@ if [ "$tier" = docs ]; then
   echo "CI: ok (docs tier: build and tests, no randomized sweeps)"
   exit 0
 fi
-node --test tools/localization/localize-cards.test.mjs
+node --test tools/localization/localize-cards.test.mjs tools/card-art/art.test.mjs
 dotnet build PocketEngine.sln -c Release --nologo   # warnings are errors: Directory.Build.props
 dotnet run --no-build -c Release --project src/PocketEngine.Tests | tee test-output.txt
 dotnet run --no-build -c Release --project tools/Mutate -- --self-test   # the mutation tool's scanner still tells code from comments and strings
