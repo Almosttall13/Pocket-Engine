@@ -1,0 +1,40 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-131",
+      "name": "Krokorok",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sandile",
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Bite"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Krokorok"
+      }
+    }
+  ]
+}

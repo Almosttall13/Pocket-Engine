@@ -1,0 +1,66 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-053",
+      "name": "Gabite",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gible",
+        "hp": 80,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "linear-attack",
+            "name": {
+              "en": "Linear Attack"
+            },
+            "cost": [
+              "water",
+              "fighting"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 damage to 1 of your opponent's Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gabite"
+      }
+    }
+  ]
+}

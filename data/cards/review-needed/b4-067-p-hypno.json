@@ -1,0 +1,56 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-067",
+      "name": "Hypno",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Drowzee",
+        "hp": 110,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "psychic",
+            "name": {
+              "en": "Psychic"
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each Energy attached to your opponent's Active Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hypno"
+      }
+    }
+  ]
+}

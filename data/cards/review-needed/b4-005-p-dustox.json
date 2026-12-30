@@ -1,0 +1,63 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-005",
+      "name": "Dustox",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cascoon",
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cutting-wind",
+            "name": {
+              "en": "Cutting Wind"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "variety-powder",
+            "name": {
+              "en": "Variety Powder"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "pick": "random",
+                "statuses": [
+                  "burned",
+                  "confused",
+                  "poisoned"
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may use this Ability. 1 Special Condition from among Burned, Confused, and Poisoned is chosen at random, and your opponent's Active Pokémon is now affected by that Special Condition. Any Special Conditions already affecting that Pokémon will not be chosen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Dustox"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-059",
+      "name": "Raticate",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rattata",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Raticate"
+      }
+    }
+  ]
+}

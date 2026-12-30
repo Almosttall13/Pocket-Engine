@@ -1,0 +1,70 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-127",
+      "name": "Hariyama",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Makuhita",
+        "hp": 130,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "slapping-knockdown",
+            "name": {
+              "en": "Slapping Knockdown"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "Discard",
+                "beforeDamage": true,
+                "target": {
+                  "query": {
+                    "entity": "tool",
+                    "zone": {
+                      "location": "attached",
+                      "attachedTo": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      }
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Before doing damage, discard all Pokémon Tools from your opponent's Active Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hariyama"
+      }
+    }
+  ]
+}

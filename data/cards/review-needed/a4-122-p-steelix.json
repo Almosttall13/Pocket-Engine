@@ -1,0 +1,42 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-122",
+      "name": "Steelix",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Onix",
+        "hp": 150,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "heavy-impact",
+            "name": {
+              "en": "Heavy Impact"
+            },
+            "cost": [
+              "metal",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 110,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Steelix"
+      }
+    }
+  ]
+}

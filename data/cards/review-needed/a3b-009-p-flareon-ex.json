@@ -1,0 +1,85 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-009",
+      "name": "Flareon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 150,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "fire-spin",
+            "name": {
+              "en": "Fire Spin"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Discard 2 [R] Energy from this Pokémon."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "combust",
+            "name": {
+              "en": "Combust"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "fire",
+                "amount": 1,
+                "source": "discardPile",
+                "id": "a"
+              },
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 20,
+                "condition": [
+                  {
+                    "check": "ran",
+                    "ref": "a"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may attach a [R] Energy from your discard pile to this Pokémon. If you do, do 20 damage to this Pokémon."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Flareon ex"
+      }
+    }
+  ]
+}

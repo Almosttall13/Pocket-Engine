@@ -1,0 +1,51 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-060",
+      "name": "Wobbuffet",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flip-over",
+            "name": {
+              "en": "Flip Over"
+            },
+            "cost": [
+              "psychic",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wobbuffet"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-025",
+      "name": "Jolteon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "beginning-bolt",
+            "name": {
+              "en": "Beginning Bolt"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "evolvedThisTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon evolved during this turn, this attack does 20 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Jolteon"
+      }
+    }
+  ]
+}

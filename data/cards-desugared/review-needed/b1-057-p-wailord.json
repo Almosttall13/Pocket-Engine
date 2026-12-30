@@ -1,0 +1,71 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-057",
+      "name": "Wailord",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Wailmer",
+        "hp": 200,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "whale-pump",
+            "name": {
+              "en": "Whale Pump"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 10,
+                "per": {
+                  "subject": "activeSelf",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "water"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 10 more damage for each [W] Energy attached to this Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wailord"
+      }
+    }
+  ]
+}

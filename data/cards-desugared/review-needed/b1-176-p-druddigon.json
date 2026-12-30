@@ -1,0 +1,67 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-176",
+      "name": "Druddigon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "giga-claw",
+            "name": {
+              "en": "Giga Claw"
+            },
+            "cost": [
+              "fire",
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "f",
+                "coins": 2
+              },
+              {
+                "type": "DamagePrevention",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "instant",
+                "condition": [
+                  {
+                    "check": "triggered",
+                    "ref": "f",
+                    "value": false
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If all of them are tails, this attack does nothing."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Druddigon"
+      }
+    }
+  ]
+}

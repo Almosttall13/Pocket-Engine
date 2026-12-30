@@ -1,0 +1,76 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-020",
+      "name": "Armarouge ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Charcadet",
+        "hp": 140,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "armor-cannon",
+            "name": {
+              "en": "Armor Cannon"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "armor",
+            "name": {
+              "en": "Armor"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -30,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −30 damage from attacks."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Armarouge ex"
+      }
+    }
+  ]
+}

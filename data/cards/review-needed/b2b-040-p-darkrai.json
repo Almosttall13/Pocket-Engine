@@ -1,0 +1,80 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-040",
+      "name": "Darkrai",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dark-slumber",
+            "name": {
+              "en": "Dark Slumber"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "bad-dreams",
+            "name": {
+              "en": "Bad Dreams"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": "activeOpponent",
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "asleep"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of each turn, if your opponent's Active Pokémon is Asleep, do 20 damage to that Pokémon."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Darkrai"
+      }
+    }
+  ]
+}

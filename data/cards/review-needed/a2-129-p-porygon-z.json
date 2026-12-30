@@ -1,0 +1,48 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-129",
+      "name": "Porygon-Z",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Porygon2",
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "buggy-beam",
+            "name": {
+              "en": "Buggy Beam"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "ChangeNextEnergy",
+                "target": "allOpponent"
+              }
+            ],
+            "text": {
+              "en": "Change the type of the next Energy that will be generated for your opponent to 1 of the following at random: [G], [R], [W], [L], [P], [F], [D], or [M]."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Porygon-Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-020",
+      "name": "Ponyta",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stoke",
+            "name": {
+              "en": "Stoke"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "fire",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [R] Energy from your Energy Zone and attach it to this Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ponyta"
+      }
+    }
+  ]
+}

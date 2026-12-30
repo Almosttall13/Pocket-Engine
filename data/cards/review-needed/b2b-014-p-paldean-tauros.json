@@ -1,0 +1,50 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-014",
+      "name": "Paldean Tauros",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "take-down",
+            "name": {
+              "en": "Take Down"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 20 damage to itself."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Tauros"
+      }
+    }
+  ]
+}

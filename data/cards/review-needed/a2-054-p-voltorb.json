@@ -1,0 +1,47 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-054",
+      "name": "Voltorb",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "big-explosion",
+            "name": {
+              "en": "Big Explosion"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Voltorb"
+      }
+    }
+  ]
+}

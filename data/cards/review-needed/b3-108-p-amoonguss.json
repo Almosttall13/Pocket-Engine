@@ -1,0 +1,59 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-108",
+      "name": "Amoonguss",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Foongus",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dangerous-spores",
+            "name": {
+              "en": "Dangerous Spores"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": "activeOpponent",
+                    "status": "poisoned"
+                  },
+                  {
+                    "type": "ApplyStatus",
+                    "target": "activeOpponent",
+                    "status": "paralyzed"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, your opponent's Active Pokémon is now Poisoned and Paralyzed."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Amoonguss"
+      }
+    }
+  ]
+}

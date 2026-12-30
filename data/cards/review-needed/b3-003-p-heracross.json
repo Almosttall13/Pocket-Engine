@@ -1,0 +1,58 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-003",
+      "name": "Heracross",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "powerful-friends",
+            "name": {
+              "en": "Powerful Friends"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "benchSelf",
+                    "check": "stage",
+                    "value": "stage2"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have any Stage 2 Pokémon on your Bench, this attack does 50 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heracross"
+      }
+    }
+  ]
+}

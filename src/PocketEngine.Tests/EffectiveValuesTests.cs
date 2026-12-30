@@ -145,7 +145,7 @@ public static class EffectiveValuesTests
             // Every other attack: a printed number stays as it is, and only an attack without one is counted.
             foreach (var (attack, row) in rows)
                 Check.True(row.PrintedDamage is > 0 ? row.DamagePer == null && row.PrintedDamageText == row.PrintedDamage.ToString() : row.DamagePer != null || row.PrintedDamageText == null, attack);
-            Check.Eq(34, rows.Values.Count(r => r.DamagePer != null), "attacks whose damage is counted; a new card may add one");
+            Check.Eq(71, rows.Values.Count(r => r.DamagePer != null), "attacks whose damage is counted; a new card may add one");
         });
     }
 }

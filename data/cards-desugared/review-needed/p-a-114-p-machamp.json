@@ -1,0 +1,63 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-114",
+      "name": "Machamp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Machoke",
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hurricane-punch",
+            "name": {
+              "en": "Hurricane Punch"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 4
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 4 coins. This attack does 50 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Machamp"
+      }
+    }
+  ]
+}

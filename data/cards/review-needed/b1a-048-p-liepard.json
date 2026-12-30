@@ -1,0 +1,67 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-048",
+      "name": "Liepard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Purrloin",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "snatch-and-flee",
+            "name": {
+              "en": "Snatch and Flee"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "ShuffleIntoDeck",
+                "public": true,
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "hand"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              },
+              {
+                "type": "ReturnPokemon",
+                "target": "self",
+                "destination": "deck"
+              }
+            ],
+            "text": {
+              "en": "Your opponent reveals a random card from their hand and shuffles it into their deck. Shuffle this Pokémon into your deck."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Liepard"
+      }
+    }
+  ]
+}

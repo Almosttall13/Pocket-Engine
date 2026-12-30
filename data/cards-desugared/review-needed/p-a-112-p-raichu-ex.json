@@ -1,0 +1,52 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-112",
+      "name": "Raichu ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "volt-tackle",
+            "name": {
+              "en": "Volt Tackle"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 30 damage to itself."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Raichu ex"
+      }
+    }
+  ]
+}

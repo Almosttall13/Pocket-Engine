@@ -1,0 +1,57 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-118",
+      "name": "Alolan Dugtrio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Alolan Diglett",
+        "hp": 90,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "iron-head",
+            "name": {
+              "en": "Iron Head"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": "untilTails"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 70,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin until you get tails. This attack does 70 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Dugtrio"
+      }
+    }
+  ]
+}

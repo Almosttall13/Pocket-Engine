@@ -1,0 +1,54 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-124",
+      "name": "Skarmory ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "steel-wing",
+            "name": {
+              "en": "Steel Wing"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -20,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, this Pokémon takes −20 damage from attacks."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Skarmory ex"
+      }
+    }
+  ]
+}

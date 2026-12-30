@@ -1,0 +1,60 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-030",
+      "name": "Psyduck",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "migraine",
+            "name": {
+              "en": "Migraine"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": "activeOpponent",
+                    "status": "confused"
+                  }
+                ],
+                "onTails": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": "self",
+                    "status": "confused"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, your opponent's Active Pokémon is now Confused. If tails, this Pokémon is now Confused."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Psyduck"
+      }
+    }
+  ]
+}

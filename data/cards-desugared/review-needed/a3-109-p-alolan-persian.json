@@ -1,0 +1,63 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-109",
+      "name": "Alolan Persian",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Alolan Meowth",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "claw-slash",
+            "name": {
+              "en": "Claw Slash"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "fur-coat",
+            "name": {
+              "en": "Fur Coat"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -20,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −20 damage from attacks."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Alolan Persian"
+      }
+    }
+  ]
+}

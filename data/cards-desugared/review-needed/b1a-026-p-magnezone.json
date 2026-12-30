@@ -1,0 +1,65 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-026",
+      "name": "Magnezone",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Magneton",
+        "hp": 150,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "mirror-shot",
+            "name": {
+              "en": "Mirror Shot"
+            },
+            "cost": [
+              "lightning",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn",
+                "gate": "coinFlip"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin. If tails, that attack doesn't happen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Magnezone"
+      }
+    }
+  ]
+}

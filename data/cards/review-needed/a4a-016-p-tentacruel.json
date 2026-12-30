@@ -1,0 +1,60 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-016",
+      "name": "Tentacruel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Tentacool",
+        "hp": 110,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "stun-poison",
+            "name": {
+              "en": "Stun Poison"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": "activeOpponent",
+                    "status": "poisoned"
+                  },
+                  {
+                    "type": "ApplyStatus",
+                    "target": "activeOpponent",
+                    "status": "paralyzed"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, your opponent's Active Pokémon is now Poisoned and Paralyzed."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Tentacruel"
+      }
+    }
+  ]
+}

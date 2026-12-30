@@ -1,0 +1,39 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-078",
+      "name": "Cutiefly",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "flap",
+            "name": {
+              "en": "Flap"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Cutiefly"
+      }
+    }
+  ]
+}

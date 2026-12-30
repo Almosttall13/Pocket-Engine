@@ -1,0 +1,64 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-033",
+      "name": "Mismagius",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Misdreavus",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cursed-prose",
+            "name": {
+              "en": "Cursed Prose"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "ref": "holder"
+                    },
+                    "amount": 90
+                  }
+                ],
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your opponent's next turn, do 90 damage to the Defending Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mismagius"
+      }
+    }
+  ]
+}

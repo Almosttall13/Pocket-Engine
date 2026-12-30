@@ -1,0 +1,47 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-101",
+      "name": "Koffing",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "gas-bomb",
+            "name": {
+              "en": "Gas Bomb"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Koffing"
+      }
+    }
+  ]
+}

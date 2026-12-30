@@ -1,0 +1,73 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-071",
+      "name": "Arceus ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "ultimate-force",
+            "name": {
+              "en": "Ultimate Force"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each of your Benched Pokémon."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "fabled-luster",
+            "name": {
+              "en": "Fabled Luster"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "specialCondition",
+                "target": "self",
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon can't be affected by any Special Conditions."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Arceus ex"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-075",
+      "name": "Polteageist",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sinistea",
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spooky-shot",
+            "name": {
+              "en": "Spooky Shot"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "refreshing-tea",
+            "name": {
+              "en": "Refreshing Tea"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "ShuffleHandIntoDeck",
+                "target": "allOpponent"
+              },
+              {
+                "type": "Draw",
+                "target": "allOpponent",
+                "per": {
+                  "subject": "opponent",
+                  "count": "pointsNeeded"
+                }
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may have your opponent shuffle their hand into their deck. For each remaining point that your opponent needs to win, they draw a card."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Polteageist"
+      }
+    }
+  ]
+}

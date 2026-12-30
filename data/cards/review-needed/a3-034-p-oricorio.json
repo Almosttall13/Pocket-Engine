@@ -1,0 +1,55 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-034",
+      "name": "Oricorio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "kindle",
+            "name": {
+              "en": "Kindle"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "activeSelf",
+                "energyType": "random",
+                "amount": 1
+              },
+              {
+                "type": "EnergyDiscard",
+                "target": "activeOpponent",
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from both Active Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oricorio"
+      }
+    }
+  ]
+}

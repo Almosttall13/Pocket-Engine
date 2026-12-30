@@ -1,0 +1,64 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-013",
+      "name": "Team Rocket's Lapras",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ruthless-whirlpool",
+            "name": {
+              "en": "Ruthless Whirlpool"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "operator": ">",
+                    "value": {
+                      "subject": "activeOpponent",
+                      "count": "energyAttached"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has more Energy attached than your opponent's Active Pokémon, this attack does 40 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Lapras"
+      }
+    }
+  ]
+}

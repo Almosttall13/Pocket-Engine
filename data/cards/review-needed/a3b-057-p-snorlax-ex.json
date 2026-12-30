@@ -1,0 +1,87 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-057",
+      "name": "Snorlax ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 160,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 4,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "flop-down-punch",
+            "name": {
+              "en": "Flop-Down Punch"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "self",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon is now Asleep."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "full-mouth-manner",
+            "name": {
+              "en": "Full-Mouth Manner"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "Heal",
+                    "target": "self",
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your turn, if this Pokémon is in the Active Spot, heal 20 damage from it."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Snorlax ex"
+      }
+    }
+  ]
+}

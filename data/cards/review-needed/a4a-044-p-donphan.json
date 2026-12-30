@@ -1,0 +1,62 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-044",
+      "name": "Donphan",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Phanpy",
+        "hp": 120,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "land-crush",
+            "name": {
+              "en": "Land Crush"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "exoskeleton",
+            "name": {
+              "en": "Exoskeleton"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -20,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −20 damage from attacks."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Donphan"
+      }
+    }
+  ]
+}

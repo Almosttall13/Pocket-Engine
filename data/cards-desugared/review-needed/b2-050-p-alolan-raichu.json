@@ -1,0 +1,90 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-050",
+      "name": "Alolan Raichu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 110,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "thunder-spear",
+            "name": {
+              "en": "Thunder Spear"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 damage to 1 of your opponent's Pokémon."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "surge-surfer",
+            "name": {
+              "en": "Surge Surfer"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": "all",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "stadiumInPlay"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If a Stadium is in play, this Pokémon has no Retreat Cost."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Alolan Raichu"
+      }
+    }
+  ]
+}

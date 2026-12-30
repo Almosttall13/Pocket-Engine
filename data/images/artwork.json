@@ -7927,5 +7927,3029 @@
     "artist": "Oswaldo KATO",
     "sourceUrl": "https://serebii.net/tcgpocket/paldeanwonders/036.shtml",
     "credit": "Illustration by Oswaldo KATO"
+  },
+  "P-A:P-A-008": {
+    "images": {
+      "png": "png/p-a-008-pokedex.png",
+      "webp": "webp/p-a-008-pokedex.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-A/Illustrations/PROMO-A_008_Pokedex_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "P-A:P-A-095": {
+    "images": {
+      "png": "png/p-a-095-chinchou.png",
+      "webp": "webp/p-a-095-chinchou.webp"
+    },
+    "artist": "Aya Kusube",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-A/Illustrations/PROMO-A_095_Chinchou_Illustration.png",
+    "credit": "Illustration by Aya Kusube"
+  },
+  "A1a:A1a-004": {
+    "images": {
+      "png": "png/a1a-004-snivy.png",
+      "webp": "webp/a1a-004-snivy.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_004_Snivy_Illustration.png",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A1a:A1a-005": {
+    "images": {
+      "png": "png/a1a-005-servine.png",
+      "webp": "webp/a1a-005-servine.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_005_Servine_Illustration.png",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A1a:A1a-006": {
+    "images": {
+      "png": "png/a1a-006-serperior.png",
+      "webp": "webp/a1a-006-serperior.webp"
+    },
+    "artist": "Yoshioka",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_006_Serperior_Illustration.png",
+    "credit": "Illustration by Yoshioka"
+  },
+  "A1a:A1a-009": {
+    "images": {
+      "png": "png/a1a-009-dhelmise.png",
+      "webp": "webp/a1a-009-dhelmise.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_009_Dhelmise_Illustration.png",
+    "credit": "Illustration by Hasuno"
+  },
+  "A1a:A1a-015": {
+    "images": {
+      "png": "png/a1a-015-salandit.png",
+      "webp": "webp/a1a-015-salandit.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_015_Salandit_Illustration.png",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A1a:A1a-016": {
+    "images": {
+      "png": "png/a1a-016-salazzle.png",
+      "webp": "webp/a1a-016-salazzle.webp"
+    },
+    "artist": "Mitsuhiro Arita",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_016_Salazzle_Illustration.png",
+    "credit": "Illustration by Mitsuhiro Arita"
+  },
+  "A1a:A1a-019": {
+    "images": {
+      "png": "png/a1a-019-vaporeon.png",
+      "webp": "webp/a1a-019-vaporeon.webp"
+    },
+    "artist": "LINNE",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_019_Vaporeon_Illustration.png",
+    "credit": "Illustration by LINNE"
+  },
+  "A1a:A1a-028": {
+    "images": {
+      "png": "png/a1a-028-joltik.png",
+      "webp": "webp/a1a-028-joltik.webp"
+    },
+    "artist": "MINAMINAMI Take",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_028_Joltik_Illustration.png",
+    "credit": "Illustration by MINAMINAMI Take"
+  },
+  "A1a:A1a-029": {
+    "images": {
+      "png": "png/a1a-029-galvantula.png",
+      "webp": "webp/a1a-029-galvantula.webp"
+    },
+    "artist": "Mitsuhiro Arita",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_029_Galvantula_Illustration.png",
+    "credit": "Illustration by Mitsuhiro Arita"
+  },
+  "A1a:A1a-031": {
+    "images": {
+      "png": "png/a1a-031-mew.png",
+      "webp": "webp/a1a-031-mew.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_031_Mew_Illustration.png",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "A1a:A1a-032": {
+    "images": {
+      "png": "png/a1a-032-mew-ex.png",
+      "webp": "webp/a1a-032-mew-ex.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_083_Mew_ex_Illustration.png",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "A1a:A1a-033": {
+    "images": {
+      "png": "png/a1a-033-sigilyph.png",
+      "webp": "webp/a1a-033-sigilyph.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_033_Sigilyph_Illustration.png",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A1a:A1a-046": {
+    "images": {
+      "png": "png/a1a-046-aerodactyl-ex.png",
+      "webp": "webp/a1a-046-aerodactyl-ex.webp"
+    },
+    "artist": "danciao",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_084_Aerodactyl_ex_Illustration.png",
+    "credit": "Illustration by danciao"
+  },
+  "A1a:A1a-047": {
+    "images": {
+      "png": "png/a1a-047-marshadow.png",
+      "webp": "webp/a1a-047-marshadow.webp"
+    },
+    "artist": "kantaro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_047_Marshadow_Illustration.png",
+    "credit": "Illustration by kantaro"
+  },
+  "A1a:A1a-049": {
+    "images": {
+      "png": "png/a1a-049-koffing.png",
+      "webp": "webp/a1a-049-koffing.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_049_Koffing_Illustration.png",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A1a:A1a-050": {
+    "images": {
+      "png": "png/a1a-050-weezing.png",
+      "webp": "webp/a1a-050-weezing.webp"
+    },
+    "artist": "Mousho",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_050_Weezing_Illustration.png",
+    "credit": "Illustration by Mousho"
+  },
+  "A1a:A1a-056": {
+    "images": {
+      "png": "png/a1a-056-druddigon.png",
+      "webp": "webp/a1a-056-druddigon.webp"
+    },
+    "artist": "Ryota Murayama",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_056_Druddigon_Illustration.png",
+    "credit": "Illustration by Ryota Murayama"
+  },
+  "A1a:A1a-060": {
+    "images": {
+      "png": "png/a1a-060-tauros.png",
+      "webp": "webp/a1a-060-tauros.webp"
+    },
+    "artist": "KEIICHIRO ITO",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_060_Tauros_Illustration.png",
+    "credit": "Illustration by KEIICHIRO ITO"
+  },
+  "A1a:A1a-062": {
+    "images": {
+      "png": "png/a1a-062-chatot.png",
+      "webp": "webp/a1a-062-chatot.webp"
+    },
+    "artist": "Masako Tomii",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_062_Chatot_Illustration.png",
+    "credit": "Illustration by Masako Tomii"
+  },
+  "A1A:A1A-063": {
+    "images": {
+      "png": "png/a1a-063-old-amber.png",
+      "webp": "webp/a1a-063-old-amber.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_218_Old_Amber_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A1a:A1a-064": {
+    "images": {
+      "png": "png/a1a-064-pokemon-flute.png",
+      "webp": "webp/a1a-064-pokemon-flute.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_064_Pokemon_Flute_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A1a:A1a-065": {
+    "images": {
+      "png": "png/a1a-065-mythical-slab.png",
+      "webp": "webp/a1a-065-mythical-slab.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_065_Mythical_Slab_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "A1a:A1a-067": {
+    "images": {
+      "png": "png/a1a-067-blue.png",
+      "webp": "webp/a1a-067-blue.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_067_Blue_Illustration.png",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "A2:A2-006": {
+    "images": {
+      "png": "png/a2-006-yanma.png",
+      "webp": "webp/a2-006-yanma.webp"
+    },
+    "artist": "Eri Yamaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_006_Yanma_Illustration.png",
+    "credit": "Illustration by Eri Yamaki"
+  },
+  "A2:A2-007": {
+    "images": {
+      "png": "png/a2-007-yanmega-ex.png",
+      "webp": "webp/a2-007-yanmega-ex.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_196_Yanmega_ex_Illustration.png",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "A2:A2-013": {
+    "images": {
+      "png": "png/a2-013-kricketot.png",
+      "webp": "webp/a2-013-kricketot.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_013_Kricketot_Illustration.png",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A2:A2-014": {
+    "images": {
+      "png": "png/a2-014-kricketune.png",
+      "webp": "webp/a2-014-kricketune.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_014_Kricketune_Illustration.png",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A2:A2-018": {
+    "images": {
+      "png": "png/a2-018-vespiquen.png",
+      "webp": "webp/a2-018-vespiquen.webp"
+    },
+    "artist": "chibi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_018_Vespiquen_Illustration.png",
+    "credit": "Illustration by chibi"
+  },
+  "A2:A2-020": {
+    "images": {
+      "png": "png/a2-020-leafeon.png",
+      "webp": "webp/a2-020-leafeon.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_020_Leafeon_Illustration.png",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A2:A2-031": {
+    "images": {
+      "png": "png/a2-031-swinub.png",
+      "webp": "webp/a2-031-swinub.webp"
+    },
+    "artist": "Eri Yamaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_031_Swinub_Illustration.png",
+    "credit": "Illustration by Eri Yamaki"
+  },
+  "A2:A2-032": {
+    "images": {
+      "png": "png/a2-032-piloswine.png",
+      "webp": "webp/a2-032-piloswine.webp"
+    },
+    "artist": "Suwama Chiaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_032_Piloswine_Illustration.png",
+    "credit": "Illustration by Suwama Chiaki"
+  },
+  "A2:A2-033": {
+    "images": {
+      "png": "png/a2-033-mamoswine.png",
+      "webp": "webp/a2-033-mamoswine.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_033_Mamoswine_Illustration.png",
+    "credit": "Illustration by match"
+  },
+  "A2:A2-034": {
+    "images": {
+      "png": "png/a2-034-regice.png",
+      "webp": "webp/a2-034-regice.webp"
+    },
+    "artist": "Tomokazu Komiya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_034_Regice_Illustration.png",
+    "credit": "Illustration by Tomokazu Komiya"
+  },
+  "A2:A2-051": {
+    "images": {
+      "png": "png/a2-051-magnemite.png",
+      "webp": "webp/a2-051-magnemite.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_051_Magnemite_Illustration.png",
+    "credit": "Illustration by MAHOU"
+  },
+  "A2:A2-052": {
+    "images": {
+      "png": "png/a2-052-magneton.png",
+      "webp": "webp/a2-052-magneton.webp"
+    },
+    "artist": "Yumi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_052_Magneton_Illustration.png",
+    "credit": "Illustration by Yumi"
+  },
+  "A2:A2-053": {
+    "images": {
+      "png": "png/a2-053-magnezone.png",
+      "webp": "webp/a2-053-magnezone.webp"
+    },
+    "artist": "Yoshinobu Saito",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_053_Magnezone_Illustration.png",
+    "credit": "Illustration by Yoshinobu Saito"
+  },
+  "A2:A2-056": {
+    "images": {
+      "png": "png/a2-056-electabuzz.png",
+      "webp": "webp/a2-056-electabuzz.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_056_Electabuzz_Illustration.png",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "A2:A2-057": {
+    "images": {
+      "png": "png/a2-057-electivire.png",
+      "webp": "webp/a2-057-electivire.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_057_Electivire_Illustration.png",
+    "credit": "Illustration by kawayoo"
+  },
+  "A2:A2-061": {
+    "images": {
+      "png": "png/a2-061-pachirisu-ex.png",
+      "webp": "webp/a2-061-pachirisu-ex.webp"
+    },
+    "artist": "Nurikabe",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_198_Pachirisu_ex_Illustration.png",
+    "credit": "Illustration by Nurikabe"
+  },
+  "A2:A2-063": {
+    "images": {
+      "png": "png/a2-063-togepi.png",
+      "webp": "webp/a2-063-togepi.webp"
+    },
+    "artist": "Narumi Sato",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_063_Togepi_Illustration.png",
+    "credit": "Illustration by Narumi Sato"
+  },
+  "A2:A2-064": {
+    "images": {
+      "png": "png/a2-064-togetic.png",
+      "webp": "webp/a2-064-togetic.webp"
+    },
+    "artist": "Kanako Eo",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_064_Togetic_Illustration.png",
+    "credit": "Illustration by Kanako Eo"
+  },
+  "A2:A2-065": {
+    "images": {
+      "png": "png/a2-065-togekiss.png",
+      "webp": "webp/a2-065-togekiss.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_065_Togekiss_Illustration.png",
+    "credit": "Illustration by kawayoo"
+  },
+  "A2:A2-070": {
+    "images": {
+      "png": "png/a2-070-duskull.png",
+      "webp": "webp/a2-070-duskull.webp"
+    },
+    "artist": "ryoma uratsuka",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_070_Duskull_Illustration.png",
+    "credit": "Illustration by ryoma uratsuka"
+  },
+  "A2:A2-071": {
+    "images": {
+      "png": "png/a2-071-dusclops.png",
+      "webp": "webp/a2-071-dusclops.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_071_Dusclops_Illustration.png",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "A2:A2-072": {
+    "images": {
+      "png": "png/a2-072-dusknoir.png",
+      "webp": "webp/a2-072-dusknoir.webp"
+    },
+    "artist": "Suwama Chiaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_072_Dusknoir_Illustration.png",
+    "credit": "Illustration by Suwama Chiaki"
+  },
+  "A2:A2-078": {
+    "images": {
+      "png": "png/a2-078-giratina.png",
+      "webp": "webp/a2-078-giratina.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_078_Giratina_Illustration.png",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "A2:A2-088": {
+    "images": {
+      "png": "png/a2-088-cranidos.png",
+      "webp": "webp/a2-088-cranidos.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_088_Cranidos_Illustration.png",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A2:A2-089": {
+    "images": {
+      "png": "png/a2-089-rampardos.png",
+      "webp": "webp/a2-089-rampardos.webp"
+    },
+    "artist": "Yoshinobu Saito",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_089_Rampardos_Illustration.png",
+    "credit": "Illustration by Yoshinobu Saito"
+  },
+  "A2:A2-098": {
+    "images": {
+      "png": "png/a2-098-sneasel.png",
+      "webp": "webp/a2-098-sneasel.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_098_Sneasel_Illustration.png",
+    "credit": "Illustration by Hasuno"
+  },
+  "A2:A2-099": {
+    "images": {
+      "png": "png/a2-099-weavile-ex.png",
+      "webp": "webp/a2-099-weavile-ex.webp"
+    },
+    "artist": "hncl",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_201_Weavile_ex_Illustration.png",
+    "credit": "Illustration by hncl"
+  },
+  "A2:A2-110": {
+    "images": {
+      "png": "png/a2-110-darkrai-ex.png",
+      "webp": "webp/a2-110-darkrai-ex.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_202_Darkrai_ex_Illustration.png",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "A2:A2-121": {
+    "images": {
+      "png": "png/a2-121-gible.png",
+      "webp": "webp/a2-121-gible.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_121_Gible_Illustration.png",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A2:A2-122": {
+    "images": {
+      "png": "png/a2-122-gabite.png",
+      "webp": "webp/a2-122-gabite.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_122_Gabite_Illustration.png",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "A2:A2-123": {
+    "images": {
+      "png": "png/a2-123-garchomp.png",
+      "webp": "webp/a2-123-garchomp.webp"
+    },
+    "artist": "Atsushi Furusawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_123_Garchomp_Illustration.png",
+    "credit": "Illustration by Atsushi Furusawa"
+  },
+  "A2:A2-144": {
+    "images": {
+      "png": "png/a2-144-skull-fossil.png",
+      "webp": "webp/a2-144-skull-fossil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_144_Skull_Fossil_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A2:A2-145": {
+    "images": {
+      "png": "png/a2-145-armor-fossil.png",
+      "webp": "webp/a2-145-armor-fossil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_145_Armor_Fossil_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A2:A2-149": {
+    "images": {
+      "png": "png/a2-149-lum-berry.png",
+      "webp": "webp/a2-149-lum-berry.webp"
+    },
+    "artist": "Yoshinobu Saito",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_149_Lum_Berry_Illustration.png",
+    "credit": "Illustration by Yoshinobu Saito"
+  },
+  "A2:A2-151": {
+    "images": {
+      "png": "png/a2-151-team-galactic-grunt.png",
+      "webp": "webp/a2-151-team-galactic-grunt.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_151_Team_Galactic_Grunt_Illustration.png",
+    "credit": "Illustration by GOSSAN"
+  },
+  "A2:A2-152": {
+    "images": {
+      "png": "png/a2-152-cynthia.png",
+      "webp": "webp/a2-152-cynthia.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_152_Cynthia_Illustration.png",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "A2:A2-153": {
+    "images": {
+      "png": "png/a2-153-volkner.png",
+      "webp": "webp/a2-153-volkner.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_153_Volkner_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "A2:A2-155": {
+    "images": {
+      "png": "png/a2-155-mars.png",
+      "webp": "webp/a2-155-mars.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_155_Mars_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A2:A2-169": {
+    "images": {
+      "png": "png/a2-169-rhyperior.png",
+      "webp": "webp/a2-169-rhyperior.webp"
+    },
+    "artist": "Taiga Kayama",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_169_Rhyperior_Illustration.png",
+    "credit": "Illustration by Taiga Kayama"
+  },
+  "A2a:A2a-009": {
+    "images": {
+      "png": "png/a2a-009-carnivine.png",
+      "webp": "webp/a2a-009-carnivine.webp"
+    },
+    "artist": "Shiburingaru",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_009_Carnivine_Illustration.png",
+    "credit": "Illustration by Shiburingaru"
+  },
+  "A2a:A2a-013": {
+    "images": {
+      "png": "png/a2a-013-heatran.png",
+      "webp": "webp/a2a-013-heatran.webp"
+    },
+    "artist": "Kazumasa Yasukuni",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_013_Heatran_Illustration.png",
+    "credit": "Illustration by Kazumasa Yasukuni"
+  },
+  "A2a:A2a-056": {
+    "images": {
+      "png": "png/a2a-056-mawile.png",
+      "webp": "webp/a2a-056-mawile.webp"
+    },
+    "artist": "tetsuya koizumi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_056_Mawile_Illustration.png",
+    "credit": "Illustration by tetsuya koizumi"
+  },
+  "A2a:A2a-070": {
+    "images": {
+      "png": "png/a2a-070-arceus.png",
+      "webp": "webp/a2a-070-arceus.webp"
+    },
+    "artist": "Nurikabe",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_070_Arceus_Illustration.png",
+    "credit": "Illustration by Nurikabe"
+  },
+  "A2A:A2A-072": {
+    "images": {
+      "png": "png/a2a-072-irida.png",
+      "webp": "webp/a2a-072-irida.webp"
+    },
+    "artist": "Atsushi Furusawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_072_Irida_Illustration.png",
+    "credit": "Illustration by Atsushi Furusawa"
+  },
+  "A2a:A2a-073": {
+    "images": {
+      "png": "png/a2a-073-celestic-town-elder.png",
+      "webp": "webp/a2a-073-celestic-town-elder.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_073_Celestic_Town_Elder_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A2a:A2a-074": {
+    "images": {
+      "png": "png/a2a-074-barry.png",
+      "webp": "webp/a2a-074-barry.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_074_Barry_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A2b:A2b-070": {
+    "images": {
+      "png": "png/a2b-070-pokemon-center-lady.png",
+      "webp": "webp/a2b-070-pokemon-center-lady.webp"
+    },
+    "artist": "Susumu Maeya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2b_Shining_Revelry/Illustrations/A2b_070_Pokemon_Center_Lady_Illustration.png",
+    "credit": "Illustration by Susumu Maeya"
+  },
+  "A3:A3-013": {
+    "images": {
+      "png": "png/a3-013-grubbin.png",
+      "webp": "webp/a3-013-grubbin.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_013_Grubbin_Illustration.png",
+    "credit": "Illustration by Yuka Morii"
+  },
+  "A3:A3-021": {
+    "images": {
+      "png": "png/a3-021-wimpod.png",
+      "webp": "webp/a3-021-wimpod.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_021_Wimpod_Illustration.png",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "A3:A3-022": {
+    "images": {
+      "png": "png/a3-022-golisopod.png",
+      "webp": "webp/a3-022-golisopod.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_022_Golisopod_Illustration.png",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "A3:A3-038": {
+    "images": {
+      "png": "png/a3-038-alolan-sandshrew.png",
+      "webp": "webp/a3-038-alolan-sandshrew.webp"
+    },
+    "artist": "ryoma uratsuka",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_038_Sandshrew_Alora_Illustration.png",
+    "credit": "Illustration by ryoma uratsuka"
+  },
+  "A3:A3-039": {
+    "images": {
+      "png": "png/a3-039-alolan-sandslash.png",
+      "webp": "webp/a3-039-alolan-sandslash.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_039_Sandslash_Alora_Illustration.png",
+    "credit": "Illustration by Hasuno"
+  },
+  "A3:A3-040": {
+    "images": {
+      "png": "png/a3-040-alolan-vulpix.png",
+      "webp": "webp/a3-040-alolan-vulpix.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_040_Vulpix_Alora_Illustration.png",
+    "credit": "Illustration by You Iribi"
+  },
+  "A3:A3-054": {
+    "images": {
+      "png": "png/a3-054-pyukumuku.png",
+      "webp": "webp/a3-054-pyukumuku.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_054_Pyukumuku_Illustration.png",
+    "credit": "Illustration by You Iribi"
+  },
+  "A3:A3-064": {
+    "images": {
+      "png": "png/a3-064-charjabug.png",
+      "webp": "webp/a3-064-charjabug.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_064_Charjabug_Illustration.png",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "A3:A3-065": {
+    "images": {
+      "png": "png/a3-065-vikavolt.png",
+      "webp": "webp/a3-065-vikavolt.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_065_Vikavolt_Illustration.png",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "A3:A3-099": {
+    "images": {
+      "png": "png/a3-099-rockruff.png",
+      "webp": "webp/a3-099-rockruff.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_099_Rockruff_Illustration.png",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "A3:A3-100": {
+    "images": {
+      "png": "png/a3-100-lycanroc.png",
+      "webp": "webp/a3-100-lycanroc.webp"
+    },
+    "artist": "Atsushi Furusawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_100_Lycanroc_Illustration.png",
+    "credit": "Illustration by Atsushi Furusawa"
+  },
+  "A3:A3-112": {
+    "images": {
+      "png": "png/a3-112-absol.png",
+      "webp": "webp/a3-112-absol.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_112_Absol_Illustration.png",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "A3:A3-124": {
+    "images": {
+      "png": "png/a3-124-drampa.png",
+      "webp": "webp/a3-124-drampa.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_124_Drampa_Illustration.png",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "A3:A3-142": {
+    "images": {
+      "png": "png/a3-142-big-malasada.png",
+      "webp": "webp/a3-142-big-malasada.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_142_Big_Malasada_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "A3:A3-143": {
+    "images": {
+      "png": "png/a3-143-fishing-net.png",
+      "webp": "webp/a3-143-fishing-net.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_143_Fishing_Net_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A3:A3-145": {
+    "images": {
+      "png": "png/a3-145-rotom-dex.png",
+      "webp": "webp/a3-145-rotom-dex.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_145_Rotom_Dex_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "A3:A3-148": {
+    "images": {
+      "png": "png/a3-148-acerola.png",
+      "webp": "webp/a3-148-acerola.webp"
+    },
+    "artist": "Susumu Maeya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_148_Acerola_Illustration.png",
+    "credit": "Illustration by Susumu Maeya"
+  },
+  "A3:A3-150": {
+    "images": {
+      "png": "png/a3-150-kiawe.png",
+      "webp": "webp/a3-150-kiawe.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_150_Kiawe_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A3:A3-151": {
+    "images": {
+      "png": "png/a3-151-guzma.png",
+      "webp": "webp/a3-151-guzma.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_151_Guzma_Illustration.png",
+    "credit": "Illustration by GOSSAN"
+  },
+  "A3:A3-152": {
+    "images": {
+      "png": "png/a3-152-lana.png",
+      "webp": "webp/a3-152-lana.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_152_Lana_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A3:A3-153": {
+    "images": {
+      "png": "png/a3-153-sophocles.png",
+      "webp": "webp/a3-153-sophocles.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_153_Sophocles_Illustration.png",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "A3:A3-154": {
+    "images": {
+      "png": "png/a3-154-mallow.png",
+      "webp": "webp/a3-154-mallow.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_154_Mallow_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "A3B:A3B-036": {
+    "images": {
+      "png": "png/a3b-036-milcery.png",
+      "webp": "webp/a3b-036-milcery.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_036_Milcery_Illustration.png",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "A3B:A3B-066": {
+    "images": {
+      "png": "png/a3b-066-eevee-bag.png",
+      "webp": "webp/a3b-066-eevee-bag.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_066_Eevee_Bag_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "A3B:A3B-067": {
+    "images": {
+      "png": "png/a3b-067-leftovers.png",
+      "webp": "webp/a3b-067-leftovers.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_067_Leftovers_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "A3B:A3B-068": {
+    "images": {
+      "png": "png/a3b-068-hau.png",
+      "webp": "webp/a3b-068-hau.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_068_Hau_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A3B:A3B-069": {
+    "images": {
+      "png": "png/a3b-069-penny.png",
+      "webp": "webp/a3b-069-penny.webp"
+    },
+    "artist": "Susumu Maeya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_069_Penny_Illustration.png",
+    "credit": "Illustration by Susumu Maeya"
+  },
+  "A4:A4-062": {
+    "images": {
+      "png": "png/a4-062-ducklett.png",
+      "webp": "webp/a4-062-ducklett.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_062_Ducklett_Illustration.png",
+    "credit": "Illustration by MAHOU"
+  },
+  "A4:A4-063": {
+    "images": {
+      "png": "png/a4-063-swanna.png",
+      "webp": "webp/a4-063-swanna.webp"
+    },
+    "artist": "chibi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_063_Swanna_Illustration.png",
+    "credit": "Illustration by chibi"
+  },
+  "A4:A4-103": {
+    "images": {
+      "png": "png/a4-103-larvitar.png",
+      "webp": "webp/a4-103-larvitar.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_103_Larvitar_Illustration.png",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "A4:A4-104": {
+    "images": {
+      "png": "png/a4-104-pupitar.png",
+      "webp": "webp/a4-104-pupitar.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_104_Pupitar_Illustration.png",
+    "credit": "Illustration by Sekio"
+  },
+  "A4:A4-152": {
+    "images": {
+      "png": "png/a4-152-squirt-bottle.png",
+      "webp": "webp/a4-152-squirt-bottle.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_152_Squirt_Bottle_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "A4:A4-153": {
+    "images": {
+      "png": "png/a4-153-steel-apron.png",
+      "webp": "webp/a4-153-steel-apron.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_153_Steel_Apron_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "A4:A4-154": {
+    "images": {
+      "png": "png/a4-154-dark-pendant.png",
+      "webp": "webp/a4-154-dark-pendant.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_154_Dark_Pendant_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4:A4-155": {
+    "images": {
+      "png": "png/a4-155-rescue-scarf.png",
+      "webp": "webp/a4-155-rescue-scarf.webp"
+    },
+    "artist": "Ryo Ueda",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_155_Rescue_Scarf_Illustration.png",
+    "credit": "Illustration by Ryo Ueda"
+  },
+  "A4:A4-157": {
+    "images": {
+      "png": "png/a4-157-lyra.png",
+      "webp": "webp/a4-157-lyra.webp"
+    },
+    "artist": "yuu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_157_Lyra_Illustration.png",
+    "credit": "Illustration by yuu"
+  },
+  "A4:A4-158": {
+    "images": {
+      "png": "png/a4-158-silver.png",
+      "webp": "webp/a4-158-silver.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_158_Silver_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A4:A4-159": {
+    "images": {
+      "png": "png/a4-159-fisher.png",
+      "webp": "webp/a4-159-fisher.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_159_Fisher_Illustration.png",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "A4:A4-160": {
+    "images": {
+      "png": "png/a4-160-jasmine.png",
+      "webp": "webp/a4-160-jasmine.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_160_Jasmine_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "A4:A4-161": {
+    "images": {
+      "png": "png/a4-161-hiker.png",
+      "webp": "webp/a4-161-hiker.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_161_Hiker_Illustration.png",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "A4a:A4a-006": {
+    "images": {
+      "png": "png/a4a-006-celebi.png",
+      "webp": "webp/a4a-006-celebi.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4a_Secluded_Springs/Illustrations/A4a_006_Celebi_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A4a:A4a-067": {
+    "images": {
+      "png": "png/a4a-067-inflatable-boat.png",
+      "webp": "webp/a4a-067-inflatable-boat.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4a_Secluded_Springs/Illustrations/A4a_067_Inflatable_Boat_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4a:A4a-069": {
+    "images": {
+      "png": "png/a4a-069-whitney.png",
+      "webp": "webp/a4a-069-whitney.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4a_Secluded_Springs/Illustrations/A4a_069_Whitney_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A4a:A4a-070": {
+    "images": {
+      "png": "png/a4a-070-traveling-merchant.png",
+      "webp": "webp/a4a-070-traveling-merchant.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4a_Secluded_Springs/Illustrations/A4a_070_Traveling_Merchant_Illustration.png",
+    "credit": "Illustration by GOSSAN"
+  },
+  "A4a:A4a-071": {
+    "images": {
+      "png": "png/a4a-071-morty.png",
+      "webp": "webp/a4a-071-morty.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4a_Secluded_Springs/Illustrations/A4a_071_Morty_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "A4B:A4B-308": {
+    "images": {
+      "png": "png/a4b-308-eevee-bag.png",
+      "webp": "webp/a4b-308-eevee-bag.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_066_Eevee_Bag_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "A4B:A4B-309": {
+    "images": {
+      "png": "png/a4b-309-eevee-bag.png",
+      "webp": "webp/a4b-309-eevee-bag.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/Illustrations/A3b_066_Eevee_Bag_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "A4B:A4B-310": {
+    "images": {
+      "png": "png/a4b-310-elemental-switch.png",
+      "webp": "webp/a4b-310-elemental-switch.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_151_Elemental_Switch_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-311": {
+    "images": {
+      "png": "png/a4b-311-elemental-switch.png",
+      "webp": "webp/a4b-311-elemental-switch.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_151_Elemental_Switch_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-312": {
+    "images": {
+      "png": "png/a4b-312-old-amber.png",
+      "webp": "webp/a4b-312-old-amber.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_218_Old_Amber_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-313": {
+    "images": {
+      "png": "png/a4b-313-old-amber.png",
+      "webp": "webp/a4b-313-old-amber.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_218_Old_Amber_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-314": {
+    "images": {
+      "png": "png/a4b-314-rare-candy.png",
+      "webp": "webp/a4b-314-rare-candy.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_144_Rare_Candy_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-315": {
+    "images": {
+      "png": "png/a4b-315-rare-candy.png",
+      "webp": "webp/a4b-315-rare-candy.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_144_Rare_Candy_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-316": {
+    "images": {
+      "png": "png/a4b-316-pokemon-communication.png",
+      "webp": "webp/a4b-316-pokemon-communication.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_146_Pokemon_Communication_Illustration.png",
+    "credit": "Illustration by Ayaka Yoshida"
+  },
+  "A4B:A4B-317": {
+    "images": {
+      "png": "png/a4b-317-pokemon-communication.png",
+      "webp": "webp/a4b-317-pokemon-communication.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_146_Pokemon_Communication_Illustration.png",
+    "credit": "Illustration by Ayaka Yoshida"
+  },
+  "A4B:A4B-318": {
+    "images": {
+      "png": "png/a4b-318-electrical-cord.png",
+      "webp": "webp/a4b-318-electrical-cord.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3a_Extradimensional_Crisis/Illustrations/A3a_065_Electrical_Cord_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-319": {
+    "images": {
+      "png": "png/a4b-319-electrical-cord.png",
+      "webp": "webp/a4b-319-electrical-cord.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3a_Extradimensional_Crisis/Illustrations/A3a_065_Electrical_Cord_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-320": {
+    "images": {
+      "png": "png/a4b-320-giant-cape.png",
+      "webp": "webp/a4b-320-giant-cape.webp"
+    },
+    "artist": "Ryo Ueda",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_147_Giant_Cape_Illustration.png",
+    "credit": "Illustration by Ryo Ueda"
+  },
+  "A4B:A4B-321": {
+    "images": {
+      "png": "png/a4b-321-giant-cape.png",
+      "webp": "webp/a4b-321-giant-cape.webp"
+    },
+    "artist": "Ryo Ueda",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_147_Giant_Cape_Illustration.png",
+    "credit": "Illustration by Ryo Ueda"
+  },
+  "A4B:A4B-322": {
+    "images": {
+      "png": "png/a4b-322-rocky-helmet.png",
+      "webp": "webp/a4b-322-rocky-helmet.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_148_Rocky_Helmet_Illustration.png",
+    "credit": "Illustration by Ayaka Yoshida"
+  },
+  "A4B:A4B-323": {
+    "images": {
+      "png": "png/a4b-323-rocky-helmet.png",
+      "webp": "webp/a4b-323-rocky-helmet.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_148_Rocky_Helmet_Illustration.png",
+    "credit": "Illustration by Ayaka Yoshida"
+  },
+  "A4B:A4B-324": {
+    "images": {
+      "png": "png/a4b-324-leaf-cape.png",
+      "webp": "webp/a4b-324-leaf-cape.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_147_Leaf_Cape_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-325": {
+    "images": {
+      "png": "png/a4b-325-leaf-cape.png",
+      "webp": "webp/a4b-325-leaf-cape.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_147_Leaf_Cape_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A4B:A4B-326": {
+    "images": {
+      "png": "png/a4b-326-cyrus.png",
+      "webp": "webp/a4b-326-cyrus.webp"
+    },
+    "artist": "akagi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_150_Cyrus_Illustration.png",
+    "credit": "Illustration by akagi"
+  },
+  "A4B:A4B-327": {
+    "images": {
+      "png": "png/a4b-327-cyrus.png",
+      "webp": "webp/a4b-327-cyrus.webp"
+    },
+    "artist": "akagi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_150_Cyrus_Illustration.png",
+    "credit": "Illustration by akagi"
+  },
+  "A4B:A4B-328": {
+    "images": {
+      "png": "png/a4b-328-erika.png",
+      "webp": "webp/a4b-328-erika.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_219_Erika_Illustration.png",
+    "credit": "Illustration by kirisAki"
+  },
+  "A4B:A4B-329": {
+    "images": {
+      "png": "png/a4b-329-erika.png",
+      "webp": "webp/a4b-329-erika.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_219_Erika_Illustration.png",
+    "credit": "Illustration by kirisAki"
+  },
+  "A4B:A4B-330": {
+    "images": {
+      "png": "png/a4b-330-irida.png",
+      "webp": "webp/a4b-330-irida.webp"
+    },
+    "artist": "Atsushi Furusawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_072_Irida_Illustration.png",
+    "credit": "Illustration by Atsushi Furusawa"
+  },
+  "A4B:A4B-331": {
+    "images": {
+      "png": "png/a4b-331-irida.png",
+      "webp": "webp/a4b-331-irida.webp"
+    },
+    "artist": "Atsushi Furusawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2a_Triumphant_Light/Illustrations/A2a_072_Irida_Illustration.png",
+    "credit": "Illustration by Atsushi Furusawa"
+  },
+  "A4B:A4B-332": {
+    "images": {
+      "png": "png/a4b-332-lyra.png",
+      "webp": "webp/a4b-332-lyra.webp"
+    },
+    "artist": "yuu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_157_Lyra_Illustration.png",
+    "credit": "Illustration by yuu"
+  },
+  "A4B:A4B-333": {
+    "images": {
+      "png": "png/a4b-333-lyra.png",
+      "webp": "webp/a4b-333-lyra.webp"
+    },
+    "artist": "yuu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_157_Lyra_Illustration.png",
+    "credit": "Illustration by yuu"
+  },
+  "A4B:A4B-334": {
+    "images": {
+      "png": "png/a4b-334-giovanni.png",
+      "webp": "webp/a4b-334-giovanni.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_223_Giovanni_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A4B:A4B-335": {
+    "images": {
+      "png": "png/a4b-335-giovanni.png",
+      "webp": "webp/a4b-335-giovanni.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_223_Giovanni_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A4B:A4B-336": {
+    "images": {
+      "png": "png/a4b-336-silver.png",
+      "webp": "webp/a4b-336-silver.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_158_Silver_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A4B:A4B-337": {
+    "images": {
+      "png": "png/a4b-337-silver.png",
+      "webp": "webp/a4b-337-silver.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A4_Wisdom_of_Sea_and_Sky/Illustrations/A4_158_Silver_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A4B:A4B-338": {
+    "images": {
+      "png": "png/a4b-338-sabrina.png",
+      "webp": "webp/a4b-338-sabrina.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_225_Sabrina_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A4B:A4B-339": {
+    "images": {
+      "png": "png/a4b-339-sabrina.png",
+      "webp": "webp/a4b-339-sabrina.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1_Genetic_Apex/Illustrations/A1_225_Sabrina_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A4B:A4B-340": {
+    "images": {
+      "png": "png/a4b-340-iono.png",
+      "webp": "webp/a4b-340-iono.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2b_Shining_Revelry/Illustrations/A2b_069_Iono_Illustration.png",
+    "credit": "Illustration by saino misaki"
+  },
+  "A4B:A4B-341": {
+    "images": {
+      "png": "png/a4b-341-iono.png",
+      "webp": "webp/a4b-341-iono.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2b_Shining_Revelry/Illustrations/A2b_069_Iono_Illustration.png",
+    "credit": "Illustration by saino misaki"
+  },
+  "A4B:A4B-342": {
+    "images": {
+      "png": "png/a4b-342-dawn.png",
+      "webp": "webp/a4b-342-dawn.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_154_Dawn_Illustration.png",
+    "credit": "Illustration by saino misaki"
+  },
+  "A4B:A4B-343": {
+    "images": {
+      "png": "png/a4b-343-dawn.png",
+      "webp": "webp/a4b-343-dawn.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_154_Dawn_Illustration.png",
+    "credit": "Illustration by saino misaki"
+  },
+  "A4B:A4B-344": {
+    "images": {
+      "png": "png/a4b-344-mars.png",
+      "webp": "webp/a4b-344-mars.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_155_Mars_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A4B:A4B-345": {
+    "images": {
+      "png": "png/a4b-345-mars.png",
+      "webp": "webp/a4b-345-mars.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2_Space_Time_Smackdown/Illustrations/A2_155_Mars_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A4B:A4B-346": {
+    "images": {
+      "png": "png/a4b-346-leaf.png",
+      "webp": "webp/a4b-346-leaf.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_068_Leaf_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "A4B:A4B-347": {
+    "images": {
+      "png": "png/a4b-347-leaf.png",
+      "webp": "webp/a4b-347-leaf.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A1a_Mythical_Island/Illustrations/A1a_068_Leaf_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "A4B:A4B-348": {
+    "images": {
+      "png": "png/a4b-348-lillie.png",
+      "webp": "webp/a4b-348-lillie.webp"
+    },
+    "artist": "hechima",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_155_Lillie_Illustration.png",
+    "credit": "Illustration by hechima"
+  },
+  "A4B:A4B-349": {
+    "images": {
+      "png": "png/a4b-349-lillie.png",
+      "webp": "webp/a4b-349-lillie.webp"
+    },
+    "artist": "hechima",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3_Celestial_Guardians/Illustrations/A3_155_Lillie_Illustration.png",
+    "credit": "Illustration by hechima"
+  },
+  "A4B:A4B-350": {
+    "images": {
+      "png": "png/a4b-350-lusamine.png",
+      "webp": "webp/a4b-350-lusamine.webp"
+    },
+    "artist": "Taira Akitsu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3a_Extradimensional_Crisis/Illustrations/A3a_069_Lusamine_Illustration.png",
+    "credit": "Illustration by Taira Akitsu"
+  },
+  "A4B:A4B-351": {
+    "images": {
+      "png": "png/a4b-351-lusamine.png",
+      "webp": "webp/a4b-351-lusamine.webp"
+    },
+    "artist": "Taira Akitsu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A3a_Extradimensional_Crisis/Illustrations/A3a_069_Lusamine_Illustration.png",
+    "credit": "Illustration by Taira Akitsu"
+  },
+  "A4B:A4B-352": {
+    "images": {
+      "png": "png/a4b-352-red.png",
+      "webp": "webp/a4b-352-red.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2b_Shining_Revelry/Illustrations/A2b_071_Red_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "A4B:A4B-353": {
+    "images": {
+      "png": "png/a4b-353-red.png",
+      "webp": "webp/a4b-353-red.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/A2b_Shining_Revelry/Illustrations/A2b_071_Red_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "B1a:B1a-030": {
+    "images": {
+      "png": "png/b1a-030-misdreavus.png",
+      "webp": "webp/b1a-030-misdreavus.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_030_Misdreavus_Illustration.png",
+    "credit": "Illustration by sui"
+  },
+  "B1a:B1a-031": {
+    "images": {
+      "png": "png/b1a-031-mismagius.png",
+      "webp": "webp/b1a-031-mismagius.webp"
+    },
+    "artist": "Ligton",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_031_Mismagius_Illustration.png",
+    "credit": "Illustration by Ligton"
+  },
+  "B1a:B1a-051": {
+    "images": {
+      "png": "png/b1a-051-steelix.png",
+      "webp": "webp/b1a-051-steelix.webp"
+    },
+    "artist": "NC Empire",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_051_Steelix_Illustration.png",
+    "credit": "Illustration by NC Empire"
+  },
+  "B1a:B1a-052": {
+    "images": {
+      "png": "png/b1a-052-mega-steelix-ex.png",
+      "webp": "webp/b1a-052-mega-steelix-ex.webp"
+    },
+    "artist": "matazo",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_086_Mega_Steelix_ex_Illustration.png",
+    "credit": "Illustration by matazo"
+  },
+  "B1a:B1a-066": {
+    "images": {
+      "png": "png/b1a-066-clemonts-backpack.png",
+      "webp": "webp/b1a-066-clemonts-backpack.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_066_Clemonts_Backpack_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B1a:B1a-068": {
+    "images": {
+      "png": "png/b1a-068-clemont.png",
+      "webp": "webp/b1a-068-clemont.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_068_Clemont_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "B1a:B1a-069": {
+    "images": {
+      "png": "png/b1a-069-serena.png",
+      "webp": "webp/b1a-069-serena.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_069_Serena_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "B2:B2-001": {
+    "images": {
+      "png": "png/b2-001-ledyba.png",
+      "webp": "webp/b2-001-ledyba.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_001_Ledyba_Illustration.png",
+    "credit": "Illustration by Yuka Morii"
+  },
+  "B2:B2-002": {
+    "images": {
+      "png": "png/b2-002-ledian.png",
+      "webp": "webp/b2-002-ledian.webp"
+    },
+    "artist": "mashu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_002_Ledian_Illustration.png",
+    "credit": "Illustration by mashu"
+  },
+  "B2:B2-029": {
+    "images": {
+      "png": "png/b2-029-alolan-ninetales-ex.png",
+      "webp": "webp/b2-029-alolan-ninetales-ex.webp"
+    },
+    "artist": "mashu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_196_Ninetales_ex_Alora_Illustration.png",
+    "credit": "Illustration by mashu"
+  },
+  "B2:B2-096": {
+    "images": {
+      "png": "png/b2-096-alolan-grimer.png",
+      "webp": "webp/b2-096-alolan-grimer.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_096_Grimer_Alora_Illustration.png",
+    "credit": "Illustration by Sekio"
+  },
+  "B2:B2-097": {
+    "images": {
+      "png": "png/b2-097-alolan-muk.png",
+      "webp": "webp/b2-097-alolan-muk.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_097_Muk_Alora_Illustration.png",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B2:B2-144": {
+    "images": {
+      "png": "png/b2-144-jaw-fossil.png",
+      "webp": "webp/b2-144-jaw-fossil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_144_Jaw_Fossil_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B2:B2-145": {
+    "images": {
+      "png": "png/b2-145-lucky-ice-pop.png",
+      "webp": "webp/b2-145-lucky-ice-pop.webp"
+    },
+    "artist": "inose yukie",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_145_Lucky_Ice_Pop_Illustration.png",
+    "credit": "Illustration by inose yukie"
+  },
+  "B2:B2-146": {
+    "images": {
+      "png": "png/b2-146-sail-fossil.png",
+      "webp": "webp/b2-146-sail-fossil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_146_Sail_Fossil_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B2:B2-147": {
+    "images": {
+      "png": "png/b2-147-protective-poncho.png",
+      "webp": "webp/b2-147-protective-poncho.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_147_Protective_Poncho_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B2:B2-148": {
+    "images": {
+      "png": "png/b2-148-metal-core-barrier.png",
+      "webp": "webp/b2-148-metal-core-barrier.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_148_Metal_Core_Barrier_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B2:B2-149": {
+    "images": {
+      "png": "png/b2-149-diantha.png",
+      "webp": "webp/b2-149-diantha.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_149_Diantha_Illustration.png",
+    "credit": "Illustration by saino misaki"
+  },
+  "B2:B2-150": {
+    "images": {
+      "png": "png/b2-150-sightseer.png",
+      "webp": "webp/b2-150-sightseer.webp"
+    },
+    "artist": "yuu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_150_Sightseer_Illustration.png",
+    "credit": "Illustration by yuu"
+  },
+  "B2:B2-152": {
+    "images": {
+      "png": "png/b2-152-piers.png",
+      "webp": "webp/b2-152-piers.webp"
+    },
+    "artist": "hncl",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_152_Piers_Illustration.png",
+    "credit": "Illustration by hncl"
+  },
+  "B2:B2-153": {
+    "images": {
+      "png": "png/b2-153-training-area.png",
+      "webp": "webp/b2-153-training-area.webp"
+    },
+    "artist": "MARINA Chikazawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_153_Training_Area_Illustration.png",
+    "credit": "Illustration by MARINA Chikazawa"
+  },
+  "B2:B2-154": {
+    "images": {
+      "png": "png/b2-154-starting-plains.png",
+      "webp": "webp/b2-154-starting-plains.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_154_Starting_Plains_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B2a:B2a-001": {
+    "images": {
+      "png": "png/b2a-001-sprigatito.png",
+      "webp": "webp/b2a-001-sprigatito.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_001_Sprigatito_Illustration.png",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "B2a:B2a-002": {
+    "images": {
+      "png": "png/b2a-002-floragato.png",
+      "webp": "webp/b2a-002-floragato.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_002_Floragato_Illustration.png",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B2a:B2a-003": {
+    "images": {
+      "png": "png/b2a-003-meowscarada-ex.png",
+      "webp": "webp/b2a-003-meowscarada-ex.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_110_Meowscarada_ex_Illustration.png",
+    "credit": "Illustration by kodama"
+  },
+  "B2a:B2a-086": {
+    "images": {
+      "png": "png/b2a-086-electric-generator.png",
+      "webp": "webp/b2a-086-electric-generator.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_086_Electric_Generator_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B2A:B2A-087": {
+    "images": {
+      "png": "png/b2a-087-big-air-balloon.png",
+      "webp": "webp/b2a-087-big-air-balloon.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_087_Big_Air_Balloon_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B2A:B2A-088": {
+    "images": {
+      "png": "png/b2a-088-team-star-grunt.png",
+      "webp": "webp/b2a-088-team-star-grunt.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_088_Team_Star_Grunt_Illustration.png",
+    "credit": "Illustration by nagimiso"
+  },
+  "B2A:B2A-089": {
+    "images": {
+      "png": "png/b2a-089-iono.png",
+      "webp": "webp/b2a-089-iono.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_089_Iono_Illustration.png",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B2a:B2a-090": {
+    "images": {
+      "png": "png/b2a-090-nemona.png",
+      "webp": "webp/b2a-090-nemona.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_090_Nemona_Illustration.png",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B2a:B2a-091": {
+    "images": {
+      "png": "png/b2a-091-arven.png",
+      "webp": "webp/b2a-091-arven.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_091_Arven_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "B2A:B2A-092": {
+    "images": {
+      "png": "png/b2a-092-penny.png",
+      "webp": "webp/b2a-092-penny.webp"
+    },
+    "artist": "yuu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_092_Penny_Illustration.png",
+    "credit": "Illustration by yuu"
+  },
+  "B2A:B2A-093": {
+    "images": {
+      "png": "png/b2a-093-mesagoza.png",
+      "webp": "webp/b2a-093-mesagoza.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_093_Mesagoza_Illustration.png",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "B2B:B2B-065": {
+    "images": {
+      "png": "png/b2b-065-nasty-notice.png",
+      "webp": "webp/b2b-065-nasty-notice.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_065_Nasty_Notice_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B2B:B2B-066": {
+    "images": {
+      "png": "png/b2b-066-maintenance.png",
+      "webp": "webp/b2b-066-maintenance.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_066_Maintenance_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B2b:B2b-067": {
+    "images": {
+      "png": "png/b2b-067-iris.png",
+      "webp": "webp/b2b-067-iris.webp"
+    },
+    "artist": "Susumu Maeya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_067_Iris_Illustration.png",
+    "credit": "Illustration by Susumu Maeya"
+  },
+  "B2b:B2b-068": {
+    "images": {
+      "png": "png/b2b-068-calem.png",
+      "webp": "webp/b2b-068-calem.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_068_Calem_Illustration.png",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "B2B:B2B-069": {
+    "images": {
+      "png": "png/b2b-069-hiking-trail.png",
+      "webp": "webp/b2b-069-hiking-trail.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_069_Hiking_Trail_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B3:B3-013": {
+    "images": {
+      "png": "png/b3-013-budew.png",
+      "webp": "webp/b3-013-budew.webp"
+    },
+    "artist": "Kazuhisa Uragami",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_013_Budew_Illustration.png",
+    "credit": "Illustration by Kazuhisa Uragami"
+  },
+  "B3:B3-021": {
+    "images": {
+      "png": "png/b3-021-numel.png",
+      "webp": "webp/b3-021-numel.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_021_Numel_Illustration.png",
+    "credit": "Illustration by MAHOU"
+  },
+  "B3:B3-022": {
+    "images": {
+      "png": "png/b3-022-camerupt.png",
+      "webp": "webp/b3-022-camerupt.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_022_Camerupt_Illustration.png",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "B3:B3-097": {
+    "images": {
+      "png": "png/b3-097-kubfu.png",
+      "webp": "webp/b3-097-kubfu.webp"
+    },
+    "artist": "MINAMINAMI Take",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_097_Kubfu_Illustration.png",
+    "credit": "Illustration by MINAMINAMI Take"
+  },
+  "B3:B3-147": {
+    "images": {
+      "png": "png/b3-147-field-blower.png",
+      "webp": "webp/b3-147-field-blower.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_147_Field_Blower_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B3:B3-148": {
+    "images": {
+      "png": "png/b3-148-lucky-egg.png",
+      "webp": "webp/b3-148-lucky-egg.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_148_Lucky_Egg_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B3:B3-150": {
+    "images": {
+      "png": "png/b3-150-cabbie.png",
+      "webp": "webp/b3-150-cabbie.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_150_Cabbie_Illustration.png",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "B3:B3-151": {
+    "images": {
+      "png": "png/b3-151-cheren.png",
+      "webp": "webp/b3-151-cheren.webp"
+    },
+    "artist": "Taira Akitsu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_151_Cheren_Illustration.png",
+    "credit": "Illustration by Taira Akitsu"
+  },
+  "B3:B3-152": {
+    "images": {
+      "png": "png/b3-152-parasol-lady.png",
+      "webp": "webp/b3-152-parasol-lady.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_152_Parasol_Lady_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "B3:B3-155": {
+    "images": {
+      "png": "png/b3-155-bounded-field.png",
+      "webp": "webp/b3-155-bounded-field.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_155_Bounded_Field_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B3B:B3B-064": {
+    "images": {
+      "png": "png/b3b-064-small-balloon.png",
+      "webp": "webp/b3b-064-small-balloon.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_064_Small_Balloon_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B3B:B3B-065": {
+    "images": {
+      "png": "png/b3b-065-elegant-cape.png",
+      "webp": "webp/b3b-065-elegant-cape.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_065_Elegant_Cape_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B3b:B3b-066": {
+    "images": {
+      "png": "png/b3b-066-elesa.png",
+      "webp": "webp/b3b-066-elesa.webp"
+    },
+    "artist": "Nobusawa/Mochipuyo",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_066_Elesa_Illustration.png",
+    "credit": "Illustration by Nobusawa/Mochipuyo"
+  },
+  "B3B:B3B-067": {
+    "images": {
+      "png": "png/b3b-067-puppy-loving-girl.png",
+      "webp": "webp/b3b-067-puppy-loving-girl.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_067_Puppy_Loving_Girl_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "B3B:B3B-068": {
+    "images": {
+      "png": "png/b3b-068-wallace.png",
+      "webp": "webp/b3b-068-wallace.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_068_Wallace_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "B4:B4-032": {
+    "images": {
+      "png": "png/b4-032-staryu.png",
+      "webp": "webp/b4-032-staryu.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_032_Staryu_Illustration.png",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "B4:B4-033": {
+    "images": {
+      "png": "png/b4-033-starmie.png",
+      "webp": "webp/b4-033-starmie.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_033_Starmie_Illustration.png",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "B4:B4-037": {
+    "images": {
+      "png": "png/b4-037-wailord-ex.png",
+      "webp": "webp/b4-037-wailord-ex.webp"
+    },
+    "artist": "USGMEN",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_197_Wailord_ex_Illustration.png",
+    "credit": "Illustration by USGMEN"
+  },
+  "B4:B4-055": {
+    "images": {
+      "png": "png/b4-055-rotom-ex.png",
+      "webp": "webp/b4-055-rotom-ex.webp"
+    },
+    "artist": "Akino Fukuji",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_202_Rotom_ex_Illustration.png",
+    "credit": "Illustration by Akino Fukuji"
+  },
+  "B4:B4-081": {
+    "images": {
+      "png": "png/b4-081-anorith.png",
+      "webp": "webp/b4-081-anorith.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_081_Anorith_Illustration.png",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B4:B4-082": {
+    "images": {
+      "png": "png/b4-082-armaldo.png",
+      "webp": "webp/b4-082-armaldo.webp"
+    },
+    "artist": "Souichirou Gunjima",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_082_Armaldo_Illustration.png",
+    "credit": "Illustration by Souichirou Gunjima"
+  },
+  "B4:B4-145": {
+    "images": {
+      "png": "png/b4-145-order-pad.png",
+      "webp": "webp/b4-145-order-pad.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_145_Order_Pad_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4:B4-146": {
+    "images": {
+      "png": "png/b4-146-claw-fossil.png",
+      "webp": "webp/b4-146-claw-fossil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_146_Claw_Fossil_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4:B4-147": {
+    "images": {
+      "png": "png/b4-147-root-fossil.png",
+      "webp": "webp/b4-147-root-fossil.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_147_Root_Fossil_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B4:B4-148": {
+    "images": {
+      "png": "png/b4-148-deceptive-needle.png",
+      "webp": "webp/b4-148-deceptive-needle.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_148_Deceptive_Needle_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4:B4-149": {
+    "images": {
+      "png": "png/b4-149-clear-veil.png",
+      "webp": "webp/b4-149-clear-veil.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_149_Clear_Veil_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4:B4-150": {
+    "images": {
+      "png": "png/b4-150-psychic.png",
+      "webp": "webp/b4-150-psychic.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_150_Psychic_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "B4:B4-151": {
+    "images": {
+      "png": "png/b4-151-drayden.png",
+      "webp": "webp/b4-151-drayden.webp"
+    },
+    "artist": "Souichirou Gunjima",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_151_Drayden_Illustration.png",
+    "credit": "Illustration by Souichirou Gunjima"
+  },
+  "B4A:B4A-067": {
+    "images": {
+      "png": "png/b4a-067-team-rockets-thieving-machine.png",
+      "webp": "webp/b4a-067-team-rockets-thieving-machine.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_067_Team_Rockets_Thieving_Machine_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4A:B4A-068": {
+    "images": {
+      "png": "png/b4a-068-team-rockets-goo-zooka.png",
+      "webp": "webp/b4a-068-team-rockets-goo-zooka.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_068_Team_Rockets_Goo_zooka_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4A:B4A-069": {
+    "images": {
+      "png": "png/b4a-069-team-rockets-researcher.png",
+      "webp": "webp/b4a-069-team-rockets-researcher.webp"
+    },
+    "artist": "hncl",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_069_Team_Rockets_Researcher_Illustration.png",
+    "credit": "Illustration by hncl"
+  },
+  "B4A:B4A-070": {
+    "images": {
+      "png": "png/b4a-070-team-rockets-master-plan.png",
+      "webp": "webp/b4a-070-team-rockets-master-plan.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_070_Team_Rockets_Master_Plan_Illustration.png",
+    "credit": "Illustration by nagimiso"
+  },
+  "B4A:B4A-071": {
+    "images": {
+      "png": "png/b4a-071-team-rockets-boss.png",
+      "webp": "webp/b4a-071-team-rockets-boss.webp"
+    },
+    "artist": "Atsushi Furusawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_071_Team_Rockets_Boss_Illustration.png",
+    "credit": "Illustration by Atsushi Furusawa"
+  },
+  "B4A:B4A-072": {
+    "images": {
+      "png": "png/b4a-072-arcade.png",
+      "webp": "webp/b4a-072-arcade.webp"
+    },
+    "artist": "MARINA Chikazawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4a_Team_Rockets_Ambition/Illustrations/B4a_072_Arcade_Illustration.png",
+    "credit": "Illustration by MARINA Chikazawa"
+  },
+  "B4B:B4B-198": {
+    "images": {
+      "png": "png/b4b-198-lucky-ice-pop.png",
+      "webp": "webp/b4b-198-lucky-ice-pop.webp"
+    },
+    "artist": "inose yukie",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_145_Lucky_Ice_Pop_Illustration.png",
+    "credit": "Illustration by inose yukie"
+  },
+  "B4B:B4B-199": {
+    "images": {
+      "png": "png/b4b-199-electric-generator.png",
+      "webp": "webp/b4b-199-electric-generator.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_086_Electric_Generator_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-200": {
+    "images": {
+      "png": "png/b4b-200-order-pad.png",
+      "webp": "webp/b4b-200-order-pad.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_145_Order_Pad_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-201": {
+    "images": {
+      "png": "png/b4b-201-quick-grow-extract.png",
+      "webp": "webp/b4b-201-quick-grow-extract.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_067_Quick_Grow_Extract_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-202": {
+    "images": {
+      "png": "png/b4b-202-field-blower.png",
+      "webp": "webp/b4b-202-field-blower.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_147_Field_Blower_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-203": {
+    "images": {
+      "png": "png/b4b-203-flame-patch.png",
+      "webp": "webp/b4b-203-flame-patch.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_217_Flame_Patch_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-204": {
+    "images": {
+      "png": "png/b4b-204-deceptive-needle.png",
+      "webp": "webp/b4b-204-deceptive-needle.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_148_Deceptive_Needle_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-205": {
+    "images": {
+      "png": "png/b4b-205-lucky-egg.png",
+      "webp": "webp/b4b-205-lucky-egg.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_148_Lucky_Egg_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-206": {
+    "images": {
+      "png": "png/b4b-206-small-balloon.png",
+      "webp": "webp/b4b-206-small-balloon.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_064_Small_Balloon_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-207": {
+    "images": {
+      "png": "png/b4b-207-ancient-booster-energy-capsule.png",
+      "webp": "webp/b4b-207-ancient-booster-energy-capsule.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3a_Paradox_Drive/Illustrations/B3a_069_Ancient_Booster_Energy_Capsule_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B4B:B4B-208": {
+    "images": {
+      "png": "png/b4b-208-future-booster-energy-capsule.png",
+      "webp": "webp/b4b-208-future-booster-energy-capsule.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3a_Paradox_Drive/Illustrations/B3a_070_Future_Booster_Energy_Capsule_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B4B:B4B-209": {
+    "images": {
+      "png": "png/b4b-209-protective-poncho.png",
+      "webp": "webp/b4b-209-protective-poncho.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_147_Protective_Poncho_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-210": {
+    "images": {
+      "png": "png/b4b-210-metal-core-barrier.png",
+      "webp": "webp/b4b-210-metal-core-barrier.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_148_Metal_Core_Barrier_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-211": {
+    "images": {
+      "png": "png/b4b-211-elegant-cape.png",
+      "webp": "webp/b4b-211-elegant-cape.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_065_Elegant_Cape_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-212": {
+    "images": {
+      "png": "png/b4b-212-iris.png",
+      "webp": "webp/b4b-212-iris.webp"
+    },
+    "artist": "Susumu Maeya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_067_Iris_Illustration.png",
+    "credit": "Illustration by Susumu Maeya"
+  },
+  "B4B:B4B-213": {
+    "images": {
+      "png": "png/b4b-213-juliana.png",
+      "webp": "webp/b4b-213-juliana.webp"
+    },
+    "artist": "Cona Nitanda",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3a_Paradox_Drive/Illustrations/B3a_071_Juliana_Illustration.png",
+    "credit": "Illustration by Cona Nitanda"
+  },
+  "B4B:B4B-214": {
+    "images": {
+      "png": "png/b4b-214-diantha.png",
+      "webp": "webp/b4b-214-diantha.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_149_Diantha_Illustration.png",
+    "credit": "Illustration by saino misaki"
+  },
+  "B4B:B4B-215": {
+    "images": {
+      "png": "png/b4b-215-calem.png",
+      "webp": "webp/b4b-215-calem.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_068_Calem_Illustration.png",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "B4B:B4B-216": {
+    "images": {
+      "png": "png/b4b-216-puppy-loving-girl.png",
+      "webp": "webp/b4b-216-puppy-loving-girl.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_067_Puppy_Loving_Girl_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "B4B:B4B-217": {
+    "images": {
+      "png": "png/b4b-217-korrina.png",
+      "webp": "webp/b4b-217-korrina.webp"
+    },
+    "artist": "Kannnu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_149_Korrina_Illustration.png",
+    "credit": "Illustration by Kannnu"
+  },
+  "B4B:B4B-218": {
+    "images": {
+      "png": "png/b4b-218-clemont.png",
+      "webp": "webp/b4b-218-clemont.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_068_Clemont_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "B4B:B4B-219": {
+    "images": {
+      "png": "png/b4b-219-serena.png",
+      "webp": "webp/b4b-219-serena.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_069_Serena_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "B4B:B4B-220": {
+    "images": {
+      "png": "png/b4b-220-may.png",
+      "webp": "webp/b4b-220-may.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_223_May_Illustration.png",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B4B:B4B-221": {
+    "images": {
+      "png": "png/b4b-221-skyla.png",
+      "webp": "webp/b4b-221-skyla.webp"
+    },
+    "artist": "Nobusawa/Mochipuyo",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_152_Skyla_Illustration.png",
+    "credit": "Illustration by Nobusawa/Mochipuyo"
+  },
+  "B4B:B4B-222": {
+    "images": {
+      "png": "png/b4b-222-arven.png",
+      "webp": "webp/b4b-222-arven.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_091_Arven_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "B4B:B4B-223": {
+    "images": {
+      "png": "png/b4b-223-wallace.png",
+      "webp": "webp/b4b-223-wallace.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_068_Wallace_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "B4B:B4B-224": {
+    "images": {
+      "png": "png/b4b-224-wally.png",
+      "webp": "webp/b4b-224-wally.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_153_Wally_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "B4B:B4B-225": {
+    "images": {
+      "png": "png/b4b-225-copycat.png",
+      "webp": "webp/b4b-225-copycat.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_225_Copycat_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "B4B:B4B-226": {
+    "images": {
+      "png": "png/b4b-226-lisia.png",
+      "webp": "webp/b4b-226-lisia.webp"
+    },
+    "artist": "Cona Nitanda",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_226_Lisia_Illustration.png",
+    "credit": "Illustration by Cona Nitanda"
+  },
+  "B4B:B4B-227": {
+    "images": {
+      "png": "png/b4b-227-fragrant-forest.png",
+      "webp": "webp/b4b-227-fragrant-forest.webp"
+    },
+    "artist": "Kenichi Yamaguchi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_153_Fragrant_Forest_Illustration.png",
+    "credit": "Illustration by Kenichi Yamaguchi"
+  },
+  "B4B:B4B-228": {
+    "images": {
+      "png": "png/b4b-228-arena-of-antiquity.png",
+      "webp": "webp/b4b-228-arena-of-antiquity.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_154_Arena_of_Antiquity_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-229": {
+    "images": {
+      "png": "png/b4b-229-soothing-shore.png",
+      "webp": "webp/b4b-229-soothing-shore.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_154_Soothing_Shore_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-230": {
+    "images": {
+      "png": "png/b4b-230-bounded-field.png",
+      "webp": "webp/b4b-230-bounded-field.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_155_Bounded_Field_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-231": {
+    "images": {
+      "png": "png/b4b-231-mesagoza.png",
+      "webp": "webp/b4b-231-mesagoza.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_093_Mesagoza_Illustration.png",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "B4B:B4B-232": {
+    "images": {
+      "png": "png/b4b-232-training-area.png",
+      "webp": "webp/b4b-232-training-area.webp"
+    },
+    "artist": "MARINA Chikazawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_153_Training_Area_Illustration.png",
+    "credit": "Illustration by MARINA Chikazawa"
+  },
+  "B4B:B4B-233": {
+    "images": {
+      "png": "png/b4b-233-rainbow-cave.png",
+      "webp": "webp/b4b-233-rainbow-cave.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_155_Rainbow_Cave_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-234": {
+    "images": {
+      "png": "png/b4b-234-hiking-trail.png",
+      "webp": "webp/b4b-234-hiking-trail.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_069_Hiking_Trail_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-235": {
+    "images": {
+      "png": "png/b4b-235-starting-plains.png",
+      "webp": "webp/b4b-235-starting-plains.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_154_Starting_Plains_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-236": {
+    "images": {
+      "png": "png/b4b-236-peculiar-plaza.png",
+      "webp": "webp/b4b-236-peculiar-plaza.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_155_Peculiar_Plaza_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-364": {
+    "images": {
+      "png": "png/b4b-364-lucky-ice-pop.png",
+      "webp": "webp/b4b-364-lucky-ice-pop.webp"
+    },
+    "artist": "inose yukie",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_145_Lucky_Ice_Pop_Illustration.png",
+    "credit": "Illustration by inose yukie"
+  },
+  "B4B:B4B-365": {
+    "images": {
+      "png": "png/b4b-365-electric-generator.png",
+      "webp": "webp/b4b-365-electric-generator.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_086_Electric_Generator_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-366": {
+    "images": {
+      "png": "png/b4b-366-order-pad.png",
+      "webp": "webp/b4b-366-order-pad.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_145_Order_Pad_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-367": {
+    "images": {
+      "png": "png/b4b-367-quick-grow-extract.png",
+      "webp": "webp/b4b-367-quick-grow-extract.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_067_Quick_Grow_Extract_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-368": {
+    "images": {
+      "png": "png/b4b-368-field-blower.png",
+      "webp": "webp/b4b-368-field-blower.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_147_Field_Blower_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-369": {
+    "images": {
+      "png": "png/b4b-369-flame-patch.png",
+      "webp": "webp/b4b-369-flame-patch.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_217_Flame_Patch_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-370": {
+    "images": {
+      "png": "png/b4b-370-deceptive-needle.png",
+      "webp": "webp/b4b-370-deceptive-needle.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_148_Deceptive_Needle_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-371": {
+    "images": {
+      "png": "png/b4b-371-lucky-egg.png",
+      "webp": "webp/b4b-371-lucky-egg.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_148_Lucky_Egg_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-372": {
+    "images": {
+      "png": "png/b4b-372-small-balloon.png",
+      "webp": "webp/b4b-372-small-balloon.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_064_Small_Balloon_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-373": {
+    "images": {
+      "png": "png/b4b-373-ancient-booster-energy-capsule.png",
+      "webp": "webp/b4b-373-ancient-booster-energy-capsule.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3a_Paradox_Drive/Illustrations/B3a_069_Ancient_Booster_Energy_Capsule_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B4B:B4B-374": {
+    "images": {
+      "png": "png/b4b-374-future-booster-energy-capsule.png",
+      "webp": "webp/b4b-374-future-booster-energy-capsule.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3a_Paradox_Drive/Illustrations/B3a_070_Future_Booster_Energy_Capsule_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B4B:B4B-375": {
+    "images": {
+      "png": "png/b4b-375-protective-poncho.png",
+      "webp": "webp/b4b-375-protective-poncho.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_147_Protective_Poncho_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-376": {
+    "images": {
+      "png": "png/b4b-376-metal-core-barrier.png",
+      "webp": "webp/b4b-376-metal-core-barrier.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_148_Metal_Core_Barrier_Illustration.png",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B4B:B4B-377": {
+    "images": {
+      "png": "png/b4b-377-elegant-cape.png",
+      "webp": "webp/b4b-377-elegant-cape.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_065_Elegant_Cape_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B4B:B4B-378": {
+    "images": {
+      "png": "png/b4b-378-iris.png",
+      "webp": "webp/b4b-378-iris.webp"
+    },
+    "artist": "Susumu Maeya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_067_Iris_Illustration.png",
+    "credit": "Illustration by Susumu Maeya"
+  },
+  "B4B:B4B-379": {
+    "images": {
+      "png": "png/b4b-379-juliana.png",
+      "webp": "webp/b4b-379-juliana.webp"
+    },
+    "artist": "Cona Nitanda",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3a_Paradox_Drive/Illustrations/B3a_071_Juliana_Illustration.png",
+    "credit": "Illustration by Cona Nitanda"
+  },
+  "B4B:B4B-380": {
+    "images": {
+      "png": "png/b4b-380-diantha.png",
+      "webp": "webp/b4b-380-diantha.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_149_Diantha_Illustration.png",
+    "credit": "Illustration by saino misaki"
+  },
+  "B4B:B4B-381": {
+    "images": {
+      "png": "png/b4b-381-calem.png",
+      "webp": "webp/b4b-381-calem.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_068_Calem_Illustration.png",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "B4B:B4B-382": {
+    "images": {
+      "png": "png/b4b-382-puppy-loving-girl.png",
+      "webp": "webp/b4b-382-puppy-loving-girl.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_067_Puppy_Loving_Girl_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "B4B:B4B-383": {
+    "images": {
+      "png": "png/b4b-383-korrina.png",
+      "webp": "webp/b4b-383-korrina.webp"
+    },
+    "artist": "Kannnu",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_149_Korrina_Illustration.png",
+    "credit": "Illustration by Kannnu"
+  },
+  "B4B:B4B-384": {
+    "images": {
+      "png": "png/b4b-384-clemont.png",
+      "webp": "webp/b4b-384-clemont.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_068_Clemont_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "B4B:B4B-385": {
+    "images": {
+      "png": "png/b4b-385-serena.png",
+      "webp": "webp/b4b-385-serena.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1a_Crimson_Blaze/Illustrations/B1a_069_Serena_Illustration.png",
+    "credit": "Illustration by En Morikura"
+  },
+  "B4B:B4B-386": {
+    "images": {
+      "png": "png/b4b-386-may.png",
+      "webp": "webp/b4b-386-may.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_223_May_Illustration.png",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B4B:B4B-387": {
+    "images": {
+      "png": "png/b4b-387-skyla.png",
+      "webp": "webp/b4b-387-skyla.webp"
+    },
+    "artist": "Nobusawa/Mochipuyo",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_152_Skyla_Illustration.png",
+    "credit": "Illustration by Nobusawa/Mochipuyo"
+  },
+  "B4B:B4B-388": {
+    "images": {
+      "png": "png/b4b-388-arven.png",
+      "webp": "webp/b4b-388-arven.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_091_Arven_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "B4B:B4B-389": {
+    "images": {
+      "png": "png/b4b-389-wallace.png",
+      "webp": "webp/b4b-389-wallace.webp"
+    },
+    "artist": "GIDORA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3b_Everyday_Wonders/Illustrations/B3b_068_Wallace_Illustration.png",
+    "credit": "Illustration by GIDORA"
+  },
+  "B4B:B4B-390": {
+    "images": {
+      "png": "png/b4b-390-wally.png",
+      "webp": "webp/b4b-390-wally.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_153_Wally_Illustration.png",
+    "credit": "Illustration by Teeziro"
+  },
+  "B4B:B4B-391": {
+    "images": {
+      "png": "png/b4b-391-copycat.png",
+      "webp": "webp/b4b-391-copycat.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_225_Copycat_Illustration.png",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "B4B:B4B-392": {
+    "images": {
+      "png": "png/b4b-392-lisia.png",
+      "webp": "webp/b4b-392-lisia.webp"
+    },
+    "artist": "Cona Nitanda",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/Illustrations/B1_226_Lisia_Illustration.png",
+    "credit": "Illustration by Cona Nitanda"
+  },
+  "B4B:B4B-393": {
+    "images": {
+      "png": "png/b4b-393-fragrant-forest.png",
+      "webp": "webp/b4b-393-fragrant-forest.webp"
+    },
+    "artist": "Kenichi Yamaguchi",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_153_Fragrant_Forest_Illustration.png",
+    "credit": "Illustration by Kenichi Yamaguchi"
+  },
+  "B4B:B4B-394": {
+    "images": {
+      "png": "png/b4b-394-arena-of-antiquity.png",
+      "webp": "webp/b4b-394-arena-of-antiquity.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_154_Arena_of_Antiquity_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-395": {
+    "images": {
+      "png": "png/b4b-395-soothing-shore.png",
+      "webp": "webp/b4b-395-soothing-shore.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_154_Soothing_Shore_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-396": {
+    "images": {
+      "png": "png/b4b-396-bounded-field.png",
+      "webp": "webp/b4b-396-bounded-field.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B3_Pulsing_Aura/Illustrations/B3_155_Bounded_Field_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-397": {
+    "images": {
+      "png": "png/b4b-397-mesagoza.png",
+      "webp": "webp/b4b-397-mesagoza.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/Illustrations/B2a_093_Mesagoza_Illustration.png",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "B4B:B4B-398": {
+    "images": {
+      "png": "png/b4b-398-training-area.png",
+      "webp": "webp/b4b-398-training-area.webp"
+    },
+    "artist": "MARINA Chikazawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_153_Training_Area_Illustration.png",
+    "credit": "Illustration by MARINA Chikazawa"
+  },
+  "B4B:B4B-399": {
+    "images": {
+      "png": "png/b4b-399-rainbow-cave.png",
+      "webp": "webp/b4b-399-rainbow-cave.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/Illustrations/B4_155_Rainbow_Cave_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-400": {
+    "images": {
+      "png": "png/b4b-400-hiking-trail.png",
+      "webp": "webp/b4b-400-hiking-trail.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2b_Mega_Shine/Illustrations/B2b_069_Hiking_Trail_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-401": {
+    "images": {
+      "png": "png/b4b-401-starting-plains.png",
+      "webp": "webp/b4b-401-starting-plains.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_154_Starting_Plains_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4B:B4B-402": {
+    "images": {
+      "png": "png/b4b-402-peculiar-plaza.png",
+      "webp": "webp/b4b-402-peculiar-plaza.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/B2_Fantastical_Parade/Illustrations/B2_155_Peculiar_Plaza_Illustration.png",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "P-C:P-C-001": {
+    "images": {
+      "png": "png/p-c-001-pikachu.png",
+      "webp": "webp/p-c-001-pikachu.webp"
+    },
+    "artist": "Narumi Sato",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_001_Pikachu_Illustration.png",
+    "credit": "Illustration by Narumi Sato"
+  },
+  "P-C:P-C-003": {
+    "images": {
+      "png": "png/p-c-003-deoxys.png",
+      "webp": "webp/p-c-003-deoxys.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_003_Deoxys_Illustration.png",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "P-C:P-C-004": {
+    "images": {
+      "png": "png/p-c-004-inkay.png",
+      "webp": "webp/p-c-004-inkay.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_004_Inkay_Illustration.png",
+    "credit": "Illustration by sui"
+  },
+  "P-C:P-C-005": {
+    "images": {
+      "png": "png/p-c-005-malamar.png",
+      "webp": "webp/p-c-005-malamar.webp"
+    },
+    "artist": "Tomokazu Komiya",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_005_Malamar_Illustration.png",
+    "credit": "Illustration by Tomokazu Komiya"
+  },
+  "P-C:P-C-006": {
+    "images": {
+      "png": "png/p-c-006-cosmog.png",
+      "webp": "webp/p-c-006-cosmog.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_006_Cosmog_Illustration.png",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "P-C:P-C-007": {
+    "images": {
+      "png": "png/p-c-007-cosmoem.png",
+      "webp": "webp/p-c-007-cosmoem.webp"
+    },
+    "artist": "OKUBO",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_007_Cosmoem_Illustration.png",
+    "credit": "Illustration by OKUBO"
+  },
+  "P-C:P-C-008": {
+    "images": {
+      "png": "png/p-c-008-lunala.png",
+      "webp": "webp/p-c-008-lunala.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_008_Lunala_Illustration.png",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "P-C:P-C-009": {
+    "images": {
+      "png": "png/p-c-009-genome-converter-y.png",
+      "webp": "webp/p-c-009-genome-converter-y.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_009_Genome_Converter_Y_Illustration.png",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "P-C:P-C-010": {
+    "images": {
+      "png": "png/p-c-010-stantler.png",
+      "webp": "webp/p-c-010-stantler.webp"
+    },
+    "artist": "OKACHEKE",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_010_Stantler_Illustration.png",
+    "credit": "Illustration by OKACHEKE"
+  },
+  "P-C:P-C-011": {
+    "images": {
+      "png": "png/p-c-011-alcremie.png",
+      "webp": "webp/p-c-011-alcremie.webp"
+    },
+    "artist": "OKACHEKE",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_011_Alcremie_Illustration.png",
+    "credit": "Illustration by OKACHEKE"
+  },
+  "P-C:P-C-012": {
+    "images": {
+      "png": "png/p-c-012-delibird.png",
+      "webp": "webp/p-c-012-delibird.webp"
+    },
+    "artist": "OKACHEKE",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_012_Delibird_Illustration.png",
+    "credit": "Illustration by OKACHEKE"
+  },
+  "P-C:P-C-013": {
+    "images": {
+      "png": "png/p-c-013-mega-dragonite-ex.png",
+      "webp": "webp/p-c-013-mega-dragonite-ex.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/Illustrations/C1_180_Mega_Dragonite_ex_Illustration.png",
+    "credit": "Illustration by sowsow"
+  },
+  "P-C:P-C-014": {
+    "images": {
+      "png": "png/p-c-014-venomoth.png",
+      "webp": "webp/p-c-014-venomoth.webp"
+    },
+    "artist": "osare",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_014_Venomoth_Illustration.png",
+    "credit": "Illustration by osare"
+  },
+  "P-C:P-C-018": {
+    "images": {
+      "png": "png/p-c-018-heracross.png",
+      "webp": "webp/p-c-018-heracross.webp"
+    },
+    "artist": "osare",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_018_Heracross_Illustration.png",
+    "credit": "Illustration by osare"
+  },
+  "P-C:P-C-019": {
+    "images": {
+      "png": "png/p-c-019-volcarona.png",
+      "webp": "webp/p-c-019-volcarona.webp"
+    },
+    "artist": "Yuya Oka",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_019_Volcarona_Illustration.png",
+    "credit": "Illustration by Yuya Oka"
+  },
+  "P-C:P-C-020": {
+    "images": {
+      "png": "png/p-c-020-fennekin.png",
+      "webp": "webp/p-c-020-fennekin.webp"
+    },
+    "artist": "osare",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_020_Fennekin_Illustration.png",
+    "credit": "Illustration by osare"
+  },
+  "P-C:P-C-021": {
+    "images": {
+      "png": "png/p-c-021-bouffalant.png",
+      "webp": "webp/p-c-021-bouffalant.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_021_Bouffalant_Illustration.png",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "P-C:P-C-022": {
+    "images": {
+      "png": "png/p-c-022-lechonk.png",
+      "webp": "webp/p-c-022-lechonk.webp"
+    },
+    "artist": "osare",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_022_Lechonk_Illustration.png",
+    "credit": "Illustration by osare"
+  },
+  "P-C:P-C-023": {
+    "images": {
+      "png": "png/p-c-023-alder.png",
+      "webp": "webp/p-c-023-alder.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_023_Alder_Illustration.png",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "P-C:P-C-024": {
+    "images": {
+      "png": "png/p-c-024-togepi.png",
+      "webp": "webp/p-c-024-togepi.webp"
+    },
+    "artist": "Makura Tami",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_024_Togepi_Illustration.png",
+    "credit": "Illustration by Makura Tami"
+  },
+  "P-C:P-C-025": {
+    "images": {
+      "png": "png/p-c-025-mareep.png",
+      "webp": "webp/p-c-025-mareep.webp"
+    },
+    "artist": "SIE NANAHARA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_025_Mareep_Illustration.png",
+    "credit": "Illustration by SIE NANAHARA"
+  },
+  "P-C:P-C-026": {
+    "images": {
+      "png": "png/p-c-026-flaaffy.png",
+      "webp": "webp/p-c-026-flaaffy.webp"
+    },
+    "artist": "SIE NANAHARA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_026_Flaaffy_Illustration.png",
+    "credit": "Illustration by SIE NANAHARA"
+  },
+  "P-C:P-C-027": {
+    "images": {
+      "png": "png/p-c-027-ampharos.png",
+      "webp": "webp/p-c-027-ampharos.webp"
+    },
+    "artist": "SIE NANAHARA",
+    "sourceUrl": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/Illustrations/PROMO-C_027_Ampharos_Illustration.png",
+    "credit": "Illustration by SIE NANAHARA"
   }
 }

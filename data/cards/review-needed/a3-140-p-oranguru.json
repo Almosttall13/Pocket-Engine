@@ -1,0 +1,58 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-140",
+      "name": "Oranguru",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "primates-trap",
+            "name": {
+              "en": "Primate's Trap"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "amount": 1,
+                "energyType": "colorless",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              },
+              {
+                "type": "CostModifier",
+                "costType": "retreat",
+                "amount": 1,
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, attacks used by the Defending Pokémon cost 1 [C] more, and its Retreat Cost is 1 [C] more."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oranguru"
+      }
+    }
+  ]
+}
