@@ -215,6 +215,26 @@ public static class C2CardPlayTests
             }
         });
 
+        // The printed texts put no condition on using the attack: with nobody to choose on your own Bench it still does its damage, and the rest does nothing.
+        foreach (var (key, attack, damage, energy, benched) in new[]
+        {
+            ("C2:C2-029", "volt-switch", 20, new[] { "lightning" }, "Grass"), // a Benched Pokemon, but not a [L] one
+            ("C2:C2-029", "volt-switch", 20, new[] { "lightning" }, null),
+            ("C2:C2-025", "bratty-bubble", 40, new[] { "water" }, null),
+            ("A1:A1-103", "raging-thunder", 100, new[] { "lightning", "lightning", "colorless" }, null),
+        })
+            Test($"{key} {attack} can be used with {(benched == null ? "an empty Bench" : "no Benched Pokemon it can choose")}: {damage} damage, and nothing else", () =>
+            {
+                var w = NewWorld();
+                var me = Real(w, "p1", key, "active", energy); if (benched != null) w.Put("p1", benched, "bench");
+                var foe = w.Put("p2", "Big", "active"); Ready(w);
+                Attack(w, attack); Settle(w);
+                Assert.Equal(damage, foe.Damage, "damage");
+                Assert.Equal(me.InstanceId, w.P1.Active!.InstanceId, "still Active");
+                Check.Seq(energy, me.AttachedEnergy);
+                foreach (var b in w.P1.Bench) { Assert.Equal(0, b.Damage); Assert.Equal(0, b.AttachedEnergy.Count); }
+            });
+
         // G4 and D5: Noxious Acid's 30 Poison, and each Nihilego adds +10.
         Test("C2 promo Mega Victreebel ex (P-C-017): its Poison does 30 at the Checkup, 40 with one Nihilego and 50 with two; Poison from another card is back to 10", () =>
         {
