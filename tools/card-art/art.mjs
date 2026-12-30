@@ -74,6 +74,9 @@ export function manifestEntry(name, art) {
   };
 }
 
+/** What crops.json calls a picture. Every printing that borrows the picture shares its crop. */
+export const pictureName = path => path.split('/').pop().replace(/(_Illustration)?\.png$/, '');
+
 /** Pictures come from this source's /cards/ only, whatever its JSON says. */
 export function imageUrl(path) {
   const url = new URL(path, ORIGIN);

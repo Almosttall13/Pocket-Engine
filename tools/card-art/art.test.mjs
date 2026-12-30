@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chooseArt, cropBox, imageUrl, manifestEntry, names, parseId, sameCard } from './art.mjs';
+import { chooseArt, cropBox, imageUrl, manifestEntry, names, parseId, pictureName, sameCard } from './art.mjs';
 
 const eevee = (id, code, level, extra = {}) => ({ id, category: 'pokemon', name: 'Eevee ex', hp: 90, evolvesFrom: null, ex: true, rarity: { code, level },
   abilities: [], attacks: [{ name: 'Bite', text: '', damage: 30 }], image: `/cards/X/en_US/${id}.png`, illustrations: [], illustrator: `Artist ${id}`, ...extra });
@@ -53,6 +53,11 @@ test('ids and file names follow data/images', () => {
   assert.equal(names({ code: 'C2', number: 5, name: 'Flabébé' }, new Set(['c2'])).webp, 'webp/c2/c2-005-flabebe.webp');
   assert.equal(names({ code: 'A1', number: 2, name: 'Nidoran♀' }).webp, 'webp/a1-002-nidoran-f.webp');
   assert.equal(names({ code: 'B4a', number: 51, name: 'Gholdengo', card: { id: 'B4A-051' }, setId: 'B4A' }).key, 'B4A:B4A-051');
+});
+
+test('a crop is looked up by the picture, so reprints share it', () => {
+  assert.equal(pictureName('/cards/X/Illustrations/B2_202_Mega_Kangaskhan_ex_Illustration.png'), 'B2_202_Mega_Kangaskhan_ex');
+  assert.equal(pictureName('/cards/X/en_US/A1a_076_Gyarados_ex.png'), 'A1a_076_Gyarados_ex');
 });
 
 test('pictures come only from the source', () => {

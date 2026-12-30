@@ -21,6 +21,11 @@ node tools/card-art/fetch-art.mjs --sets B3,B4a            # every card of these
 node tools/card-art/fetch-art.mjs --sets B3 --dry-run      # only say what it would download
 ```
 
+Released cards get their art in `data/images`. The art of cards that are not in the game yet
+goes to `data/images/unreleased`, in the same layout, so that it is ready but no app package
+carries it. After releasing cards, run the tool without options: it moves their art to
+`data/images` and downloads whatever is still missing.
+
 Cards that already have art are skipped, so a stopped run can be started again; `--force`
 replaces their art. `--out <folder>` writes to another folder. After a new set comes out,
 add `--refresh` once, because the card lists are cached in `.work/`. Run `--help` for the rest.
@@ -34,11 +39,12 @@ add `--refresh` once, because the card lists are cached in `.work/`. Run `--help
    so the art is less sharp; the run lists these cards.
 4. Otherwise nothing. The run lists the card, and the app draws its placeholder face.
 
-A full-art crop starts 12% down the picture. When that cuts off the Pokemon, put the card in
-`crops.json` (card number in capitals) with the part of the height to start at, and run it again with `--force`:
+A full-art crop starts 12% down the picture. When that cuts off the Pokemon, put the
+picture (the file name in the card's `sourceUrl`) in `crops.json` with the part of the height to
+start at, and run the tool again for the cards that use it, with `--force`:
 
 ```json
-{ "B2-127": 0.2 }
+{ "B2_202_Mega_Kangaskhan_ex": 0.2 }
 ```
 
 Card art belongs to its owners. The downloader records the artist and address of each picture
