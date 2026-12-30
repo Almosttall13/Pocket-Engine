@@ -1,0 +1,80 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-037",
+      "name": "Vaporeon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 160,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "wave-splash",
+            "name": {
+              "en": "Wave Splash"
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "frozen-flow",
+            "name": {
+              "en": "Frozen Flow"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "active"
+              }
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "chooser": "opponent"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is in the Active Spot, you may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)"
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Vaporeon ex"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Milestone 11: LAN play
 
-**Status:** Accepted by the owner on 2026-12-29, with the seven decisions below. N0 to N5 done 2026-12-29.
+**Status:** Done 2026-12-29, with two results over their targets that the owner accepted ([exit review](#exit-review)). Planned and accepted the same day, with the seven decisions below.
 **Follows:** [Milestone 10: a stronger computer opponent](milestone-10-stronger-opponent.md), closed 2026-12-28.
 
 ## Goal
@@ -44,7 +44,7 @@ The engine side is mostly ready. The work is in the connection, the waiting, and
 | N3 Host and join | Screens to host, join with a code or QR code, choose decks and play again | Medium | N0, N2 | Done 2026-12-29 (`LanLobbyTests`, `NearbyChecks`, and matches between the Moto G and the PC, each hosting, joined by code and by QR code) |
 | N4 Dropouts | Lost Wi-Fi, a locked phone, a closed app and leaving are all handled | Large | N3 | Done 2026-12-29 (`LanDropTests`, `NearbyChecks`; [how it works](#n4-how-a-match-survives-a-lost-connection)). On the Moto G and the PC a match came back in 10 of 10 tries, and after the phone was locked for 4 minutes |
 | N5 Nearby matches | Join lists the matches on the network, so no code is needed | Small | N0, N3 | Done 2026-12-29 (`LanSearchTests`, `NearbyChecks`, and the Moto G and the PC, each hosting: found within 0.62 s in 10 of 10 tries, and joined from the list) |
-| N6 Exit review | Every target measured, and a playtest | Small | All | Not started |
+| N6 Exit review | Every target measured, and a playtest | Small | All | Done 2026-12-29: both matches passed, and the owner accepted two results over their targets ([exit review](#exit-review)) |
 
 N0 and N1 can start side by side. N4 and N5 can too, once N3 is done. If the milestone has to shrink, N5 goes first: codes still work without it.
 
@@ -129,6 +129,28 @@ Both are inside the 150 ms and 250 ms targets. The times are for the network onl
 | Layout grid violations, new screens included | 0 |
 | Startup on the Moto G Power | No worse than 4.55 s beyond normal variation |
 | Owner playtest | Two matches between Windows and the Moto G, each hosting once, one with Wi-Fi switched off midway |
+
+### Exit review
+
+2026-12-29, on main at `c7f6da6`, which holds every earlier phase, with the timing added in `ae3e872` ([PR 178](https://github.com/Almosttall13/Pocket-Engine/pull/178)). The move times come from the owner's two matches.
+
+| Measure | Result | Met |
+| --- | --- | --- |
+| A move reaches the other device | From the phone: median 25 ms, 95% within 36 ms (12 moves). From the PC: median 71 ms, 95% within 109 ms (13 moves). Until confirmed, so a little longer than until it arrived | Yes |
+| The guest's own tap is accepted by the host | PC hosting: median 13 ms, 95% within 40 ms (13 taps). Phone hosting: median 65 ms, 95% within 291 ms (18 taps) | With the PC hosting. **Not with the phone hosting**; accepted by the owner |
+| Wi-Fi off for 30 seconds, 10 tries | 10 of 10, 5 with each device hosting ([N4](#n4-how-a-match-survives-a-lost-connection), at `ac2dd5c`). Only the phone's Wi-Fi was switched off, because the PC is on a cable | Yes |
+| Hidden cards sent to the guest in 200 matches | 0 (`LanMatchTests`, on every build) | Yes |
+| Layout grid violations | 0: 272 tables and 14,700 surfaces at 17 sizes, in both languages and text sizes, with the host, join and lost connection screens | Yes |
+| Startup on the Moto G Power | 4.63 s to the start screen (median of 16 launches, 4.56 to 4.78 s), against 4.55 s | **No, 0.08 s over**; accepted by the owner |
+| Owner playtest | Both matches passed: one with the phone hosting and one lost connection, which came back, and one with the PC hosting | Yes |
+
+**The slow tap:** with 18 taps, 95% is the slowest one, and the other 17 were not logged one by one, so it is not known which tap it was or why. On a computer the first answer of a process takes about ten times as long as most later ones, which may be the cause.
+
+**The startup:** the older version was not timed in the same sitting, so it is not known whether the 0.08 s is normal variation or comes from this milestone.
+
+**Tried on simulated screens only:** a guest whose host has left is no longer offered another match, and the notice after ending a match says that nobody won. Both came after the tests on the devices in N4, and the playtest did not cover them. **Tried once:** a locked phone, hosting, with USB plugged in.
+
+**The game now times its own moves.** N0 used a throwaway app without the engine, so the review added the timing to the game. Each match writes one line, `PocketEngine.Lan`, to the console (the log on Android). The host's line says how long its moves took until the guest had confirmed them, a little longer than until they arrived. The guest's says how long its own took until the host had accepted them.
 
 ## Owner decisions
 

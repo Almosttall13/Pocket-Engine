@@ -1,0 +1,67 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-016",
+      "name": "Whimsicott ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Cottonee",
+        "hp": 140,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "grass-knot",
+            "name": {
+              "en": "Grass Knot"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 30,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "retreatCost"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 more damage for each Energy in your opponent's Active Pokémon's Retreat Cost."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Whimsicott ex"
+      }
+    }
+  ]
+}

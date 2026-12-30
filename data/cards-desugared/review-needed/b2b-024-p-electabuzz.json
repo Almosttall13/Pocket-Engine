@@ -1,0 +1,39 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-024",
+      "name": "Electabuzz",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "head-bolt",
+            "name": {
+              "en": "Head Bolt"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Electabuzz"
+      }
+    }
+  ]
+}

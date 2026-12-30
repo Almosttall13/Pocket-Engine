@@ -1,0 +1,48 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-076",
+      "name": "Oricorio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dazzle-dance",
+            "name": {
+              "en": "Dazzle Dance"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Confused."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oricorio"
+      }
+    }
+  ]
+}

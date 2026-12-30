@@ -1,0 +1,66 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-085",
+      "name": "Mega Ampharos ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Flaaffy",
+        "hp": 210,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "lightning-lancer",
+            "name": {
+              "en": "Lightning Lancer"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 3
+                    },
+                    "selectionMode": "random",
+                    "withReplacement": true
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Benched Pokémon is chosen at random 3 times. For each time a Pokémon was chosen, also do 20 damage to it."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Ampharos ex"
+      }
+    }
+  ]
+}

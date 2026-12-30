@@ -1,0 +1,56 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-100",
+      "name": "Absol",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "enhanced-blade",
+            "name": {
+              "en": "Enhanced Blade"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 30,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "toolAttached"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has a Pokémon Tool attached, this attack does 30 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Absol"
+      }
+    }
+  ]
+}

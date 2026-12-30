@@ -297,6 +297,7 @@ internal static class EnergyEffects
         string from = pokemon.AttachedEnergy[which], to = types[ctx.Rng.IntRange(types.Count)];
         pokemon.AttachedEnergy[which] = to;
         ctx.Events.Emit(new EnergyTypeChanged(PlayerId: pokemon.OwnerId, InstanceId: pokemon.InstanceId, From: from, To: to));
+        RecheckHpAfterEnergyLeft(ctx, new[] { pokemon });
         return EffectResult.ForTarget(pokemon.InstanceId, 1);
     }
 
@@ -407,7 +408,14 @@ internal static class EnergyEffects
             ctx.Events.Emit(new EnergyDiscarded(PlayerId: host.OwnerId, InstanceId: host.InstanceId, EnergyType: ReportedType(effect, typesByHost.GetValueOrDefault(host.InstanceId)), Count: removedByHost[host.InstanceId]));
         }
 
+        RecheckHpAfterEnergyLeft(ctx, hosts);
         return EffectResult.ForCount(total); // RunEffectsResumable records the count under this effect's id
+    }
+
+    /// <summary>Maximum HP can depend on the Energy attached (Serperior's Regal Bloom): a Pokemon that lost some may now carry more damage than HP. Called once every Energy of the effect has moved and been told.</summary>
+    private static void RecheckHpAfterEnergyLeft(ResolutionContext ctx, IEnumerable<CardInstance> pokemon)
+    {
+        foreach (var mon in pokemon.ToList()) ctx.Engine.RecheckKnockout(mon.OwnerId, mon.InstanceId);
     }
 
     /// <summary>
@@ -419,6 +427,8 @@ internal static class EnergyEffects
     /// "Move all Energy from this Pokemon to your Benched Pokemon in any way you like" (Lunala), one Energy type at a time (the loader stores the card as one effect per type - see
     /// CardDatabase.ExpandMoveAllEnergy): the controller divides the `pool` (default: every Energy of that type the source holds) among the destination Pokemon, all of it onto one or
     /// split between several. Nothing of the type on the source: no decision, no change. Pauses once, for the division, and only when there is more than one place to put it.
+    /// With the same several Pokemon as `source` and `destination` ("move any amount of Energy from your Pokemon in play to your other Pokemon in any way you like", Delcatty: both "allSelf") the division
+    /// IS the board afterwards: every Energy of the type is picked up and put where the player says, back where it was included. Only Pokemon that end up with more than they had are told as receiving.
     /// </summary>
     private static EffectResult MoveEnergyDistributed(ResolutionContext ctx, EffectData effect)
     {
@@ -448,7 +458,20 @@ internal static class EnergyEffects
         ReportShielded(ctx, found, hosts);
 
         int moved = 0;
-        foreach (var target in outcome.Targets!.Targets)
+        if (Redistributes(effect))
+        {
+            int Has(CardInstance mon) => mon.AttachedEnergy.Count(e => e == type);
+            var before = hosts.ToDictionary(h => h.InstanceId, Has);
+            foreach (var host in hosts) host.AttachedEnergy.RemoveAll(e => e == type);
+            foreach (var host in hosts) host.AttachedEnergy.AddRange(Enumerable.Repeat(type, outcome.Targets!.CountOf(CandidateIds.Pokemon(host.InstanceId))));
+            foreach (var host in hosts.Where(h => Has(h) > before[h.InstanceId]))
+            {
+                int gained = Has(host) - before[host.InstanceId];
+                moved += gained;
+                ctx.Events.Emit(new EnergyMoved(PlayerId: ctx.ActingPlayerId, DestinationInstanceId: host.InstanceId, EnergyType: type, Count: gained));
+            }
+        }
+        else foreach (var target in outcome.Targets!.Targets)
         {
             if (!CandidateIds.TryPokemon(target.Id, out var raw) || FindOnBoard(ctx, raw) is not { } destination) continue;
             if (hosts.Any(h => h.InstanceId == destination.InstanceId) || Shield(ctx, destination)) continue;
@@ -461,11 +484,15 @@ internal static class EnergyEffects
             }
             if (here > 0) { moved += here; ctx.Events.Emit(new EnergyMoved(PlayerId: ctx.ActingPlayerId, DestinationInstanceId: destination.InstanceId, EnergyType: type, Count: here)); }
         }
+        RecheckHpAfterEnergyLeft(ctx, hosts);
         // The primitive declares Targets | Count, so a reference to the receiving Pokemon must read something (as AttachEnergyDistributed does); the runner adds the Count.
         if (effect.Id != null)
             ctx.Results[effect.Id] = new ResolvedResult { Targets = outcome.Targets, Origin = new ResultOrigin(destSpec.Query.Entity, destSpec.Query.Zone.Locations, destSpec.Query.Owner, ctx.ActingPlayerId) };
         return EffectResult.ForCount(moved);
     }
+
+    /// <summary>A distributed MoveEnergy whose source and destination are the same set of Pokemon: the Energy is redistributed among them.</summary>
+    private static bool Redistributes(EffectData effect) => effect.Source != null && effect.Source == effect.Destination?.Keyword;
 
     private static List<CardInstance> MoveSources(ResolutionContext ctx, EffectData effect)
     {
@@ -565,6 +592,7 @@ internal static class EnergyEffects
 
         if (moved > 0)
             ctx.Events.Emit(new EnergyMoved(PlayerId: ctx.ActingPlayerId, DestinationInstanceId: destination.InstanceId, EnergyType: ReportedType(effect, movedTypes), Count: moved));
+        RecheckHpAfterEnergyLeft(ctx, hosts);
         return EffectResult.ForTarget(destination.InstanceId, moved);
     }
 

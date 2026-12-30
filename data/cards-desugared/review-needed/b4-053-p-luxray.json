@@ -1,0 +1,67 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-053",
+      "name": "Luxray",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Luxio",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "revenge-blast",
+            "name": {
+              "en": "Revenge Blast"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 50,
+                "per": {
+                  "subject": "opponent",
+                  "count": "points"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 more damage for each point your opponent has gotten."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Luxray"
+      }
+    }
+  ]
+}

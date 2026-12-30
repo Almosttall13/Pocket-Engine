@@ -1,0 +1,39 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-015",
+      "name": "Tentacruel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Tentacool",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wave-splash",
+            "name": {
+              "en": "Wave Splash"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Tentacruel"
+      }
+    }
+  ]
+}

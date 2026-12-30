@@ -1,0 +1,41 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-059",
+      "name": "Wigglytuff",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Jigglypuff",
+        "hp": 110,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hammer-in",
+            "name": {
+              "en": "Hammer In"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wigglytuff"
+      }
+    }
+  ]
+}

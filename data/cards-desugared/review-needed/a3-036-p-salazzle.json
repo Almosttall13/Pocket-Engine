@@ -1,0 +1,81 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-036",
+      "name": "Salazzle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Salandit",
+        "hp": 90,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "heated-poison",
+            "name": {
+              "en": "Heated Poison"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "poisoned"
+              },
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "burned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned and Burned."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Salazzle"
+      }
+    }
+  ]
+}

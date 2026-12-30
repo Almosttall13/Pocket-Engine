@@ -19,7 +19,8 @@ references, so a paused game's remaining work is part of its state: it can be in
 | `EffectsFrame` for a Choose option | the effects of the option a player picked ("Choose 1: ① ... ②"): a frame of its own (`EffectListKind.ChooseOption`, `Id` "&lt;index of the Choose&gt;:&lt;option index&gt;"), deferred when the list that asked is over, ahead of the follow-up. Because it is a frame and not a nested list, an option may itself ask a question |
 | `PromotionFrame` | receives the answer to "choose a new Active Pokemon" |
 | `PromotionRequestFrame` | a promotion that was needed while another choice was outstanding |
-| `AttackOverFrame` | waits below everything an attack does. While it waits, a Knocked Out Active is not replaced, so all of the attack's damage and effects land first; then it asks for the promotions (the attacker's first), then ends the turn |
+| `AttackOverFrame` | waits below everything an attack does. While it waits, a Knocked Out Active is not replaced, so all of the attack's damage and effects land first; then it asks for the promotions (the attacker's first), then ends the turn. For an attack that is used twice in a row it holds the second use (`Then`) and starts it after the promotions |
+| `SecondAttackFrame` | the second use of an attack that is used twice in a row (Mega Kangaskhan ex): its own damage to the opponent's Active Pokemon of now, with a new `AttackOverFrame` below it |
 | `KnockoutFrame` | a knockout that has to wait for an earlier choice (`killedByInstanceId`: the attacker whose damage did it, when there was one, so "Knocked Out by this Pokémon's attacks" still works after the wait) |
 | `TurnEndFrame` | Pokemon Checkup, end-of-turn reactions, then the next turn |
 | `StartTurnFrame` | starts a turn |

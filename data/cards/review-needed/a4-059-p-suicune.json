@@ -1,0 +1,66 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-059",
+      "name": "Suicune",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cure-stream",
+            "name": {
+              "en": "Cure Stream"
+            },
+            "cost": [
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": -20,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, attacks used by the Defending Pokémon do −20 damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Suicune"
+      }
+    }
+  ]
+}

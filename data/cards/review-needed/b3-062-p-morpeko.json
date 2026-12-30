@@ -1,0 +1,58 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-062",
+      "name": "Morpeko",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "full-belly-bolt",
+            "name": {
+              "en": "Full Belly Bolt"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 30,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damage",
+                    "operator": "==",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has no damage on it, this attack does 30 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Morpeko"
+      }
+    }
+  ]
+}

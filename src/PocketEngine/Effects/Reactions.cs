@@ -34,8 +34,14 @@ public static class ReactionEvents
     /// <summary>The Pokemon's own attack damage Knocked an opponent's Pokemon Out ("Knocked Out by damage from this Pokemon's attacks"): fired for the ATTACKER, which is the holder; `attacker` inside `then` is the Pokemon that was Knocked Out. Garchomp, Zoroark, Lucky Mittens, Iris.</summary>
     public const string KnockedOutOpponent = "knockedOutOpponent";
 
-    public static bool IsKnown(string? name) => name is Damaged or EnergyAttachedFromZone or ToolAttached or EndOfTurn or PokemonCheckup or StartOfTurn or DamageIncoming or WouldBeKnockedOut or KnockedOut or KnockedOutOpponent;
-    public static readonly string[] Names = { Damaged, EnergyAttachedFromZone, ToolAttached, EndOfTurn, PokemonCheckup, StartOfTurn, DamageIncoming, WouldBeKnockedOut, KnockedOut, KnockedOutOpponent };
+    /// <summary>
+    /// The opponent's Active Pokemon retreated: fired for the Pokemon in the Active Spot facing it, once the replacement is in place. `attacker` inside `then` is the Pokemon that came in. Only a retreat:
+    /// a switch made by an effect, or a promotion after a Knockout, is not one. Galarian Stunfisk.
+    /// </summary>
+    public const string OpponentRetreated = "opponentRetreated";
+
+    public static bool IsKnown(string? name) => name is Damaged or EnergyAttachedFromZone or ToolAttached or EndOfTurn or PokemonCheckup or StartOfTurn or DamageIncoming or WouldBeKnockedOut or KnockedOut or KnockedOutOpponent or OpponentRetreated;
+    public static readonly string[] Names = { Damaged, EnergyAttachedFromZone, ToolAttached, EndOfTurn, PokemonCheckup, StartOfTurn, DamageIncoming, WouldBeKnockedOut, KnockedOut, KnockedOutOpponent, OpponentRetreated };
 }
 
 /// <summary>What happened, as a Reaction's conditions and effects see it. `SubjectInstanceId` is the Pokemon the event happened TO; `SourceInstanceId`, when there is one, the Pokemon that caused it (the attacker).</summary>

@@ -1,0 +1,54 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-027",
+      "name": "Galvantula",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Joltik",
+        "hp": 80,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "electric-shock",
+            "name": {
+              "en": "Electric Shock"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "all",
+                "amount": "all"
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "paralyzed"
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy attached to this Pokémon. Your opponent's Active Pokémon is now Paralyzed."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Galvantula"
+      }
+    }
+  ]
+}

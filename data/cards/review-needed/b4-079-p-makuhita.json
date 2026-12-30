@@ -1,0 +1,40 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-079",
+      "name": "Makuhita",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "magnum-punch",
+            "name": {
+              "en": "Magnum Punch"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Makuhita"
+      }
+    }
+  ]
+}

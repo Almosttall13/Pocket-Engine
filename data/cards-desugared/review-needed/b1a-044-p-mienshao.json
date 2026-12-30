@@ -1,0 +1,39 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-044",
+      "name": "Mienshao",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mienfoo",
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "low-sweep",
+            "name": {
+              "en": "Low Sweep"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mienshao"
+      }
+    }
+  ]
+}

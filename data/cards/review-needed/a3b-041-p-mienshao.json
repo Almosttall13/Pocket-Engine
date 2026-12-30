@@ -1,0 +1,40 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-041",
+      "name": "Mienshao",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mienfoo",
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "low-kick",
+            "name": {
+              "en": "Low Kick"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mienshao"
+      }
+    }
+  ]
+}

@@ -58,6 +58,8 @@ public sealed class LanLine : Stream
     /// <summary>Counted in bytes from the line's start: what was written, up to where the other end has confirmed it, and what was read from the other end.</summary>
     private long _written, _confirmed, _received;
     private int _unreadBytes;
+    /// <summary>What <see cref="Arrivals"/> waits for: where a message ends, and when it began.</summary>
+    private readonly Queue<(long End, long Since)> _timed = new();
     private Link? _link;
     private bool _leaving, _over;
     private long _awaySince;
@@ -86,6 +88,11 @@ public sealed class LanLine : Stream
 
     /// <summary>How long there has been no connection; null while there is one, and once the line has ended.</summary>
     public TimeSpan? Away { get { lock (_gate) return _over || _link != null ? null : TimeSpan.FromMilliseconds(Environment.TickCount64 - _awaySince); } }
+    /// <summary>How often the connection was lost.</summary>
+    public int Losses { get { lock (_gate) return _losses; } }
+    private int _losses;
+    /// <summary>How long it took until the other end had confirmed each timed message, so a little longer than until it had it. One during which the connection was lost does not count.</summary>
+    public LanTimes Arrivals { get; } = new();
     /// <summary>The other end has left on purpose.</summary>
     public bool Farewell { get; private set; }
     /// <summary>The line has ended for good.</summary>
@@ -136,27 +143,27 @@ public sealed class LanLine : Stream
         bool lost;
         lock (_gate)
         {
-            if (lost = _link == link) { _link = null; _awaySince = Environment.TickCount64; }
+            if (lost = _link == link) { _link = null; _awaySince = Environment.TickCount64; _losses++; _timed.Clear(); }
             if (Farewell || _leaving) { End(); lost = true; }
         }
         if (lost) Changed?.Invoke();
     }
 
-    /// <summary>Sends what is written, a sign of life now and then, and the farewell after the last of it.</summary>
+    /// <summary>Sends what is written, a sign of life now and then and whenever something was read, and the farewell after the last of it.</summary>
     private async Task SendAsync(Link link)
     {
         var cut = link.Cut.Token;
-        long signed = 0;
+        long signed = 0, told = 0;
         while (true)
         {
             ReadOnlyMemory<byte> next; bool leaving; long received;
             lock (_gate) { next = From(link.Next); leaving = _leaving; received = _received; }
-            if (signed == 0 || Environment.TickCount64 - signed >= _timing.Alive.TotalMilliseconds)
+            if (signed == 0 || received > told || Environment.TickCount64 - signed >= _timing.Alive.TotalMilliseconds)
             {
                 var alive = new byte[9]; alive[0] = (byte)'A';
                 BinaryPrimitives.WriteInt64BigEndian(alive.AsSpan(1), received);
                 await link.Connection.WriteAsync(alive, cut).ConfigureAwait(false);
-                signed = Environment.TickCount64;
+                signed = Environment.TickCount64; told = received;
             }
             if (next.Length > 0)
             {
@@ -193,7 +200,7 @@ public sealed class LanLine : Stream
                     var data = new byte[length];
                     await link.Connection.ReadExactlyAsync(data, cut).ConfigureAwait(false);
                     // Counted only once all of it is here: what was cut off comes again.
-                    lock (_gate) { _received += length; _unread.Enqueue(data); _unreadBytes += length; Signal(_arrived); }
+                    lock (_gate) { _received += length; _unread.Enqueue(data); _unreadBytes += length; Signal(_arrived); Signal(link.Wake); }
                     while (true)
                     {
                         lock (_gate) link.Holding = _unreadBytes > MostUnread;
@@ -246,6 +253,7 @@ public sealed class LanLine : Stream
         _confirmed = read;
         long start = _written - _kept.Sum(piece => (long)piece.Length);
         while (_kept.TryPeek(out var piece) && start + piece.Length <= read) { start += piece.Length; _kept.Dequeue(); }
+        while (_timed.TryPeek(out var timed) && timed.End <= read) { _timed.Dequeue(); Arrivals.Add(timed.Since); }
     }
 
     /// <summary>
@@ -354,7 +362,10 @@ public sealed class LanLine : Stream
     private static void Signal(SemaphoreSlim waiting) { if (waiting.CurrentCount == 0) waiting.Release(); }
 
     /// <summary>Takes a message to send, and does not wait for it to be sent: without a connection that is later. Throws <see cref="IOException"/> once the line has ended.</summary>
-    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default) => Write(buffer, null);
+
+    /// <summary>The same, and its way is timed (<see cref="Arrivals"/>) from <paramref name="since"/>, a <see cref="Stopwatch"/> timestamp.</summary>
+    internal ValueTask Write(ReadOnlyMemory<byte> buffer, long? since)
     {
         lock (_gate)
         {
@@ -363,7 +374,7 @@ public sealed class LanLine : Stream
             if (buffer.Length == 0) return ValueTask.CompletedTask;
             _kept.Enqueue(buffer.ToArray());
             _written += buffer.Length;
-            if (_link is { } link) Signal(link.Wake);
+            if (_link is { } link) { if (since is { } began) _timed.Enqueue((_written, began)); Signal(link.Wake); }
         }
         return ValueTask.CompletedTask;
     }

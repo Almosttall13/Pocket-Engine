@@ -1,0 +1,63 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-081",
+      "name": "Mega Lucario ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Riolu",
+        "hp": 190,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "fighting-pulse",
+            "name": {
+              "en": "Fighting Pulse"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "energyType": "fighting",
+                    "operator": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 1 extra [F] Energy attached, this attack does 50 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Lucario ex"
+      }
+    }
+  ]
+}

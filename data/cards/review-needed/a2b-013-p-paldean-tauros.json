@@ -1,0 +1,49 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-013",
+      "name": "Paldean Tauros",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "blaze-tackle",
+            "name": {
+              "en": "Blaze Tackle"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Tauros"
+      }
+    }
+  ]
+}

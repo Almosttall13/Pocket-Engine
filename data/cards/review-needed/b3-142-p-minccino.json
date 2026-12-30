@@ -1,0 +1,47 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-142",
+      "name": "Minccino",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "fluffy-tail",
+            "name": {
+              "en": "Fluffy Tail"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Minccino"
+      }
+    }
+  ]
+}

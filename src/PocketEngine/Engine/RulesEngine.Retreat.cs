@@ -52,6 +52,12 @@ public sealed partial class RulesEngine
         player.RetreatsThisTurn += 1;
         _events.Emit(new RetreatDeclared(PlayerId: action.PlayerId, NewActiveInstanceId: action.BenchInstanceId));
         Announce(retreating, ended);
+        _ctx.Knockouts.RecheckKnockout(action.PlayerId, retreating.InstanceId); // the Energy it paid with may have been giving it HP (Serperior)
+
+        // "When your opponent's Active Pokemon retreats, ..." (Galarian Stunfisk's Snapping Trap): the Pokemon facing it answers, and the one that came in is the cause.
+        var facing = State.OpponentOf(action.PlayerId);
+        if (facing.Active is { } watching && State.Status != GameStatus.Finished)
+            Reactions.Fire(_ctx.Contexts.Read(State, facing.PlayerId, watching.InstanceId), new ReactionEvent(ReactionEvents.OpponentRetreated, watching.InstanceId, action.BenchInstanceId));
     }
 
     /// <summary>Shared by Retreat and the Switch effect primitive. Not public: only effect code (through <see cref="IEffectHost"/>) and the retreat action change the Active Pokemon.</summary>

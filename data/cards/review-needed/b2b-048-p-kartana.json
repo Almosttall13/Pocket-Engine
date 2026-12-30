@@ -1,0 +1,42 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-048",
+      "name": "Kartana",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "tags": [
+          "ultra_beasts"
+        ],
+        "attacks": [
+          {
+            "id": "thrash-metal",
+            "name": {
+              "en": "Thrash Metal"
+            },
+            "cost": [
+              "metal"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Kartana"
+      }
+    }
+  ]
+}

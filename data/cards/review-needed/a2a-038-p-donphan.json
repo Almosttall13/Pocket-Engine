@@ -1,0 +1,53 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-038",
+      "name": "Donphan",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Phanpy",
+        "hp": 120,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "rolling-spin",
+            "name": {
+              "en": "Rolling Spin"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 60,
+                "duration": "yourNextTurn",
+                "attackId": "rolling-spin"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon's Rolling Spin attack does +60 damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Donphan"
+      }
+    }
+  ]
+}

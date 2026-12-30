@@ -1,0 +1,56 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-007",
+      "name": "Hisuian Lilligant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Petilil",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dress-up",
+            "name": {
+              "en": "Dress Up"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "toolAttached"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has a Pokémon Tool attached, this attack does 20 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hisuian Lilligant"
+      }
+    }
+  ]
+}

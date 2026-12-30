@@ -1,0 +1,40 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-046",
+      "name": "Liepard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Purrloin",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slashing-claw",
+            "name": {
+              "en": "Slashing Claw"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Liepard"
+      }
+    }
+  ]
+}

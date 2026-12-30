@@ -1,0 +1,59 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-064",
+      "name": "Clefairy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mini-metronome",
+            "name": {
+              "en": "Mini-Metronome"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "f",
+                "coins": 1
+              },
+              {
+                "type": "CopyAttack",
+                "requireCost": false,
+                "condition": [
+                  {
+                    "check": "triggered",
+                    "ref": "f"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, choose 1 of your opponent's Active Pokémon's attacks and use it as this attack."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Clefairy"
+      }
+    }
+  ]
+}

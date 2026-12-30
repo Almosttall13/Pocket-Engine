@@ -1,0 +1,59 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-001",
+      "name": "Heracross",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "single-horn-throw",
+            "name": {
+              "en": "Single-Horn Throw"
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2,
+                "mode": "all"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 70,
+                "per": {
+                  "ref": "flips",
+                  "of": "triggered"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If all of them are heads, this attack does 70 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heracross"
+      }
+    }
+  ]
+}

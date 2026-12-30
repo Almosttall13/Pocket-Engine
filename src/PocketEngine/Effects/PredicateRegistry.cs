@@ -94,6 +94,8 @@ public sealed class MeasureRegistry
         ["maxHp"] = (c, i) => Modifiers.MaxHp(c, i),
         // Half the maximum HP, rounded down ("has half of its maximum HP or less remaining": `remainingHp <= halfMaxHp`, Sitrus Berry). HP is a whole number of tens, so the rounding never changes a comparison.
         ["halfMaxHp"] = (c, i) => Modifiers.MaxHp(c, i) / 2,
+        // "Halve your opponent's Active Pokemon's remaining HP, rounded down" (Bidoof's Super Fang): half of what is left, rounded down to a whole ten, because HP on the table is always a whole number of tens (70 leaves 30, 10 leaves 0).
+        ["halfRemainingHp"] = (c, i) => Modifiers.RemainingHp(c, i) / 20 * 10,
         // "for each Energy in your opponent's Active Pokemon's Retreat Cost" (Whimsicott ex): the cost the rules use right now (printed cost, X Speed-style tags, standing modifiers), the same number the `retreatCost` check compares.
         ["retreatCost"] = (c, i) => c.CardDB.Get(i.DefinitionKey).InPlayPokemon is { } mon ? Modifiers.EffectiveRetreatCost(c, i, mon) : 0,
     };
@@ -116,6 +118,10 @@ public sealed class MeasureRegistry
         ["pointsNeeded"] = (c, p) => Math.Max(0, c.Engine.PointsToWin - p.Points),
         // "3 or more different types of Energy attached to your Pokemon in play" (Juggler): the distinct Energy types over the side's Active and Benched Pokemon.
         ["energyTypesInPlay"] = (_, p) => p.AllBoardPokemon().SelectMany(i => i.AttachedEnergy).Distinct().Count(),
+        // "for each Energy attached to all of your opponent's Pokemon" (Espeon, Eelektross): every Energy on the side's Active and Benched Pokemon, each counted once whatever it provides. `per.filter` narrows it by `type`.
+        ["energyInPlay"] = (_, p) => p.AllBoardPokemon().Sum(i => i.AttachedEnergy.Count),
+        // "for each Pokemon Tool attached to all of your Pokemon" (Emolga).
+        ["toolsInPlay"] = (_, p) => p.AllBoardPokemon().Sum(i => i.AttachedTools.Count),
         // History: how many of the side's Pokemon have been Knocked Out this game (Kingambit); the points the side scored on the previous turn (Hisuian Basculegion).
         ["knockedOutCount"] = (_, p) => p.KnockedOutCount,
         ["pointsGainedLastTurn"] = (c, p) => p.PointsGainedTurn == c.State.TurnNumber - 1 ? p.PointsGainedOnThatTurn : 0,
@@ -162,31 +168,38 @@ public sealed class MeasureRegistry
         measure = name[..colon]; parameter = name[(colon + 1)..];
         return ParameterisedPlayerTable.ContainsKey(measure);
     }
-    /// <summary>Which `per.filter` a measure accepts: a player's `benchSize` (Benched Pokemon that match `type`/`stage`/`name`), a player's `handSize` or `discardSize` (cards that match `cardType`/`stage`/`type`/`name`), or a Pokemon's `energyAttached` (Energy of the given `type`s). Anything else is refused at load.</summary>
+    /// <summary>Which `per.filter` a measure accepts: a player's `benchSize` (Benched Pokemon that match `type`/`stage`/`name`), a player's `handSize` or `discardSize` (cards that match `cardType`/`stage`/`type`/`name`/`hasAttack`; `deckSize` likewise), a player's `energyInPlay` or a Pokemon's `energyAttached` (Energy of the given `type`s), or the cards an earlier effect selected (`ref` with `of: "target"`: any card filter). Anything else is refused at load.</summary>
     public static string? FilterProblem(EffectPer per)
     {
         if (per.Filter is not { Count: > 0 } filter) return null;
+        if (per.Ref != null)
+        {
+            // "If that card is an Item" (Pachirisu), "for each Pokemon you find there with a Retreat Cost of 3 or more" (Golurk): the cards an earlier effect picked, read by the one card matcher Searches use.
+            if (per.Of != "target") return "a `filter` on a `ref` counts the cards that effect selected, so it needs `\"of\": \"target\"`";
+            var picked = FilterVocabulary.Problems(filter, "per").ToList();
+            return picked.Count == 0 ? null : string.Join("; ", picked);
+        }
         if (IsPlayerSubject(per.Subject) && per.Count is "benchSize" or "boardSize")
         {
             // A misspelt key would otherwise count every Pokemon: only the keys the query engine reads for a Pokemon are allowed.
-            var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega" or "hasAbility"));
-            if (unknown != null) return $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega, hasAbility)";
+            var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega" or "hasAbility" or "hasAttack"));
+            if (unknown != null) return $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega, hasAbility, hasAttack)";
             // "that has an Ability" (Honchkrow): the check ignores its value, so "false" would silently count the same Pokemon. Only "true" is written.
             return filter.TryGetValue("hasAbility", out var ability) && ability != "true" ? "`hasAbility` is written \"true\" (the Pokemon that have an Ability)" : null;
         }
-        if (per.Subject is "player" or "opponent" && per.Count is "handSize" or "discardSize")
+        if (per.Subject is "player" or "opponent" && per.Count is "handSize" or "discardSize" or "deckSize")
         {
-            // "for each Trainer card in your opponent's hand" (Polteageist), "for each Item card in your discard pile" (Rotom): cards in the pile that match the filter, read by the one card matcher Searches use.
-            var problems = FilterVocabulary.Problems(filter, "per", new[] { "cardType", "stage", "type", "name" }).ToList();
+            // "for each Trainer card in your opponent's hand" (Polteageist), "for each Item card in your discard pile" (Rotom), "for each Trainer card in your opponent's deck" (Porygon-Z): cards in the pile that match the filter, read by the one card matcher Searches use.
+            var problems = FilterVocabulary.Problems(filter, "per", new[] { "cardType", "stage", "type", "name", "hasAttack" }).ToList();
             return problems.Count == 0 ? null : string.Join("; ", problems);
         }
-        if (!IsPlayerSubject(per.Subject) && per.Count == "energyAttached")
+        if (IsPlayerSubject(per.Subject) ? per.Count == "energyInPlay" : per.Count == "energyAttached")
         {
-            if (filter.Keys.Any(k => k != "type")) return "a `filter` on `energyAttached` has one key, `type`";
+            if (filter.Keys.Any(k => k != "type")) return $"a `filter` on `{per.Count}` has one key, `type`";
             var bad = FilterConverter.Split(filter["type"]).FirstOrDefault(t => !EnergyTypes.IsKnown(t));
             return bad == null ? null : $"'{bad}' is not an Energy type";
         }
-        return $"`filter` only applies to a player counting `benchSize`, `boardSize`, `handSize` or `discardSize`, or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
+        return $"`filter` only applies to a player counting `benchSize`, `boardSize`, `handSize`, `discardSize`, `deckSize` or `energyInPlay`, or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
     }
 
     /// <summary>A player measure read off a given side of the table (the conditions "you have no cards in your deck", "your opponent has exactly 1 point").</summary>
@@ -318,6 +331,9 @@ internal static class BuiltInChecks
             var name = measure;
             yield return Side(name, (e, p, s) => e.Player != null && e.Ctx != null && Predicates.Compare(p.Operator, reg.Measures.OfSide(e.Ctx, e.Player, name), Predicates.Number(e, p), false), Numeric(reg));
         }
+        // "If you have 5 or more [P] Energy in play" (Galarian Rapidash): the Energy on all of the side's Pokemon, of the type `energyType` names (all of it without one), compared like `energyAttached`.
+        yield return Side("energyInPlay", (e, p, s) => e.Player != null && Predicates.Compare(p.Operator,
+            e.Player.AllBoardPokemon().Sum(i => p.EnergyType == null ? i.AttachedEnergy.Count : i.AttachedEnergy.Count(x => x == p.EnergyType)), Predicates.Number(e, p), false), Numeric(reg));
         // "If a Stadium is in play" (Mega Mewtwo X ex's Dual Impact). `value` omitted: any Stadium, whoever played it (there is one Stadium slot, shared by both players);
         // "own": a Stadium played by the subject side ("if your opponent has a Stadium in play": subject "opponent"); false: NO Stadium is in play.
         yield return Side("stadiumInPlay", (e, p, s) =>

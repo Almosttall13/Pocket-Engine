@@ -112,6 +112,7 @@ internal sealed class LanPlay
     {
         bool on = Inviting || Playing && _session.Controller.HasActiveMatch;
         if (on != _screenOn) ClientHost.KeepScreenOn?.Invoke(_screenOn = on);
+        if (Playing && _session.Controller is { HasActiveMatch: false, Presentation.Result: not null }) ReportTimes();
     }
 
     /// <summary>Guests who look for a match are heard while this device waits for one.</summary>
@@ -374,9 +375,20 @@ internal sealed class LanPlay
     /// <summary>The game is in front again: a phone that was locked may have lost the connection without knowing it.</summary>
     public void Awake() => Line?.Nudge();
 
+    /// <summary>How long the moves took between the devices, once for each match, as a line for whoever measures (docs/client/roadmap/milestone-11-lan-play.md). It names nobody and no card.</summary>
+    private void ReportTimes()
+    {
+        if (_match is not { } match || _reported == match || Line is not { } line) return;
+        _reported = match;
+        var (count, median, within95, longest) = (_host != null ? line.Arrivals : _joined!.Seat.Answers).Read();
+        Console.WriteLine(FormattableString.Invariant($"PocketEngine.Lan {{\"Side\":\"{(_host != null ? "host" : "guest")}\",\"Measure\":\"{(_host != null ? "move-confirmed-by-guest" : "move-accepted-by-host")}\",\"Count\":{count},\"MedianMs\":{median:0.0},\"Within95Ms\":{within95:0.0},\"LongestMs\":{longest:0.0},\"ConnectionLosses\":{line.Losses}}}"));
+    }
+    private SessionId? _reported;
+
     /// <summary>The table shows another match now, or is closing: nobody is waited for any more.</summary>
     private void LeaveMatch()
     {
+        ReportTimes();
         _match = _endedMatch = null; _joined = null; _wants = false;
         _patience?.Stop();
         CloseHost();

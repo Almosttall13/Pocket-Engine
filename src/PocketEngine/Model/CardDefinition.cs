@@ -495,7 +495,7 @@ public sealed record EffectData
     public string? Pick { get; init; }
     /// <summary>The attack, by its English name, that a `CoinModifier` is about ("the Rabbit Jumping attack used by your Pokemon").</summary>
     public string? Attack { get; init; }
-    /// <summary>CreateCard: the name of the card made from outside the game ("Sweet Honey").</summary>
+    /// <summary>CreateCard: the name of the card made from outside the game ("Sweet Honey"). EvolvesAs: the name of the Pokemon this one may also evolve as ("Eevee").</summary>
     public string? Card { get; init; }
     /// <summary>CreateCard: what the new card is marked as. Only "rental" exists.</summary>
     public CardTag? Tag { get; init; }
@@ -545,7 +545,7 @@ public sealed record EffectData
     public List<int>? Amounts { get; init; }
     /// <summary>Optional ANDed predicates gating the effect.</summary>
     public List<EffectCondition>? Condition { get; init; }
-    /// <summary>For LookAtDeck with a `filter`: where the looked-at cards that did NOT match go - "bottom" (the bottom of the deck, in the order they were seen). Omitted: they stay on top.</summary>
+    /// <summary>For LookAtDeck with a `filter`: where the looked-at cards that did NOT match go - "bottom" (the bottom of the deck, in the order they were seen). Omitted: they stay on top. For RevealDeck with a `count`: "shuffle" shuffles the deck once the cards have been seen (Golurk).</summary>
     public DeckRemainder? Remainder { get; init; }
     /// <summary>For LookAtDeck: the player CHOOSES this many of the cards looked at and puts them into the hand (`destination: "hand"`); `remainder` says where the rest go: "shuffle" (back into the deck, which is shuffled), "bottom", or omitted (on top). Serena's Choice.</summary>
     public int? Take { get; init; }
@@ -553,7 +553,7 @@ public sealed record EffectData
     public bool? SkipStage { get; init; }
     /// <summary>For ShuffleIntoDeck: true shows the cards shuffled in from a hand to BOTH players (Prank Spinner, Krookodile, Amoonguss); omitted, they are shuffled in face down. For RevealHand: true shows the cards to BOTH players ("reveal all Sweet Honey in your hand" - Honey Rush), not just to the player the effect belongs to. Combine with `filter` to show only the matching cards.</summary>
     public bool? Public { get; init; }
-    /// <summary>For Discard, in an attack: true makes it happen BEFORE the attack's damage, as the printed text says ("Before doing damage, discard all Pokemon Tools from your opponent's Active Pokemon": Hariyama, Starly, Rookidee, Corvisquire), so the Tools no longer reduce or prevent the hit. Left out, a Discard happens after the damage, like every other effect (Purrloin's "Discard all Pokemon Tools" says no "before"). Meaningless outside an attack.</summary>
+    /// <summary>For Discard and ShuffleIntoDeck, in an attack: true makes it happen BEFORE the attack's damage, as the printed text says ("Before doing damage, discard all Pokemon Tools from your opponent's Active Pokemon": Hariyama, Starly, Rookidee, Corvisquire), so the Tools no longer reduce or prevent the hit. Left out, a Discard happens after the damage, like every other effect (Purrloin's "Discard all Pokemon Tools" says no "before"). Meaningless outside an attack.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public bool? BeforeDamage { get; init; }
     /// <summary>For CopyAttack: whether the user must also have the Energy the copied attack asks for (default true). False: only the copying attack's own cost applies.</summary>
@@ -642,6 +642,7 @@ public sealed class EffectPer
     /// <remarks>
     /// <para><b>With a player subject and `count: "benchSize"`:</b> only count Benched Pokemon that match - the same shorthand as Search's `filter` (`type`, `stage`, `name`). Pikachu ex: "for each of your Benched [L] Pokemon" is `{"subject": "player", "count": "benchSize", "filter": {"type": "lightning"}}`.</para>
     /// <para><b>With a Pokemon subject and `count: "energyAttached"`:</b> only count Energy of these types - `{ "type": "psychic" }`, or a list of types (Espeon's Brainwave: "20 more damage for each [P] Energy attached to this Pokemon").</para>
+    /// <para><b>With a `ref` and `of: "target"`:</b> count the cards the earlier effect selected that match, by any key a Search filter takes ("if that card is an Item, 20 more damage": Pachirisu).</para>
     /// </remarks>
     [JsonConverter(typeof(FilterConverter))] public Dictionary<string, string>? Filter { get; init; }
 

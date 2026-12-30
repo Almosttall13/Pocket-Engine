@@ -1,0 +1,65 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-029",
+      "name": "Mega Medicham ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meditite",
+        "hp": 180,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "chakra-fist",
+            "name": {
+              "en": "Chakra Fist"
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "operator": ">=",
+                    "value": 1,
+                    "energyType": "psychic"
+                  }
+                ]
+              }
+            ],
+            "ignoresOpposingEffects": true,
+            "text": {
+              "en": "If this Pokémon has any [P] Energy attached, this attack does 40 more damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Medicham ex"
+      }
+    }
+  ]
+}

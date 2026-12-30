@@ -1,0 +1,69 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-182",
+      "name": "Pidgeot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pidgeotto",
+        "hp": 150,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "twister",
+            "name": {
+              "en": "Twister"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "f",
+                "coins": 2,
+                "perHeads": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": "activeOpponent",
+                    "energyType": "random",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "type": "DamagePrevention",
+                "direction": "outgoing",
+                "target": "self",
+                "duration": "instant",
+                "condition": [
+                  {
+                    "check": "triggered",
+                    "ref": "f",
+                    "value": false
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. For each heads, discard a random Energy from your opponent's Active Pokémon. If all of them are tails, this attack does nothing."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pidgeot"
+      }
+    }
+  ]
+}

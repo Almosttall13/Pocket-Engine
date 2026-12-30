@@ -73,7 +73,7 @@ public static class SetupValidator
     public static List<SetupProblem> DeckWarnings(CardDatabase cards, IEnumerable<DeckListEntry> deck)
     {
         var defs = deck.Where(e => e.Count > 0 && cards.Has(e.Key)).Select(e => cards.Get(e.Key)).ToList();
-        var names = defs.Select(d => d.Name).ToHashSet(StringComparer.Ordinal);
+        var names = defs.SelectMany(d => cards.NamesEvolvedFrom(d.Key)).ToHashSet(StringComparer.Ordinal);
         bool skips = defs.Any(d => d.Trainer?.Effects.Any(e => e.SkipStage == true) == true);
         bool CanEvolve(PokemonDefinition mon) => mon.EvolvesFrom is not { } from || names.Contains(from)
             || skips && mon.Stage == PokemonStage.Stage2 && cards.FindByName(from).Any(middle => middle.Pokemon?.EvolvesFrom is { } basic && names.Contains(basic));

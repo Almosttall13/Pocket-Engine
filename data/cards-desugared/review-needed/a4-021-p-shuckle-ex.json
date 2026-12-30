@@ -1,0 +1,85 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-021",
+      "name": "Shuckle ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "triple-slap",
+            "name": {
+              "en": "Triple Slap"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 20 damage for each heads."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "solid-shell",
+            "name": {
+              "en": "Solid Shell"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -20,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −20 damage from attacks."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Shuckle ex"
+      }
+    }
+  ]
+}

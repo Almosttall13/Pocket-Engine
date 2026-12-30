@@ -1,0 +1,61 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-009",
+      "name": "Mega Charizard X ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Charmeleon",
+        "hp": 220,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "raging-blaze",
+            "name": {
+              "en": "Raging Blaze"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 80,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "remainingHp",
+                    "operator": "<=",
+                    "value": 110
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon's remaining HP is 110 or less, this attack does 80 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Charizard X ex"
+      }
+    }
+  ]
+}

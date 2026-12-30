@@ -1,0 +1,51 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-016",
+      "name": "Fuecoco",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "cheerful-singing",
+            "name": {
+              "en": "Cheerful Singing"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "stage": "basic"
+                },
+                "destination": "bench",
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Basic Pokémon from your deck onto your Bench."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Fuecoco"
+      }
+    }
+  ]
+}

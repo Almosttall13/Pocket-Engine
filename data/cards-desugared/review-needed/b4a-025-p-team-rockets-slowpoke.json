@@ -1,0 +1,51 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-025",
+      "name": "Team Rocket's Slowpoke",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "scavenge",
+            "name": {
+              "en": "Scavenge"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "source": "discard",
+                "filter": {
+                  "cardType": "item"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Put a random Item card from your discard pile into your hand."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Slowpoke"
+      }
+    }
+  ]
+}

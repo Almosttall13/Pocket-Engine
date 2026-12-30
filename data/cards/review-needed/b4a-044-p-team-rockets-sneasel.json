@@ -1,0 +1,60 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-044",
+      "name": "Team Rocket's Sneasel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "group-beatdown",
+            "name": {
+              "en": "Group Beatdown"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "f",
+                "coins": {
+                  "subject": "player",
+                  "count": "boardSize"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 30,
+                "per": {
+                  "ref": "f",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin for each Pokémon you have in play. This attack does 30 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Sneasel"
+      }
+    }
+  ]
+}

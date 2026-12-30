@@ -1,0 +1,51 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-040",
+      "name": "Pawmot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pawmo",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "thunder-blast",
+            "name": {
+              "en": "Thunder Blast"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "lightning",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [L] Energy from this Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pawmot"
+      }
+    }
+  ]
+}

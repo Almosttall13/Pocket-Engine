@@ -1,0 +1,56 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-073",
+      "name": "Slowpoke",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "rest",
+            "name": {
+              "en": "Rest"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "type": "self"
+                },
+                "status": "asleep"
+              },
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This Pokémon is now Asleep. Heal 30 damage from it."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Slowpoke"
+      }
+    }
+  ]
+}

@@ -205,11 +205,14 @@ public static class LanDropTests
             await table.Until(c => c.Presentation is { Turn.Status: PocketEngine.Presentation.MatchStatusView.InProgress }, "the first turn");
         // Without a network the guest gives up, and the host hears it when it is back.
         await match.LoseAsync();
+        int timed = match.Joined.Seat.Answers.Read().Count;
         var conceding = second.Controller.ConcedeAsync();
         await Task.Delay(100);
         Check.True(await first.Host.On(() => first.Controller.Presentation!.Result == null));
         match.Network.Switch(on: true); match.Joined.Line.Nudge();
         await conceding;
+        Check.Eq(timed, match.Joined.Seat.Answers.Read().Count, "the wait for the network is not taken for the way of a move");
+        Check.True(match.Host.Line!.Losses == 2 && match.Joined.Line.Losses == 2, "each loss is counted once");
         foreach (var table in new[] { first, second })
         {
             await table.Until(c => c.Presentation?.Result != null, "the result");

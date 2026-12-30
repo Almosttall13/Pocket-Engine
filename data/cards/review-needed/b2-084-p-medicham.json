@@ -1,0 +1,62 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-084",
+      "name": "Medicham",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meditite",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psykick",
+            "name": {
+              "en": "Psykick"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "energyType": "psychic",
+                    "operator": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has any [P] Energy attached, this attack does 50 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Medicham"
+      }
+    }
+  ]
+}

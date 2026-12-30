@@ -218,7 +218,8 @@ public static class GameInvariants
                     Player(o.PlayerId, name);
                     if (string.IsNullOrEmpty(o.AbilityId)) bad($"{name} names no ability");
                     break;
-                case AttackOverFrame a: Player(a.PlayerId, name); break;
+                case AttackOverFrame a: Player(a.PlayerId, name); if (a.Then != null) Player(a.Then.PlayerId, name); break;
+                case SecondAttackFrame a: Player(a.PlayerId, name); break;
                 case TurnEndFrame t: Player(t.PlayerId, name); break;
                 case StartTurnFrame t: Player(t.PlayerId, name); break;
                 case KnockoutFrame k:

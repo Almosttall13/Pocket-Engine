@@ -1,0 +1,66 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-130",
+      "name": "Raticate",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rattata",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "speed-attack",
+            "name": {
+              "en": "Speed Attack"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "treasure-collecting",
+            "name": {
+              "en": "Treasure Collecting"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "LookAtDeck",
+                "target": {
+                  "type": "self"
+                },
+                "count": 4,
+                "filter": {
+                  "cardType": "item"
+                },
+                "destination": "hand",
+                "remainder": "shuffle"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may look at the top 4 cards of your deck and put all Item cards you find there into your hand. Shuffle the other cards back into your deck."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Raticate"
+      }
+    }
+  ]
+}

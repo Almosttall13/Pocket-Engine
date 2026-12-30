@@ -134,7 +134,7 @@ public sealed class TacticalScorer : ActionScorer
             double before = Promise(mon, printed, null, active), gain = Promise(mon, printed, energy, active) - before;
             // What it may still become counts too: an evolution in the hand, at a discount for the turns it takes.
             foreach (var card in _me.Hand)
-                if (_scorer.Cards.Get(card.DefinitionKey).Pokemon is { } next && next.EvolvesFrom == _scorer.Cards.Get(mon.DefinitionKey).Name)
+                if (_scorer.Cards.Get(card.DefinitionKey).Pokemon is { } next && next.EvolvesFrom is { } from && _scorer.Cards.NamesEvolvedFrom(mon.DefinitionKey).Contains(from))
                     gain = Math.Max(gain, .7 * (Promise(mon, next, energy, active) - Promise(mon, next, null, active)));
             if (active)
             {

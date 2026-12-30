@@ -80,6 +80,13 @@ public static class TargetSpecWriter
         {
             var o = new JsonObject { ["subject"] = per.Subject, ["count"] = per.Count };
             if (per.Minus != 0) o["minus"] = per.Minus;
+            if (per.Filter is { Count: > 0 })
+            {
+                var filter = new JsonObject();
+                foreach (var (key, value) in per.Filter)
+                    filter[key] = PocketEngine.Model.FilterConverter.Split(value) is { Count: > 1 } many ? new JsonArray([.. many.Select(v => (JsonNode)v)]) : value;
+                o["filter"] = filter;
+            }
             return o;
         }
         static JsonObject Bounded(PlayerChoiceCardinality pc)

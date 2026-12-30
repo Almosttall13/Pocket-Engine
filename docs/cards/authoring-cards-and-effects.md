@@ -173,6 +173,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `EnergyMultiplier` | not audited yet: any field loads, so check its section of this guide |
 | `EvolveFromDeck` | `target`, `filter` |
 | `EvolveFromHand` | `target`, `skipStage` |
+| `EvolvesAs` | `binding`, `card` |
 | `ExtraRandomPick` | `amount`, `attackId`, `duration` |
 | `FlipCoins` | `coins`, `mode`, `onHeads`, `onTails`, `perHeads`, `target` |
 | `ForceNextCoin` | none |
@@ -189,17 +190,19 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `Reaction` | `anchor`, `binding`, `duration`, `on`, `target`, `then` |
 | `ReduceDamage` | `amount` |
 | `RemoveStatus` | `target`, `status`, `pick` |
+| `RepeatAttack` | `amount` |
 | `RerollNextEnergy` | none |
 | `RetreatCost` | `amount`, `appliesWhen`, `attackId`, `binding`, `costType`, `duration`, `energyType`, `target` |
 | `ReturnPokemon` | `target`, `destination` |
 | `ReturnTrainerToHand` | none |
-| `RevealDeck` | `target`, `filter`, `public` |
+| `RevealDeck` | `target`, `count`, `filter`, `public`, `remainder` |
 | `RevealHand` | `target`, `filter`, `public` |
 | `Search` | `count`, `destination`, `filter`, `source`, `target` |
 | `SearchRandom` | `count`, `destination`, `filter`, `source`, `target` |
+| `SetRemainingHp` | `target`, `amount` |
 | `ShuffleDeck` | `target` |
 | `ShuffleHandIntoDeck` | `target` |
-| `ShuffleIntoDeck` | `target`, `public` |
+| `ShuffleIntoDeck` | `target`, `public`, `beforeDamage` |
 | `StatusDamageModifier` | `amount`, `binding`, `status` |
 | `SurviveKnockout` | `amount` |
 | `SwapWithDeck` | `filter`, `target` |
@@ -824,6 +827,29 @@ of anything else is a `VariableDamage`. Counting 0 is no damage at all, so nothi
 "as long as this Pokemon is in the Active Spot" is its `condition` (Eevee, Boosted Evolution: `{ "type": "EarlyEvolution", "condition": [ { "subject": "self", "check": "zone", "value": "active" } ] }`).
 It does not lift the "not twice in a turn" rule, and a `Denial` of evolving still holds.
 
+### Effects added for the 23 cards that had none
+
+Each of these is written in full, from the printed text, and played in `src/PocketEngine.Tests/MissingCardEffectTests.cs`. That file is the place to copy from when a card is encoded.
+
+| The card says | How it is written |
+|---|---|
+| "20 damage for each Energy attached to all of your opponent's Pokémon" (Espeon, Zoroark, Eelektross) | `VariableDamage` with `per: { "subject": "opponent", "count": "energyInPlay" }`; a `filter` of `type` narrows it. An Energy counts once, whatever it provides |
+| "for each Pokémon Tool attached to all of your Pokémon" (Emolga) | `per: { "subject": "player", "count": "toolsInPlay" }` |
+| "If you have 5 or more [P] Energy in play" (Galarian Rapidash) | the player check `energyInPlay` with `energyType`, `operator` and `value` |
+| "for each Trainer card in your opponent's deck" (Porygon-Z) | `per: { "subject": "opponent", "count": "deckSize", "filter": { "cardType": "trainer" } }` |
+| "Discard the top card of your deck. If that card is an Item, 20 more damage" (Pachirisu, Dugtrio) | `Discard` with an `id`, then `VariableDamage` with `per: { "ref": id, "of": "target", "filter": { "cardType": "item" } }`: how many of the cards that effect selected match. The discard runs before the damage because the damage reads it |
+| "Reveal the top 3 cards of your deck. 60 damage for each Pokémon with a Retreat Cost of 3 or more you find there. Shuffle the revealed cards back" (Golurk, Team Rocket's Wobbuffet) | `RevealDeck` with `target: "self"`, `count`, `remainder: "shuffle"` and an `id`, then the same filtered `per`. `retreatCostAtLeast` is the printed cost; `nameContains` finds "Team Rocket" |
+| "Reveal all your Pokémon in play and in your hand that have the Puppy Pile attack, 20 damage for each" (Lillipup, Growlithe, Rockruff) | `RevealHand` with `public: true` and `filter: { "hasAttack": "Puppy Pile" }`, and two `VariableDamage`, over `boardSize` and `handSize`, with that filter |
+| "Your opponent's Active Pokémon's remaining HP is now 10" (Xatu), "Halve your opponent's Active Pokémon's remaining HP, rounded down" (Bidoof) | `SetRemainingHp` with `amount: 10`, or the measure `{ "subject": "activeOpponent", "count": "halfRemainingHp" }`. It is not damage: no Weakness, no modifiers, no Reactions to damage. It never gives HP back. `halfRemainingHp` rounds down to a whole ten (70 leaves 30, 10 leaves 0, a Knock Out): the card does not say what "rounded down" means at 5, so this is our reading |
+| "This Pokémon can evolve into any Pokémon that evolves from Eevee if you play it from your hand" (Eevee ex) | a passive `EvolvesAs` with `card: "Eevee"`. The usual timing rules stay, and an effect that evolves from the deck still looks at the printed name |
+| "+30 HP for each [G] Energy attached to it" (Serperior) | a passive `HpModifier` with `per: { "subject": "self", "count": "energyAttached", "filter": { "type": "grass" } }`. Losing the Energy can Knock the Pokémon Out |
+| "Before doing damage, shuffle all Pokémon Tools from each of your opponent's Pokémon into their deck" (Hoopa) | `ShuffleIntoDeck` with `beforeDamage: true` and a `tool` query |
+| "During your opponent's next turn, ... when your opponent's Active Pokémon retreats, this attack does 40 damage to the new Active Pokémon" (Galarian Stunfisk) | a timed `Reaction` on `opponentRetreated` whose `then` damages `{ "ref": "attacker" }` (see `reaction-schema.md`). Like all damage from a Reaction it has no Weakness: our reading |
+| "You may move any amount of Energy from your Pokémon in play to your other Pokémon in any way you like" (Delcatty) | a last `Choose` (move, or leave it) whose option is a `MoveEnergy` with `source` and `destination` both `"allSelf"`, `energyType: "all"` and `distribution: "playerChoice"`: each type is picked up and put where the player says |
+| "This attack will be used twice in a row ... The second attack does 40 damage" (Mega Kangaskhan ex) | `RepeatAttack` with `amount: 40`, the attack's one effect. The second attack follows the replacement of a Knocked Out Pokémon, hits the Active Pokémon of that moment, and has its own Weakness, modifiers and Reactions |
+| "1 of your opponent's Pokémon is chosen at random for each [M] Energy attached to this Pokémon. For each time a Pokémon was chosen, do 40 damage to it" (Gholdengo ex) | `Damage` of 40 with `selectionMode: "random"`, `withReplacement: true` and `exactly` with `value: { "per": { "subject": "self", "count": "energyAttached", "filter": { "type": "metal" } } }` |
+| "Until this Pokémon leaves the Active Spot, this Pokémon's Heat-Up Crunch attack does +30 damage. This effect stacks" (Mega Mawile ex) | `DamageModifier` on `self` with `attackId` and `duration: "untilLeavesActive"`, which only a modifier on one Pokémon accepts |
+
 ### Intercepting damage and Knockouts
 
 "Flip a coin. If heads, prevent that damage", "if this Pokémon would be Knocked Out ... its remaining HP becomes 10", "when this Pokémon is Knocked Out ... your opponent can't get any points for it" and "if your opponent's Pokémon is Knocked Out by damage from this Pokémon's attacks, ..." are all a `Reaction` on one of four events (`damageIncoming`, `wouldBeKnockedOut`, `knockedOut`, `knockedOutOpponent`), with `ReduceDamage`, `SurviveKnockout` or `KnockoutPoints` in its `then`, and a `FlipCoins` around them for the coin. See `reaction-schema.md`, "Changing the outcome", and `examples/interception.json`.
@@ -960,7 +986,7 @@ used any time on your turn; discarding is not a knockout.
 | "If this Pokémon has damage on it, this attack can be used for 1 [L]" (Boltund, Veluza) | on the attack: `"alternateCosts": [{ "cost": ["lightning"], "condition": [...] }]`. The attacker may pay the printed cost or any alternative whose condition holds; modifiers apply to whichever is paid |
 | Retreat cost of other Pokémon (Shaymin, Bombirdier, Beldum, the Balloons, Ariados, Goo-zooka) | the same effect with `costType: "retreat"` (or none) and the same `binding` / `appliesWhen` forms |
 
-Conditions about the player's own counts are available too: `"subject": "player"` (or `"opponent"`) with `check` one of `handSize`, `deckSize`, `discardSize`, `benchSize`, `points`, `pointsNeeded`, `distinctTypes` (the distinct Pokémon types in play, Rising Star) and `energyTypesInPlay` (the distinct types of Energy attached over the Active and Bench, Juggler: 3 Fire Energy is 1; not `distinctTypes`) and an `operator` and `value` ("if you have no cards in your deck": `deckSize == 0`). An attack's `energyAttachedBeyondCost` still counts against the PRINTED cost. Example cards: `examples/cost-modifiers.json`.
+Conditions about the player's own counts are available too: `"subject": "player"` (or `"opponent"`) with `check` one of `handSize`, `deckSize`, `discardSize`, `benchSize`, `points`, `pointsNeeded`, `distinctTypes` (the distinct Pokémon types in play, Rising Star), `energyInPlay` (all the Energy on that side's Pokémon, or the `energyType` named: Galarian Rapidash) and `energyTypesInPlay` (the distinct types of Energy attached over the Active and Bench, Juggler: 3 Fire Energy is 1; not `distinctTypes`) and an `operator` and `value` ("if you have no cards in your deck": `deckSize == 0`). An attack's `energyAttachedBeyondCost` still counts against the PRINTED cost. Example cards: `examples/cost-modifiers.json`.
 
 ### Random picks, copied effects and coin tricks
 

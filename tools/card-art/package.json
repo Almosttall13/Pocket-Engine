@@ -1,0 +1,12 @@
+{
+  "name": "pocket-engine-card-art",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Download Pokemon TCG Pocket card art into data/images",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "sharp": "0.34.5"
+  }
+}

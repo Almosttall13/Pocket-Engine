@@ -1,0 +1,90 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-035",
+      "name": "Rotom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dash-attack",
+            "name": {
+              "en": "Dash Attack"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 damage to 1 of your opponent's Benched Pokémon."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "speed-link",
+            "name": {
+              "en": "Speed Link"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": "all",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "pokemonInPlay",
+                    "value": [
+                      "Arceus",
+                      "Arceus ex"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have Arceus or Arceus ex in play, this Pokémon has no Retreat Cost."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Rotom"
+      }
+    }
+  ]
+}

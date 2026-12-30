@@ -1,0 +1,64 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-042",
+      "name": "Poliwrath ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Poliwhirl",
+        "hp": 180,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "hydro-knuckle",
+            "name": {
+              "en": "Hydro Knuckle"
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "energyType": "water",
+                    "operator": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has any [W] Energy attached, this attack does 40 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Poliwrath ex"
+      }
+    }
+  ]
+}

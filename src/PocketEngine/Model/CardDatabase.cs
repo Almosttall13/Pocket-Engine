@@ -80,6 +80,10 @@ public sealed class CardDatabase
         foreach (var card in _definitions.Values.OrderBy(d => d.Key, StringComparer.Ordinal))
             foreach (var effect in EffectsOf(card).Where(e => e.Type == "CreateCard"))
                 if (!FindByName(effect.Card ?? "").Any()) errors.Add($"{card.Key} ({card.Name}) makes a card named \"{effect.Card}\", which is not the name of any card in the database");
+        // So must an `EvolvesAs`: a misspelt name would leave the Ability doing nothing.
+        foreach (var card in _definitions.Values.OrderBy(d => d.Key, StringComparer.Ordinal))
+            foreach (var effect in EffectsOf(card).Where(e => e.Type == "EvolvesAs"))
+                if (!stagesByName.ContainsKey(effect.Card ?? "")) errors.Add($"{card.Key} ({card.Name}) evolves as \"{effect.Card}\", which is not the name of any Pokemon in the database");
         // A named measure ("handCount:Sweet Honey", "attackUses:Sweets Relay") must name a card or an attack that exists, or it would read 0 for the whole game.
         var cardNames = _definitions.Values.Select(d => d.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var attackNames = _definitions.Values.Where(d => d.Pokemon != null).SelectMany(d => d.Pokemon!.Attacks).Select(a => a.Name.English).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -468,6 +472,19 @@ public sealed class CardDatabase
         foreach (var ability in def.InPlayPokemon?.Abilities ?? new()) if (ability.Usage == AbilityUsage.Passive) Add(ability.Effects);
         Add(def.Trainer?.Effects);
         return _standingChannels[key] = mask;
+    }
+
+    /// <summary>
+    /// The names a card may be evolved from while it is in play: its own, and those of its EvolvesAs effects (Eevee ex: "Eevee"). What the CARD says, whatever the board does to the Ability:
+    /// for picking candidates and judging decks. Whether a play is legal is <see cref="Effects.Modifiers.CanEvolveFrom"/>'s to say.
+    /// </summary>
+    public IEnumerable<string> NamesEvolvedFrom(string key)
+    {
+        var def = Get(key);
+        yield return def.Name;
+        if ((StandingChannels(key) & (1UL << (int)Effects.ModifierChannel.EvolvesAs)) == 0) yield break;
+        foreach (var effect in def.InPlayPokemon!.Abilities.Where(a => a.Usage == AbilityUsage.Passive).SelectMany(a => a.Effects))
+            if (effect is { Type: "EvolvesAs", Card: { } name }) yield return name;
     }
 
     public CardDefinition Get(string key)
