@@ -335,7 +335,8 @@ internal static class CardEffects
     /// Shuffles chosen cards into their OWNER's deck, face up: "a card from among both players' hands is chosen at random, revealed to the other player, and shuffled into its owner's deck"
     /// (Prank Spinner), "flip 3 coins; for each heads a card is chosen at random from your opponent's hand: your opponent reveals it and shuffles it into their deck" (Krookodile). `target` is
     /// the same canonical card selection `Discard` takes (hand or discard pile, either player, chosen or random); the cards go to the deck of whoever owns them. With `public: true` every card is shown to both
-    /// players (the event is public: the owner knew it already); without it a card that leaves a HAND is face down and only its owner is told which (May, Area Zero). Each affected deck is shuffled once. Count produced: how many cards moved.
+    /// players (the event is public: the owner knew it already); without it a card that leaves a HAND is face down and only its owner is told which (May, Area Zero).
+    /// A `tool` query takes Pokemon Tools off the Pokemon they are attached to ("shuffle all Pokemon Tools from each of your opponent's Pokemon into their deck", Hoopa): they were face up, so everyone is told which. Each affected deck is shuffled once. Count produced: how many cards moved.
     /// </summary>
     public static EffectResult ShuffleIntoDeck(ResolutionContext ctx, EffectData effect)
     {
@@ -346,6 +347,12 @@ internal static class CardEffects
         var moved = new Dictionary<string, List<CardInstance>>(); var faceDown = new HashSet<string>(); var diverted = new Dictionary<string, int>(); // players with a card that left a hand without being shown
         foreach (var t in resolution.Targets!.Targets)
         {
+            if (DetachTool(ctx, t.Id, card => ctx.State.Player(card.OwnerId).Deck.Add(card)) is { } tool)
+            {
+                if (!moved.TryGetValue(tool.OwnerId, out var tools)) moved[tool.OwnerId] = tools = new();
+                tools.Add(tool);
+                continue;
+            }
             if (!CandidateIds.TryCard(t.Id, out var instanceId)) continue;
             foreach (var player in ctx.State.Players.Values)
             {
@@ -472,14 +479,22 @@ internal static class CardEffects
     /// </summary>
     private static string? DiscardTool(ResolutionContext ctx, string candidateId)
     {
+        if (DetachTool(ctx, candidateId, tool => ctx.State.Player(tool.OwnerId).Discard.Add(tool)) is not { } gone) return null; // the same card, now in the discard pile
+        return gone.OwnerId;
+    }
+
+    /// <summary>Takes the Tool a candidate id names off its Pokemon and returns the card, once `place` (if given) has put it where it goes; null when the id names no Tool, or one that is no longer there.</summary>
+    private static CardInstance? DetachTool(ResolutionContext ctx, string candidateId, Action<CardInstance>? place = null)
+    {
         if (!CandidateIds.TryToolCard(candidateId, out var hostInstanceId, out var toolCardId)) return null;
         var host = FindOnBoard(ctx, hostInstanceId);
         if (host == null || host.AttachedTools.Count == 0) return null;
         int index = toolCardId == null ? 0 : host.AttachedTools.FindIndex(t => t.InstanceId == toolCardId); // the older host-only id meant the first Tool
         if (index < 0) return null;
-        ctx.State.Player(host.OwnerId).Discard.Add(host.DetachTool(index)); // the same card, now in the discard pile
+        var tool = host.DetachTool(index);
+        place?.Invoke(tool);
         ctx.Engine.RecheckKnockout(host.OwnerId, host.InstanceId); // losing a Tool that raised maximum HP can leave the Pokemon with more damage than HP
-        return host.OwnerId;
+        return tool;
     }
 
     /// <summary>

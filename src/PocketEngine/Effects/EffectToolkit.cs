@@ -461,7 +461,42 @@ public static class EffectToolkit
 
     /// <summary>Resolves an EffectPer count (used by VariableDamage). Same engine as SelectionSpec's `exactly.per`.</summary>
     public static int ResolveCount(ResolutionContext ctx, EffectPer? per) =>
-        per == null ? 0 : per.Ref != null ? ProducedBy(ctx, per.Ref, per.Of) : per.Filter is { Count: > 0 } ? (per.Count is "handSize" or "discardSize" && per.Subject is "player" or "opponent" ? FilteredPileCount(ctx, per) : MeasureRegistry.IsPlayerSubject(per.Subject) ? FilteredBenchCount(ctx, per) : TypedEnergyCount(ctx, per)) : CountOf(ctx, per.Subject, per.Count);
+        per == null ? 0
+        : per.Ref != null ? (per.Filter is { Count: > 0 } ? SelectedCardCount(ctx, per) : ProducedBy(ctx, per.Ref, per.Of))
+        : per.Filter is not { Count: > 0 } ? CountOf(ctx, per.Subject, per.Count)
+        : !MeasureRegistry.IsPlayerSubject(per.Subject) ? TypedEnergyCount(ctx, per)
+        : per.Count switch
+        {
+            "handSize" or "discardSize" or "deckSize" => FilteredPileCount(ctx, per),
+            "energyInPlay" => TypedEnergyInPlay(ctx, per),
+            _ => FilteredBenchCount(ctx, per),
+        };
+
+    /// <summary>
+    /// How many of the cards an earlier effect selected match a `per.filter`: "if that card is an Item, this attack does 20 more damage" (Pachirisu), "for each Pokemon you find there with a Retreat Cost of 3 or more" (Golurk).
+    /// The cards are read where they are now - the discard pile they went to, the deck they were shuffled back into - because what a card IS does not depend on that.
+    /// </summary>
+    private static int SelectedCardCount(ResolutionContext ctx, EffectPer per)
+    {
+        if (!ctx.Results.TryGetValue(per.Ref!, out var result) || result.Targets == null) return 0;
+        int count = 0;
+        foreach (var t in result.Targets.Targets)
+        {
+            var card = CandidateIds.TryCard(t.Id, out var id)
+                ? ctx.State.Players.Values.SelectMany(p => p.Discard.Concat(p.Deck).Concat(p.Hand)).FirstOrDefault(c => c.InstanceId == id)
+                : CandidateIds.TryPokemon(t.Id, out id) ? FindOnBoard(ctx, id) : null;
+            if (card != null && FilterVocabulary.Matches(ctx.CardDB.Get(card.DefinitionKey), per.Filter)) count += t.Count;
+        }
+        return count;
+    }
+
+    /// <summary>How many Energy of the `per.filter` type(s) are attached to all of a side's Pokemon.</summary>
+    private static int TypedEnergyInPlay(ResolutionContext ctx, EffectPer per)
+    {
+        var side = per.Subject == "opponent" ? ctx.State.OpponentOf(ctx.ActingPlayerId) : ctx.State.Player(ctx.ActingPlayerId);
+        var types = FilterConverter.Split(per.Filter!["type"]);
+        return side.AllBoardPokemon().Sum(i => i.AttachedEnergy.Count(e => types.Contains(e)));
+    }
 
     /// <summary>How many of the Energy attached to the Pokemon a keyword names are of the `per.filter` type(s): "for each [P] Energy attached to this Pokemon". 0 when there is no such Pokemon.</summary>
     private static int TypedEnergyCount(ResolutionContext ctx, EffectPer per)
@@ -472,11 +507,11 @@ public static class EffectToolkit
         return resolution.Instance.AttachedEnergy.Count(e => types.Contains(e));
     }
 
-    /// <summary>How many cards in a side's hand or discard pile match a `per.filter` ("for each Trainer card you find there", Polteageist; "for each Item card in your discard pile", Rotom).</summary>
+    /// <summary>How many cards in a side's hand, discard pile or deck match a `per.filter` ("for each Trainer card you find there", Polteageist; "for each Item card in your discard pile", Rotom).</summary>
     private static int FilteredPileCount(ResolutionContext ctx, EffectPer per)
     {
         var side = per.Subject == "opponent" ? ctx.State.OpponentOf(ctx.ActingPlayerId) : ctx.State.Player(ctx.ActingPlayerId);
-        var pile = per.Count == "handSize" ? side.Hand : side.Discard;
+        var pile = per.Count switch { "handSize" => side.Hand, "deckSize" => side.Deck, _ => side.Discard };
         return pile.Count(c => FilterVocabulary.Matches(ctx.CardDB.Get(c.DefinitionKey), per.Filter));
     }
 

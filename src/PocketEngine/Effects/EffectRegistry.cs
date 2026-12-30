@@ -155,6 +155,9 @@ public sealed class EffectPrimitive
     /// </summary>
     public CopyKind Copies { get; init; }
 
+    /// <summary>True for the primitive that has the attack used a second time (RepeatAttack). The second use deals only its own damage, so the loader wants it to be the attack's one effect, where nothing else is lost.</summary>
+    public bool RepeatsAttack { get; init; }
+
     /// <summary>True for the primitive that grants a Reaction: its `condition` and `then` answer an EVENT (a damage hit, a knockout), so they may read the event, and a saved one must be this primitive.</summary>
     public bool IsReaction { get; init; }
 

@@ -31,6 +31,9 @@ internal static class FilterVocabulary
         ["isMega"] = new(new[] { "true" }, (def, value) => def.Pokemon != null && IsMegaEx(def.Name)),
         // "Pokemon that have the Puppy Pile attack" (Puppy-Loving Girl): one of the Pokemon's attacks has this name. Any attack name. (The same test as the `hasAttack` check.)
         ["hasAttack"] = new(Array.Empty<string>(), (def, value) => def.Pokemon is { } mon && mon.Attacks.Any(a => FilterConverter.Split(value).Contains(a.Name.English))),
+        // "a Pokemon with a Retreat Cost of 3 or more" (Golurk): the printed Retreat Cost, because a card in a deck has no other. A whole number of at least 1.
+        ["retreatCostAtLeast"] = new(Array.Empty<string>(), (def, value) => def.Pokemon is { } mon && int.TryParse(value, out var least) && mon.RetreatCost >= least,
+            value => int.TryParse(value, out var cost) && cost >= 1 ? null : $"expected a whole number of at least 1, got '{value}'"),
         // "a Basic Pokemon with 50 HP or less" (Lisia): the printed HP. A whole number of at least 1.
         ["hpAtMost"] = new(Array.Empty<string>(), (def, value) => def.Pokemon is { } mon && int.TryParse(value, out var limit) && mon.Hp <= limit,
             value => int.TryParse(value, out var hp) && hp >= 1 ? null : $"expected a whole number of at least 1, got '{value}'"),

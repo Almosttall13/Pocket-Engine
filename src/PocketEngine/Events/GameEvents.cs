@@ -120,6 +120,8 @@ public sealed record HandShuffledIntoDeck(string PlayerId, int Count) : GameEven
 public sealed record PokemonReturned(string PlayerId, string InstanceId, string Destination, IReadOnlyList<string> CardIds) : GameEventData;
 /// <summary>A Pokemon's top evolution card was put into its owner's hand and it went back one stage (Celebi's Temporal Leaves).</summary>
 public sealed record PokemonDevolved(string PlayerId, string InstanceId, string RemovedInstanceId, string RemovedDefinitionKey, string NewDefinitionKey) : GameEventData;
+/// <summary>An effect set what HP a Pokemon has left (Xatu's Life Drain, Bidoof's Super Fang). Not damage.</summary>
+public sealed record RemainingHpChanged(string PlayerId, string InstanceId, int HpBefore, int HpAfter) : GameEventData;
 /// <summary>All the damage on one Pokemon was moved to another (Dusknoir's Shadow Void).</summary>
 public sealed record DamageMoved(string PlayerId, string FromInstanceId, string ToInstanceId, int Amount) : GameEventData;
 /// <summary>Cards went from a hand or discard pile into their owner's deck. When the effect shows them (`public: true`: Prank Spinner, Krookodile, Amoonguss) `cards` lists them for everyone. When a card left a hand

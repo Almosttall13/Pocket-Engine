@@ -42,11 +42,20 @@ public enum ModifierChannel
     WeaknessMultiplier,
     /// <summary>Boolean: this Pokemon may evolve during its owner's first turn and the turn it was put into play (Eevee's Boosted Evolution). Read through <see cref="Modifiers.CanEvolveEarly"/>.</summary>
     EarlyEvolution,
+    /// <summary>This Pokemon takes the evolution cards of the Pokemon the effect names (`card`), played from the hand, as well as its own (Eevee ex: "any Pokemon that evolves from Eevee"). Read through <see cref="Modifiers.CanEvolveFrom"/>.</summary>
+    EvolvesAs,
 }
 
 /// <summary>Which durations an effect accepts (docs/damage-modifier-schema.md). The values themselves are the <see cref="Duration"/> enum, parsed at load.</summary>
 public static class Durations
 {
+    /// <summary>
+    /// A DamageModifier on one Pokemon may also last until that Pokemon leaves the Active Spot (Mega Mawile ex: "Until this Pokemon leaves the Active Spot, this Pokemon's Heat-Up Crunch attack does
+    /// +30 damage"): EndEffects clears its damage modifiers with every other effect on it. A modifier on a team has no such Pokemon to follow.
+    /// </summary>
+    public static bool IsKnownForDamageModifier(EffectData effect) =>
+        IsKnown(effect.Duration) || (effect.Duration == Duration.UntilLeavesActive && effect.Binding is null or Binding.Instance);
+
     /// <summary>Instant | thisTurn | opponentNextTurn | yourNextTurn | permanent (or none). `UntilLeavesActive` needs a lifecycle hook - see <see cref="IsKnownForDenial"/>.</summary>
     public static bool IsKnown(Duration? duration) => duration is null || (Enum.IsDefined(duration.Value) && duration != Duration.UntilLeavesActive);
 
@@ -90,7 +99,10 @@ public static class Modifiers
         foreach (var effect in Passives(ctx, subject, channel))
         {
             if (effect.NonStackingGroup is { } group && !(groups ??= new(StringComparer.Ordinal)).Add(group)) continue;
-            stored += EffectToolkit.ModifierAmount(ctx, effect);
+            int amount = EffectToolkit.ModifierAmount(ctx, effect);
+            // "+30 HP for each [G] Energy attached to it" (Serperior): counted on the Pokemon the channel is read for, which is the holder (the loader allows a `per` on nothing wider).
+            if (effect.Per != null) amount *= EffectToolkit.ResolveCount(ctx with { ActingPlayerId = subject.OwnerId, SourceInstanceId = subject.InstanceId }, effect.Per);
+            stored += amount;
         }
         return stored;
     }
@@ -168,6 +180,14 @@ public static class Modifiers
     /// <summary>Does an Ability of `subject` let it evolve on its owner's first turn and the turn it was put into play (Eevee: "as long as this Pokemon is in the Active Spot")? Not twice in a turn.</summary>
     public static bool CanEvolveEarly(ResolutionContext ctx, CardInstance subject) =>
         PassiveSources(ctx, ModifierChannel.EarlyEvolution, (holder, effect) => Reaches(effect.Binding, holder, subject)).Any();
+
+    /// <summary>
+    /// Does a card that evolves from `from` go onto `subject` when it is played from the hand? Its own name, or a name it evolves as (Eevee ex's Veevee 'volve). Only the hand: an effect that takes
+    /// "a card that evolves from this Pokemon" out of the deck looks at the name on the card.
+    /// </summary>
+    public static bool CanEvolveFrom(ResolutionContext ctx, CardInstance subject, string? from) =>
+        from != null && (ctx.CardDB.Get(subject.DefinitionKey).Name == from
+            || PassiveSources(ctx, ModifierChannel.EvolvesAs, (holder, effect) => effect.Card == from && Reaches(effect.Binding, holder, subject)).Any());
 
     /// <summary>A Pokemon's maximum HP right now: its card's HP plus every MaxHp contribution (Giant Cape). The ONE place a Pokemon's HP is read.</summary>
     public static int MaxHp(ResolutionContext ctx, CardInstance subject) =>

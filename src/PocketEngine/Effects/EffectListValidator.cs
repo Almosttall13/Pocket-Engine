@@ -286,6 +286,8 @@ public static class EffectListValidator
                     else if (noPause != null) errors.Add($"{path}: CopySupporter has to be a top-level effect (not inside {noPause})");
                     else if (!ReferenceEquals(e, effects.Last())) errors.Add($"{path}: CopySupporter has to be the LAST effect of its list: the copied card's effects run when the list is over");
                 }
+                if (primitive.RepeatsAttack && (!inAttack || inReaction || noPause != null || effects.Count() != 1))
+                    errors.Add($"{path}: {e.Type} says the whole attack is used again, so it is an attack's one effect (the second use deals its own damage and repeats nothing else)");
                 if (primitive.ChoosesOption)
                 {
                     if (noPause != null) errors.Add($"{path}: Choose has to be a top-level effect (not inside {noPause})");
@@ -412,7 +414,9 @@ public static class EffectListValidator
                     // In an attack the picked option runs AFTER the attack's damage, in a frame of its own: an effect that belongs before the damage or inside the hit would not.
                     if (inAttack)
                         foreach (var inner in option.Effects)
-                            if (PhaseOrImmediate(reg, inner) != AttackPhase.Immediate)
+                            if (reg.Effects.TryGet(inner.Type, out var nestedPrimitive) && nestedPrimitive.RepeatsAttack)
+                                errors.Add($"{optionPath}: {inner.Type} is an attack's one effect; it cannot be an option");
+                            else if (PhaseOrImmediate(reg, inner) != AttackPhase.Immediate)
                                 errors.Add($"{optionPath}: '{inner.Type}' runs before or inside the attack's damage, but the option picked runs after it");
                     Walk(reg, option.Effects, new Dictionary<string, ResultProduct>(visible), allIds, optionPath, errors, passive, inAttack, inReaction, noPause, reactionOn);
                 }

@@ -92,6 +92,7 @@ internal static class TableEvents
             AttackDeclared e => On(TableEventKind.Attack, e.PlayerId, e.AttackerInstanceId) with { RowId = CardRowPresentation.AttackRowId(e.AttackId, e.FromCardKey) },
             AbilityUsed e => On(TableEventKind.Ability, e.PlayerId, e.InstanceId) with { RowId = CardRowPresentation.AbilityRowId(e.AbilityId) },
             DamageApplied e => On(TableEventKind.Hit, e.PlayerId, e.InstanceId) with { OtherCardId = e.SourceInstanceId, Amount = e.Amount },
+            RemainingHpChanged e => On(TableEventKind.Hit, e.PlayerId, e.InstanceId) with { Amount = e.HpBefore - e.HpAfter },
             KnockoutAvoided e => On(TableEventKind.KnockoutAvoided, e.PlayerId, e.InstanceId) with { RemainingHp = e.RemainingHp },
             DamageHealed e => On(TableEventKind.Healed, e.PlayerId, e.InstanceId) with { Amount = e.Amount },
             DamageMoved e => On(TableEventKind.DamageMoved, e.PlayerId, e.ToInstanceId) with { OtherCardId = e.FromInstanceId, Amount = e.Amount },

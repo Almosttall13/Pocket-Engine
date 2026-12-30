@@ -87,16 +87,17 @@ primitive has no row in `PauseDocs.cs` (or has one that disagrees with its `MayP
 | `ArrangeDeckTop` | yes | the order of the top cards of the deck looked at, your own or your opponent's (legacy `order` choice, shown to the chooser only) |
 | `LookAtDeck` (with `take`) | yes | which of the cards looked at go into the hand (a legacy `instance` choice, shown to the chooser only) |
 | `ChangeEnergyType` | yes | which of the opponent's Active Pokémon's Energy to change, when it is chosen |
-| `ShuffleIntoDeck` | yes | which cards (a hand or discard-pile query) go back into the deck |
+| `ShuffleIntoDeck` | yes | which cards (a hand or discard-pile query, or Pokémon Tools in play) go back into the deck |
 | `SwapWithDeck` | yes | which card in the hand is sent back to the deck (the card drawn in its place is random) |
 | `ReturnPokemon` | yes | which Pokémon returns to the hand or deck (a `choose...` target) |
 | `KnockOut` | yes | which Pokémon is Knocked Out (a `choose...` target) |
+| `SetRemainingHp` | yes | which Pokémon's remaining HP is set (a `choose...` target) |
 | `Devolve` | yes | which Pokémon devolves (a `choose...` target) |
 | `CopyAttack` | yes | which attack to use as this attack (`copyFrom: "opponentHandAndDeck"` picks at random and asks nobody) |
 | `Choose` | yes | which option, when two or more are on offer (a `mode` choice; the option's own effects may then ask, in a frame of their own) |
 | `MoveDamage` | yes | which Pokémon the damage comes from; the receiving Pokémon is fixed (a chosen one is rejected at load) |
 | `PutOnBench` | yes | which card (a `card` query, e.g. over a discard pile) goes onto the Bench |
-| `Draw`, `ReturnTrainerToHand`, `KnockoutDestination`, `SearchRandom`, `TakeRandomFromOpponentDiscard`, `RevealDeck`, `VariableDamage`, `HpModifier`, `StatusDamageModifier`, `WeaknessMultiplier`, `EnergyMultiplier`, `CopySupporter`, `ForceNextCoin`, `EndTurn`, `CoinReroll`, `CoinModifier`, `ExtraRandomPick`, `CreateCard`, `RerollNextEnergy`, `ChangeNextEnergy`, `PreviousEvolutionAttacks`, `RevealHand`, `ShuffleHandIntoDeck`, `ShuffleDeck`, `ReduceDamage`, `SurviveKnockout`, `KnockoutPoints`, `EarlyEvolution` | no | - |
+| `Draw`, `ReturnTrainerToHand`, `KnockoutDestination`, `SearchRandom`, `TakeRandomFromOpponentDiscard`, `RevealDeck`, `VariableDamage`, `HpModifier`, `StatusDamageModifier`, `WeaknessMultiplier`, `EnergyMultiplier`, `CopySupporter`, `ForceNextCoin`, `EndTurn`, `CoinReroll`, `CoinModifier`, `ExtraRandomPick`, `CreateCard`, `RerollNextEnergy`, `ChangeNextEnergy`, `PreviousEvolutionAttacks`, `RevealHand`, `ShuffleHandIntoDeck`, `ShuffleDeck`, `ReduceDamage`, `SurviveKnockout`, `KnockoutPoints`, `EarlyEvolution`, `EvolvesAs`, `RepeatAttack` | no | - |
 <!-- pause-table:end -->
 
 ## Registering

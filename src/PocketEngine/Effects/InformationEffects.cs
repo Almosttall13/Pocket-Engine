@@ -31,13 +31,27 @@ internal static class InformationEffects
 
     /// <summary>
     /// Shows the cards of a deck that match `filter` (the keys Search reads) to BOTH players ("your opponent reveals all of the Supporter cards in their deck", Looker). Only
-    /// which cards are in the deck is shown, never their order, and the deck is not shuffled or changed. Always public. Count produced: how many cards were shown.
+    /// which cards are in the deck is shown, never their order, and the deck is not shuffled or changed. Always public.
+    /// With `count` it is the TOP `count` cards that are shown, in order (all of them when the deck holds fewer); `filter` then picks among those. `remainder: "shuffle"` shuffles the deck
+    /// afterwards ("Shuffle the revealed cards back into your deck", Golurk, Team Rocket's Wobbuffet). Produced: the cards shown (Targets) and how many (Count), so a damage bonus can count the ones it is about.
     /// </summary>
     public static EffectResult RevealDeck(ResolutionContext ctx, EffectData effect)
     {
         var owner = ResolvePlayerTarget(ctx, effect.Target, "allOpponent");
-        var shown = owner.Deck.Where(c => CardEffects.MatchesFilter(ctx.CardDB.Get(c.DefinitionKey), effect.Filter)).OrderBy(c => c.InstanceId, StringComparer.Ordinal).ToList(); // sorted: the deck's order stays hidden
+        var seen = effect.Count is { } top ? owner.Deck.Take(top) : owner.Deck.OrderBy(c => c.InstanceId, StringComparer.Ordinal); // the whole deck is sorted: its order stays hidden
+        var shown = seen.Where(c => CardEffects.MatchesFilter(ctx.CardDB.Get(c.DefinitionKey), effect.Filter)).ToList();
         ctx.Events.Emit(DeckRevealed.Of(owner.PlayerId, Describe(shown)));
+        if (effect.Id != null)
+            ctx.Results[effect.Id] = new ResolvedResult
+            {
+                Targets = new SelectedTargets(shown.Select(c => new Candidate(CandidateIds.Card(c.InstanceId))).ToList()),
+                Origin = new ResultOrigin("card", new[] { Zones.Deck }, owner.PlayerId == ctx.ActingPlayerId ? "self" : "opponent", ctx.ActingPlayerId),
+            };
+        if (effect.Remainder == DeckRemainder.Shuffle && owner.Deck.Count > 0)
+        {
+            owner.Deck = ctx.Rng.Shuffle(owner.Deck);
+            ctx.Events.Emit(new DeckShuffled(PlayerId: owner.PlayerId));
+        }
         return EffectResult.ForCount(shown.Count);
     }
 

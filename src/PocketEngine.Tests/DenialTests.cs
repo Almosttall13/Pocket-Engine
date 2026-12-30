@@ -450,7 +450,7 @@ public static class DenialTests
             // a word that is not a gate is refused by the typed schema itself, before any card rule runs, and names what is allowed
             var badGate = Check.Throws<System.Text.Json.JsonException>(() => LoadJson(PokemonJson("DGate", attackEffectsJson: "{\"type\":\"Denial\",\"deny\":\"attack\",\"target\":\"activeOpponent\",\"duration\":\"opponentNextTurn\",\"gate\":\"sometimes\"}")));
             Check.True(badGate.Message.Contains("'sometimes' is not a valid DenialGate") && badGate.Message.Contains("coinFlip"), badGate.Message);
-            Rejects("{\"type\":\"DamageModifier\",\"direction\":\"incoming\",\"amount\":-10,\"duration\":\"untilLeavesActive\"}", "unknown duration 'untilLeavesActive'");
+            Rejects("{\"type\":\"DamageModifier\",\"binding\":\"global\",\"direction\":\"incoming\",\"amount\":-10,\"duration\":\"untilLeavesActive\"}", "unknown duration 'untilLeavesActive'");
             LoadJson(PokemonJson("DOk", attackEffectsJson: "{\"type\":\"Denial\",\"deny\":\"attack\",\"target\":\"activeOpponent\",\"duration\":\"untilLeavesActive\"}"));
         });
 

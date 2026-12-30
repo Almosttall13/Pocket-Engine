@@ -51,9 +51,9 @@ internal sealed class ActionGenerator : IActionGenerator
         // rest out saves refusing ~10 candidates a decision, each of which builds a context and a refusal message.
         foreach (var boardCard in player.AllBoardPokemon())
         {
-            var boardName = _cardDB.Get(boardCard.DefinitionKey).Name;
+            var boardNames = _cardDB.NamesEvolvedFrom(boardCard.DefinitionKey).ToList(); // more than one for a Pokemon that evolves as another does (Eevee ex)
             foreach (var handCard in player.Hand)
-                if (_cardDB.Get(handCard.DefinitionKey).Pokemon?.EvolvesFrom == boardName)
+                if (_cardDB.Get(handCard.DefinitionKey).Pokemon?.EvolvesFrom is { } from && boardNames.Contains(from))
                     yield return new EvolvePokemonAction(playerId, boardCard.InstanceId, handCard.InstanceId);
         }
 

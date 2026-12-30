@@ -148,6 +148,12 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
                     Amount = e.Amount, HpBefore = e.HpBefore, HpAfter = e.HpAfter, DamageReason = PresentationAdapter.ToView(e.Reason), WeaknessBonus = e.WeaknessBonus,
                 });
                 break;
+            case RemainingHpChanged e: // the HP drops as it does for a hit, though it is not damage
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Hit, e.PlayerId, e.InstanceId)
+                {
+                    Amount = e.HpBefore - e.HpAfter, HpBefore = e.HpBefore, HpAfter = e.HpAfter, DamageReason = PocketEngine.Presentation.DamageReason.Other,
+                });
+                break;
             case KnockoutAvoided e:
                 int hit = _moments.FindLastIndex(m => m.Kind == CardMomentKind.Hit && m.InstanceId == e.InstanceId);
                 if (hit >= 0) _moments[hit] = _moments[hit] with { HpAfter = e.RemainingHp };
@@ -427,6 +433,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         CoinsRerolled e => R("history.coin.again", T("player", e.PlayerId), Mon("card", e.HolderInstanceId)),
         DamageIntercepted e => R("history.damage.changed", Mon("card", e.InstanceId), N("before", e.Before), N("after", e.After)),
         DamageMoved e => R("history.damage.moved", Mon("from", e.FromInstanceId), Mon("card", e.ToInstanceId), N("amount", e.Amount)),
+        RemainingHpChanged e => R("history.hp.set", Mon("card", e.InstanceId), N("before", e.HpBefore), N("after", e.HpAfter)),
         KnockoutAvoided e => R("history.knockout.avoided", Mon("card", e.InstanceId), N("hp", e.RemainingHp)),
         KnockoutPointsChanged e => R("history.knockout.points", Mon("card", e.InstanceId), N("before", e.Before), N("after", e.After)),
         // Energy.
