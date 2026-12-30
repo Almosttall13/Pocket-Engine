@@ -1,0 +1,78 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-017",
+      "name": "Lapras",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "raging-freeze",
+            "name": {
+              "en": "Raging Freeze",
+              "es": "Congelación Embravecida",
+              "fr": "Gel Acharné",
+              "de": "Wutstarre"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "paralyzed",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "knockedOutLastTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, your opponent's Active Pokémon is now Paralyzed.",
+              "es": "Si alguno de tus Pokémon quedó Fuera de Combate por el daño de un ataque durante el último turno de tu rival, el Pokémon Activo de tu rival pasa a estar Paralizado.",
+              "fr": "Si au moins l'un de vos Pokémon a été mis K.O. par les dégâts d'une attaque pendant le dernier tour de votre adversaire, le Pokémon Actif de votre adversaire est maintenant Paralysé.",
+              "de": "Wenn mindestens 1\u00A0deiner Pokémon während des letzten Zuges deines Gegners durch Schaden einer Attacke kampfunfähig wurde, ist das Aktive Pokémon deines Gegners jetzt paralysiert."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lapras",
+        "es": "Lapras",
+        "fr": "Lokhlass",
+        "de": "Lapras"
+      }
+    }
+  ]
+}

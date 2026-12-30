@@ -1,0 +1,45 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-042",
+      "name": "Shellder",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle",
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Shellder",
+        "es": "Shellder",
+        "fr": "Kokiyas",
+        "de": "Muschas"
+      }
+    }
+  ]
+}

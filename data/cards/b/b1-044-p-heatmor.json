@@ -1,0 +1,72 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-044",
+      "name": "Heatmor",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tongue-whip",
+            "name": {
+              "en": "Tongue Whip",
+              "es": "Lengua Látigo",
+              "fr": "Langue-Fouet",
+              "de": "Zungenpeitsche"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige 30 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon auf der Bank deines Gegners 30 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heatmor",
+        "es": "Heatmor",
+        "fr": "Aflamanoir",
+        "de": "Furnifraß"
+      }
+    }
+  ]
+}

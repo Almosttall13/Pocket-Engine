@@ -1,0 +1,80 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-142",
+      "name": "Fan Rotom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spin-storm",
+            "name": {
+              "en": "Spin Storm",
+              "es": "Tormenta Giratoria",
+              "fr": "Orage Virevoltant",
+              "de": "Sturmwirbel"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ReturnPokemon",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "destination": "hand"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, put your opponent's Active Pokémon into their hand.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, pon el Pokémon Activo de tu rival en su mano.",
+              "fr": "Lancez une pièce. Si c'est face, ajoutez à la main de votre adversaire son Pokémon Actif.",
+              "de": "Wirf 1 Münze. Gib bei Kopf deinem Gegner sein Aktives Pokémon auf seine Hand."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Fan Rotom",
+        "es": "Rotom Ventilador",
+        "fr": "Motisma Hélice",
+        "de": "Wirbel-Rotom"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-090",
+      "name": "Blitzle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tiny-charge",
+            "name": {
+              "en": "Tiny Charge",
+              "es": "Carga Diminuta",
+              "fr": "Décharge Mineure",
+              "de": "Mini-Stromstoß"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Blitzle",
+        "es": "Blitzle",
+        "fr": "Zébibron",
+        "de": "Elezeba"
+      }
+    }
+  ]
+}

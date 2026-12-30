@@ -1,0 +1,47 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-092",
+      "name": "Onix",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "headbutt",
+            "name": {
+              "en": "Headbutt",
+              "es": "Golpe Cabeza",
+              "fr": "Coup d'Boule",
+              "de": "Kopfnuss"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Onix",
+        "es": "Onix",
+        "fr": "Onix",
+        "de": "Onix"
+      }
+    }
+  ]
+}

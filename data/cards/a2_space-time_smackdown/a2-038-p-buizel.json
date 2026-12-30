@@ -1,0 +1,45 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-038",
+      "name": "Buizel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "water-gun",
+            "name": {
+              "en": "Water Gun",
+              "es": "Pistola Agua",
+              "fr": "Pistolet à O",
+              "de": "Aquaknarre"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Buizel",
+        "es": "Buizel",
+        "fr": "Mustébouée",
+        "de": "Bamelin"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-011",
+      "name": "Rapidash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Ponyta",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rising-lunge",
+            "name": {
+              "en": "Rising Lunge",
+              "es": "Embestida Ascendente",
+              "fr": "Botte Secrète",
+              "de": "Aufwärtsstoß"
+            },
+            "cost": [
+              "fire",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 60,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 60 more damage.",
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 60 puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 60 dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 60 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Rapidash",
+        "es": "Rapidash",
+        "fr": "Galopa",
+        "de": "Gallopa"
+      }
+    }
+  ]
+}

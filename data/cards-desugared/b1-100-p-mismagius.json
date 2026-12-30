@@ -1,0 +1,46 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-100",
+      "name": "Mismagius",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Misdreavus",
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spooky-shot",
+            "name": {
+              "en": "Spooky Shot",
+              "es": "Disparo Embrujado",
+              "fr": "Tir Effrayant",
+              "de": "Spukschuss"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mismagius",
+        "es": "Mismagius",
+        "fr": "Magirêve",
+        "de": "Traunmagil"
+      }
+    }
+  ]
+}

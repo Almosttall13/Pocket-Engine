@@ -1,0 +1,93 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-047",
+      "name": "Garchomp ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Gabite",
+        "hp": 170,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "linear-attack",
+            "name": {
+              "en": "Linear Attack",
+              "es": "Ataque Lineal",
+              "fr": "Attaque Linéaire",
+              "de": "Linearer Angriff"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 50\u00A0puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 50\u00A0dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 50\u00A0Schadenspunkte zu."
+            }
+          },
+          {
+            "id": "dragon-claw",
+            "name": {
+              "en": "Dragon Claw",
+              "es": "Garra Dragón",
+              "fr": "Draco-Griffe",
+              "de": "Drachenklaue"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Garchomp ex",
+        "es": "Garchomp ex",
+        "fr": "Carchacrok-ex",
+        "de": "Knakrack-ex"
+      }
+    }
+  ]
+}

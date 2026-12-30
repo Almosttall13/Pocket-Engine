@@ -1,0 +1,58 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-060",
+      "name": "Wobbuffet",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flip-over",
+            "name": {
+              "en": "Flip Over",
+              "es": "Darse la Vuelta",
+              "fr": "Faire Ressort",
+              "de": "Umstoßen"
+            },
+            "cost": [
+              "psychic",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself.",
+              "es": "Este Pokémon también se hace 10 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 10 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 10 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wobbuffet",
+        "es": "Wobbuffet",
+        "fr": "Qulbutoké",
+        "de": "Woingenau"
+      }
+    }
+  ]
+}

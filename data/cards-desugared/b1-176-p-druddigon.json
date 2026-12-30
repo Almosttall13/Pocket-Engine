@@ -1,0 +1,76 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-176",
+      "name": "Druddigon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "giga-claw",
+            "name": {
+              "en": "Giga Claw",
+              "es": "Gigagarra",
+              "fr": "Giga Griffe",
+              "de": "Gigaklaue"
+            },
+            "cost": [
+              "fire",
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "f",
+                "coins": 2
+              },
+              {
+                "type": "DamagePrevention",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "instant",
+                "condition": [
+                  {
+                    "check": "triggered",
+                    "ref": "f",
+                    "value": false
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If both of them are tails, this attack does nothing.",
+              "es": "Lanza 2\u00A0monedas. Si en todas sale cruz, este ataque no hace nada.",
+              "fr": "Lancez 2\u00A0pièces. Si toutes sont côté pile, cette attaque ne fait rien.",
+              "de": "Wirf 2\u00A0Münzen. Zeigen alle Münzen Zahl, hat diese Attacke keine Auswirkungen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Druddigon",
+        "es": "Druddigon",
+        "fr": "Drakkarmin",
+        "de": "Shardrago"
+      }
+    }
+  ]
+}

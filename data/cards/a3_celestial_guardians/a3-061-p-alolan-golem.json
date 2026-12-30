@@ -1,0 +1,62 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-061",
+      "name": "Alolan Golem",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Alolan Graveler",
+        "hp": 160,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "super-zap-cannon",
+            "name": {
+              "en": "Super Zap Cannon",
+              "es": "Superelectrocañón",
+              "fr": "Super Élecanon",
+              "de": "Super-Blitzkanone"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "lightning",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Discard 2 [L] Energy from this Pokémon.",
+              "es": "Descarta 2 Energías [L] de este Pokémon.",
+              "fr": "Défaussez 2 Énergies [L] de ce Pokémon.",
+              "de": "Lege 2 [L]-Energien von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Golem",
+        "es": "Golem de Alola",
+        "fr": "Grolem d'Alola",
+        "de": "Alola-Geowaz"
+      }
+    }
+  ]
+}

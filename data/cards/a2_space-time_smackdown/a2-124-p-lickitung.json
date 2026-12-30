@@ -1,0 +1,47 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-124",
+      "name": "Lickitung",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "tongue-slap",
+            "name": {
+              "en": "Tongue Slap",
+              "es": "Bofetón Lengua",
+              "fr": "Gros Coup de Langue",
+              "de": "Zungenschelle"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lickitung",
+        "es": "Lickitung",
+        "fr": "Excelangue",
+        "de": "Schlurp"
+      }
+    }
+  ]
+}

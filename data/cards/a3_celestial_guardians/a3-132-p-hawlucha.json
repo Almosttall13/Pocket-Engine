@@ -1,0 +1,66 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-132",
+      "name": "Hawlucha",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "justified-press",
+            "name": {
+              "en": "Justified Press",
+              "es": "Presa Justiciera",
+              "fr": "Juste Pression",
+              "de": "Justified Press"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 30,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "type",
+                    "value": "darkness"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is a [D] Pokémon, this attack does 30 more damage.",
+              "es": "Si el Pokémon Activo de tu rival es un Pokémon [D], este ataque hace 30 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est un Pokémon [D], cette attaque inflige 30 dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners ein [D]-Pokémon ist, fügt diese Attacke 30 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hawlucha",
+        "es": "Hawlucha",
+        "fr": "Brutalibré",
+        "de": "Resladero"
+      }
+    }
+  ]
+}

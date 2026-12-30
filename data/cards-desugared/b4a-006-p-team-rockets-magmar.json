@@ -1,0 +1,136 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-006",
+      "name": "Team Rocket's Magmar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "derisive-roasting",
+            "name": {
+              "en": "Derisive Roasting",
+              "es": "Escarnio Abrasador",
+              "fr": "Raillerie Roussie",
+              "de": "Höhnisches Rösten"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "asleep"
+                  }
+                ]
+              },
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "burned"
+                  }
+                ]
+              },
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "confused"
+                  }
+                ]
+              },
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "paralyzed"
+                  }
+                ]
+              },
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "poisoned"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 more damage for each Special Condition affecting your opponent's Active Pokémon.",
+              "es": "Este ataque hace 50\u00A0puntos de daño más por cada Condición Especial que afecte al Pokémon Activo de tu rival.",
+              "fr": "Cette attaque inflige 50\u00A0dégâts supplémentaires pour chaque État Spécial affectant le Pokémon Actif de votre adversaire.",
+              "de": "Diese Attacke fügt für jeden Speziellen Zustand, von dem das Aktive Pokémon deines Gegners betroffen ist, 50\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Magmar",
+        "es": "Magmar del Team Rocket",
+        "fr": "Magmar de la Team Rocket",
+        "de": "Team Rockets Magmar"
+      }
+    }
+  ]
+}

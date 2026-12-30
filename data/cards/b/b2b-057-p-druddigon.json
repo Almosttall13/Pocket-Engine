@@ -1,0 +1,57 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-057",
+      "name": "Druddigon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "clutch",
+            "name": {
+              "en": "Clutch",
+              "es": "Embrague",
+              "fr": "Serre",
+              "de": "Greifer"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "retreat",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, the Defending Pokémon can't retreat.",
+              "es": "Durante el próximo turno de tu rival, el Pokémon Defensor no puede retirarse.",
+              "fr": "Pendant le prochain tour de votre adversaire, le Pokémon Défenseur ne peut pas battre en retraite.",
+              "de": "Während des nächsten Zuges deines Gegners kann sich das Verteidigende Pokémon nicht zurückziehen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Druddigon",
+        "es": "Druddigon",
+        "fr": "Drakkarmin",
+        "de": "Shardrago"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-071",
+      "name": "Ralts",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "lead",
+            "name": {
+              "en": "Lead",
+              "es": "Liderazgo",
+              "fr": "Mentor",
+              "de": "Führen"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "supporter"
+                },
+                "destination": "hand",
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Put a random Supporter card from your deck into your hand.",
+              "es": "Pon 1 carta de Partidario aleatoria de tu baraja en tu mano.",
+              "fr": "Ajoutez une\u00A0carte Supporter au hasard de votre deck à votre main.",
+              "de": "Nimm 1 zufällige Unterstützerkarte aus deinem Deck auf deine Hand."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ralts",
+        "es": "Ralts",
+        "fr": "Tarsal",
+        "de": "Trasla"
+      }
+    }
+  ]
+}

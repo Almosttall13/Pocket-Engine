@@ -1,0 +1,46 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-051",
+      "name": "Wooper",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rain-splash",
+            "name": {
+              "en": "Rain Splash",
+              "es": "Golpe de Lluvia",
+              "fr": "Pluie Éclaboussante",
+              "de": "Regenplatscher"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wooper",
+        "es": "Wooper",
+        "fr": "Axoloto",
+        "de": "Felino"
+      }
+    }
+  ]
+}

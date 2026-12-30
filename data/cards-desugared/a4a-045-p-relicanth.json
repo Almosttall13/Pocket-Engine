@@ -1,0 +1,59 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-045",
+      "name": "Relicanth",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "take-down",
+            "name": {
+              "en": "Take Down",
+              "es": "Derribo",
+              "fr": "Bélier",
+              "de": "Bodycheck"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself.",
+              "es": "Este Pokémon también se hace 10\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 10\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 10\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Relicanth",
+        "es": "Relicanth",
+        "fr": "Relicanth",
+        "de": "Relicanth"
+      }
+    }
+  ]
+}

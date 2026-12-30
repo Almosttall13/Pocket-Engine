@@ -1,0 +1,74 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-056",
+      "name": "Primeape",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mankey",
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rage",
+            "name": {
+              "en": "Rage",
+              "es": "Furia",
+              "fr": "Frénésie",
+              "de": "Raserei"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 1,
+                "per": {
+                  "subject": "self",
+                  "count": "damage"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does more damage equal to the damage this Pokémon has on it.",
+              "es": "Este ataque hace una cantidad de daño adicional igual al daño que ya tenga este Pokémon.",
+              "fr": "Cette attaque inflige des dégâts supplémentaires égaux à ceux que ce Pokémon a déjà subis.",
+              "de": "Diese Attacke fügt zusätzlichen Schaden in Höhe des Schadens zu, der diesem Pokémon bereits zugefügt wurde."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Primeape",
+        "es": "Primeape",
+        "fr": "Colossinge",
+        "de": "Rasaff"
+      }
+    }
+  ]
+}

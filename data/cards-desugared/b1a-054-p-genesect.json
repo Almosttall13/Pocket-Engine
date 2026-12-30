@@ -1,0 +1,79 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-054",
+      "name": "Genesect",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "metal-blast",
+            "name": {
+              "en": "Metal Blast",
+              "es": "Explosión Metálica",
+              "fr": "Explosion Métallique",
+              "de": "Metallexplosion"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "activeSelf",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "metal"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each [M] Energy attached to this Pokémon.",
+              "es": "Este ataque hace 20\u00A0puntos de daño más por cada Energía\u00A0[M] unida a este Pokémon.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts supplémentaires pour chaque Énergie\u00A0[M] attachée à ce Pokémon.",
+              "de": "Diese Attacke fügt für jede an dieses Pokémon angelegte [M]-Energie 20\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Genesect",
+        "es": "Genesect",
+        "fr": "Genesect",
+        "de": "Genesect"
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-038",
+      "name": "Pawmi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "random-spark",
+            "name": {
+              "en": "Random Spark",
+              "es": "Chispa al Azar",
+              "fr": "Étincelle Surprise",
+              "de": "Zufälliger Funke"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This attack does 10 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 10 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 10 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 10 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pawmi",
+        "es": "Pawmi",
+        "fr": "Pohm",
+        "de": "Pamo"
+      }
+    }
+  ]
+}

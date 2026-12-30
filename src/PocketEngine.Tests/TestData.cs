@@ -9,10 +9,20 @@ namespace PocketEngine.Tests;
 /// </summary>
 internal static class TestData
 {
-    private const CardDatabase.Unreleased Everything = CardDatabase.Unreleased.ReviewNeeded | CardDatabase.Unreleased.WorkInProgress;
-    private static readonly Lazy<CardDatabase> _all = new(() => CardDatabase.FromDirectory(Path.Combine(World.RepoRoot(), "data", "cards"), Everything));
+    private static readonly Lazy<CardDatabase> _all = new(LoadAll);
     private static readonly Lazy<CardDatabase> _released = new(() => CardDatabase.FromDirectory(Path.Combine(World.RepoRoot(), "data", "cards")));
     private static readonly Lazy<CardDatabase> _desugared = new(() => CardDatabase.FromDirectory(Path.Combine(World.RepoRoot(), "data", "cards-desugared")));
+
+    /// <summary>
+    /// The prints of <see cref="MissingVariantCards"/> come last, wherever their files are: a test that takes "the first card named X" means the print it was written for.
+    /// </summary>
+    private static CardDatabase LoadAll()
+    {
+        var folder = Path.Combine(World.RepoRoot(), "data", "cards");
+        var later = MissingVariantCards.Ids.Select(key => key[(key.IndexOf(':') + 1)..].ToLowerInvariant()).ToHashSet();
+        bool Later(string path) => later.Contains(Path.GetFileNameWithoutExtension(path) is var stem && stem.LastIndexOf("-p-", StringComparison.Ordinal) is > 0 and var at ? stem[..at] : "");
+        return CardDatabase.FromFiles(Directory.GetFiles(folder, "*.json", SearchOption.AllDirectories).OrderBy(Later).ThenBy(p => p, StringComparer.Ordinal), TagVocabulary.FromFile(Path.Combine(World.RepoRoot(), "data", "vocabulary", "tags.json")));
+    }
 
     /// <summary>Every card, including the review-needed and work-in-progress folders. Shared: do not modify.</summary>
     public static CardDatabase All => _all.Value;

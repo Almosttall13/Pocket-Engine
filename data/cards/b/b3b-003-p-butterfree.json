@@ -1,0 +1,58 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-003",
+      "name": "Butterfree",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Metapod",
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sunny-wind",
+            "name": {
+              "en": "Sunny Wind",
+              "es": "Viento Soleado",
+              "fr": "Vent Ensoleillé",
+              "de": "Sonnige Brise"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Heal 20 damage from this Pokémon.",
+              "es": "Cura 20 puntos de daño a este Pokémon.",
+              "fr": "Soignez 20 dégâts de ce Pokémon.",
+              "de": "Heile 20 Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Butterfree",
+        "es": "Butterfree",
+        "fr": "Papilusion",
+        "de": "Smettbo"
+      }
+    }
+  ]
+}

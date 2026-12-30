@@ -1,0 +1,55 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-052",
+      "name": "Gible",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "take-down",
+            "name": {
+              "en": "Take Down",
+              "es": "Derribo",
+              "fr": "Bélier",
+              "de": "Bodycheck"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself.",
+              "es": "Este Pokémon también se hace 10 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 10 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 10 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gible",
+        "es": "Gible",
+        "fr": "Griknot",
+        "de": "Kaumalat"
+      }
+    }
+  ]
+}

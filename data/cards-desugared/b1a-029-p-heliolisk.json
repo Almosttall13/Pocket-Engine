@@ -1,0 +1,60 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-029",
+      "name": "Heliolisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Helioptile",
+        "hp": 100,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "thunderbolt",
+            "name": {
+              "en": "Thunderbolt",
+              "es": "Rayo",
+              "fr": "Tonnerre",
+              "de": "Donnerblitz"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "all",
+                "amount": "all"
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy from this Pokémon.",
+              "es": "Descarta todas las Energías de este Pokémon.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon.",
+              "de": "Lege alle Energien von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heliolisk",
+        "es": "Heliolisk",
+        "fr": "Iguolta",
+        "de": "Elezard"
+      }
+    }
+  ]
+}

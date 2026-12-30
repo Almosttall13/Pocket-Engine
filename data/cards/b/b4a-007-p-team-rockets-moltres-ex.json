@@ -1,0 +1,98 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-007",
+      "name": "Team Rocket's Moltres ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "heat-charged",
+            "name": {
+              "en": "Heat Charged",
+              "es": "Carga Térmica",
+              "fr": "Chaleur Chargée",
+              "de": "Hitzeaufladung"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "f",
+                "coins": 3,
+                "perHeads": [
+                  {
+                    "type": "AttachEnergy",
+                    "target": "self",
+                    "energyType": "fire",
+                    "amount": 1,
+                    "source": "energyZone"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. For each heads, produce a [R] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": "Lanza 3 monedas. Por cada cara, une 1 Energía [R] de tu área de Energía a este Pokémon.",
+              "fr": "Lancez 3 pièces. Pour chaque côté face, prenez une Énergie [R] de votre zone Énergie et attachez-la à ce Pokémon.",
+              "de": "Wirf 3 Münzen. Generiere pro Kopf 1 [R]-Energie in deinem Energiebereich und lege sie an dieses Pokémon an."
+            }
+          },
+          {
+            "id": "netherwing",
+            "name": {
+              "en": "Netherwing",
+              "es": "Ala Averna",
+              "fr": "Ailes des Enfers",
+              "de": "Infernale Flügel"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon.",
+              "es": "Descarta 1 Energía [R] de este Pokémon.",
+              "fr": "Défaussez une Énergie [R] de ce Pokémon.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Moltres ex",
+        "es": "Moltres ex del Team Rocket",
+        "fr": "Sulfura-ex de la Team Rocket",
+        "de": "Team Rockets Lavados-ex"
+      }
+    }
+  ]
+}

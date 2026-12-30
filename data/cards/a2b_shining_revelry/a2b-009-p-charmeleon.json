@@ -1,0 +1,46 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-009",
+      "name": "Charmeleon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Charmander",
+        "hp": 90,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "combustion",
+            "name": {
+              "en": "Combustion",
+              "es": "Combustión",
+              "fr": "Fournaise",
+              "de": "Glühen"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Charmeleon",
+        "es": "Charmeleon",
+        "fr": "Reptincel",
+        "de": "Glutexo"
+      }
+    }
+  ]
+}

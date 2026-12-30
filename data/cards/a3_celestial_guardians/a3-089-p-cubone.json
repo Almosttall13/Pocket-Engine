@@ -1,0 +1,46 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-089",
+      "name": "Cubone",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "beat",
+            "name": {
+              "en": "Beat",
+              "es": "Toque",
+              "fr": "Bataille",
+              "de": "Verprügler"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Cubone",
+        "es": "Cubone",
+        "fr": "Osselait",
+        "de": "Tragosso"
+      }
+    }
+  ]
+}

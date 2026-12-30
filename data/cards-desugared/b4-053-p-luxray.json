@@ -1,0 +1,76 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-053",
+      "name": "Luxray",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Luxio",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "revenge-blast",
+            "name": {
+              "en": "Revenge Blast",
+              "es": "Estallido Venganza",
+              "fr": "Explo-Vengeance",
+              "de": "Rachestoß"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 50,
+                "per": {
+                  "subject": "opponent",
+                  "count": "points"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 more damage for each point your opponent has gotten.",
+              "es": "Este ataque hace 50\u00A0puntos de daño más por cada punto que haya conseguido tu rival.",
+              "fr": "Cette attaque inflige 50\u00A0dégâts supplémentaires pour chaque point que votre adversaire a gagné.",
+              "de": "Diese Attacke fügt für jeden von deinem Gegner erhaltenen Punkt 50\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Luxray",
+        "es": "Luxray",
+        "fr": "Luxray",
+        "de": "Luxtra"
+      }
+    }
+  ]
+}

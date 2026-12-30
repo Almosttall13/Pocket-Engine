@@ -1,0 +1,46 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-202",
+      "name": "Herdier",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Lillipup",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "headbutt-bounce",
+            "name": {
+              "en": "Headbutt Bounce",
+              "es": "Bote Cabezazo",
+              "fr": "Culbute Surprise",
+              "de": "Abrupter Kopfstoß"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Herdier",
+        "es": "Herdier",
+        "fr": "Ponchien",
+        "de": "Terribark"
+      }
+    }
+  ]
+}

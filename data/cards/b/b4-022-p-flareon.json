@@ -1,0 +1,63 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-022",
+      "name": "Flareon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "bursting-tail",
+            "name": {
+              "en": "Bursting Tail",
+              "es": "Cola Explosiva",
+              "fr": "Queue Détonante",
+              "de": "Berstender Schweif"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "fire",
+                "amount": 1
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "burned"
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon. Your opponent's Active Pokémon is now Burned.",
+              "es": "Descarta 1 Energía [R] de este Pokémon. El Pokémon Activo de tu rival pasa a estar Quemado.",
+              "fr": "Défaussez une Énergie [R] de ce Pokémon. Le Pokémon Actif de votre adversaire est maintenant Brûlé.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab. Das Aktive Pokémon deines Gegners ist jetzt verbrannt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Flareon",
+        "es": "Flareon",
+        "fr": "Pyroli",
+        "de": "Flamara"
+      }
+    }
+  ]
+}

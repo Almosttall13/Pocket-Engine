@@ -1,0 +1,73 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-003",
+      "name": "Venusaur",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Ivysaur",
+        "hp": 160,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "poisonous-whip",
+            "name": {
+              "en": "Poisonous Whip",
+              "es": "Látigo Venenoso",
+              "fr": "Fouet Empoisonné",
+              "de": "Giftpeitsche"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Venusaur",
+        "es": "Venusaur",
+        "fr": "Florizarre",
+        "de": "Bisaflor"
+      }
+    }
+  ]
+}

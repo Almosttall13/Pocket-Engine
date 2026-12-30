@@ -1,0 +1,64 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-043",
+      "name": "Umbreon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dark-binding",
+            "name": {
+              "en": "Dark Binding",
+              "es": "Atadura Oscura",
+              "fr": "Entrave Sombre",
+              "de": "Finstere Fesseln"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "stage",
+                    "value": "basic"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If the Defending Pokémon is a Basic Pokémon, it can't attack during your opponent's next turn.",
+              "es": "Si el Pokémon Defensor es un Pokémon Básico, no puede atacar durante el próximo turno de tu rival.",
+              "fr": "Si le Pokémon Défenseur est un Pokémon de base, il ne peut pas attaquer pendant le prochain tour de votre adversaire.",
+              "de": "Wenn das Verteidigende Pokémon ein Basis-Pokémon ist, kann es während des nächsten Zuges deines Gegners nicht angreifen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Umbreon",
+        "es": "Umbreon",
+        "fr": "Noctali",
+        "de": "Nachtara"
+      }
+    }
+  ]
+}

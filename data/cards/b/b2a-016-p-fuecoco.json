@@ -1,0 +1,60 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-016",
+      "name": "Fuecoco",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "cheerful-singing",
+            "name": {
+              "en": "Cheerful Singing",
+              "es": "Canto Jubiloso",
+              "fr": "Chant Joyeux",
+              "de": "Fröhlicher Gesang"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "stage": "basic"
+                },
+                "destination": "bench",
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Basic Pokémon from your deck onto your Bench.",
+              "es": "Pon 1 Pokémon Básico aleatorio de tu baraja en tu Banca.",
+              "fr": "Placez un Pokémon de base au hasard de votre deck sur votre Banc.",
+              "de": "Lege 1 zufälliges Basis-Pokémon aus deinem Deck auf deine Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Fuecoco",
+        "es": "Fuecoco",
+        "fr": "Chochodile",
+        "de": "Krokel"
+      }
+    }
+  ]
+}

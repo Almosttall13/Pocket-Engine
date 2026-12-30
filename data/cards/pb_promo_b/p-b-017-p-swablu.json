@@ -1,0 +1,59 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-017",
+      "name": "Swablu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "find-a-friend",
+            "name": {
+              "en": "Find a Friend",
+              "es": "Encontrar un Amigo",
+              "fr": "Trouver un Ami",
+              "de": "Freunde finden"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Put a random Pokémon from your deck into your hand.",
+              "es": "Pon 1 Pokémon aleatorio de tu baraja en tu mano.",
+              "fr": "Ajoutez au hasard un Pokémon de votre deck à votre main.",
+              "de": "Nimm 1 zufälliges Pokémon aus deinem Deck auf deine Hand."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Swablu",
+        "es": "Swablu",
+        "fr": "Tylton",
+        "de": "Wablu"
+      }
+    }
+  ]
+}

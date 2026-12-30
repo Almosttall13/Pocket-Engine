@@ -1,0 +1,64 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-052",
+      "name": "Dragonair",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Dratini",
+        "hp": 80,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "skys-blessing",
+            "name": {
+              "en": "Sky's Blessing",
+              "es": "Plegaria Celestial",
+              "fr": "Souhait des Cieux",
+              "de": "Himmelssegen"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "water",
+                "amount": 1,
+                "source": "energyZone"
+              },
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "lightning",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [W] and a [L] Energy from your Energy Zone and attach them to this Pokémon.",
+              "es": "Une 1 Energía [W] y 1 Energía [L] de tu área de Energía a este Pokémon.",
+              "fr": "Prenez une Énergie [W] et une Énergie [L] de votre zone Énergie et attachez-les à ce Pokémon.",
+              "de": "Lege 1 [W]-Energie und 1 [L]-Energie aus deinem Energiebereich an dieses Pokémon an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dragonair",
+        "es": "Dragonair",
+        "fr": "Draco",
+        "de": "Dragonir"
+      }
+    }
+  ]
+}

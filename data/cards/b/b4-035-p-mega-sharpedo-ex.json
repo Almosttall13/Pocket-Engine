@@ -1,0 +1,81 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-035",
+      "name": "Mega Sharpedo ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Carvanha",
+        "hp": 190,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 0,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "turbo-shark",
+            "name": {
+              "en": "Turbo Shark",
+              "es": "Turboescualo",
+              "fr": "Turbo Requin",
+              "de": "Turbohai"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "water"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "energyType": "water",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [W] Energy from your Energy Zone and attach it to 1 of your Benched [W] Pokémon.",
+              "es": "Une 1 Energía [W] de tu área de Energía a 1 de tus Pokémon [W] en Banca.",
+              "fr": "Prenez une Énergie [W] de votre zone Énergie et attachez-la à l'un de vos Pokémon [W] de Banc.",
+              "de": "Lege 1 [W]-Energie aus deinem Energiebereich an 1 [W]-Pokémon auf deiner Bank an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Sharpedo ex",
+        "es": "Mega-Sharpedo ex",
+        "fr": "Méga-Sharpedo-ex",
+        "de": "Mega-Tohaido-ex"
+      }
+    }
+  ]
+}

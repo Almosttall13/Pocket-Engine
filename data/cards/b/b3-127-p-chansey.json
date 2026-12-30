@@ -1,0 +1,57 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-127",
+      "name": "Chansey",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "bind-wound",
+            "name": {
+              "en": "Bind Wound",
+              "es": "Vendar Herida",
+              "fr": "Blessure Pansée",
+              "de": "Wunden verbinden"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": "chooseOwn",
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Heal 30 damage from 1 of your Pokémon.",
+              "es": "Cura 30 puntos de daño a 1 de tus Pokémon.",
+              "fr": "Soignez 30 dégâts d'un de vos Pokémon.",
+              "de": "Heile 30 Schadenspunkte bei 1 deiner Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Chansey",
+        "es": "Chansey",
+        "fr": "Leveinard",
+        "de": "Chaneira"
+      }
+    }
+  ]
+}

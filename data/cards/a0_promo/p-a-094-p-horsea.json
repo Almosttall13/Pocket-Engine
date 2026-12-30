@@ -1,0 +1,75 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-094",
+      "name": "Horsea",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "water-arrow",
+            "name": {
+              "en": "Water Arrow",
+              "es": "Flecha de Agua",
+              "fr": "Flèche d'Eau",
+              "de": "Wasserpfeil"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This attack does 10 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 10 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 10 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 10 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Horsea",
+        "es": "Horsea",
+        "fr": "Hypotrempe",
+        "de": "Seeper"
+      }
+    }
+  ]
+}

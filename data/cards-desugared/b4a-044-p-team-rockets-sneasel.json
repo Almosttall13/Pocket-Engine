@@ -1,0 +1,86 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-044",
+      "name": "Team Rocket's Sneasel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "group-beatdown",
+            "name": {
+              "en": "Group Beatdown",
+              "es": "Paliza Grupal",
+              "fr": "Raclée Collective",
+              "de": "Gruppenprügler"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "f",
+                "coins": {
+                  "subject": "player",
+                  "count": "boardSize"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "f",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin for each Pokémon you have in play. This attack does 30 damage for each heads.",
+              "es": "Lanza 1\u00A0moneda por cada Pokémon que tengas en juego. Este ataque hace 30\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez une pièce pour chacun de vos Pokémon en jeu. Cette attaque inflige 30\u00A0dégâts multipliés par le nombre de côtés face.",
+              "de": "Wirf 1 Münze für jedes Pokémon, das du im Spiel hast. Diese Attacke fügt 30\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Sneasel",
+        "es": "Sneasel del Team Rocket",
+        "fr": "Farfuret de la Team Rocket",
+        "de": "Team Rockets Sniebel"
+      }
+    }
+  ]
+}

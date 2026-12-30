@@ -1,0 +1,72 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-081",
+      "name": "Mega Lucario ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Riolu",
+        "hp": 190,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "fighting-pulse",
+            "name": {
+              "en": "Fighting Pulse",
+              "es": "Pulso Combativo",
+              "fr": "Pulsation Combative",
+              "de": "Kämpferischer Puls"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "energyType": "fighting",
+                    "operator": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 1 extra [F] Energy attached, this attack does 50 more damage.",
+              "es": "Si este Pokémon tiene por lo menos 1 Energía\u00A0[F] adicional unida a él, este ataque hace 50\u00A0puntos de daño más.",
+              "fr": "Si ce Pokémon a au moins une\u00A0Énergie\u00A0[F] de plus, cette attaque inflige 50\u00A0dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 1 extra [F]-Energie angelegt ist, fügt diese Attacke 50\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Lucario ex",
+        "es": "Mega-Lucario ex",
+        "fr": "Méga-Lucario-ex",
+        "de": "Mega-Lucario-ex"
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-098",
+      "name": "Mamoswine",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Piloswine",
+        "hp": 160,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "earthquake",
+            "name": {
+              "en": "Earthquake",
+              "es": "Terremoto",
+              "fr": "Séisme",
+              "de": "Erdbeben"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 160,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to each of your Benched Pokémon.",
+              "es": "Este ataque también hace 20 puntos de daño a cada uno de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige aussi 20 dégâts à chacun de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf deiner Bank 20 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mamoswine",
+        "es": "Mamoswine",
+        "fr": "Mammochon",
+        "de": "Mamutel"
+      }
+    }
+  ]
+}

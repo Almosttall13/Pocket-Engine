@@ -1,0 +1,105 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-035",
+      "name": "Rotom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dash-attack",
+            "name": {
+              "en": "Dash Attack",
+              "es": "Ataque Carrera",
+              "fr": "Attaque Brusque",
+              "de": "Spurtangriff"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque hace 20\u00A0puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt 1\u00A0Pokémon auf der Bank deines Gegners 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "speed-link",
+            "name": {
+              "en": "Speed Link",
+              "es": "Vínculo Veloz",
+              "fr": "Lien Vitesse",
+              "de": "Tempokopplung"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": "all",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "pokemonInPlay",
+                    "value": [
+                      "Arceus",
+                      "Arceus ex"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have Arceus or Arceus ex in play, this Pokémon has no Retreat Cost.",
+              "es": "Si tienes a Arceus o Arceus ex en juego, este Pokémon no tiene ningún Coste de Retirada.",
+              "fr": "Si vous avez Arceus ou Arceus-ex en jeu, ce Pokémon n'a aucun Coût de Retraite.",
+              "de": "Wenn du Arceus oder Arceus-ex im Spiel hast, hat dieses Pokémon keine Rückzugskosten."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Rotom",
+        "es": "Rotom",
+        "fr": "Motisma",
+        "de": "Rotom"
+      }
+    }
+  ]
+}

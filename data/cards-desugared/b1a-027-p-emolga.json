@@ -1,0 +1,46 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-027",
+      "name": "Emolga",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mach-bolt",
+            "name": {
+              "en": "Mach Bolt",
+              "es": "Rayo Mach",
+              "fr": "Éclair Fulgurant",
+              "de": "Flotter Sprung"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Emolga",
+        "es": "Emolga",
+        "fr": "Emolga",
+        "de": "Emolga"
+      }
+    }
+  ]
+}

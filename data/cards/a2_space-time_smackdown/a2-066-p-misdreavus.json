@@ -1,0 +1,45 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-066",
+      "name": "Misdreavus",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mumble",
+            "name": {
+              "en": "Mumble",
+              "es": "Farfullar",
+              "fr": "Murmure",
+              "de": "Grummeln"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Misdreavus",
+        "es": "Misdreavus",
+        "fr": "Feuforêve",
+        "de": "Traunfugil"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-094",
+      "name": "Alolan Meowth",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "swagger",
+            "name": {
+              "en": "Swagger",
+              "es": "Contoneo",
+              "fr": "Vantardise",
+              "de": "Angeberei"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": "activeOpponent",
+                    "energyType": "random",
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, discard a random Energy from your opponent's Active Pokémon.",
+              "es": "Lanza 1 moneda. Si sale cara, descarta 1 Energía aleatoria del Pokémon Activo de tu rival.",
+              "fr": "Lancez une pièce. Si c'est face, défaussez au hasard une Énergie du Pokémon Actif de votre adversaire.",
+              "de": "Wirf 1 Münze. Lege bei Kopf 1 zufällige Energie vom Aktiven Pokémon deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Meowth",
+        "es": "Meowth de Alola",
+        "fr": "Miaouss d'Alola",
+        "de": "Alola-Mauzi"
+      }
+    }
+  ]
+}

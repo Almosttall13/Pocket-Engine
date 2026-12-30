@@ -1,0 +1,46 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-029",
+      "name": "Stunfisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "static-shock",
+            "name": {
+              "en": "Static Shock",
+              "es": "Impacto Estático",
+              "fr": "Choc Statique",
+              "de": "Statischer Schock"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Stunfisk",
+        "es": "Stunfisk",
+        "fr": "Limonde",
+        "de": "Flunschlik"
+      }
+    }
+  ]
+}

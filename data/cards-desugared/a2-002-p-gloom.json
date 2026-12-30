@@ -1,0 +1,45 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-002",
+      "name": "Gloom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Oddish",
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "razor-leaf",
+            "name": {
+              "en": "Razor Leaf",
+              "es": "Hoja Afilada",
+              "fr": "Tranch'Herbe",
+              "de": "Rasierblatt"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gloom",
+        "es": "Gloom",
+        "fr": "Ortide",
+        "de": "Duflor"
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-109",
+      "name": "Darkrai",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dark-void",
+            "name": {
+              "en": "Dark Void",
+              "es": "Brecha Negra",
+              "fr": "Trou Noir",
+              "de": "Schlummerort"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Darkrai",
+        "es": "Darkrai",
+        "fr": "Darkrai",
+        "de": "Darkrai"
+      }
+    }
+  ]
+}

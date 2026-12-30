@@ -1,0 +1,64 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-045",
+      "name": "Golem",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Graveler",
+        "hp": 160,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "guard-press",
+            "name": {
+              "en": "Guard Press",
+              "es": "Presión de Guardia",
+              "fr": "Pression de Garde",
+              "de": "Schutzdruck"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -30,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, this Pokémon takes −30 damage from attacks.",
+              "es": "Durante el próximo turno de tu rival, los ataques hacen -30\u00A0puntos de daño a este Pokémon.",
+              "fr": "Pendant le prochain tour de votre adversaire, ce Pokémon subit −\u00A030\u00A0dégâts provenant des attaques.",
+              "de": "Während des nächsten Zuges deines Gegners werden diesem Pokémon durch Attacken −\u00A030\u00A0Schadenspunkte zugefügt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Golem",
+        "es": "Golem",
+        "fr": "Grolem",
+        "de": "Geowaz"
+      }
+    }
+  ]
+}

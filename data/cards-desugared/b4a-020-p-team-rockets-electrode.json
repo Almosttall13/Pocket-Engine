@@ -1,0 +1,119 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-020",
+      "name": "Team Rocket's Electrode",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Team Rocket's Voltorb",
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "random-spark",
+            "name": {
+              "en": "Random Spark",
+              "es": "Chispa al Azar",
+              "fr": "Étincelle Surprise",
+              "de": "Zufälliger Funke"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 30\u00A0puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 30\u00A0dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 30\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "destiny-burst",
+            "name": {
+              "en": "Destiny Burst",
+              "es": "Explosión Destino",
+              "fr": "Explo-Destin",
+              "de": "Schicksalssalve"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    },
+                    "amount": 70
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventKnockedOut"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, do 70 damage to the Attacking Pokémon.",
+              "es": "Si este Pokémon está en el Puesto Activo y queda Fuera de Combate por el daño de un ataque de los Pokémon de tu rival, el Pokémon Atacante sufre 70\u00A0puntos de daño.",
+              "fr": "Si ce Pokémon est sur le Poste Actif et qu'il est mis K.O. par les dégâts d'une attaque d'un Pokémon de votre adversaire, le Pokémon Attaquant subit 70\u00A0dégâts.",
+              "de": "Wenn dieses Pokémon in der Aktiven Position ist und durch Schaden einer Attacke von Pokémon deines Gegners kampfunfähig wird, füge dem Angreifenden Pokémon 70\u00A0Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Team Rocket's Electrode",
+        "es": "Electrode del Team Rocket",
+        "fr": "Électrode de la Team Rocket",
+        "de": "Team Rockets Lektrobal"
+      }
+    }
+  ]
+}

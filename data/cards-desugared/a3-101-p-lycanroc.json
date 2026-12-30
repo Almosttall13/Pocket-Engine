@@ -1,0 +1,73 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-101",
+      "name": "Lycanroc",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rockruff",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "blood-fang",
+            "name": {
+              "en": "Blood Fang",
+              "es": "Colmillo Sangriento",
+              "fr": "Crocs de Sang",
+              "de": "Blutfänge"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "remainingHp",
+                    "operator": ">",
+                    "value": {
+                      "subject": "self",
+                      "count": "remainingHp"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon has more remaining HP than this Pokémon, this attack does 50 more damage.",
+              "es": "Si al Pokémon Activo de tu rival le quedan más PS que a este Pokémon, este ataque hace 50\u00A0puntos de daño más.",
+              "fr": "S'il reste plus de PV au Pokémon Actif de votre adversaire qu'à ce Pokémon, cette attaque inflige 50\u00A0dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners mehr verbleibende KP als dieses Pokémon hat, fügt diese Attacke 50\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lycanroc",
+        "es": "Lycanroc",
+        "fr": "Lougaroc",
+        "de": "Wolwerock"
+      }
+    }
+  ]
+}

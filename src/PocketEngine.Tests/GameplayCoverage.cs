@@ -176,7 +176,8 @@ internal static class GameplayCoverage
     }
 
     /// <summary>
-    /// Whether anything on the card can put a question to a player. A pick from the Active Spot alone cannot: there is one Pokémon there, so the engine takes it without asking.
+    /// Whether anything on the card can put a question to a player. A pick from the Active Spot alone cannot, and nor can a pick of the card itself
+    /// (Solgaleo ex moves to the Active Spot): there is one Pokémon to pick, so the engine takes it without asking.
     /// </summary>
     public static bool CanAsk(CardDefinition card)
     {
@@ -184,9 +185,11 @@ internal static class GameplayCoverage
             .Concat(Walk(e.Then)).Concat(Walk(e.Options?.SelectMany(o => o.Effects))));
         var roots = (card.Trainer?.Effects ?? []).Concat(card.Trainer?.Ability?.Effects ?? []).Concat(card.Trainer?.EndOfTurn ?? [])
             .Concat((card.InPlayPokemon?.Attacks ?? []).SelectMany(a => a.Effects)).Concat((card.InPlayPokemon?.Abilities ?? []).SelectMany(a => a.Effects));
+        static bool IsItself(EffectTarget? target) => target != null && EffectTargets.TryFor(target, "self") is QueryTarget q && q.Query.Filters.Any(f => f.Check == "isSource");
         bool Picks(EffectTarget? target) => target != null && PauseAnalysis.Chooses(target)
-            && !(EffectTargets.TryFor(target, "self") is QueryTarget { Query.Zone.Locations: [Zones.Active] });
-        return Walk(roots).Any(e => Picks(e.Target) || Picks(e.Destination) || Db.Registries.Effects.TryGet(e.Type, out var primitive) && primitive.AsksPlayer?.Invoke(e) == true);
+            && !(EffectTargets.TryFor(target, "self") is QueryTarget { Query.Zone.Locations: [Zones.Active] })
+            && !IsItself(target);
+        return Walk(roots).Any(e => Picks(e.Target) || Picks(e.Destination) || !IsItself(e.Destination) && Db.Registries.Effects.TryGet(e.Type, out var primitive) && primitive.AsksPlayer?.Invoke(e) == true);
     }
 
     /// <summary>An Ability nobody uses: it counts as reached once its Pokémon has been in play.</summary>
@@ -380,6 +383,9 @@ internal static class GameplayCoverage
         bool devolves = card.Pokemon?.Attacks.Any(x => x.Effects.Any(e => e.Type == "Devolve")) == true;
         bool stage2 = card.Trainer?.PlayCondition?.Any(c => c.Subject == "activeOpponent" && c.Check == "stage" && c.Value.ToString() == "stage2") == true;
         if (devolves) b.Hand.RemoveRange(0, 2);
+        // A card whose player chooses what a search takes (Delcatty) needs room in the hand: with none there is nothing to choose, and nothing is asked.
+        bool searches = (card.InPlayPokemon?.Attacks ?? []).SelectMany(x => x.Effects).Concat((card.InPlayPokemon?.Abilities ?? []).SelectMany(x => x.Effects)).Any(e => e.Type == "Search");
+        if (searches) a.Hand.RemoveRange(1, 2);
         b.Active = InPlay(Db.Get(stage2 ? "A1:A1-003" : devolves ? "A1:A1-002" : attempt % 2 == 0 ? "A1:A1-047" : "A1:A1-084"), "B", 20, "fire", "fire", "water");
         foreach (var c in wanted.Take(1).Concat(Bench.Skip((attempt + 1) % 2 * 3).Select(Db.Get)).DistinctBy(c => c.Name).Take(attempt % 2 == 0 ? 2 : 3)) b.Bench.Add(InPlay(c, "B", 20, "water"));
         if (attempt % 2 == 0) b.Active.StatusConditions.Add(StatusCondition.Poisoned);

@@ -1,0 +1,45 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-011",
+      "name": "Ledyba",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bug-bite",
+            "name": {
+              "en": "Bug Bite",
+              "es": "Picadura",
+              "fr": "Piqûre",
+              "de": "Käferbiss"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ledyba",
+        "es": "Ledyba",
+        "fr": "Coxy",
+        "de": "Ledyba"
+      }
+    }
+  ]
+}

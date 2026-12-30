@@ -1,0 +1,45 @@
+{
+  "setId": "SP1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "SP1-013",
+      "name": "Snivy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "vine-whip",
+            "name": {
+              "en": "Vine Whip",
+              "es": "Látigo Cepa",
+              "fr": "Fouet Lianes",
+              "de": "Rankenhieb"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Snivy",
+        "es": "Snivy",
+        "fr": "Vipélierre",
+        "de": "Serpifeu"
+      }
+    }
+  ]
+}

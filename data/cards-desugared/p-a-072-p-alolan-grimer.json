@@ -1,0 +1,70 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-072",
+      "name": "Alolan Grimer",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "poison-gas",
+            "name": {
+              "en": "Poison Gas",
+              "es": "Gas Venenoso",
+              "fr": "Gaz Toxik",
+              "de": "Giftwolke"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Grimer",
+        "es": "Grimer de Alola",
+        "fr": "Tadmorv d'Alola",
+        "de": "Alola-Sleima"
+      }
+    }
+  ]
+}

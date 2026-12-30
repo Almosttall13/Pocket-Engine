@@ -1,0 +1,45 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-111",
+      "name": "Inkay",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spinning-attack",
+            "name": {
+              "en": "Spinning Attack",
+              "es": "Ataque Giratorio",
+              "fr": "Attaque Tournante",
+              "de": "Rundumangriff"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Inkay",
+        "es": "Inkay",
+        "fr": "Sepiatop",
+        "de": "Iscalar"
+      }
+    }
+  ]
+}

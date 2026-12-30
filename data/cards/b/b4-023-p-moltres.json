@@ -1,0 +1,66 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-023",
+      "name": "Moltres",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sky-attack",
+            "name": {
+              "en": "Sky Attack",
+              "es": "Ataque Aéreo",
+              "fr": "Piqué",
+              "de": "Himmelsfeger"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": "self",
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing.",
+              "es": "Lanza 1 moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Moltres",
+        "es": "Moltres",
+        "fr": "Sulfura",
+        "de": "Lavados"
+      }
+    }
+  ]
+}

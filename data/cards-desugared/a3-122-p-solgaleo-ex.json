@@ -1,0 +1,127 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-122",
+      "name": "Solgaleo ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cosmoem",
+        "hp": 180,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "sol-breaker",
+            "name": {
+              "en": "Sol Breaker",
+              "es": "Brecha Solar",
+              "fr": "Brèche Solaire",
+              "de": "Solarbrecher"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself.",
+              "es": "Este Pokémon también se hace 10\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 10\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 10\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "rising-road",
+            "name": {
+              "en": "Rising Road",
+              "es": "Camino Ascendente",
+              "fr": "Ascension Solaire",
+              "de": "Aufstiegspfad"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "bench"
+              }
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "isSource"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is on your Bench, you may switch it with your Active Pokémon.",
+              "es": "Una vez durante tu turno, si este Pokémon está en tu Banca, puedes cambiarlo por tu Pokémon Activo.",
+              "fr": "Une fois pendant votre tour, si ce Pokémon est sur votre Banc, vous pouvez l'échanger avec votre Pokémon Actif.",
+              "de": "Einmal während deines Zuges, wenn sich dieses Pokémon auf deiner Bank befindet, kannst du es gegen dein Aktives Pokémon austauschen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Solgaleo ex",
+        "es": "Solgaleo ex",
+        "fr": "Solgaleo-ex",
+        "de": "Solgaleo-ex"
+      }
+    }
+  ]
+}

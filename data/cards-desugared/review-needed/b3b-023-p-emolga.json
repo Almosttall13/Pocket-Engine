@@ -25,7 +25,7 @@
               "lightning",
               "lightning"
             ],
-            "damage": 0,
+            "damage": null,
             "effects": [
               {
                 "type": "VariableDamage",

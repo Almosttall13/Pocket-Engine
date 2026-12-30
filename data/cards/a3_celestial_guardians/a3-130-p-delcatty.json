@@ -1,0 +1,76 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-130",
+      "name": "Delcatty",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Skitty",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "energy-assist",
+            "name": {
+              "en": "Energy Assist",
+              "es": "Asistencia de Energía",
+              "fr": "Assistance Énergétique",
+              "de": "Energieförderung"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "amount": 1,
+                "energyType": "colorless",
+                "source": "energyZone",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Take a [C] Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+              "es": "Une 1 Energía [C] de tu área de Energía a 1 de tus Pokémon en Banca.",
+              "fr": "Prenez une Énergie [C] de votre zone Énergie et attachez-la à un de vos Pokémon de Banc.",
+              "de": "Lege 1 [C]-Energie aus deinem Energiebereich an 1 Pokémon auf deiner Bank an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Delcatty",
+        "es": "Delcatty",
+        "fr": "Delcatty",
+        "de": "Enekoro"
+      }
+    }
+  ]
+}

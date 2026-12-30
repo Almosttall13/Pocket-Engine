@@ -1,0 +1,59 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-001",
+      "name": "Weedle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "multiply",
+            "name": {
+              "en": "Multiply",
+              "es": "Multiplicar",
+              "fr": "Multiplication",
+              "de": "Vervielfachung"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "name": "Weedle"
+                },
+                "count": 1,
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Weedle from your deck onto your Bench.",
+              "es": "Pon 1 Weedle aleatorio de tu baraja en tu Banca.",
+              "fr": "Placez une carte Aspicot au hasard de votre deck sur votre Banc.",
+              "de": "Lege 1 zufälliges Hornliu aus deinem Deck auf deine Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Weedle",
+        "es": "Weedle",
+        "fr": "Aspicot",
+        "de": "Hornliu"
+      }
+    }
+  ]
+}

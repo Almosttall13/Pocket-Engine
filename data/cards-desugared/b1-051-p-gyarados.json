@@ -1,0 +1,73 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-051",
+      "name": "Gyarados",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Magikarp",
+        "hp": 140,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "hammering-tail",
+            "name": {
+              "en": "Hammering Tail",
+              "es": "Coletazo Martillador",
+              "fr": "Queue-Masse",
+              "de": "Hämmernder Schweif"
+            },
+            "cost": [
+              "water",
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "deck"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "top"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard the top card of your opponent's deck.",
+              "es": "Descarta la primera carta de la baraja de tu rival.",
+              "fr": "Défaussez la première carte du dessus du deck de votre adversaire.",
+              "de": "Lege die oberste\u00A0Karte vom Deck deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gyarados",
+        "es": "Gyarados",
+        "fr": "Léviator",
+        "de": "Garados"
+      }
+    }
+  ]
+}

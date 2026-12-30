@@ -1,0 +1,70 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-116",
+      "name": "Toxapex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mareanie",
+        "hp": 110,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "spike-cannon",
+            "name": {
+              "en": "Spike Cannon",
+              "es": "Clavo Cañón",
+              "fr": "Picanon",
+              "de": "Dornkanone"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 4
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 4 coins. This attack does 20 damage for each heads.",
+              "es": "Lanza 4\u00A0monedas. Este ataque hace 20\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 4\u00A0pièces. Cette attaque inflige 20\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 4\u00A0Münzen. Diese Attacke fügt 20\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Toxapex",
+        "es": "Toxapex",
+        "fr": "Prédastérie",
+        "de": "Aggrostella"
+      }
+    }
+  ]
+}

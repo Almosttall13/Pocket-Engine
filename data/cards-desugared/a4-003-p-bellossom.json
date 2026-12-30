@@ -1,0 +1,90 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-003",
+      "name": "Bellossom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Gloom",
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "petal-dance",
+            "name": {
+              "en": "Petal Dance",
+              "es": "Danza Pétalo",
+              "fr": "Danse Fleurs",
+              "de": "Blättertanz"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "f",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 60,
+                "per": {
+                  "ref": "f",
+                  "of": "count"
+                }
+              },
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "type": "self"
+                },
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 60 damage for each heads. This Pokémon is now Confused.",
+              "es": "Lanza 3\u00A0monedas. Este ataque hace 60\u00A0puntos de daño por cada cara. Este Pokémon pasa a estar Confundidos.",
+              "fr": "Lancez 3\u00A0pièces. Cette attaque inflige 60\u00A0dégâts pour chaque côté face. Ce Pokémon est maintenant Confus.",
+              "de": "Wirf 3\u00A0Münzen. Diese Attacke fügt 60\u00A0Schadenspunkte pro Kopf zu. Dieses Pokémon ist jetzt verwirrt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bellossom",
+        "es": "Bellossom",
+        "fr": "Joliflor",
+        "de": "Blubella"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-059",
+      "name": "Hisuian Zorua",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "run-around",
+            "name": {
+              "en": "Run Around",
+              "es": "Correr Alrededor",
+              "fr": "Course Effrénée",
+              "de": "Herumrennen"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon en Banca.",
+              "fr": "Échangez ce Pokémon contre l'un de vos Pokémon de Banc.",
+              "de": "Tausche dieses Pokémon gegen 1 Pokémon auf deiner Bank aus."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hisuian Zorua",
+        "es": "Zorua de Hisui",
+        "fr": "Zorua de Hisui",
+        "de": "Hisui-Zorua"
+      }
+    }
+  ]
+}

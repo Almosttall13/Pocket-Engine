@@ -1,0 +1,78 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-037",
+      "name": "Vaporeon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 160,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "wave-splash",
+            "name": {
+              "en": "Wave Splash",
+              "es": "Chapoteo Ondulante",
+              "fr": "Grosse Vague",
+              "de": "Wellenplatscher"
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "frozen-flow",
+            "name": {
+              "en": "Frozen Flow",
+              "es": "Flujo Congelado",
+              "fr": "Flot Gelé",
+              "de": "Starrer Strom"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "active"
+              }
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "target": "activeOpponent",
+                "chooser": "opponent"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is in the Active Spot, you may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+              "es": "Una vez durante tu turno, si este Pokémon está en el Puesto Activo, puedes mover el Pokémon Activo de tu rival a la Banca. (Tu rival elige el nuevo Pokémon Activo).",
+              "fr": "Une fois pendant votre tour, si ce Pokémon est sur le Poste Actif, vous pouvez échanger le Pokémon Actif de votre adversaire contre un de ses Pokémon de Banc. (Votre adversaire choisit le nouveau Pokémon Actif.)",
+              "de": "Einmal während deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, kannst du das Aktive Pokémon deines Gegners auf seine Bank auswechseln. (Dein Gegner wählt das neue Aktive Pokémon.)"
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Vaporeon ex",
+        "es": "Vaporeon ex",
+        "fr": "Aquali-ex",
+        "de": "Aquana-ex"
+      }
+    }
+  ]
+}

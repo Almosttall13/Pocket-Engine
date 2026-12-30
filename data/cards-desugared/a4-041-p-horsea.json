@@ -1,0 +1,45 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-041",
+      "name": "Horsea",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hook",
+            "name": {
+              "en": "Hook",
+              "es": "Garfio",
+              "fr": "Crochet",
+              "de": "Haken"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Horsea",
+        "es": "Horsea",
+        "fr": "Hypotrempe",
+        "de": "Seeper"
+      }
+    }
+  ]
+}

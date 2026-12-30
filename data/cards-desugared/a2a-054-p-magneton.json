@@ -1,0 +1,46 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-054",
+      "name": "Magneton",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Magnemite",
+        "hp": 90,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "rolling-attack",
+            "name": {
+              "en": "Rolling Attack",
+              "es": "Ataque Giro",
+              "fr": "Attaque Qui Roule",
+              "de": "Rollender Angriff"
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Magneton",
+        "es": "Magneton",
+        "fr": "Magnéton",
+        "de": "Magneton"
+      }
+    }
+  ]
+}

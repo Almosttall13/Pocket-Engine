@@ -1,0 +1,63 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-027",
+      "name": "Galvantula",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Joltik",
+        "hp": 80,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "electric-shock",
+            "name": {
+              "en": "Electric Shock",
+              "es": "Sacudida Eléctrica",
+              "fr": "Choc Électrique",
+              "de": "Elektroschock"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "all",
+                "amount": "all"
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "paralyzed"
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy attached to this Pokémon. Your opponent's Active Pokémon is now Paralyzed.",
+              "es": "Descarta todas las Energías unidas a este Pokémon. El Pokémon Activo de tu rival pasa a estar Paralizado.",
+              "fr": "Défaussez toutes les Énergies attachées à ce Pokémon. Le Pokémon Actif de votre adversaire est maintenant Paralysé.",
+              "de": "Lege alle Energien von diesem Pokémon ab. Das Aktive Pokémon deines Gegners ist jetzt paralysiert."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Galvantula",
+        "es": "Galvantula",
+        "fr": "Mygavolt",
+        "de": "Voltula"
+      }
+    }
+  ]
+}

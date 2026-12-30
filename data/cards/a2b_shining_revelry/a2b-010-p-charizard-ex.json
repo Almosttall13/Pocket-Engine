@@ -1,0 +1,78 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-010",
+      "name": "Charizard ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Charmeleon",
+        "hp": 180,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "stoke",
+            "name": {
+              "en": "Stoke",
+              "es": "Atizador",
+              "fr": "Attisement",
+              "de": "Anheizen"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "fire",
+                "amount": 3,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take 3 [R] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": "Une 3 Energías [R] de tu área de Energía a este Pokémon.",
+              "fr": "Prenez 3 Énergies [R] de votre zone Énergie et attachez-les à ce Pokémon.",
+              "de": "Lege 3 [R]-Energien aus deinem Energiebereich an dieses Pokémon an."
+            }
+          },
+          {
+            "id": "steam-artillery",
+            "name": {
+              "en": "Steam Artillery",
+              "es": "Artillería de Vapor",
+              "fr": "Artillerie Vapeur",
+              "de": "Dampfgeschütz"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Charizard ex",
+        "es": "Charizard ex",
+        "fr": "Dracaufeu-ex",
+        "de": "Glurak-ex"
+      }
+    }
+  ]
+}

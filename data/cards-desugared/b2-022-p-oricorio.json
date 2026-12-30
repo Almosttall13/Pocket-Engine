@@ -1,0 +1,61 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-022",
+      "name": "Oricorio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "inspiring-dance",
+            "name": {
+              "en": "Inspiring Dance",
+              "es": "Danza Inspiradora",
+              "fr": "Danse Motivante",
+              "de": "Motivierender Tanz"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "team",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "duration": "yourNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, attacks used by your Pokémon do +20 damage to your opponent's Active Pokémon.",
+              "es": "Durante tu próximo turno, los ataques de tus Pokémon hacen +20 puntos de daño al Pokémon Activo de tu rival.",
+              "fr": "Pendant votre prochain tour, les attaques de vos Pokémon infligent +\u00A020\u00A0dégâts au Pokémon Actif de votre adversaire.",
+              "de": "Während deines nächsten Zuges fügen Attacken deiner Pokémon dem Aktiven Pokémon deines Gegners +\u00A020\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oricorio",
+        "es": "Oricorio",
+        "fr": "Plumeline",
+        "de": "Choreogel"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-002",
+      "name": "Leafeon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leaf-blast",
+            "name": {
+              "en": "Leaf Blast",
+              "es": "Explosión Hoja",
+              "fr": "Explosion de Feuilles",
+              "de": "Blätterkanonade"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "activeSelf",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "grass"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each [G] Energy attached to this Pokémon.",
+              "es": "Este ataque hace 20 puntos de daño más por cada Energía [G] unida a este Pokémon.",
+              "fr": "Cette attaque inflige 20 dégâts supplémentaires pour chaque Énergie [G] attachée à ce Pokémon.",
+              "de": "Diese Attacke fügt für jede an dieses Pokémon angelegte [G]-Energie 20 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Leafeon",
+        "es": "Leafeon",
+        "fr": "Phyllali",
+        "de": "Folipurba"
+      }
+    }
+  ]
+}

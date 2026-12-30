@@ -1,0 +1,46 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-052",
+      "name": "Luxio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Shinx",
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "zap-kick",
+            "name": {
+              "en": "Zap Kick",
+              "es": "Electropatada",
+              "fr": "Coup de Pied Ravageur",
+              "de": "Stromtritt"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Luxio",
+        "es": "Luxio",
+        "fr": "Luxio",
+        "de": "Luxio"
+      }
+    }
+  ]
+}

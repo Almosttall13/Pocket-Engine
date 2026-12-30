@@ -1,0 +1,60 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-005",
+      "name": "Sprigatito",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cry-for-help",
+            "name": {
+              "en": "Cry for Help",
+              "es": "Pedir Ayuda",
+              "fr": "Appel au secours",
+              "de": "Hilfeschrei"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "type": "grass"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Put 1 random [G] Pokémon from your deck into your hand.",
+              "es": "Pon 1 Pokémon [G] aleatorio de tu baraja en tu mano.",
+              "fr": "Ajoutez au hasard un Pokémon [G] de votre deck à votre main.",
+              "de": "Nimm 1 zufälliges [G]-Pokémon aus deinem Deck auf deine Hand."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sprigatito",
+        "es": "Sprigatito",
+        "fr": "Poussacha",
+        "de": "Felori"
+      }
+    }
+  ]
+}

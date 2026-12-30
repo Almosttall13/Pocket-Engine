@@ -1,0 +1,77 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-031",
+      "name": "Alakazam",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Kadabra",
+        "hp": 130,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psychic-suppression",
+            "name": {
+              "en": "Psychic Suppression",
+              "es": "Represión Psíquica",
+              "fr": "Suppression Psychique",
+              "de": "Psychounterdrückung"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "energyAttached",
+                        "value": 1,
+                        "operator": ">="
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to each of your opponent's Benched Pokémon that has any Energy attached.",
+              "es": "Este ataque también hace 20\u00A0puntos de daño a cada uno de los Pokémon en Banca de tu rival que tenga alguna Energía unida a él.",
+              "fr": "Cette attaque inflige aussi 20\u00A0dégâts à chacun des Pokémon de Banc de votre adversaire auxquels au moins une Énergie est attachée.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf der Bank deines Gegners, an das mindestens 1\u00A0Energie angelegt ist, 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alakazam",
+        "es": "Alakazam",
+        "fr": "Alakazam",
+        "de": "Simsala"
+      }
+    }
+  ]
+}

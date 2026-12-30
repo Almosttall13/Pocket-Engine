@@ -1,0 +1,80 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-104",
+      "name": "Purrloin",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "whiny-voice",
+            "name": {
+              "en": "Whiny Voice",
+              "es": "Voz Quejica",
+              "fr": "Voix Suppliante",
+              "de": "Jammerstimme"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ShuffleIntoDeck",
+                    "target": {
+                      "query": {
+                        "entity": "card",
+                        "zone": {
+                          "location": "hand"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        },
+                        "selectionMode": "random"
+                      }
+                    },
+                    "public": true
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, look at a random card from your opponent's hand and shuffle it into their deck.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, tu rival enseña 1 carta aleatoria de su mano, la pone de nuevo en su baraja y las baraja todas.",
+              "fr": "Lancez une pièce. Si c'est face, regardez une\u00A0carte au hasard de la main de votre adversaire et mélangez-la à son deck.",
+              "de": "Wirf 1 Münze. Wähle bei Kopf 1 zufällige Karte aus der Hand deines Gegners. Dein Gegner zeigt dir jene Karte und mischt sie in sein Deck."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Purrloin",
+        "es": "Purrloin",
+        "fr": "Chacripan",
+        "de": "Felilou"
+      }
+    }
+  ]
+}

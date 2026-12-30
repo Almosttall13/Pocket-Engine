@@ -1,0 +1,46 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-019",
+      "name": "Yanmega",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Yanma",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bug-buzz",
+            "name": {
+              "en": "Bug Buzz",
+              "es": "Zumbido",
+              "fr": "Bourdon",
+              "de": "Käfergebrumm"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Yanmega",
+        "es": "Yanmega",
+        "fr": "Yanmega",
+        "de": "Yanmega"
+      }
+    }
+  ]
+}

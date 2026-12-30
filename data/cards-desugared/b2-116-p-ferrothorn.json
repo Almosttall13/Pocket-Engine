@@ -1,0 +1,71 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-116",
+      "name": "Ferrothorn",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Ferroseed",
+        "hp": 120,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "pummel",
+            "name": {
+              "en": "Pummel",
+              "es": "Aporrear",
+              "fr": "Martelage",
+              "de": "Trommler"
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 60 more damage.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 60\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ferrothorn",
+        "es": "Ferrothorn",
+        "fr": "Noacier",
+        "de": "Tentantel"
+      }
+    }
+  ]
+}

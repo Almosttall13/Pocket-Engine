@@ -1,0 +1,75 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-043",
+      "name": "Lucario ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Riolu",
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "aura-sphere",
+            "name": {
+              "en": "Aura Sphere",
+              "es": "Esfera Aural",
+              "fr": "Aurasphère",
+              "de": "Aurasphäre"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This attack also does 30 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 30\u00A0puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 30\u00A0dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1\u00A0Pokémon auf der Bank deines Gegners 30\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lucario ex",
+        "es": "Lucario ex",
+        "fr": "Lucario-ex",
+        "de": "Lucario-ex"
+      }
+    }
+  ]
+}

@@ -29,8 +29,13 @@ public static class NonInterferenceTests
         ["event seen by the actor: CardsShuffledIntoDeck"] = "Prank Spinner (and Krookodile, Amoonguss): a card chosen at random from the opponent's hand is REVEALED to the other player as it is shuffled into its owner's deck - which card it was is shown to the actor by the card's own text",
         ["event seen by the actor: DeckLooked"] = "Morty: the acting player looks at the top cards of the OPPONENT's deck (and puts them back in an order of their choosing), so which cards they are is shown to the actor by the card's own text. The opponent is told only that their deck was looked at (EventRedaction drops the cards), which is checked in the opponent's own comparison. The view after the action is not excused separately: an explained event skips that check",
         ["event seen by the actor: SupporterCopied"] = "Penny: the Supporter chosen at random from the opponent's deck is shown to both players, because its effect is then used (the card's own text); which card it was is therefore public. The view after the action is not excused separately: an explained event skips that check",
+        [MewCopies] = "Mew's Miraculous Memory: the attack chosen at random from the opponent's hand and deck is used in the open, so which attack it was, and all it then does, is public by the card's own text",
         ["event seen by the opponent: PokemonPlayed"] = "a Pokemon an effect puts onto the Bench from a hidden zone (a random Basic from the deck) enters the open: which card it was is public from then on",
     };
+
+    /// <summary>Its own name, so that no other attack that copies an attack is excused: those copy from cards both players can see.</summary>
+    private const string MewCopies = "event seen by the actor: AttackCopied (Mew B2b-030, Miraculous Memory)";
+    private static bool IsMewCopying(PlayerAction action, string? attackerKey) => action is AttackAction { AttackId: "miraculous-memory" } && attackerKey == "B2b:B2b-030";
 
     private static readonly Lazy<List<DeckList>> Decks = new(() =>
         Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList());
@@ -307,6 +312,7 @@ public static class NonInterferenceTests
                         if ((i < ea.Count ? ea[i] : "") != (i < eb.Count ? eb[i] : ""))
                         {
                             var what = "event seen by the actor: " + (i < ea.Count ? ea[i] : eb[i]).Split(' ')[0];
+                            if (what == "event seen by the actor: AttackCopied" && IsMewCopying(action, attackerKey)) { explainedActor = true; Differ(MewCopies, $"step {step}: {desc}"); break; } // what follows is that other attack
                             explainedActor = Intended.ContainsKey(what); Differ(what, $"step {step}: {desc}{(Environment.GetEnvironmentVariable("POCKET_NI_VERBOSE") != null ? "\n  real " + string.Join(" | ", ea) + "\n  twin " + string.Join(" | ", eb) : "")}"); break;
                         }
                     if (!explainedActor)
@@ -363,6 +369,16 @@ public static class NonInterferenceTests
             Check.False(Intended.ContainsKey("event seen by the actor: CardsRevealed"), "other public-reveal events receive no blanket exemption");
         });
 
+        yield return ("Hidden information: the allowance for a copied attack is Mew's Miraculous Memory alone, whose text copies from the opponent's hand and deck", () =>
+        {
+            Check.True(IsMewCopying(new AttackAction("A", "miraculous-memory"), "B2b:B2b-030"));
+            Check.False(IsMewCopying(new AttackAction("A", "miraculous-memory"), "A1:A1-151"), "another card's attack");
+            Check.False(IsMewCopying(new AttackAction("A", "psyshot"), "B2b:B2b-030"), "another attack");
+            Check.False(IsMewCopying(new EndTurnAction("A"), "B2b:B2b-030"), "no attack");
+            Check.False(Intended.ContainsKey("event seen by the actor: AttackCopied"), "other copied attacks receive no blanket exemption");
+            Check.Eq(CopySource.OpponentHandAndDeck, TestData.All.Get("B2b:B2b-030").Pokemon!.Attacks.Single(a => a.Id == "miraculous-memory").Effects.Single().CopyFrom!.Value);
+        });
+
         yield return ("Hidden information: every key in Silver's allowance is a Silver whose text reveals the opponent's hand publicly and then shuffles a chosen Supporter into their deck", () =>
         {
             var db = TestData.All;
@@ -379,7 +395,7 @@ public static class NonInterferenceTests
 
         yield return ("Hidden information: a permitted reveal that also discloses the opponent's deck is caught (mutant: a public RevealHand adds the deck's top card)", () =>
         {
-            const int seed = 10; // reaches a permitted public reveal, with and without POCKET_SWEEP_ENERGY_PREVIEW (was 56, then 0, then 6; the random-deck pool changes when cards join it, most recently the QR-deck review-needed cards)
+            const int seed = 32; // reaches a permitted public reveal, with and without POCKET_SWEEP_ENERGY_PREVIEW (was 56, then 0, 6 and 10; the random-deck pool changes when cards join it, most recently the other prints of 2026-12-30)
             var clean = Play(seed, 400, 1, randomDecks: seed % 2 == 0);
             Check.True(clean.Reveals > 0, "the seed reaches a permitted reveal, so the check below means something");
             Check.True(!clean.Findings.Any(f => f.What.StartsWith("permitted reveal")), "the real RevealHand shows exactly the hand");

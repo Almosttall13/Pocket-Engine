@@ -1,0 +1,58 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-061",
+      "name": "Chatot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spinning-draw",
+            "name": {
+              "en": "Spinning Draw",
+              "es": "Robo Giratorio",
+              "fr": "Pioche Tournante",
+              "de": "Drehender Zug"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card.",
+              "es": "Roba 1\u00A0carta.",
+              "fr": "Piochez une\u00A0carte.",
+              "de": "Ziehe 1 Karte."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Chatot",
+        "es": "Chatot",
+        "fr": "Pijako",
+        "de": "Plaudagei"
+      }
+    }
+  ]
+}

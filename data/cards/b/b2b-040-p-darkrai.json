@@ -1,0 +1,95 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-040",
+      "name": "Darkrai",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dark-slumber",
+            "name": {
+              "en": "Dark Slumber",
+              "es": "Letargo Oscuro",
+              "fr": "Sommeil Obscur",
+              "de": "Dunkler Schlummer"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "bad-dreams",
+            "name": {
+              "en": "Bad Dreams",
+              "es": "Mal Sueño",
+              "fr": "Mauvais Rêve",
+              "de": "Alptraum"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": "activeOpponent",
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "asleep"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of each turn, if your opponent's Active Pokémon is Asleep, do 20 damage to that Pokémon.",
+              "es": "Al final de cada turno, si el Pokémon Activo de tu rival está Dormido, haz 20 puntos de daño a ese Pokémon.",
+              "fr": "À la fin de chaque tour, si le Pokémon Actif de votre adversaire est Endormi, infligez-lui 20 dégâts.",
+              "de": "Am Ende jedes Zuges, wenn das Aktive Pokémon deines Gegners schläft, füge jenem Pokémon 20 Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Darkrai",
+        "es": "Darkrai",
+        "fr": "Darkrai",
+        "de": "Darkrai"
+      }
+    }
+  ]
+}

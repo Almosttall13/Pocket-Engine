@@ -1,0 +1,45 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-014",
+      "name": "Poliwhirl",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Poliwag",
+        "hp": 80,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ram",
+            "name": {
+              "en": "Ram",
+              "es": "Apisonar",
+              "fr": "Collision",
+              "de": "Ramme"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Poliwhirl",
+        "es": "Poliwhirl",
+        "fr": "Têtarte",
+        "de": "Quaputzi"
+      }
+    }
+  ]
+}

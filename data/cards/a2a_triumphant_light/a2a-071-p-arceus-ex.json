@@ -1,0 +1,88 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-071",
+      "name": "Arceus ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "ultimate-force",
+            "name": {
+              "en": "Ultimate Force",
+              "es": "Fuerza Definitiva",
+              "fr": "Pouvoir Ultime",
+              "de": "Ultimative Macht"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each of your Benched Pokémon.",
+              "es": "Este ataque hace 20 puntos de daño más por cada uno de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige 20 dégâts supplémentaires pour chacun de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt für jedes Pokémon auf deiner Bank 20 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "fabled-luster",
+            "name": {
+              "en": "Fabled Luster",
+              "es": "Lustre Mítico",
+              "fr": "Éclat de Légende",
+              "de": "Sagenhafter Glanz"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "specialCondition",
+                "target": "self",
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon can't be affected by any Special Conditions.",
+              "es": "Este Pokémon no puede verse afectado por ninguna Condición Especial.",
+              "fr": "Ce Pokémon ne peut être affecté par aucun État Spécial.",
+              "de": "Dieses Pokémon kann nicht von Speziellen Zuständen betroffen werden."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Arceus ex",
+        "es": "Arceus ex",
+        "fr": "Arceus-ex",
+        "de": "Arceus-ex"
+      }
+    }
+  ]
+}

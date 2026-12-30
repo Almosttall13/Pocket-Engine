@@ -1,0 +1,45 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-029",
+      "name": "Team Rocket's Mr. Mime",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slap-push",
+            "name": {
+              "en": "Slap Push",
+              "es": "Empujón con Bofetón",
+              "fr": "Grande Claque",
+              "de": "Stoß"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Mr. Mime",
+        "es": "Mr. Mime del Team Rocket",
+        "fr": "M. Mime de la Team Rocket",
+        "de": "Team Rockets Pantimos"
+      }
+    }
+  ]
+}

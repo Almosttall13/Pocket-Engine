@@ -1,0 +1,69 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-037",
+      "name": "Heatmor",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "roasting-heat",
+            "name": {
+              "en": "Roasting Heat",
+              "es": "Calor Abrasador",
+              "fr": "Rôtissoire",
+              "de": "Bratende Hitze"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "burned"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is Burned, this attack does 60 more damage.",
+              "es": "Si el Pokémon Activo de tu rival está Quemado, este ataque hace 60 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est Brûlé, cette attaque inflige 60 dégâts de plus.",
+              "de": "Wenn das Aktive Pokémon deines Gegners verbrannt ist, fügt diese Attacke 60 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heatmor",
+        "es": "Heatmor",
+        "fr": "Aflamanoir",
+        "de": "Furnifraß"
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-109",
+      "name": "Guzzlord",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 150,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "tags": [
+          "ultra_beasts"
+        ],
+        "attacks": [
+          {
+            "id": "breakcore",
+            "name": {
+              "en": "Breakcore",
+              "es": "Breakcore",
+              "fr": "Breakcore",
+              "de": "Breakcore"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "Discard",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, discard your opponent's Active Pokémon.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, descarta el Pokémon Activo de tu rival.",
+              "fr": "Lancez une pièce. Si c'est face, défaussez le Pokémon Actif de votre adversaire.",
+              "de": "Wirf 1 Münze. Lege bei Kopf das Aktive Pokémon deines Gegners auf seinen Ablagestapel."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Guzzlord",
+        "es": "Guzzlord",
+        "fr": "Engloutyran",
+        "de": "Schlingking"
+      }
+    }
+  ]
+}

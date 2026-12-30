@@ -1,0 +1,46 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-143",
+      "name": "Type: Null",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle",
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Type: Null",
+        "es": "Código Cero",
+        "fr": "Type:0",
+        "de": "Typ:Null"
+      }
+    }
+  ]
+}

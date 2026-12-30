@@ -1,0 +1,66 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-032",
+      "name": "Mr. Mime",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "juggling",
+            "name": {
+              "en": "Juggling",
+              "es": "Malabarismo",
+              "fr": "Jonglerie",
+              "de": "Jongleur"
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 4
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 4 coins. This attack does 20 damage for each heads.",
+              "es": "Lanza 4 monedas. Este ataque hace 20 puntos de daño por cada cara.",
+              "fr": "Lancez 4 pièces. Cette attaque inflige 20 dégâts pour chaque côté face.",
+              "de": "Wirf 4 Münzen. Diese Attacke fügt 20 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mr. Mime",
+        "es": "Mr. Mime",
+        "fr": "M. Mime",
+        "de": "Pantimos"
+      }
+    }
+  ]
+}

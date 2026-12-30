@@ -1,0 +1,105 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-050",
+      "name": "Alolan Raichu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 110,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "thunder-spear",
+            "name": {
+              "en": "Thunder Spear",
+              "es": "Lanza del Trueno",
+              "fr": "Lance-Éclair",
+              "de": "Donnerspeer"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 50 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 50 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 50 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "surge-surfer",
+            "name": {
+              "en": "Surge Surfer",
+              "es": "Cola Surf",
+              "fr": "Surf Caudal",
+              "de": "Surf-Schweif"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": "all",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "stadiumInPlay"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If a Stadium is in play, this Pokémon has no Retreat Cost.",
+              "es": "Si hay un Estadio en juego, este Pokémon no tiene ningún Coste de Retirada.",
+              "fr": "Si un Stade est en jeu, ce Pokémon n'a pas de Coût de Retraite.",
+              "de": "Wenn eine Stadionkarte im Spiel ist, hat dieses Pokémon keine Rückzugskosten."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Alolan Raichu",
+        "es": "Raichu de Alola",
+        "fr": "Raichu d'Alola",
+        "de": "Alola-Raichu"
+      }
+    }
+  ]
+}

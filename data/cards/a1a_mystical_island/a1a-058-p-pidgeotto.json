@@ -1,0 +1,47 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-058",
+      "name": "Pidgeotto",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pidgey",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wing-attack",
+            "name": {
+              "en": "Wing Attack",
+              "es": "Ataque Ala",
+              "fr": "Cru-Ailes",
+              "de": "Flügelschlag"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pidgeotto",
+        "es": "Pidgeotto",
+        "fr": "Roucoups",
+        "de": "Tauboga"
+      }
+    }
+  ]
+}

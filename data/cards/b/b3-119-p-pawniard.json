@@ -1,0 +1,45 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-119",
+      "name": "Pawniard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cut-up",
+            "name": {
+              "en": "Cut Up",
+              "es": "Trocear",
+              "fr": "Découpage",
+              "de": "Zerhäckseln"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pawniard",
+        "es": "Pawniard",
+        "fr": "Scalpion",
+        "de": "Gladiantri"
+      }
+    }
+  ]
+}

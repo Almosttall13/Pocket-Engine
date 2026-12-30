@@ -1,0 +1,45 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-137",
+      "name": "Buneary",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "splash",
+            "name": {
+              "en": "Splash",
+              "es": "Salpicadura",
+              "fr": "Trempette",
+              "de": "Platscher"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Buneary",
+        "es": "Buneary",
+        "fr": "Laporeille",
+        "de": "Haspiror"
+      }
+    }
+  ]
+}

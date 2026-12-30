@@ -1,0 +1,65 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-067",
+      "name": "Hypno",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Drowzee",
+        "hp": 110,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "psychic",
+            "name": {
+              "en": "Psychic",
+              "es": "Psíquico",
+              "fr": "Psyko",
+              "de": "Psychokinese"
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each Energy attached to your opponent's Active Pokémon.",
+              "es": "Este ataque hace 20 puntos de daño más por cada Energía unida al Pokémon Activo de tu rival.",
+              "fr": "Cette attaque inflige 20 dégâts de plus pour chaque Énergie attachée au Pokémon Actif de votre adversaire.",
+              "de": "Diese Attacke fügt für jede an das Aktive Pokémon deines Gegners angelegte Energie 20 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hypno",
+        "es": "Hypno",
+        "fr": "Hypnomade",
+        "de": "Hypno"
+      }
+    }
+  ]
+}

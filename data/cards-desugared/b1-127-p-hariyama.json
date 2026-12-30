@@ -1,0 +1,79 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-127",
+      "name": "Hariyama",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Makuhita",
+        "hp": 130,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "slapping-knockdown",
+            "name": {
+              "en": "Slapping Knockdown",
+              "es": "Palmada Derribo",
+              "fr": "Paume Terrassante",
+              "de": "Rempelklatscher"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "Discard",
+                "beforeDamage": true,
+                "target": {
+                  "query": {
+                    "entity": "tool",
+                    "zone": {
+                      "location": "attached",
+                      "attachedTo": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      }
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Before doing damage, discard all Pokémon Tools from your opponent's Active Pokémon.",
+              "es": "Antes de infligir daño, descarta todas las Herramientas Pokémon del Pokémon Activo de tu rival.",
+              "fr": "Avant d'infliger des dégâts, défaussez tous les Outils Pokémon du Pokémon Actif de votre adversaire.",
+              "de": "Bevor du Schaden zufügst, lege alle Pokémon-Ausrüstungen vom Aktiven Pokémon deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hariyama",
+        "es": "Hariyama",
+        "fr": "Hariyama",
+        "de": "Hariyama"
+      }
+    }
+  ]
+}

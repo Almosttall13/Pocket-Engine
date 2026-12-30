@@ -1,0 +1,94 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-011",
+      "name": "Vespiquen ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Combee",
+        "hp": 140,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "chase-order",
+            "name": {
+              "en": "Chase Order",
+              "es": "Orden de Seguimiento",
+              "fr": "Ordre de Poursuite",
+              "de": "Jagdbefehl"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Discard",
+                "id": "d",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "grass"
+                      },
+                      {
+                        "check": "stage",
+                        "value": "basic"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "playerChoice",
+                      "min": 0,
+                      "max": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 70,
+                "per": {
+                  "ref": "d",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "You may discard 1 of your Benched Basic [G] Pokémon. If you do, this attack does 70 more damage.",
+              "es": "Puedes descartar 1 de tus Pokémon [G] Básicos en Banca. Si lo haces, este ataque inflige 70 puntos de daño más.",
+              "fr": "Vous pouvez défausser un de vos Pokémon [G] de base de Banc. Dans ce cas, cette attaque inflige 70 dégâts supplémentaires.",
+              "de": "Du kannst 1 Basis-[G]-Pokémon von deiner Bank auf deinen Ablagestapel legen. Wenn du das machst, fügt diese Attacke 70 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Vespiquen ex",
+        "es": "Vespiquen ex",
+        "fr": "Apireine-ex",
+        "de": "Honweisel-ex"
+      }
+    }
+  ]
+}

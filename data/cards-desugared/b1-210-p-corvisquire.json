@@ -1,0 +1,46 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-210",
+      "name": "Corvisquire",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rookidee",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "drill-peck",
+            "name": {
+              "en": "Drill Peck",
+              "es": "Pico Taladro",
+              "fr": "Bec Vrille",
+              "de": "Bohrschnabel"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Corvisquire",
+        "es": "Corvisquire",
+        "fr": "Bleuseille",
+        "de": "Kranoviz"
+      }
+    }
+  ]
+}

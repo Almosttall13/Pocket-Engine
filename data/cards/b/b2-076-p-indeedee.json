@@ -1,0 +1,74 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-076",
+      "name": "Indeedee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "zen-shard",
+            "name": {
+              "en": "Zen Shard",
+              "es": "Fragmento Zen",
+              "fr": "Éclat Zen",
+              "de": "Zen-Scherbe"
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "psychic"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 70
+              }
+            ],
+            "text": {
+              "en": "This attack does 70 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque hace 70 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige 70 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon auf der Bank deines Gegners 70 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Indeedee",
+        "es": "Indeedee",
+        "fr": "Wimessir",
+        "de": "Servol"
+      }
+    }
+  ]
+}

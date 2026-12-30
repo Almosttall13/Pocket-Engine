@@ -1,0 +1,72 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-023",
+      "name": "Origin Forme Palkia",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "zone-smash",
+            "name": {
+              "en": "Zone Smash",
+              "es": "Zona Demoledora",
+              "fr": "Zone d'Impact",
+              "de": "Zonenbruch"
+            },
+            "cost": [
+              "water",
+              "water",
+              "water"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 60 more damage.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 60\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Origin Forme Palkia",
+        "es": "Palkia Origen",
+        "fr": "Palkia Forme Originelle",
+        "de": "Ur-Palkia"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-030",
+      "name": "Heat Rotom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "heat-breath",
+            "name": {
+              "en": "Heat Breath",
+              "es": "Aliento Ardiente",
+              "fr": "Souffle Ardent",
+              "de": "Heißer Atem"
+            },
+            "cost": [
+              "fire",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 30,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 30 more damage.",
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 30 puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 30 dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 30 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heat Rotom",
+        "es": "Rotom Calor",
+        "fr": "Motisma Chaleur",
+        "de": "Hitze-Rotom"
+      }
+    }
+  ]
+}

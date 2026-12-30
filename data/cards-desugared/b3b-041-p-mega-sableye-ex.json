@@ -1,0 +1,71 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-041",
+      "name": "Mega Sableye ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 170,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "cursed-jewel",
+            "name": {
+              "en": "Cursed Jewel",
+              "es": "Gema Maldita",
+              "fr": "Joyau Maudit",
+              "de": "Verfluchtes Juwel"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    },
+                    "amount": 40
+                  }
+                ],
+                "duration": "opponentNextTurn",
+                "target": {
+                  "type": "self"
+                }
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, if this Pokémon is damaged by an attack, do 40 damage to the Attacking Pokémon.",
+              "es": "Durante el próximo turno de tu rival, si este Pokémon resulta dañado por un ataque, el Pokémon Atacante sufre 40\u00A0puntos de daño.",
+              "fr": "Pendant le prochain tour de votre adversaire, si ce Pokémon subit les dégâts d'une attaque, le Pokémon Attaquant subit 40\u00A0dégâts.",
+              "de": "Wenn diesem Pokémon während des nächsten Zuges deines Gegners durch eine Attacke Schaden zugefügt wird, füge dem Angreifenden Pokémon 40\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Sableye ex",
+        "es": "Mega-Sableye ex",
+        "fr": "Méga-Ténéfix-ex",
+        "de": "Mega-Zobiris-ex"
+      }
+    }
+  ]
+}

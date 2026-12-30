@@ -1,0 +1,47 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-041",
+      "name": "Hitmonchan",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "magnum-punch",
+            "name": {
+              "en": "Magnum Punch",
+              "es": "Puño Mágnum",
+              "fr": "Poing Magnum",
+              "de": "Magnum-Schlag"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 90,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hitmonchan",
+        "es": "Hitmonchan",
+        "fr": "Tygnon",
+        "de": "Nockchan"
+      }
+    }
+  ]
+}

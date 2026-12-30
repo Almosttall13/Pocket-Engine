@@ -1,0 +1,62 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-050",
+      "name": "Wishiwashi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "call-for-family",
+            "name": {
+              "en": "Call for Family",
+              "es": "Llamar a la Familia",
+              "fr": "Appel à la Famille",
+              "de": "Familienruf"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "name": [
+                    "Wishiwashi",
+                    "Wishiwashi ex"
+                  ]
+                },
+                "count": 1,
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Wishiwashi or Wishiwashi ex from your deck onto your Bench.",
+              "es": "Pon 1 carta aleatoria de entre Wishiwashi o Wishiwashi ex de tu baraja en tu Banca.",
+              "fr": "Placez une\u00A0carte au hasard entre Froussardine ou Froussardine-ex de votre deck sur votre Banc.",
+              "de": "Lege von den Karten Lusardin und Lusardin-ex 1 zufällige aus deinem Deck auf deine Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wishiwashi",
+        "es": "Wishiwashi",
+        "fr": "Froussardine",
+        "de": "Lusardin"
+      }
+    }
+  ]
+}

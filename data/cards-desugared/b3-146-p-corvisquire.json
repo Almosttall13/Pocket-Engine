@@ -1,0 +1,77 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-146",
+      "name": "Corvisquire",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rookidee",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "joust",
+            "name": {
+              "en": "Joust",
+              "es": "Justa",
+              "fr": "Joute",
+              "de": "Lanzenstich"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Discard",
+                "beforeDamage": true,
+                "target": {
+                  "query": {
+                    "entity": "tool",
+                    "zone": {
+                      "location": "attached",
+                      "attachedTo": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      }
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Before doing damage, discard all Pokémon Tools from your opponent's Active Pokémon.",
+              "es": "Antes de infligir daño, descarta todas las Herramientas Pokémon del Pokémon Activo de tu rival.",
+              "fr": "Avant d'infliger des dégâts, défaussez tous les Outils Pokémon du Pokémon Actif de votre adversaire.",
+              "de": "Bevor du Schaden zufügst, lege alle Pokémon-Ausrüstungen vom Aktiven Pokémon deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Corvisquire",
+        "es": "Corvisquire",
+        "fr": "Bleuseille",
+        "de": "Kranoviz"
+      }
+    }
+  ]
+}

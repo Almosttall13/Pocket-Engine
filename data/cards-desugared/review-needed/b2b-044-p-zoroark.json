@@ -24,7 +24,7 @@
             "cost": [
               "darkness"
             ],
-            "damage": 0,
+            "damage": null,
             "effects": [
               {
                 "type": "VariableDamage",

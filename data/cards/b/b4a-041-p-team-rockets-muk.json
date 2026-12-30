@@ -1,0 +1,65 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-041",
+      "name": "Team Rocket's Muk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Team Rocket's Grimer",
+        "hp": 120,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "poison-absorption",
+            "name": {
+              "en": "Poison Absorption",
+              "es": "Absorción Veneno",
+              "fr": "Absorption de Poison",
+              "de": "Giftabsorption"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": "self",
+                "amount": 60,
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "poisoned"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is Poisoned, heal 60 damage from this Pokémon.",
+              "es": "Si el Pokémon Activo de tu rival está Envenenado, cura 60 puntos de daño a este Pokémon.",
+              "fr": "Si le Pokémon Actif de votre adversaire est Empoisonné, soignez 60 dégâts de ce Pokémon.",
+              "de": "Wenn das Aktive Pokémon deines Gegners vergiftet ist, heile 60 Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Muk",
+        "es": "Muk del Team Rocket",
+        "fr": "Grotadmorv de la Team Rocket",
+        "de": "Team Rockets Sleimok"
+      }
+    }
+  ]
+}

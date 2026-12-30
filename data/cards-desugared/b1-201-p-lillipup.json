@@ -1,0 +1,58 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-201",
+      "name": "Lillipup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "collect",
+            "name": {
+              "en": "Collect",
+              "es": "Coleccionar",
+              "fr": "Collecte",
+              "de": "Sammeln"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card.",
+              "es": "Roba 1\u00A0carta.",
+              "fr": "Piochez une\u00A0carte.",
+              "de": "Ziehe 1 Karte."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lillipup",
+        "es": "Lillipup",
+        "fr": "Ponchiot",
+        "de": "Yorkleff"
+      }
+    }
+  ]
+}

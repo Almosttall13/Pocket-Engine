@@ -1,0 +1,81 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-018",
+      "name": "Wartortle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Squirtle",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "waterfall",
+            "name": {
+              "en": "Waterfall",
+              "es": "Cascada",
+              "fr": "Cascade",
+              "de": "Kaskade"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "shell-shield",
+            "name": {
+              "en": "Shell Shield",
+              "es": "Escudo Caparazón",
+              "fr": "Carapace",
+              "de": "Panzerhülle"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamagePrevention",
+                "direction": "incoming",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "permanent",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "bench"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is on your Bench, prevent all damage done to this Pokémon by attacks.",
+              "es": "Mientras este Pokémon esté en tu Banca, evita todo el daño infligido a este Pokémon por ataques.",
+              "fr": "Tant que ce Pokémon est sur votre Banc, évitez tous les dégâts infligés à ce Pokémon par les attaques.",
+              "de": "Solange sich dieses Pokémon auf deiner Bank befindet, verhindere allen Schaden, der diesem Pokémon durch Attacken zugefügt wird."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Wartortle",
+        "es": "Wartortle",
+        "fr": "Carabaffe",
+        "de": "Schillok"
+      }
+    }
+  ]
+}

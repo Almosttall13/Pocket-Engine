@@ -1,0 +1,64 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-038",
+      "name": "Donphan",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Phanpy",
+        "hp": 120,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "rolling-spin",
+            "name": {
+              "en": "Rolling Spin",
+              "es": "Giro Ondulante",
+              "fr": "Tournis Roulis",
+              "de": "Drehwalze"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "yourNextTurn",
+                "attackId": "rolling-spin"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon's Rolling Spin attack does +60 damage.",
+              "es": "Durante tu próximo turno, el ataque Giro Ondulante de este Pokémon hace +60 puntos de daño.",
+              "fr": "Pendant votre prochain tour, l'attaque Tournis Roulis de ce Pokémon inflige +\u00A060\u00A0dégâts.",
+              "de": "Während deines nächsten Zuges fügt die Attacke Drehwalze von diesem Pokémon +\u00A060\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Donphan",
+        "es": "Donphan",
+        "fr": "Donphan",
+        "de": "Donphan"
+      }
+    }
+  ]
+}

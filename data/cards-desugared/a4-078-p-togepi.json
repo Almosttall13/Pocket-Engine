@@ -1,0 +1,73 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-078",
+      "name": "Togepi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "charm",
+            "name": {
+              "en": "Charm",
+              "es": "Encanto",
+              "fr": "Charme",
+              "de": "Charme"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": -20,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, attacks used by the Defending Pokémon do −20 damage.",
+              "es": "Durante el próximo turno de tu rival, los ataques del Pokémon Defensor hacen -20\u00A0puntos de daño.",
+              "fr": "Pendant le prochain tour de votre adversaire, les attaques utilisées par le Pokémon Défenseur infligent −\u00A020\u00A0dégâts.",
+              "de": "Während des nächsten Zuges deines Gegners fügen die Attacken des Verteidigenden Pokémon −\u00A020\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Togepi",
+        "es": "Togepi",
+        "fr": "Togepi",
+        "de": "Togepi"
+      }
+    }
+  ]
+}

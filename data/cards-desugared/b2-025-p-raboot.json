@@ -1,0 +1,45 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-025",
+      "name": "Raboot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Scorbunny",
+        "hp": 80,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "kick",
+            "name": {
+              "en": "Kick",
+              "es": "Patada",
+              "fr": "Koud'Pied",
+              "de": "Tritt"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Raboot",
+        "es": "Raboot",
+        "fr": "Lapyro",
+        "de": "Kickerlo"
+      }
+    }
+  ]
+}

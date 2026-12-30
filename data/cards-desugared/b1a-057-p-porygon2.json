@@ -1,0 +1,46 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-057",
+      "name": "Porygon2",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Porygon",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "speed-attack",
+            "name": {
+              "en": "Speed Attack",
+              "es": "Ataque Fugaz",
+              "fr": "Attaque Rapide",
+              "de": "Tempoangriff"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Porygon2",
+        "es": "Porygon2",
+        "fr": "Porygon2",
+        "de": "Porygon2"
+      }
+    }
+  ]
+}

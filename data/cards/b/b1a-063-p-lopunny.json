@@ -1,0 +1,66 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-063",
+      "name": "Lopunny",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Buneary",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "double-kick",
+            "name": {
+              "en": "Double Kick",
+              "es": "Doble Patada",
+              "fr": "Double Pied",
+              "de": "Doppelkick"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 50 damage for each heads.",
+              "es": "Lanza 2 monedas. Este ataque hace 50 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 50 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 50 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lopunny",
+        "es": "Lopunny",
+        "fr": "Lockpin",
+        "de": "Schlapor"
+      }
+    }
+  ]
+}

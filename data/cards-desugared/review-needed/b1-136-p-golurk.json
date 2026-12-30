@@ -25,7 +25,7 @@
               "fighting",
               "fighting"
             ],
-            "damage": 0,
+            "damage": null,
             "effects": [
               {
                 "type": "RevealDeck",

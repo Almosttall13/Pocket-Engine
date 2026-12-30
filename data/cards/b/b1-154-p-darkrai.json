@@ -1,0 +1,59 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-154",
+      "name": "Darkrai",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "shadow-cage",
+            "name": {
+              "en": "Shadow Cage",
+              "es": "Jaula Sombría",
+              "fr": "Cage d'Ombre",
+              "de": "Schattenverlies"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "retreat",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, the Defending Pokémon can't retreat.",
+              "es": "Durante el próximo turno de tu rival, el Pokémon Defensor no puede retirarse.",
+              "fr": "Pendant le prochain tour de votre adversaire, le Pokémon Défenseur ne peut pas battre en retraite.",
+              "de": "Während des nächsten Zuges deines Gegners kann sich das Verteidigende Pokémon nicht zurückziehen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Darkrai",
+        "es": "Darkrai",
+        "fr": "Darkrai",
+        "de": "Darkrai"
+      }
+    }
+  ]
+}

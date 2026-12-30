@@ -1,0 +1,73 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-031",
+      "name": "Carbink",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "glittering-gift",
+            "name": {
+              "en": "Glittering Gift",
+              "es": "Regalo Centelleante",
+              "fr": "Cadeau Étincelant",
+              "de": "Glitzerndes Geschenk"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "energyType": "psychic",
+                "source": "energyZone",
+                "distribution": "playerChoice",
+                "pool": 2,
+                "perRecipient": 1
+              }
+            ],
+            "text": {
+              "en": "Choose 2 of your Benched Pokémon. For each of those Pokémon, take a [P] Energy from your Energy Zone and attach it to that Pokémon.",
+              "es": "Elige 2 de tus Pokémon en Banca. Para cada uno de ellos, une 1 Energía\u00A0[P] de tu área de Energía a ese Pokémon.",
+              "fr": "Choisissez 2 de vos Pokémon de Banc. Pour chacun de ces Pokémon, prenez une\u00A0Énergie\u00A0[P] de votre zone Énergie et attachez-la à ce Pokémon.",
+              "de": "Wähle 2 Pokémon auf deiner Bank. Lege für jedes jener Pokémon 1\u00A0[P]-Energie aus deinem Energiebereich an jene Pokémon an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Carbink",
+        "es": "Carbink",
+        "fr": "Strassie",
+        "de": "Rocara"
+      }
+    }
+  ]
+}

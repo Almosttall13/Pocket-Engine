@@ -1,0 +1,46 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-059",
+      "name": "Alolan Geodude",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "knuckle-punch",
+            "name": {
+              "en": "Knuckle Punch",
+              "es": "Puño con Nudillos",
+              "fr": "Coud'Phalange",
+              "de": "Knöchelhieb"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Geodude",
+        "es": "Geodude de Alola",
+        "fr": "Racaillou d'Alola",
+        "de": "Alola-Kleinstein"
+      }
+    }
+  ]
+}

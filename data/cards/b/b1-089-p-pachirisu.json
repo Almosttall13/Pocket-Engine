@@ -1,0 +1,70 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-089",
+      "name": "Pachirisu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "attack-the-wound",
+            "name": {
+              "en": "Attack the Wound",
+              "es": "Ataque a la Herida",
+              "fr": "Défi de la Plaie",
+              "de": "Wundschmerz"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon has damage on it, this attack does 30 more damage.",
+              "es": "Si el Pokémon Activo de tu rival ya tiene daño, este ataque hace 30 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire a subi des dégâts, cette attaque inflige 30 dégâts de plus.",
+              "de": "Wenn dem Aktiven Pokémon deines Gegners bereits Schaden zugefügt wurde, fügt diese Attacke 30 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pachirisu",
+        "es": "Pachirisu",
+        "fr": "Pachirisu",
+        "de": "Pachirisu"
+      }
+    }
+  ]
+}

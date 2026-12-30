@@ -1,0 +1,46 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-081",
+      "name": "Sandygast",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "vibration",
+            "name": {
+              "en": "Vibration",
+              "es": "Vibración",
+              "fr": "Vibration",
+              "de": "Schwingung"
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sandygast",
+        "es": "Sandygast",
+        "fr": "Bacabouh",
+        "de": "Sankabuh"
+      }
+    }
+  ]
+}

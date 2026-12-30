@@ -1,0 +1,69 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-053",
+      "name": "Floatzel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Buizel",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "attack-the-wound",
+            "name": {
+              "en": "Attack the Wound",
+              "es": "Ataque a la Herida",
+              "fr": "Défi de la Plaie",
+              "de": "Wundschmerz"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon has damage on it, this attack does 60 more damage.",
+              "es": "Si el Pokémon Activo de tu rival ya tiene daño, este ataque hace 60 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire a subi des dégâts, cette attaque inflige 60 dégâts de plus.",
+              "de": "Wenn dem Aktiven Pokémon deines Gegners bereits Schaden zugefügt wurde, fügt diese Attacke 60 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Floatzel",
+        "es": "Floatzel",
+        "fr": "Mustéflott",
+        "de": "Bojelin"
+      }
+    }
+  ]
+}

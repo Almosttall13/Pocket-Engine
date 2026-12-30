@@ -1,0 +1,46 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-093",
+      "name": "Sudowoodo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "rock-throw",
+            "name": {
+              "en": "Rock Throw",
+              "es": "Lanzarrocas",
+              "fr": "Jet-Pierres",
+              "de": "Steinwurf"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sudowoodo",
+        "es": "Sudowoodo",
+        "fr": "Simularbre",
+        "de": "Mogelbaum"
+      }
+    }
+  ]
+}

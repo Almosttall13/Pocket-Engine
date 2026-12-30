@@ -25,7 +25,7 @@
               "colorless",
               "colorless"
             ],
-            "damage": 0,
+            "damage": null,
             "effects": [
               {
                 "type": "RevealHand",

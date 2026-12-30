@@ -1,0 +1,80 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-025",
+      "name": "Pachirisu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "plasma",
+            "name": {
+              "en": "Plasma",
+              "es": "Plasma",
+              "fr": "Plasma",
+              "de": "Plasma"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "lightning"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "energyType": "lightning",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [L] Energy from your Energy Zone and attach it to 1 of your Benched [L] Pokémon.",
+              "es": "Une 1 Energía\u00A0[L] de tu área de Energía a 1 de tus Pokémon\u00A0[L] en Banca.",
+              "fr": "Prenez une\u00A0Énergie\u00A0[L] de votre zone Énergie et attachez-la à l'un de vos Pokémon\u00A0[L] de Banc.",
+              "de": "Lege 1\u00A0[L]-Energie aus deinem Energiebereich an 1\u00A0[L]-Pokémon auf deiner Bank an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pachirisu",
+        "es": "Pachirisu",
+        "fr": "Pachirisu",
+        "de": "Pachirisu"
+      }
+    }
+  ]
+}

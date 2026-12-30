@@ -1,0 +1,61 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-014",
+      "name": "Lapras ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "bubble-drain",
+            "name": {
+              "en": "Bubble Drain",
+              "es": "Drenaje Burbujas",
+              "fr": "Vide Bulle",
+              "de": "Blasengully"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Heal 20 damage from this Pokémon.",
+              "es": "Cura 20\u00A0puntos de daño a este Pokémon.",
+              "fr": "Soignez 20\u00A0dégâts de ce Pokémon.",
+              "de": "Heile 20\u00A0Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lapras ex",
+        "es": "Lapras ex",
+        "fr": "Lokhlass-ex",
+        "de": "Lapras-ex"
+      }
+    }
+  ]
+}

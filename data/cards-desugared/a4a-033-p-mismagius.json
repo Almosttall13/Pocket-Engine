@@ -1,0 +1,88 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-033",
+      "name": "Mismagius",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Misdreavus",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cursed-prose",
+            "name": {
+              "en": "Cursed Prose",
+              "es": "Prosa Maldita",
+              "fr": "Mots Maudits",
+              "de": "Verfluchende Worte"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "holder"
+                    },
+                    "amount": 90
+                  }
+                ],
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your opponent's next turn, do 90 damage to the Defending Pokémon.",
+              "es": "Al final del próximo turno de tu rival, haz 90\u00A0puntos de daño al Pokémon Defensor.",
+              "fr": "À la fin du prochain tour de votre adversaire, infligez 90\u00A0dégâts au Pokémon Défenseur.",
+              "de": "Füge dem Verteidigenden Pokémon am Ende des nächsten Zuges deines Gegners 90\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mismagius",
+        "es": "Mismagius",
+        "fr": "Magirêve",
+        "de": "Traunmagil"
+      }
+    }
+  ]
+}

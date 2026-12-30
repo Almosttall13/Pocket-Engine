@@ -1,0 +1,47 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-091",
+      "name": "Zebstrika",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Blitzle",
+        "hp": 100,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "electric-ball",
+            "name": {
+              "en": "Electric Ball",
+              "es": "Bola Eléctrica",
+              "fr": "Boule de Foudre",
+              "de": "Stromball"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 90,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Zebstrika",
+        "es": "Zebstrika",
+        "fr": "Zéblitz",
+        "de": "Zebritz"
+      }
+    }
+  ]
+}

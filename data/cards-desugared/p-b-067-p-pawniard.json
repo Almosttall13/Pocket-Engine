@@ -1,0 +1,60 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-067",
+      "name": "Pawniard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "call-for-family",
+            "name": {
+              "en": "Call for Family",
+              "es": "Llamar a la Familia",
+              "fr": "Appel à la Famille",
+              "de": "Familienruf"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "stage": "basic"
+                },
+                "destination": "bench",
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Basic Pokémon from your deck onto your Bench.",
+              "es": "Pon 1 Pokémon Básico aleatorio de tu baraja en tu Banca.",
+              "fr": "Placez un\u00A0Pokémon de base au hasard de votre deck sur votre Banc.",
+              "de": "Lege 1 zufälliges Basis-Pokémon aus deinem Deck auf deine Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pawniard",
+        "es": "Pawniard",
+        "fr": "Scalpion",
+        "de": "Gladiantri"
+      }
+    }
+  ]
+}

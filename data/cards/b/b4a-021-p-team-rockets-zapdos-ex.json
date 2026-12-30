@@ -1,0 +1,98 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-021",
+      "name": "Team Rocket's Zapdos ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "electro-ball",
+            "name": {
+              "en": "Electro Ball",
+              "es": "Bola Voltio",
+              "fr": "Boule Élek",
+              "de": "Elektroball"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          },
+          {
+            "id": "thunderclaw",
+            "name": {
+              "en": "Thunderclaw",
+              "es": "Garra Tronadora",
+              "fr": "Serres du Tonnerre",
+              "de": "Donnernde Klaue"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "damage",
+                        "value": 0,
+                        "operator": ">"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack also does 50 damage to 1 of your opponent's Benched Pokémon that has damage on it.",
+              "es": "Este ataque también hace 50 puntos de daño a 1 de los Pokémon en Banca de tu rival que ya tenga daño.",
+              "fr": "Cette attaque inflige aussi 50 dégâts à un des Pokémon de Banc de votre adversaire ayant subi des dégâts.",
+              "de": "Diese Attacke fügt auch 1 Pokémon auf der Bank deines Gegners, dem bereits Schaden zugefügt wurde, 50 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Zapdos ex",
+        "es": "Zapdos ex del Team Rocket",
+        "fr": "Électhor-ex de la Team Rocket",
+        "de": "Team Rockets Zapdos-ex"
+      }
+    }
+  ]
+}

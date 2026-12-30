@@ -1,0 +1,58 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-057",
+      "name": "Delibird",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stumbling-draw",
+            "name": {
+              "en": "Stumbling Draw",
+              "es": "Robo a Trompicones",
+              "fr": "Glissé-Pioché",
+              "de": "Stolperzieher"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card.",
+              "es": "Roba 1\u00A0carta.",
+              "fr": "Piochez une\u00A0carte.",
+              "de": "Ziehe 1 Karte."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Delibird",
+        "es": "Delibird",
+        "fr": "Cadoizo",
+        "de": "Botogel"
+      }
+    }
+  ]
+}

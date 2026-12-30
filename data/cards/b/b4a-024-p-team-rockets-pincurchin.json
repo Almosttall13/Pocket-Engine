@@ -1,0 +1,56 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-024",
+      "name": "Team Rocket's Pincurchin",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "poison-jab",
+            "name": {
+              "en": "Poison Jab",
+              "es": "Puya Nociva",
+              "fr": "Direct Toxik",
+              "de": "Gifthieb"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Pincurchin",
+        "es": "Pincurchin del Team Rocket",
+        "fr": "Wattapik de la Team Rocket",
+        "de": "Team Rockets Britzigel"
+      }
+    }
+  ]
+}

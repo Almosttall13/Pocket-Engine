@@ -1,0 +1,94 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-008",
+      "name": "Charmeleon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Charmander",
+        "hp": 80,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "slash",
+            "name": {
+              "en": "Slash",
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "ignition",
+            "name": {
+              "en": "Ignition",
+              "es": "Llama de Ignición",
+              "fr": "Préchauffe",
+              "de": "Zündung"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "condition": [
+              {
+                "subject": "activeSelf",
+                "check": "type",
+                "value": "fire"
+              }
+            ],
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "fire",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may take a [R] Energy from your Energy Zone and attach it to your Active [R] Pokémon.",
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano para hacer evolucionar a uno de tus Pokémon, puedes unir 1 Energía\u00A0[R] de tu área de Energía a tu Pokémon\u00A0[R] Activo.",
+              "fr": "Une fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main pour faire évoluer un de vos Pokémon, vous pouvez prendre une\u00A0Énergie\u00A0[R] de votre zone Énergie et l'attacher à votre Pokémon\u00A0[R] Actif.",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon von deiner Hand spielst, um 1 deiner Pokémon zu entwickeln, kannst du 1 [R]-Energie aus deinem Energiebereich an dein Aktives [R]-Pokémon anlegen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Charmeleon",
+        "es": "Charmeleon",
+        "fr": "Reptincel",
+        "de": "Glutexo"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-008",
+      "name": "Flareon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "assisting-heater",
+            "name": {
+              "en": "Assisting Heater",
+              "es": "Caldera de Apoyo",
+              "fr": "Assistant Thermique",
+              "de": "Zusatzhitze"
+            },
+            "cost": [
+              "fire",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "amount": 1,
+                "energyType": "fire",
+                "source": "energyZone",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Take a [R] Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+              "es": "Une 1 Energía [R] de tu área de Energía a 1 de tus Pokémon en Banca.",
+              "fr": "Prenez une Énergie [R] de votre zone Énergie et attachez-la à un de vos Pokémon de Banc.",
+              "de": "Lege 1 [R]-Energie aus deinem Energiebereich an 1 Pokémon auf deiner Bank an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Flareon",
+        "es": "Flareon",
+        "fr": "Pyroli",
+        "de": "Flamara"
+      }
+    }
+  ]
+}

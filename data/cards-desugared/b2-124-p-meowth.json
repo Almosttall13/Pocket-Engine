@@ -1,0 +1,96 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-124",
+      "name": "Meowth",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "feelin-fine",
+            "name": {
+              "en": "Feelin' Fine",
+              "es": "Buen Rollito",
+              "fr": "Mode Cool",
+              "de": "Wohl fühlen"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card.",
+              "es": "Roba 1\u00A0carta.",
+              "fr": "Piochez une\u00A0carte.",
+              "de": "Ziehe 1 Karte."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "carefree-steps",
+            "name": {
+              "en": "Carefree Steps",
+              "es": "Pasos Libres",
+              "fr": "Pas Insouciants",
+              "de": "Unbekümmerte Schritte"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damageIncoming",
+                "then": [
+                  {
+                    "type": "FlipCoins",
+                    "target": {
+                      "type": "self"
+                    },
+                    "coins": 1,
+                    "onHeads": [
+                      {
+                        "type": "ReduceDamage",
+                        "amount": "all"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If any damage is done to this Pokémon by attacks, flip a coin. If heads, prevent that damage.",
+              "es": "Si se inflige cualquier daño a este Pokémon por ataques, lanza 1\u00A0moneda. Si sale cara, se evita ese daño.",
+              "fr": "Si des dégâts sont infligés à ce Pokémon par des attaques, lancez une pièce. Si c’est face, évitez ces dégâts.",
+              "de": "Wenn diesem Pokémon durch Attacken Schaden zugefügt wird, wirf 1\u00A0Münze. Verhindere bei Kopf jenen Schaden."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Meowth",
+        "es": "Meowth",
+        "fr": "Miaouss",
+        "de": "Mauzi"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-002",
+      "name": "Gloom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Oddish",
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leaf-step",
+            "name": {
+              "en": "Leaf Step",
+              "es": "Paso Hoja",
+              "fr": "Enjambée de Feuillage",
+              "de": "Blattschritt"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gloom",
+        "es": "Gloom",
+        "fr": "Ortide",
+        "de": "Duflor"
+      }
+    }
+  ]
+}

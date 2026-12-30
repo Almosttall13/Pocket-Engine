@@ -1,0 +1,76 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-039",
+      "name": "Team Rocket's Arbok",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Team Rocket's Ekans",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "shadow-seeker",
+            "name": {
+              "en": "Shadow Seeker",
+              "es": "Buscador de Sombras",
+              "fr": "Chercheur d'Ombres",
+              "de": "Schattensucher"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 10,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "retreatCost"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 10 more damage for each Energy in your opponent's Active Pokémon's Retreat Cost.",
+              "es": "Este ataque hace 10\u00A0puntos de daño más por cada Energía en el Coste de Retirada del Pokémon Activo de tu rival.",
+              "fr": "Cette attaque inflige 10\u00A0dégâts supplémentaires pour chaque Énergie dans le Coût de Retraite du Pokémon Actif de votre adversaire.",
+              "de": "Diese Attacke fügt für jede Energie in den Rückzugskosten des Aktiven Pokémon deines Gegners 10\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Arbok",
+        "es": "Arbok del Team Rocket",
+        "fr": "Arbok de la Team Rocket",
+        "de": "Team Rockets Arbok"
+      }
+    }
+  ]
+}

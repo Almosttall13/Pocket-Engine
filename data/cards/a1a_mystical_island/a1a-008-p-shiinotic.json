@@ -1,0 +1,57 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-008",
+      "name": "Shiinotic",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Morelull",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flickering-spores",
+            "name": {
+              "en": "Flickering Spores",
+              "es": "Esporas Parpadeantes",
+              "fr": "Spores Scintillantes",
+              "de": "Flimmernde Sporen"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Shiinotic",
+        "es": "Shiinotic",
+        "fr": "Lampignon",
+        "de": "Lamellux"
+      }
+    }
+  ]
+}

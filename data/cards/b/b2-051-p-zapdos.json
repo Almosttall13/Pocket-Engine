@@ -1,0 +1,82 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-051",
+      "name": "Zapdos",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "heavy-thunder",
+            "name": {
+              "en": "Heavy Thunder",
+              "es": "Trueno Atronador",
+              "fr": "Tonnerre Fracassant",
+              "de": "Gewaltiger Donner"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "any",
+                    "filters": [
+                      {
+                        "check": "isSource",
+                        "negate": true
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                },
+                "amount": 100
+              }
+            ],
+            "text": {
+              "en": "1 other Pokémon (either yours or your opponent's) is chosen at random 1 time. Do 100 damage to the chosen Pokémon.",
+              "es": "Se elige 1 vez a otro Pokémon aleatorio (tuyo o de tu rival). Haz 100 puntos de daño al Pokémon elegido.",
+              "fr": "Un autre Pokémon (un des vôtres ou un de ceux de votre adversaire) est choisi au hasard une fois. Infligez 100 dégâts au Pokémon choisi.",
+              "de": "1 Mal wird zufällig 1 anderes Pokémon (deines oder das deines Gegners) ausgewählt. Füge jenem Pokémon 100 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Zapdos",
+        "es": "Zapdos",
+        "fr": "Électhor",
+        "de": "Zapdos"
+      }
+    }
+  ]
+}

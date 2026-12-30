@@ -1,0 +1,47 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-138",
+      "name": "Stufful",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hammer-in",
+            "name": {
+              "en": "Hammer In",
+              "es": "Martillear",
+              "fr": "Enfoncement",
+              "de": "Einhämmern"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Stufful",
+        "es": "Stufful",
+        "fr": "Nounourson",
+        "de": "Velursi"
+      }
+    }
+  ]
+}

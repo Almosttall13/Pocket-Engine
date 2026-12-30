@@ -1,0 +1,58 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-035",
+      "name": "Piplup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "nap",
+            "name": {
+              "en": "Nap",
+              "es": "Siesta",
+              "fr": "Tit'Sieste",
+              "de": "Nickerchen"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Heal 20 damage from this Pokémon.",
+              "es": "Cura 20\u00A0puntos de daño a este Pokémon.",
+              "fr": "Soignez 20\u00A0dégâts de ce Pokémon.",
+              "de": "Heile 20\u00A0Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Piplup",
+        "es": "Piplup",
+        "fr": "Tiplouf",
+        "de": "Plinfa"
+      }
+    }
+  ]
+}

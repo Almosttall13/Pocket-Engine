@@ -1,0 +1,46 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-159",
+      "name": "Skrelp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "razor-fin",
+            "name": {
+              "en": "Razor Fin",
+              "es": "Aleta Afilada",
+              "fr": "Aileron-Rasoir",
+              "de": "Rasierflosse"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Skrelp",
+        "es": "Skrelp",
+        "fr": "Venalgue",
+        "de": "Algitt"
+      }
+    }
+  ]
+}

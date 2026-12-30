@@ -1,0 +1,71 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-026",
+      "name": "Raichu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 120,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "gigashock",
+            "name": {
+              "en": "Gigashock",
+              "es": "Gigasacudida",
+              "fr": "Electrochok",
+              "de": "Gigaschock"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 20,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to each of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 20\u00A0puntos de daño a cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 20\u00A0dégâts à chaque Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf der Bank deines Gegners 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Raichu",
+        "es": "Raichu",
+        "fr": "Raichu",
+        "de": "Raichu"
+      }
+    }
+  ]
+}

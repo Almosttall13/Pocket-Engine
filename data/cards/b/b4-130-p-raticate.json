@@ -1,0 +1,76 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-130",
+      "name": "Raticate",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rattata",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "speed-attack",
+            "name": {
+              "en": "Speed Attack",
+              "es": "Ataque Fugaz",
+              "fr": "Attaque Rapide",
+              "de": "Tempoangriff"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "treasure-collecting",
+            "name": {
+              "en": "Treasure Collecting",
+              "es": "Coleccionar Tesoros",
+              "fr": "Collecte de Trésors",
+              "de": "Schatzsammler"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "LookAtDeck",
+                "target": "self",
+                "count": 4,
+                "filter": {
+                  "cardType": "item"
+                },
+                "destination": "hand",
+                "remainder": "shuffle"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may look at the top 4 cards of your deck and put all Item cards you find there into your hand. Shuffle the other cards back into your deck.",
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano para hacer evolucionar a uno de tus Pokémon, puedes mirar las 4 primeras cartas de tu baraja. Pon en tu mano todas las cartas de Objeto que encuentres entre ellas. Pon el resto de cartas de nuevo en tu baraja y barájalas todas.",
+              "fr": "Une fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main pour faire évoluer un de vos Pokémon, vous pouvez regarder les 4 cartes du dessus de votre deck et ajouter toutes les cartes Objet que vous y trouvez à votre main. Mélangez les autres cartes avec votre deck.",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon von deiner Hand spielst, um 1 deiner Pokémon zu entwickeln, kannst du dir die obersten 4 Karten deines Decks anschauen und alle Itemkarten, die du dort findest, auf deine Hand nehmen. Mische die anderen Karten zurück in dein Deck."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Raticate",
+        "es": "Raticate",
+        "fr": "Rattatac",
+        "de": "Rattikarl"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-099",
+      "name": "Golbat",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Zubat",
+        "hp": 80,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cutting-wind",
+            "name": {
+              "en": "Cutting Wind",
+              "es": "Viento Helado",
+              "fr": "Vent Glacial",
+              "de": "Schneidender Wind"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Golbat",
+        "es": "Golbat",
+        "fr": "Nosferalto",
+        "de": "Golbat"
+      }
+    }
+  ]
+}

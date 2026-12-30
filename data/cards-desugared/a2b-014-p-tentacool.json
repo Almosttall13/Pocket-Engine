@@ -1,0 +1,45 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-014",
+      "name": "Tentacool",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rain-splash",
+            "name": {
+              "en": "Rain Splash",
+              "es": "Golpe de Lluvia",
+              "fr": "Pluie Éclaboussante",
+              "de": "Regenplatscher"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Tentacool",
+        "es": "Tentacool",
+        "fr": "Tentacool",
+        "de": "Tentacha"
+      }
+    }
+  ]
+}

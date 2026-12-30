@@ -475,5 +475,77 @@
     "local": "The Retreat Cost of each Psychic Pokémon in play (both yours and your opponent's) is 2 less.",
     "source": "The Retreat Cost of each {Psychic} Pokémon in play (both yours and your opponent’s) is 2 less.",
     "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2a-001",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 2 coins. If both of them are heads, this attack does 70 more damage.",
+    "source": "Flip 2 coins. If all of them are heads, this attack does 70 more damage.",
+    "reason": "The two card lists word this sentence differently; both mean the same."
+  },
+  {
+    "card": "A3-012",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "This attack does 100 damage to 1 of your opponent's Pokémon that have damage on them.",
+    "source": "This attack does 100 damage to 1 of your opponent’s Pokémon that has damage on it.",
+    "reason": "The two card lists word this sentence differently; both mean the same."
+  },
+  {
+    "card": "A3-051",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "This attack does 40 more damage for each of your Benched Wishiwashi or Wishiwashi ex.",
+    "source": "This attack does 40 more damage for each of your Benched Wishiwashi and Wishiwashi ex.",
+    "reason": "The two card lists word this sentence differently; both mean the same."
+  },
+  {
+    "card": "B1-176",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 2 coins. If both of them are tails, this attack does nothing.",
+    "source": "Flip 2 coins. If all of them are tails, this attack does nothing.",
+    "reason": "The two card lists word this sentence differently; both mean the same."
+  },
+  {
+    "card": "B1-182",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 2 coins. For each heads, discard a random Energy from your opponent's Active Pokémon. If both of them are tails, this attack does nothing.",
+    "source": "Flip 2 coins. For each heads, discard a random Energy from your opponent’s Active Pokémon. If all of them are tails, this attack does nothing.",
+    "reason": "The two card lists word this sentence differently; both mean the same."
+  },
+  {
+    "card": "P-B-014",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 2 coins. If both of them are heads, this attack does 20 more damage.",
+    "source": "Flip 2 coins. If all of them are heads, this attack does 20 more damage.",
+    "reason": "The two card lists word this sentence differently; both mean the same."
   }
 ]

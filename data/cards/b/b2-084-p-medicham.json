@@ -1,0 +1,71 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-084",
+      "name": "Medicham",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meditite",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psykick",
+            "name": {
+              "en": "Psykick",
+              "es": "Psicopatada",
+              "fr": "Coup d'Pied Psy",
+              "de": "Psycho-Tritt"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "energyType": "psychic",
+                    "operator": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has any [P] Energy attached, this attack does 50 more damage.",
+              "es": "Si este Pokémon tiene alguna Energía [P] unida a él, este ataque hace 50 puntos de daño más.",
+              "fr": "Si de l’Énergie [P] est attachée à ce Pokémon, cette attaque inflige 50 dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 1 [P]-Energie angelegt ist, fügt diese Attacke 50 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Medicham",
+        "es": "Medicham",
+        "fr": "Charmina",
+        "de": "Meditalis"
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-112",
+      "name": "Raichu ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "volt-tackle",
+            "name": {
+              "en": "Volt Tackle",
+              "es": "Placaje Eléctrico",
+              "fr": "Électacle",
+              "de": "Volttackle"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 30 damage to itself.",
+              "es": "Este Pokémon también se hace 30 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 30 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 30 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Raichu ex",
+        "es": "Raichu ex",
+        "fr": "Raichu-ex",
+        "de": "Raichu-ex"
+      }
+    }
+  ]
+}

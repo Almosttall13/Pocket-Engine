@@ -1,0 +1,100 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-021",
+      "name": "Shuckle ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "triple-slap",
+            "name": {
+              "en": "Triple Slap",
+              "es": "Triple Bofetón",
+              "fr": "Triple Gifle",
+              "de": "Triplexhieb"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 20 damage for each heads.",
+              "es": "Lanza 3\u00A0monedas. Este ataque hace 20\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 3\u00A0pièces. Cette attaque inflige 20\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 3\u00A0Münzen. Diese Attacke fügt 20\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "solid-shell",
+            "name": {
+              "en": "Solid Shell",
+              "es": "Caparazón Sólido",
+              "fr": "Coquille Dure",
+              "de": "Solider Panzer"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -20,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −20 damage from attacks.",
+              "es": "Los ataques hacen -20\u00A0puntos de daño a este Pokémon.",
+              "fr": "Ce Pokémon subit −\u00A020 dégâts provenant des attaques.",
+              "de": "Diesem Pokémon werden durch Attacken −\u00A020\u00A0Schadenspunkte zugefügt."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Shuckle ex",
+        "es": "Shuckle ex",
+        "fr": "Caratroc-ex",
+        "de": "Pottrott-ex"
+      }
+    }
+  ]
+}

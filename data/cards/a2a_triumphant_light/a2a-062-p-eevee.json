@@ -1,0 +1,46 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-062",
+      "name": "Eevee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tail-whap",
+            "name": {
+              "en": "Tail Whap",
+              "es": "Coletón",
+              "fr": "Queue Battoir",
+              "de": "Schweifvertrimmer"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Eevee",
+        "es": "Eevee",
+        "fr": "Évoli",
+        "de": "Evoli"
+      }
+    }
+  ]
+}

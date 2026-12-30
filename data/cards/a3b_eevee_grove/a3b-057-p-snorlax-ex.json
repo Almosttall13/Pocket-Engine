@@ -1,0 +1,102 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-057",
+      "name": "Snorlax ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 160,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 4,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "flop-down-punch",
+            "name": {
+              "en": "Flop-Down Punch",
+              "es": "Sopaporífero",
+              "fr": "Poing Torpide",
+              "de": "Taumelhieb"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "self",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon is now Asleep.",
+              "es": "Este Pokémon pasa a estar Dormido.",
+              "fr": "Ce Pokémon est maintenant Endormi.",
+              "de": "Dieses Pokémon schläft jetzt."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "full-mouth-manner",
+            "name": {
+              "en": "Full-Mouth Manner",
+              "es": "Carrillos Llenos",
+              "fr": "Bouche Pleine",
+              "de": "Ständiges Vollstopfen"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "Heal",
+                    "target": "self",
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your turn, if this Pokémon is in the Active Spot, heal 20 damage from it.",
+              "es": "Al final de tu turno, si este Pokémon está en el Puesto Activo, cúrale 20 puntos de daño.",
+              "fr": "À la fin de votre tour, si ce Pokémon est sur le Poste Actif, soignez 20 dégâts à ce Pokémon.",
+              "de": "Am Ende deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, heile 20 Schadenspunkte bei ihm."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Snorlax ex",
+        "es": "Snorlax ex",
+        "fr": "Ronflex-ex",
+        "de": "Relaxo-ex"
+      }
+    }
+  ]
+}

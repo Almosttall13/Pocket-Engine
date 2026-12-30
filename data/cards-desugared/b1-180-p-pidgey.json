@@ -1,0 +1,46 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-180",
+      "name": "Pidgey",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "peck",
+            "name": {
+              "en": "Peck",
+              "es": "Picotazo",
+              "fr": "Picpic",
+              "de": "Pikser"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pidgey",
+        "es": "Pidgey",
+        "fr": "Roucool",
+        "de": "Taubsi"
+      }
+    }
+  ]
+}

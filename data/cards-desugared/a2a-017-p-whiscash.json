@@ -1,0 +1,82 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-017",
+      "name": "Whiscash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Barboach",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "thrash",
+            "name": {
+              "en": "Thrash",
+              "es": "Saña",
+              "fr": "Mania",
+              "de": "Fuchtler"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "self"
+                    },
+                    "amount": 20
+                  }
+                ]
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 60 more damage. If tails, this Pokémon also does 20 damage to itself.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 60\u00A0puntos de daño más. Si sale cruz, este Pokémon también se hace 20\u00A0puntos de daño a sí mismo.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 60\u00A0dégâts de plus. Si c'est pile, ce Pokémon s'inflige aussi 20\u00A0dégâts.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 60\u00A0Schadenspunkte mehr zu. Bei Zahl fügt dieses Pokémon auch sich selbst 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Whiscash",
+        "es": "Whiscash",
+        "fr": "Barbicha",
+        "de": "Welsar"
+      }
+    }
+  ]
+}

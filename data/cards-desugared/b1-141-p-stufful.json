@@ -1,0 +1,46 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-141",
+      "name": "Stufful",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "magnum-punch",
+            "name": {
+              "en": "Magnum Punch",
+              "es": "Puño Mágnum",
+              "fr": "Poing Magnum",
+              "de": "Magnum-Schlag"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Stufful",
+        "es": "Stufful",
+        "fr": "Nounourson",
+        "de": "Velursi"
+      }
+    }
+  ]
+}

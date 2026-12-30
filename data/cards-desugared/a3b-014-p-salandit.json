@@ -1,0 +1,59 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-014",
+      "name": "Salandit",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ember",
+            "name": {
+              "en": "Ember",
+              "es": "Ascuas",
+              "fr": "Flammèche",
+              "de": "Glut"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon.",
+              "es": "Descarta 1 Energía\u00A0[R] de este Pokémon.",
+              "fr": "Défaussez une Énergie\u00A0[R] de ce Pokémon.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Salandit",
+        "es": "Salandit",
+        "fr": "Tritox",
+        "de": "Molunk"
+      }
+    }
+  ]
+}

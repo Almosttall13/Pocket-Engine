@@ -1,0 +1,78 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-032",
+      "name": "Ho-Oh",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "fire"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "blessed-burn",
+            "name": {
+              "en": "Blessed Burn",
+              "es": "Quema Sacra",
+              "fr": "Brûlure Bénie",
+              "de": "Edle Verbrennung"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "stage",
+                        "value": "basic"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Heal 30 damage from each of your Benched Basic Pokémon.",
+              "es": "Cura 30\u00A0puntos de daño a cada uno de tus Pokémon Básicos en Banca.",
+              "fr": "Soignez 30\u00A0dégâts de chacun de vos Pokémon de base de Banc.",
+              "de": "Heile 30\u00A0Schadenspunkte bei jedem deiner Basis-Pokémon auf der Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ho-Oh",
+        "es": "Ho-Oh",
+        "fr": "Ho-Oh",
+        "de": "Ho-Oh"
+      }
+    }
+  ]
+}

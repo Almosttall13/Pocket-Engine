@@ -1,0 +1,45 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-017",
+      "name": "Hisuian Basculin",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Bite",
+              "es": "Mordisco",
+              "fr": "Morsure",
+              "de": "Biss"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hisuian Basculin",
+        "es": "Basculin de Hisui",
+        "fr": "Bargantua de Hisui",
+        "de": "Hisui-Barschuft"
+      }
+    }
+  ]
+}

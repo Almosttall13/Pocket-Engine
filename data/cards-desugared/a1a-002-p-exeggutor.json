@@ -1,0 +1,66 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-002",
+      "name": "Exeggutor",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Exeggcute",
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "psychic",
+            "name": {
+              "en": "Psychic",
+              "es": "Psíquico",
+              "fr": "Psyko",
+              "de": "Psychokinese"
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each Energy attached to your opponent's Active Pokémon.",
+              "es": "Este ataque hace 20\u00A0puntos de daño más por cada Energía unida al Pokémon Activo de tu rival.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts de plus pour chaque Énergie attachée au Pokémon Actif de votre adversaire.",
+              "de": "Diese Attacke fügt für jede an das Aktive Pokémon deines Gegners angelegte Energie 20\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Exeggutor",
+        "es": "Exeggutor",
+        "fr": "Noadkoko",
+        "de": "Kokowei"
+      }
+    }
+  ]
+}

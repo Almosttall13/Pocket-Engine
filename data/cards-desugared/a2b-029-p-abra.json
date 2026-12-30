@@ -1,0 +1,45 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-029",
+      "name": "Abra",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psyshot",
+            "name": {
+              "en": "Psyshot",
+              "es": "Disparo Psi",
+              "fr": "Piqûre Psy",
+              "de": "Psychoschuss"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Abra",
+        "es": "Abra",
+        "fr": "Abra",
+        "de": "Abra"
+      }
+    }
+  ]
+}

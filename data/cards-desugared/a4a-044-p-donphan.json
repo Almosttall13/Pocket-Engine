@@ -1,0 +1,76 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-044",
+      "name": "Donphan",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Phanpy",
+        "hp": 120,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "land-crush",
+            "name": {
+              "en": "Land Crush",
+              "es": "Aterrizaje",
+              "fr": "Écras'Terre",
+              "de": "Schollenbrecher"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "exoskeleton",
+            "name": {
+              "en": "Exoskeleton",
+              "es": "Exoesqueleto",
+              "fr": "Exosquelette",
+              "de": "Exoskelett"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -20,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −20 damage from attacks.",
+              "es": "Los ataques hacen -20\u00A0puntos de daño a este Pokémon.",
+              "fr": "Ce Pokémon subit −\u00A020 dégâts provenant des attaques.",
+              "de": "Diesem Pokémon werden durch Attacken −\u00A020\u00A0Schadenspunkte zugefügt."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Donphan",
+        "es": "Donphan",
+        "fr": "Donphan",
+        "de": "Donphan"
+      }
+    }
+  ]
+}
