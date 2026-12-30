@@ -7708,6 +7708,28 @@
         }
       ]
     },
+    "a2-135": {
+      "id": "a2-135",
+      "name": "Bidoof",
+      "set_code": "a2",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Super Fang",
+          "cost": "CC",
+          "damage": null,
+          "effect": "Halve your opponent's Active Pokémon's remaining HP, rounded down."
+        }
+      ]
+    },
     "a2-136": {
       "id": "a2-136",
       "name": "Bibarel",
@@ -14056,6 +14078,29 @@
         }
       ]
     },
+    "a3b-028": {
+      "id": "a3b-028",
+      "name": "Espeon",
+      "set_code": "a3b",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Eevee",
+      "health": 100,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Energy Crush",
+          "cost": "P",
+          "damage": 20,
+          "effect": "This attack does 20 damage for each Energy attached to all of your opponent's Pokémon."
+        }
+      ]
+    },
     "a3b-029": {
       "id": "a3b-029",
       "name": "Woobat",
@@ -14523,6 +14568,32 @@
           "cost": "C",
           "damage": null,
           "effect": "Draw a card."
+        }
+      ]
+    },
+    "a3b-056": {
+      "id": "a3b-056",
+      "name": "Eevee ex",
+      "set_code": "a3b",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Veevee ’volve",
+        "effect": "This Pokémon can evolve into any Pokémon that evolves from Eevee if you play it from your hand onto this Pokémon. (This Pokémon can't evolve during your first turn or the turn you play it.)"
+      },
+      "attacks": [
+        {
+          "name": "Bite",
+          "cost": "C",
+          "damage": 30,
+          "effect": null
         }
       ]
     },
@@ -15666,6 +15737,29 @@
           "cost": "P",
           "damage": 20,
           "effect": null
+        }
+      ]
+    },
+    "a4-082": {
+      "id": "a4-082",
+      "name": "Xatu",
+      "set_code": "a4",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Natu",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Life Drain",
+          "cost": "PP",
+          "damage": null,
+          "effect": "Flip a coin. If heads, your opponent's Active Pokémon's remaining HP is now 10."
         }
       ]
     },
@@ -16945,6 +17039,29 @@
           "cost": "C",
           "damage": 10,
           "effect": null
+        }
+      ]
+    },
+    "a4a-041": {
+      "id": "a4a-041",
+      "name": "Dugtrio",
+      "set_code": "a4a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Diglett",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Cliff Crumbler",
+          "cost": "F",
+          "damage": 40,
+          "effect": "Discard the top card of your deck. If that card is a [F] Pokémon, this attack does 60 more damage."
         }
       ]
     },
@@ -19407,6 +19524,29 @@
         }
       ]
     },
+    "b1-136": {
+      "id": "b1-136",
+      "name": "Golurk",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Golett",
+      "health": 130,
+      "retreat": 3,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Heavy Rocket",
+          "cost": "FF",
+          "damage": 60,
+          "effect": "Reveal the top 3 cards of your deck. This attack does 60 damage for each Pokémon with a Retreat Cost of 3 or more you find there. Shuffle the revealed cards back into your deck."
+        }
+      ]
+    },
     "b1-141": {
       "id": "b1-141",
       "name": "Stufful",
@@ -21268,6 +21408,29 @@
         }
       ]
     },
+    "b1a-058": {
+      "id": "b1a-058",
+      "name": "Porygon-Z",
+      "set_code": "b1a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Stage 2",
+      "evolves_from": "Porygon2",
+      "health": 140,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Cyberjack",
+          "cost": "CCC",
+          "damage": 20,
+          "effect": "This attack does 20 more damage for each Trainer card in your opponent's deck."
+        }
+      ]
+    },
     "b1a-062": {
       "id": "b1a-062",
       "name": "Buneary",
@@ -21738,6 +21901,29 @@
           "cost": "C",
           "damage": 10,
           "effect": null
+        }
+      ]
+    },
+    "b2-059": {
+      "id": "b2-059",
+      "name": "Galarian Rapidash",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Galarian Ponyta",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Photon Laser",
+          "cost": "P",
+          "damage": 40,
+          "effect": "If you have 5 or more [P] Energy in play, this attack does 60 more damage."
         }
       ]
     },
@@ -22410,6 +22596,28 @@
         }
       ]
     },
+    "b2-113": {
+      "id": "b2-113",
+      "name": "Mega Mawile ex",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 170,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Heat-Up Crunch",
+          "cost": "MC",
+          "damage": 60,
+          "effect": "Until this Pokémon leaves the Active Spot, this Pokémon's Heat-Up Crunch attack does +30 damage. This effect stacks."
+        }
+      ]
+    },
     "b2-114": {
       "id": "b2-114",
       "name": "Excadrill",
@@ -22475,6 +22683,28 @@
           "cost": "MC",
           "damage": 40,
           "effect": "Flip a coin. If heads, this attack does 60 more damage."
+        }
+      ]
+    },
+    "b2-117": {
+      "id": "b2-117",
+      "name": "Galarian Stunfisk",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Snapping Trap",
+          "cost": "MC",
+          "damage": 40,
+          "effect": "During your opponent's next turn, if this Pokémon is in the Active Spot when your opponent's Active Pokémon retreats, this attack does 40 damage to the new Active Pokémon."
         }
       ]
     },
@@ -22546,6 +22776,28 @@
           "cost": "CCC",
           "damage": 60,
           "effect": "Flip a coin. If heads, this attack does 30 more damage."
+        }
+      ]
+    },
+    "b2-127": {
+      "id": "b2-127",
+      "name": "Mega Kangaskhan ex",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 180,
+      "retreat": 3,
+      "weakness": "Fighting",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Double-Punching Family",
+          "cost": "CCC",
+          "damage": 80,
+          "effect": "This attack is used twice in a row. The second attack does 40 damage.(If the first attack Knocks Out your opponent's Active Pokémon, the second attack is used after your opponent chooses a new Active Pokémon.)"
         }
       ]
     },
@@ -23299,6 +23551,29 @@
           "cost": "C",
           "damage": 30,
           "effect": "If your Pokémon in play have 3 or more different types of Energy attached, this attack does 60 more damage."
+        }
+      ]
+    },
+    "b2a-078": {
+      "id": "b2a-078",
+      "name": "Gholdengo ex",
+      "set_code": "b2a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Stage 1",
+      "evolves_from": "Gimmighoul",
+      "health": 150,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Spending Rush",
+          "cost": "M",
+          "damage": null,
+          "effect": "1 of your opponent's Pokémon is chosen at random for each [M] Energy attached to this Pokémon. For each time a Pokémon was chosen, do 40 damage to it."
         }
       ]
     },
@@ -24064,6 +24339,29 @@
           "cost": "D",
           "damage": 40,
           "effect": "Flip a coin. If tails, this attack does nothing."
+        }
+      ]
+    },
+    "b2b-044": {
+      "id": "b2b-044",
+      "name": "Zoroark",
+      "set_code": "b2b",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Stage 1",
+      "evolves_from": "Zorua",
+      "health": 100,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Energy Crush",
+          "cost": "D",
+          "damage": 20,
+          "effect": "This attack does 20 damage for each Energy attached to all of your opponent's Pokémon."
         }
       ]
     },
@@ -25615,6 +25913,28 @@
           "cost": "C",
           "damage": 20,
           "effect": "You may shuffle this Pokémon and all attached cards into your deck."
+        }
+      ]
+    },
+    "b3-137": {
+      "id": "b3-137",
+      "name": "Lillipup",
+      "set_code": "b3",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Puppy Pile",
+          "cost": "CC",
+          "damage": 20,
+          "effect": "Reveal all of your Pokémon in play and in your hand that have the Puppy Pile attack, and this attack does 20 damage for each Pokémon you revealed in this way."
         }
       ]
     },
@@ -27650,6 +27970,28 @@
         }
       ]
     },
+    "b3b-010": {
+      "id": "b3b-010",
+      "name": "Growlithe",
+      "set_code": "b3b",
+      "type": "Pokémon",
+      "subtype": "Fire",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 3,
+      "weakness": "Water",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Puppy Pile",
+          "cost": "CC",
+          "damage": 20,
+          "effect": "Reveal all of your Pokémon in play and in your hand that have the Puppy Pile attack, and this attack does 20 damage for each Pokémon you revealed in this way."
+        }
+      ]
+    },
     "b3b-011": {
       "id": "b3b-011",
       "name": "Psyduck",
@@ -27809,6 +28151,28 @@
         }
       ]
     },
+    "b3b-023": {
+      "id": "b3b-023",
+      "name": "Emolga",
+      "set_code": "b3b",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 1,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Windup Thunder",
+          "cost": "LL",
+          "damage": 30,
+          "effect": "This attack does 30 damage for each Pokémon Tool attached to all of your Pokémon."
+        }
+      ]
+    },
     "b3b-026": {
       "id": "b3b-026",
       "name": "Slowpoke",
@@ -27920,6 +28284,28 @@
           "cost": "FC",
           "damage": 30,
           "effect": null
+        }
+      ]
+    },
+    "b3b-038": {
+      "id": "b3b-038",
+      "name": "Rockruff",
+      "set_code": "b3b",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Puppy Pile",
+          "cost": "CC",
+          "damage": 20,
+          "effect": "Reveal all of your Pokémon in play and in your hand that have the Puppy Pile attack, and this attack does 20 damage for each Pokémon you revealed in this way."
         }
       ]
     },
@@ -28861,6 +29247,28 @@
         }
       ]
     },
+    "b4-054": {
+      "id": "b4-054",
+      "name": "Pachirisu",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Crackling Snap",
+          "cost": "L",
+          "damage": 30,
+          "effect": "Discard the top card of your deck, and if that card is an Item, this attack does 20 more damage."
+        }
+      ]
+    },
     "b4-055": {
       "id": "b4-055",
       "name": "Rotom ex",
@@ -28925,6 +29333,29 @@
           "cost": "LC",
           "damage": 50,
           "effect": null
+        }
+      ]
+    },
+    "b4-058": {
+      "id": "b4-058",
+      "name": "Eelektross",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Stage 2",
+      "evolves_from": "Eelektrik",
+      "health": 140,
+      "retreat": 3,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Energy Crush",
+          "cost": "LC",
+          "damage": 50,
+          "effect": "This attack does 20 more damage for each Energy attached to all of your opponent's Pokémon."
         }
       ]
     },
@@ -29216,6 +29647,28 @@
           "cost": "P",
           "damage": 40,
           "effect": "Your opponent's Active Pokémon is now Confused."
+        }
+      ]
+    },
+    "b4-077": {
+      "id": "b4-077",
+      "name": "Hoopa",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Mischievous Ring",
+          "cost": "C",
+          "damage": 20,
+          "effect": "Before doing damage, shuffle all Pokémon Tools from each of your opponent's Pokémon into their deck."
         }
       ]
     },
@@ -29725,6 +30178,29 @@
         }
       ]
     },
+    "b4-135": {
+      "id": "b4-135",
+      "name": "Delcatty",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Stage 1",
+      "evolves_from": "Skitty",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Energy Blender",
+          "cost": "CC",
+          "damage": 50,
+          "effect": "You may move any amount of Energy from your Pokémon in play to your other Pokémon in any way you like."
+        }
+      ]
+    },
     "b4-140": {
       "id": "b4-140",
       "name": "Ducklett",
@@ -29953,6 +30429,33 @@
           "cost": "G",
           "damage": 30,
           "effect": null
+        }
+      ]
+    },
+    "b4a-005": {
+      "id": "b4a-005",
+      "name": "Serperior",
+      "set_code": "b4a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Stage 2",
+      "evolves_from": "Servine",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Regal Bloom",
+        "effect": "This Pokémon gets +30 HP for each [G] Energy attached to it."
+      },
+      "attacks": [
+        {
+          "name": "Flog",
+          "cost": "CCC",
+          "damage": 60,
+          "effect": "Flip a coin. If heads, this attack does 60 more damage."
         }
       ]
     },
@@ -37148,6 +37651,28 @@
           "cost": "GC",
           "damage": 20,
           "effect": "If your opponent's Active Pokémon has damage on it, this attack does 70 more damage."
+        }
+      ]
+    },
+    "pb-091": {
+      "id": "pb-091",
+      "name": "Team Rocket's Wobbuffet",
+      "set_code": "pb",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 2,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Rocket Frenzy",
+          "cost": "CC",
+          "damage": 30,
+          "effect": "Reveal the top 6 cards of your deck. This attack does 30 damage for each Pokémon you find there that has “Team Rocket” in its name. Shuffle the revealed cards back into your deck."
         }
       ]
     },

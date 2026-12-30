@@ -77,7 +77,7 @@ public static class ReviewedCardTests
     internal static ChoiceResponse ForInstance(World w, CardInstance c) => ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, c.InstanceId);
 
     /// <summary>The print these tests are about: not the C1 reprint, and not one of the other prints added on 2026-12-30.</summary>
-    private static bool OwnPrint(CardDefinition d) => d.SetId != "C1" && !MissingVariantCards.Ids.Contains(d.Key);
+    private static bool OwnPrint(CardDefinition d) => d.SetId != "C1" && !MissingVariantCards.Ids.Contains(d.Key) && !MissingCardEffectTests.Ids.Contains(d.Id);
 
     public static IEnumerable<(string, Action)> All()
     {
@@ -88,7 +88,7 @@ public static class ReviewedCardTests
             var db = new CardDatabase(); LoadRealCards(db);
             foreach (var name in new[] { "Shellder", "Cloyster", "Omanyte", "Froakie", "Frogadier", "Greninja", "Mr. Mime", "Jynx", "Diglett", "Dugtrio", "Hitmonlee",
                                          "Kabuto", "Meltan", "Melmetal", "Helix Fossil", "Dome Fossil", "Pheromosa" })
-                Check.Eq(1, db.FindByName(name).Count(OwnPrint), $"exactly one card named {name} apart from C1 (which reprints some of them under their own ids) and the later prints in MissingVariantCards");
+                Check.Eq(1, db.FindByName(name).Count(OwnPrint), $"exactly one card named {name} apart from C1 (which reprints some of them under their own ids) and the later prints in MissingVariantCards and MissingCardEffectTests");
             Check.Eq(0, db.FindByName("Pheramosa").Count(), "the misspelled name is gone");
             Check.Eq(1, db.FindByName("Big Malasada").Count(), "Dome Fossil no longer collides with (and used to overwrite) Big Malasada");
             Check.Eq("Dome Fossil", db.FindByName("Kabuto").Single(OwnPrint).Pokemon!.EvolvesFrom);

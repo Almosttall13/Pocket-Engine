@@ -1,0 +1,52 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-023",
+      "name": "Emolga",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "windup-thunder",
+            "name": {
+              "en": "Windup Thunder"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 30,
+                "per": {
+                  "subject": "player",
+                  "count": "toolsInPlay"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage for each Pokémon Tool attached to all of your Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Emolga"
+      }
+    }
+  ]
+}

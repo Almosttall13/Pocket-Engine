@@ -1,0 +1,57 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-056",
+      "name": "Eevee ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Bite"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "veevee-volve",
+            "name": {
+              "en": "Veevee 'volve"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "EvolvesAs",
+                "card": "Eevee"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon can evolve into any Pokémon that evolves from Eevee if you play it from your hand onto this Pokémon. (This Pokémon can't evolve during your first turn or the turn you play it.)"
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Eevee ex"
+      }
+    }
+  ]
+}

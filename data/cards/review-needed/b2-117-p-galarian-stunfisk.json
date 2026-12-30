@@ -1,0 +1,59 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-117",
+      "name": "Galarian Stunfisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "snapping-trap",
+            "name": {
+              "en": "Snapping Trap"
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "opponentRetreated",
+                "target": "self",
+                "duration": "opponentNextTurn",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "amount": 40,
+                    "target": {
+                      "ref": "attacker",
+                      "of": "target"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, if this Pokémon is in the Active Spot when your opponent's Active Pokémon retreats, this attack does 40 damage to the new Active Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Galarian Stunfisk"
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-077",
+      "name": "Hoopa",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mischievous-ring",
+            "name": {
+              "en": "Mischievous Ring"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "ShuffleIntoDeck",
+                "beforeDamage": true,
+                "target": {
+                  "query": {
+                    "entity": "tool",
+                    "zone": {
+                      "location": "attached",
+                      "attachedTo": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": [
+                            "active",
+                            "bench"
+                          ]
+                        },
+                        "owner": "opponent"
+                      }
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Before doing damage, shuffle all Pokémon Tools from each of your opponent's Pokémon into their deck."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hoopa"
+      }
+    }
+  ]
+}

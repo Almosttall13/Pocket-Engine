@@ -1,0 +1,66 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-058",
+      "name": "Eelektross",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Eelektrik",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "energy-crush",
+            "name": {
+              "en": "Energy Crush"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "opponent",
+                  "count": "energyInPlay"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each Energy attached to all of your opponent's Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Eelektross"
+      }
+    }
+  ]
+}

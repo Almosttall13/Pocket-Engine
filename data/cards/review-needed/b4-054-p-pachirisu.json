@@ -1,0 +1,74 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-054",
+      "name": "Pachirisu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "crackling-snap",
+            "name": {
+              "en": "Crackling Snap"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Discard",
+                "id": "top",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "deck"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "top"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "ref": "top",
+                  "of": "target",
+                  "filter": {
+                    "cardType": "item"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard the top card of your deck, and if that card is an Item, this attack does 20 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pachirisu"
+      }
+    }
+  ]
+}

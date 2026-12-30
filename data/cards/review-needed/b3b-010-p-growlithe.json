@@ -1,0 +1,75 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-010",
+      "name": "Growlithe",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "puppy-pile",
+            "name": {
+              "en": "Puppy Pile"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "RevealHand",
+                "target": "self",
+                "public": true,
+                "filter": {
+                  "hasAttack": "Puppy Pile"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "player",
+                  "count": "boardSize",
+                  "filter": {
+                    "hasAttack": "Puppy Pile"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "player",
+                  "count": "handSize",
+                  "filter": {
+                    "hasAttack": "Puppy Pile"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Reveal all of your Pokémon in play and in your hand that have the Puppy Pile attack, and this attack does 20 damage for each Pokémon you revealed in this way."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Growlithe"
+      }
+    }
+  ]
+}
