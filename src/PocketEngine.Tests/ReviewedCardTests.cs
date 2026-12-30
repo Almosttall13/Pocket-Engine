@@ -76,6 +76,9 @@ public static class ReviewedCardTests
 
     internal static ChoiceResponse ForInstance(World w, CardInstance c) => ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, c.InstanceId);
 
+    /// <summary>The print these tests are about: not the C1 reprint, and not one of the other prints added on 2026-12-30.</summary>
+    private static bool OwnPrint(CardDefinition d) => d.SetId != "C1" && !MissingVariantCards.Ids.Contains(d.Key);
+
     public static IEnumerable<(string, Action)> All()
     {
         // ================================================================== the card files themselves
@@ -85,13 +88,13 @@ public static class ReviewedCardTests
             var db = new CardDatabase(); LoadRealCards(db);
             foreach (var name in new[] { "Shellder", "Cloyster", "Omanyte", "Froakie", "Frogadier", "Greninja", "Mr. Mime", "Jynx", "Diglett", "Dugtrio", "Hitmonlee",
                                          "Kabuto", "Meltan", "Melmetal", "Helix Fossil", "Dome Fossil", "Pheromosa" })
-                Check.Eq(1, db.FindByName(name).Count(d => d.SetId != "C1"), $"exactly one card named {name} outside C1 (C1 reprints some of them under their own ids)");
+                Check.Eq(1, db.FindByName(name).Count(OwnPrint), $"exactly one card named {name} apart from C1 (which reprints some of them under their own ids) and the later prints in MissingVariantCards");
             Check.Eq(0, db.FindByName("Pheramosa").Count(), "the misspelled name is gone");
             Check.Eq(1, db.FindByName("Big Malasada").Count(), "Dome Fossil no longer collides with (and used to overwrite) Big Malasada");
-            Check.Eq("Dome Fossil", db.FindByName("Kabuto").Single(d => d.SetId != "C1").Pokemon!.EvolvesFrom);
-            Check.Eq("Helix Fossil", db.FindByName("Omanyte").Single(d => d.SetId != "C1").Pokemon!.EvolvesFrom);
-            Check.Eq("psychic", db.FindByName("Jynx").Single(d => d.SetId != "C1").Pokemon!.Attacks[0].Cost[0], "cost strings are lowercase, or the attack could never be paid");
-            Check.Seq(new[] { "metal" }, db.FindByName("Meltan").Single(d => d.SetId != "C1").Pokemon!.Types);
+            Check.Eq("Dome Fossil", db.FindByName("Kabuto").Single(OwnPrint).Pokemon!.EvolvesFrom);
+            Check.Eq("Helix Fossil", db.FindByName("Omanyte").Single(OwnPrint).Pokemon!.EvolvesFrom);
+            Check.Eq("psychic", db.FindByName("Jynx").Single(OwnPrint).Pokemon!.Attacks[0].Cost[0], "cost strings are lowercase, or the attack could never be paid");
+            Check.Seq(new[] { "metal" }, db.FindByName("Meltan").Single(OwnPrint).Pokemon!.Types);
         });
 
         yield return ("cards: Hitmonlee's localized target prompt loads and reaches the PendingChoice as English text", () =>
@@ -122,7 +125,7 @@ public static class ReviewedCardTests
             var mon = Real(w, "p2", "Shellder", "active");
             P1Attacks(w, "hit");
             Check.Eq(50, mon.Damage, "Shellder has no reduction");
-            var cloyster = w.Db.FindByName("Cloyster").Single(d => d.SetId != "C1");
+            var cloyster = w.Db.FindByName("Cloyster").Single(OwnPrint);
             mon.DefinitionKey = cloyster.Key; mon.Damage = 0; // as if it had evolved
             w.S.ActivePlayerId = "p1"; w.S.Phase = TurnPhase.Action; w.S.Status = GameStatus.InProgress; w.S.TurnNumber = 5;
             P1Attacks(w, "hit");

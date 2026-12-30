@@ -13,7 +13,8 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class ActionScorerTests
 {
-    /// <summary>`HeuristicAgent.DecideAction` as it was before the scorer was extracted (copied from the repository history, not rewritten).</summary>
+    /// <summary>`HeuristicAgent.DecideAction` as it was before the scorer was extracted (copied from the repository history, not rewritten), with the one change made on purpose since: an Ability that ends the turn
+    /// (Giratina ex) comes after everything else. Random decks met no such card until the 2026-12-30 prints changed which cards each seed draws.</summary>
     private static PlayerAction? Legacy(CardDatabase cardDB, string playerId, GameView view, IReadOnlyList<PlayerAction> legal)
     {
         var player = view.Player(playerId);
@@ -24,9 +25,11 @@ public static class ActionScorerTests
 
         if (FirstOf<PlayBasicPokemonAction>() is { } playBasic) return playBasic;
         if (FirstOf<EvolvePokemonAction>() is { } evolve) return evolve;
-        var onceEachTurn = legal.OfType<UseAbilityAction>().FirstOrDefault(a =>
+        UseAbilityAction? OnceEachTurn(bool endsTurn) => legal.OfType<UseAbilityAction>().FirstOrDefault(a =>
             player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == a.SourceInstanceId) is { } holder
-            && cardDB.Get(holder.DefinitionKey).InPlayPokemon?.Abilities.FirstOrDefault(x => x.Id == a.AbilityId)?.Usage == AbilityUsage.OnceEachTurn);
+            && cardDB.Get(holder.DefinitionKey).InPlayPokemon?.Abilities.FirstOrDefault(x => x.Id == a.AbilityId) is { Usage: AbilityUsage.OnceEachTurn } ability
+            && cardDB.Registries.Effects.EndsTurn(ability.Effects) == endsTurn);
+        var onceEachTurn = OnceEachTurn(endsTurn: false);
         if (onceEachTurn != null) return onceEachTurn;
         if (FirstOf<AttachEnergyAction>() is { } attach) return attach;
         var trainerActions = legal.OfType<PlayTrainerAction>().ToList();
@@ -42,7 +45,7 @@ public static class ActionScorerTests
             var best = attackOptions.OrderByDescending(DamageOf).First();
             return best;
         }
-        return null;
+        return OnceEachTurn(endsTurn: true);
     }
 
     private static string Wire(PlayerAction? a) => a == null ? "(end turn)" : ActionJson.Serialize(a);
