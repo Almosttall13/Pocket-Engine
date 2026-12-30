@@ -1,0 +1,59 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-043",
+      "name": "Zorua",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "surprise-attack",
+            "name": {
+              "en": "Surprise Attack"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": {
+                      "type": "self"
+                    },
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Zorua"
+      }
+    }
+  ]
+}

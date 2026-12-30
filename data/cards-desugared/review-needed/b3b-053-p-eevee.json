@@ -1,0 +1,39 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-053",
+      "name": "Eevee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "gnaw",
+            "name": {
+              "en": "Gnaw"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Eevee"
+      }
+    }
+  ]
+}

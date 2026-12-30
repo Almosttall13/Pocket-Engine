@@ -1,0 +1,88 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-007",
+      "name": "Team Rocket's Moltres ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "heat-charged",
+            "name": {
+              "en": "Heat Charged"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "f",
+                "coins": 3,
+                "perHeads": [
+                  {
+                    "type": "AttachEnergy",
+                    "target": {
+                      "type": "self"
+                    },
+                    "energyType": "fire",
+                    "amount": 1,
+                    "source": "energyZone"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. For each heads, produce a [R] Energy from your Energy Zone and attach it to this Pokémon."
+            }
+          },
+          {
+            "id": "netherwing",
+            "name": {
+              "en": "Netherwing"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Moltres ex"
+      }
+    }
+  ]
+}

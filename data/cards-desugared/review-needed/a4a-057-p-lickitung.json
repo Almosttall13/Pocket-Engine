@@ -1,0 +1,67 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-057",
+      "name": "Lickitung",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "stretch-tongue",
+            "name": {
+              "en": "Stretch Tongue"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage to 1 of your opponent's Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lickitung"
+      }
+    }
+  ]
+}

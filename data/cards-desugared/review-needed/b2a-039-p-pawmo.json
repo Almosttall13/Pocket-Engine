@@ -1,0 +1,39 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-039",
+      "name": "Pawmo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pawmi",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "head-bolt",
+            "name": {
+              "en": "Head Bolt"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pawmo"
+      }
+    }
+  ]
+}

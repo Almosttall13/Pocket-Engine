@@ -1,0 +1,51 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-012",
+      "name": "Magmar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "fire-blast",
+            "name": {
+              "en": "Fire Blast"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Discard 2 [R] Energy from this Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Magmar"
+      }
+    }
+  ]
+}

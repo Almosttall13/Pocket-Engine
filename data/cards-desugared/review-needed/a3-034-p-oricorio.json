@@ -1,0 +1,83 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-034",
+      "name": "Oricorio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "kindle",
+            "name": {
+              "en": "Kindle"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              },
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from both Active Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oricorio"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-030",
+      "name": "Swoobat",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Woobat",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psyshot",
+            "name": {
+              "en": "Psyshot"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Swoobat"
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-122",
+      "name": "Solgaleo ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cosmoem",
+        "hp": 180,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "sol-breaker",
+            "name": {
+              "en": "Sol Breaker"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "rising-road",
+            "name": {
+              "en": "Rising Road"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "bench"
+              }
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "isSource"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is on your Bench, you may switch it with your Active Pokémon."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Solgaleo ex"
+      }
+    }
+  ]
+}

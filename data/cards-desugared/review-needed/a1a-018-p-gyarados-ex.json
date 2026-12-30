@@ -1,0 +1,68 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-018",
+      "name": "Gyarados ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Magikarp",
+        "hp": 180,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "rampaging-whirlpool",
+            "name": {
+              "en": "Rampaging Whirlpool"
+            },
+            "cost": [
+              "water",
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 140,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "any"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from among the Energy attached to all Pokémon (both yours and your opponent's)."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gyarados ex"
+      }
+    }
+  ]
+}

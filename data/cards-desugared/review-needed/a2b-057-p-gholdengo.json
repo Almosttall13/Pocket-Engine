@@ -1,0 +1,69 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-057",
+      "name": "Gholdengo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gimmighoul",
+        "hp": 120,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "scintillating-surfing",
+            "name": {
+              "en": "Scintillating Surfing"
+            },
+            "cost": [
+              "metal",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": {
+                  "subject": "self",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "metal"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin for each [M] Energy attached to this Pokémon. This attack does 50 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gholdengo"
+      }
+    }
+  ]
+}

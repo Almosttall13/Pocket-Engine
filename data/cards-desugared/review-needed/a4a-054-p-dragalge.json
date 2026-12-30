@@ -1,0 +1,41 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-054",
+      "name": "Dragalge",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Skrelp",
+        "hp": 110,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sludge-bomb",
+            "name": {
+              "en": "Sludge Bomb"
+            },
+            "cost": [
+              "darkness",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dragalge"
+      }
+    }
+  ]
+}

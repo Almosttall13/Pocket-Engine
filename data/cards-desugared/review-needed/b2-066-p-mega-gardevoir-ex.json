@@ -1,0 +1,71 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-066",
+      "name": "Mega Gardevoir ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Kirlia",
+        "hp": 210,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "fantasia-force",
+            "name": {
+              "en": "Fantasia Force"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "energyType": "psychic",
+                "source": "energyZone",
+                "distribution": "playerChoice",
+                "pool": 3,
+                "filter": {
+                  "type": "psychic"
+                }
+              }
+            ],
+            "text": {
+              "en": "Take 3 [P] Energy from your Energy Zone and attach it to your [P] Pokémon in any way you like."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Gardevoir ex"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-043",
+      "name": "Phanpy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flail",
+            "name": {
+              "en": "Flail"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 1,
+                "per": {
+                  "subject": "self",
+                  "count": "damage"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does damage to your opponent's Active Pokémon equal to the damage this Pokémon has on it."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Phanpy"
+      }
+    }
+  ]
+}

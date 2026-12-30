@@ -1,0 +1,81 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-051",
+      "name": "Grafaiai",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Shroodle",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Bite"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "poison-coating",
+            "name": {
+              "en": "Poison Coating"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "status": "poisoned"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may flip a coin. If heads, your opponent's Active Pokémon is now Poisoned."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Grafaiai"
+      }
+    }
+  ]
+}

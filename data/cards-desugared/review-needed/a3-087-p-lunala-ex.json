@@ -1,0 +1,100 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-087",
+      "name": "Lunala ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cosmoem",
+        "hp": 180,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "lunar-blast",
+            "name": {
+              "en": "Lunar Blast"
+            },
+            "cost": [
+              "psychic",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "psychic-connect",
+            "name": {
+              "en": "Psychic Connect"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Heal",
+                "id": "d",
+                "amount": 0,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "psychic"
+                      },
+                      {
+                        "check": "energyAttached",
+                        "value": 1,
+                        "operator": ">=",
+                        "energyType": "psychic"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true
+                  }
+                }
+              },
+              {
+                "type": "MoveEnergy",
+                "source": {
+                  "ref": "d",
+                  "of": "target"
+                },
+                "destination": "activeSelf",
+                "energyType": "psychic",
+                "amount": "all"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may move all [P] Energy from 1 of your Benched [P] Pokémon to your Active Pokémon."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Lunala ex"
+      }
+    }
+  ]
+}

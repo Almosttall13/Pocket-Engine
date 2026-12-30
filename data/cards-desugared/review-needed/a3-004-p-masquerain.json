@@ -1,0 +1,39 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-004",
+      "name": "Masquerain",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Surskit",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "bug-buzz",
+            "name": {
+              "en": "Bug Buzz"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Masquerain"
+      }
+    }
+  ]
+}

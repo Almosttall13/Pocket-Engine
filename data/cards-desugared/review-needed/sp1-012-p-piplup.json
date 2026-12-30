@@ -1,0 +1,39 @@
+{
+  "setId": "SP1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "SP1-012",
+      "name": "Piplup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "peck",
+            "name": {
+              "en": "Peck"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Piplup"
+      }
+    }
+  ]
+}
