@@ -48,7 +48,6 @@
                     },
                     "selectionMode": "choose",
                     "chooser": "controller",
-                    "required": true,
                     "prompt": "Choose one of your Benched Pokémon"
                   }
                 },
