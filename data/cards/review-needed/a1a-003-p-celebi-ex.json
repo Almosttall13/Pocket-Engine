@@ -1,0 +1,61 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-003",
+      "name": "Celebi ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "powerful-bloom",
+            "name": {
+              "en": "Powerful Bloom"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "f",
+                "coins": {
+                  "subject": "self",
+                  "count": "energyAttached"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 50,
+                "per": {
+                  "ref": "f",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin for each Energy attached to this Pokémon. This attack does 50 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Celebi ex"
+      }
+    }
+  ]
+}

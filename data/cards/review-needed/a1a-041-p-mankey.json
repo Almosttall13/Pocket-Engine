@@ -1,0 +1,54 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-041",
+      "name": "Mankey",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "focus-fist",
+            "name": {
+              "en": "Focus Fist"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": "self",
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mankey"
+      }
+    }
+  ]
+}

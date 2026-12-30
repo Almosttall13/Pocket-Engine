@@ -1,0 +1,40 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-011",
+      "name": "Charmander",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Bite"
+            },
+            "cost": [
+              "fire",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Charmander"
+      }
+    }
+  ]
+}

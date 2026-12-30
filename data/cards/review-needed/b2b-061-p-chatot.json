@@ -1,0 +1,47 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-061",
+      "name": "Chatot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spinning-draw",
+            "name": {
+              "en": "Spinning Draw"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": "self",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Chatot"
+      }
+    }
+  ]
+}

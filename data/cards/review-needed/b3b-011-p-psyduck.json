@@ -1,0 +1,52 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-011",
+      "name": "Psyduck",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "confusion-wave",
+            "name": {
+              "en": "Confusion Wave"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeSelf",
+                "status": "confused"
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Both Active Pokémon are now Confused."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Psyduck"
+      }
+    }
+  ]
+}

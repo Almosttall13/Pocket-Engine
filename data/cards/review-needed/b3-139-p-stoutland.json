@@ -1,0 +1,58 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-139",
+      "name": "Stoutland",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Herdier",
+        "hp": 150,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "fighting-fangs",
+            "name": {
+              "en": "Fighting Fangs"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 70,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "isEx"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is a Pokémon ex, this attack does 70 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Stoutland"
+      }
+    }
+  ]
+}

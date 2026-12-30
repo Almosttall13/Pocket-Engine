@@ -1,0 +1,41 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-021",
+      "name": "Rapidash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Ponyta",
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "heat-blast",
+            "name": {
+              "en": "Heat Blast"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Rapidash"
+      }
+    }
+  ]
+}

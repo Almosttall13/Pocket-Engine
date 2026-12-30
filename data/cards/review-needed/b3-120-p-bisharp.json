@@ -1,0 +1,51 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-120",
+      "name": "Bisharp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pawniard",
+        "hp": 90,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "night-slash",
+            "name": {
+              "en": "Night Slash"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bisharp"
+      }
+    }
+  ]
+}

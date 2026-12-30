@@ -1,0 +1,40 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-022",
+      "name": "Raichu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 110,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "mach-bolt",
+            "name": {
+              "en": "Mach Bolt"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Raichu"
+      }
+    }
+  ]
+}

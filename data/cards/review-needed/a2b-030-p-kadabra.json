@@ -1,0 +1,39 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-030",
+      "name": "Kadabra",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Abra",
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psyshot",
+            "name": {
+              "en": "Psyshot"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Kadabra"
+      }
+    }
+  ]
+}

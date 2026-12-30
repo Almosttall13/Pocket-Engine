@@ -1,0 +1,39 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-079",
+      "name": "Ribombee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Cutiefly",
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "fairy-wind",
+            "name": {
+              "en": "Fairy Wind"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ribombee"
+      }
+    }
+  ]
+}

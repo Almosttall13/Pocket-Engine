@@ -1,0 +1,88 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-012",
+      "name": "Decidueye ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Dartrix",
+        "hp": 170,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "pierce-the-pain",
+            "name": {
+              "en": "Pierce the Pain"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "damage",
+                        "value": 0,
+                        "operator": ">"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 100
+              }
+            ],
+            "text": {
+              "en": "This attack does 100 damage to 1 of your opponent's Pokémon that has damage on it."
+            }
+          },
+          {
+            "id": "razor-leaf",
+            "name": {
+              "en": "Razor Leaf"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Decidueye ex"
+      }
+    }
+  ]
+}

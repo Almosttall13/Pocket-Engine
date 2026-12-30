@@ -1,0 +1,55 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-043",
+      "name": "Umbreon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dark-binding",
+            "name": {
+              "en": "Dark Binding"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "stage",
+                    "value": "basic"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If the Defending Pokémon is a Basic Pokémon, it can't attack during your opponent's next turn."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Umbreon"
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-070",
+      "name": "Grafaiai",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Shroodle",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "colorful-attack",
+            "name": {
+              "en": "Colorful Attack"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "energyTypesInPlay",
+                    "operator": ">=",
+                    "value": 3
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your Pokémon in play have 3 or more different types of Energy attached, this attack does 60 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Grafaiai"
+      }
+    }
+  ]
+}

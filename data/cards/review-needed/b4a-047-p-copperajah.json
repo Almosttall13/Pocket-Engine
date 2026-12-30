@@ -1,0 +1,41 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-047",
+      "name": "Copperajah",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Cufant",
+        "hp": 160,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "heavy-impact",
+            "name": {
+              "en": "Heavy Impact"
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Copperajah"
+      }
+    }
+  ]
+}

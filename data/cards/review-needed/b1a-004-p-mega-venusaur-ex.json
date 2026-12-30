@@ -1,0 +1,56 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-004",
+      "name": "Mega Venusaur ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Ivysaur",
+        "hp": 240,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "critical-bloom",
+            "name": {
+              "en": "Critical Bloom"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned and Asleep."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Venusaur ex"
+      }
+    }
+  ]
+}

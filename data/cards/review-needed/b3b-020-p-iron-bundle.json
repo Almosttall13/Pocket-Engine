@@ -1,0 +1,69 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-020",
+      "name": "Iron Bundle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "tags": [
+          "future"
+        ],
+        "attacks": [
+          {
+            "id": "bundled-pump",
+            "name": {
+              "en": "Bundled Pump"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "self"
+                    },
+                    "amount": 50
+                  }
+                ]
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 50 more damage. If tails, this Pokémon also does 50 damage to itself."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Iron Bundle"
+      }
+    }
+  ]
+}
