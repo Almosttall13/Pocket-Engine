@@ -301,6 +301,7 @@ public sealed partial class EnglishTextResolver
         Add("history.coin.again", "{player} used {card}'s effect to flip the coins again.", ("player", T), ("card", T));
         Add("history.damage.changed", "An effect changed the damage to {card} from {before} to {after}.", ("card", T), ("before", N), ("after", N));
         Add("history.damage.moved", "{amount} damage moved from {from} to {card}.", ("amount", N), ("from", T), ("card", T));
+        Add("history.hp.set", "{card}'s remaining HP went from {before} to {after}.", ("card", T), ("before", N), ("after", N));
         Add("history.knockout.avoided", "{card} wasn't Knocked Out and has {hp} HP left.", ("card", T), ("hp", N));
         Add("history.knockout.points", "{card} is worth {after} point(s) instead of {before}.", ("card", T), ("before", N), ("after", N));
         Add("history.energy.changed", "A {from} Energy on {card} became {to} Energy.", ("card", T), ("from", E), ("to", E));

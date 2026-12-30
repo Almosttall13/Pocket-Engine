@@ -35,6 +35,7 @@ public static class ResultContractTests
     {
         new("Damage", "a named target", (_, _) => E("Damage", "activeOpponent", amount: 10)),
         new("KnockOut", "a named target", (_, _) => E("KnockOut", "activeOpponent")),
+        new("SetRemainingHp", "a named target", (_, _) => E("SetRemainingHp", "activeOpponent", amount: 10)),
         new("Heal", "a named target", (_, _) => E("Heal", "activeSelf", amount: 10)),
         new("ApplyStatus", "a named target", (_, _) => E("ApplyStatus", "activeOpponent", status: "poisoned")),
         new("RemoveStatus", "a named target", (_, _) => E("RemoveStatus", "activeSelf"), (_, me) => me.StatusConditions.Add(StatusCondition.Poisoned)),
@@ -59,6 +60,7 @@ public static class ResultContractTests
         ["TakeRandomFromOpponentDiscard"] = "needs an Item in the opponent's discard pile; its Count (1 when a card was taken) and the card's change of owner are checked in ThievingMachineTests",
         ["SearchRandom"] = "needs a deck holding matching cards; its Count is covered by the Draw-style checks in CardEffectTests",
         ["Discard"] = "needs a hand/deck arrangement and a choice",
+        ["RevealDeck"] = "needs a deck holding known cards; its Targets and Count are read by Golurk's and Wobbuffet's attacks in MissingCardEffectTests",
         ["ShuffleIntoDeck"] = "needs hands holding cards and a canonical target; its Count and Targets are checked in RandomAndCopyTests",
         ["SwapWithDeck"] = "needs a hand and a deck holding matching cards and a canonical target; its Count (1 when a switch happened, 0 when the deck had no match) and the Targets (the card chosen from the hand) are checked in TrainerWave4cTests",
         ["EvolveFromHand"] = "needs an evolution line in the hand (the built-in test cards have none); its Targets and Count are checked in C1EvolveFromHandTests",

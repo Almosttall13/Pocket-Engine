@@ -56,14 +56,12 @@ internal sealed class AttackResolver
     {
         var player = State.Player(action.PlayerId);
         var attackDenial = _legality.DenialFor(State, DenialKinds.Attack, action.PlayerId, player.Active, action.AttackId); // admitted, so not blocked; read again for its gates
-        var attackerDef = _cardDB.Get(player.Active!.DefinitionKey);
-        string printedOn = action.FromCardKey ?? player.Active.DefinitionKey; // the card this attack is printed on (not the Pokemon's own card for a granted attack)
-        var attack = _legality.FindUsableAttack(State, player.Active, action.AttackId, action.FromCardKey)!.Value.Attack;
+        string printedOn = action.FromCardKey ?? player.Active!.DefinitionKey; // the card this attack is printed on (not the Pokemon's own card for a granted attack)
+        var attack = _legality.FindUsableAttack(State, player.Active!, action.AttackId, action.FromCardKey)!.Value.Attack;
         var opponent = State.OpponentOf(action.PlayerId);
-        var defenderDef = _cardDB.Get(opponent.Active!.DefinitionKey);
 
         State.Phase = TurnPhase.Attack;
-        _events.Emit(new AttackDeclared(PlayerId: action.PlayerId, AttackId: action.AttackId, AttackerInstanceId: player.Active.InstanceId, FromCardKey: action.FromCardKey));
+        _events.Emit(new AttackDeclared(PlayerId: action.PlayerId, AttackId: action.AttackId, AttackerInstanceId: player.Active!.InstanceId, FromCardKey: action.FromCardKey));
 
         // Confused: flip a coin before attacking; tails means the attack fails
         // outright (no damage, no effects) but the turn still ends normally.
@@ -98,6 +96,20 @@ internal sealed class AttackResolver
         if (!player.AttackUseTurns.TryGetValue(useKey, out var useTurns)) player.AttackUseTurns[useKey] = useTurns = new();
         useTurns.Add(State.TurnNumber);
 
+        // The attack runs as frames: its BeforeDamage effects (which may pause), then AttackDealDamage, then its AfterDamage effects, then the end of the turn.
+        _work.Defer(new EffectsFrame(
+            new EffectListRef(EffectListKind.AttackBeforeDamage, printedOn, attack.Id), 0,
+            new FollowUp(FollowUpKind.AttackDealDamage), ResolutionSnapshot.Of(AttackContext(player.Active, opponent, attack, action.FromCardKey, action.Choice))));
+        // Below all of them: runs once everything the attack set in motion is over. While it waits, a Pokemon that is Knocked Out is not replaced yet.
+        _work.Defer(new AttackOverFrame(action.PlayerId));
+    }
+
+    /// <summary>What an attack by `attacker` on `opponent`'s Active Pokemon is resolved with: that Pokemon pinned as the Defending Pokemon, and the Weakness it has to the attacker right now.</summary>
+    private ResolutionContext AttackContext(CardInstance attacker, PlayerState opponent, AttackDefinition attack, string? fromCardKey, ChoiceData? choice)
+    {
+        string playerId = attacker.OwnerId;
+        var attackerDef = _cardDB.Get(attacker.DefinitionKey);
+        var defenderDef = _cardDB.Get(opponent.Active!.DefinitionKey);
         // Weakness is a flat bonus that applies AT MOST ONCE per attack, to whichever mechanism actually
         // deals damage to the opponent's Active - the attack's own base damage below, or (see
         // DamageEffects.Damage) an effect later in this attack that happens to land on that same
@@ -108,7 +120,7 @@ internal sealed class AttackResolver
         // "isn't affected by Weakness" (Hitmonchan ex, Ledian line) and "this Pokemon has no Weakness" (Steelix, a denial tag on the defender) both leave no bonus to apply.
         bool weak = defenderMon.Weakness != null && attackerDef.InPlayPokemon!.Types.Contains(defenderMon.Weakness)
             && !attack.IgnoresWeakness && !attack.IgnoresOpposingEffects
-            && !Denials.Check(new ResolutionContext { State = State, CardDB = _cardDB, Events = _events, Rng = _rng, Engine = _host, ActingPlayerId = action.PlayerId, SourceInstanceId = player.Active.InstanceId }, DenialKinds.Weakness, opponent.Active).Blocked;
+            && !Denials.Check(new ResolutionContext { State = State, CardDB = _cardDB, Events = _events, Rng = _rng, Engine = _host, ActingPlayerId = playerId, SourceInstanceId = attacker.InstanceId }, DenialKinds.Weakness, opponent.Active).Blocked;
         var weaknessBonus = weak ? new WeaknessBonus { TargetInstanceId = opponent.Active.InstanceId, Amount = _ruleset.Weakness.DefaultValue } : null;
 
         var ctx = new ResolutionContext
@@ -118,12 +130,12 @@ internal sealed class AttackResolver
             Events = _events,
             Rng = _rng,
             Engine = _host,
-            ActingPlayerId = action.PlayerId,
-            SourceInstanceId = player.Active.InstanceId,
-            Choice = action.Choice ?? ChoiceData.Empty,
+            ActingPlayerId = playerId,
+            SourceInstanceId = attacker.InstanceId,
+            Choice = choice ?? ChoiceData.Empty,
             CurrentAttackCost = attack.Cost,
             CurrentAttackId = attack.Id,
-            CurrentAttackCardKey = action.FromCardKey,
+            CurrentAttackCardKey = fromCardKey,
             DeclaredOrigin = EffectOrigin.Attack,
             AttackWeakness = weaknessBonus,
         };
@@ -137,21 +149,25 @@ internal sealed class AttackResolver
         //   DamageBonus - folded into the attack's damage total, applied as ONE hit (Alakazam's +30/Energy, Blastoise's +60). Applied as
         //                 a second hit, a base that is already lethal would knock the target out before the bonus was ever computed.
         //   Immediate   - everything else, in authored order, after the base damage.
-        // The attack runs as frames: its BeforeDamage effects (which may pause), then AttackDealDamage, then its AfterDamage effects, then the end of the turn.
-        _work.Defer(new EffectsFrame(
-            new EffectListRef(EffectListKind.AttackBeforeDamage, printedOn, attack.Id), 0,
-            new FollowUp(FollowUpKind.AttackDealDamage), ResolutionSnapshot.Of(ctx)));
-        // Below all of them: runs once everything the attack set in motion is over. While it waits, a Pokemon that is Knocked Out is not replaced yet.
-        _work.Defer(new AttackOverFrame(action.PlayerId));
+        return ctx;
     }
 
     /// <summary>
-    /// Everything the attack does is over, knockouts included. If it decided the game, that is the end of it; otherwise Knocked Out Active Pokemon are replaced and then the turn ends.
+    /// Everything the attack does is over, knockouts included. If it decided the game, that is the end of it; otherwise Knocked Out Active Pokemon are replaced and then the turn ends -
+    /// after the second use, for an attack that is used twice in a row.
     /// </summary>
-    internal void OnAttackOver(string playerId)
+    internal void OnAttackOver(AttackOverFrame frame)
     {
+        string playerId = frame.PlayerId;
         if (_end.SettleGameEnd()) return;
-        if (_promotions.PromoteAfterAttack(playerId)) { _work.Defer(new AttackOverFrame(playerId)); return; } // someone is choosing: the turn ends after the answer
+        if (_promotions.PromoteAfterAttack(playerId)) { _work.Defer(frame); return; } // someone is choosing: the turn ends after the answer
+        // An attack used twice in a row: the second use follows the replacements, if the Pokemon is still in the Active Spot to make it.
+        if (frame.Then is { } second && State.Player(playerId).Active?.InstanceId == second.AttackerId && State.OpponentOf(playerId).Active != null)
+        {
+            _work.Defer(second);
+            _work.Defer(new AttackOverFrame(playerId));
+            return;
+        }
         _turns.ScheduleEndTurn(playerId);
     }
 
@@ -160,8 +176,29 @@ internal sealed class AttackResolver
     /// </summary>
     internal void AttackEnded(ResolutionContext ctx)
     {
-        if (State.Continuations.Frames.Any(f => f is AttackOverFrame)) return;
+        int waiting = State.Continuations.Frames.FindLastIndex(f => f is AttackOverFrame);
+        if (waiting >= 0 && ctx.Outcome.RepeatDamage is { } damage)
+        {
+            string attackId = ctx.Outcome.CopiedAttackId ?? ctx.CurrentAttackId!;
+            string? fromCardKey = ctx.Outcome.CopiedFromKey ?? ctx.CurrentAttackCardKey;
+            State.Continuations.Frames[waiting] = new AttackOverFrame(ctx.ActingPlayerId, new SecondAttackFrame(ctx.ActingPlayerId, ctx.SourceInstanceId!, attackId, fromCardKey, damage));
+        }
+        if (waiting >= 0) return;
         if (!_end.SettleGameEnd()) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
+    }
+
+    /// <summary>
+    /// The second use of an attack that is used twice in a row (RepeatAttack): an attack of its own against the opponent's Active Pokemon of now, so its Weakness, the damage modifiers and that
+    /// Pokemon's Reactions all apply again. It costs nothing and flips no Confusion or gate coin: those were settled when the attack was declared.
+    /// </summary>
+    internal void RunSecondAttack(SecondAttackFrame second)
+    {
+        var opponent = State.OpponentOf(second.PlayerId);
+        if (State.Player(second.PlayerId).Active is not { } attacker || attacker.InstanceId != second.AttackerId || opponent.Active is not { } defender) return;
+        var attack = _cardDB.Get(second.FromCardKey ?? attacker.DefinitionKey).InPlayPokemon!.Attacks.First(a => a.Id == second.AttackId);
+        _events.Emit(new AttackDeclared(PlayerId: second.PlayerId, AttackId: second.AttackId, AttackerInstanceId: attacker.InstanceId, FromCardKey: second.FromCardKey));
+        var (damage, weakness) = AttackDamage.ApplyDetailed(AttackContext(attacker, opponent, attack, second.FromCardKey, null), defender, second.Damage);
+        if (damage > 0) _damage.ApplyDamage(opponent.PlayerId, defender.InstanceId, damage, attacker.InstanceId, fromAttack: true, reason: DamageReason.Attack, weaknessBonus: weakness);
     }
 
     /// <summary>

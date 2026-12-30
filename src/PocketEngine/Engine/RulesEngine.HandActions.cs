@@ -75,7 +75,7 @@ public sealed partial class RulesEngine
         if (handIdx == -1) return new Refusal("Evolution card not in hand");
         var evoDef = _cardDB.Get(player.Hand[handIdx].DefinitionKey);
         var targetDef = _cardDB.Get(target.DefinitionKey);
-        if (evoDef.Pokemon?.EvolvesFrom != targetDef.Name)
+        if (!Modifiers.CanEvolveFrom(_ctx.Contexts.Read(State, action.PlayerId, target.InstanceId), target, evoDef.Pokemon?.EvolvesFrom))
             return new Refusal($"{evoDef.Name} does not evolve from {targetDef.Name}");
         return null;
     }

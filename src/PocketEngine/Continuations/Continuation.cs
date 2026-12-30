@@ -16,6 +16,7 @@ namespace PocketEngine.Continuations;
 [JsonDerivedType(typeof(PromotionRequestFrame), "promotionRequest")]
 [JsonDerivedType(typeof(KnockoutFrame), "knockout")]
 [JsonDerivedType(typeof(AttackOverFrame), "attackOver")]
+[JsonDerivedType(typeof(SecondAttackFrame), "secondAttack")]
 [JsonDerivedType(typeof(TurnEndFrame), "turnEnd")]
 [JsonDerivedType(typeof(StartTurnFrame), "startTurn")]
 [JsonDerivedType(typeof(TriggerOfferFrame), "triggerOffer")]
@@ -186,7 +187,7 @@ public sealed record ResolutionSnapshot
     {
         PinnedDefenderId = o.PinnedDefenderId, PinnedDefenderOwnerId = o.PinnedDefenderOwnerId, DamageDealtYet = o.DamageDealtYet,
         DamageDealt = o.DamageDealt, DefenderInstanceId = o.DefenderInstanceId, DefenderKnockedOut = o.DefenderKnockedOut,
-        CopiedFromKey = o.CopiedFromKey, CopiedAttackId = o.CopiedAttackId, CopiedCardKey = o.CopiedCardKey, ChosenOption = o.ChosenOption, TrainerToHand = o.TrainerToHand, PendingCoins = o.PendingCoins?.ToList(),
+        CopiedFromKey = o.CopiedFromKey, CopiedAttackId = o.CopiedAttackId, CopiedCardKey = o.CopiedCardKey, ChosenOption = o.ChosenOption, TrainerToHand = o.TrainerToHand, RepeatDamage = o.RepeatDamage, PendingCoins = o.PendingCoins?.ToList(),
     };
 }
 
@@ -204,9 +205,16 @@ public sealed record KnockoutFrame(string PlayerId, string InstanceId, string? K
 
 /// <summary>
 /// `PlayerId`'s attack is over once everything above this frame has run: Knocked Out Active Pokemon are then replaced, and the turn ends. While it waits, the attack is under way
-/// and nobody promotes, so all of its damage lands on the board as it was.
+/// and nobody promotes, so all of its damage lands on the board as it was. `Then` is the second attack of one that is "used twice in a row" (Mega Kangaskhan ex): it follows the replacements,
+/// and the turn ends after it.
 /// </summary>
-public sealed record AttackOverFrame(string PlayerId) : Continuation;
+public sealed record AttackOverFrame(string PlayerId, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SecondAttackFrame? Then = null) : Continuation;
+
+/// <summary>
+/// The second use of an attack that is used twice in a row: `AttackerId` (still the Active Pokemon of `PlayerId`) hits whatever is the opponent's Active Pokemon now for `Damage`. `AttackId` and
+/// `FromCardKey` name the attack as <see cref="Effects.ResolutionContext.CurrentAttackId"/> and <see cref="Effects.ResolutionContext.CurrentAttackCardKey"/> do. Its AttackOverFrame waits below it.
+/// </summary>
+public sealed record SecondAttackFrame(string PlayerId, string AttackerId, string AttackId, string? FromCardKey, int Damage) : Continuation;
 
 /// <summary>Everything that happens at the end of `PlayerId`'s turn: the Pokemon Checkup, then end-of-turn reactions, then the next turn starts.</summary>
 public sealed record TurnEndFrame(string PlayerId) : Continuation;

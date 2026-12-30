@@ -65,13 +65,14 @@ public static class TrainerMegaCardsTests
             Check.Eq(5, DrawnPer("bothPlayers"), "both");
         });
 
-        yield return ("bothPlayers: only `boardSize` can be read from both sides, and a filter only goes with benchSize, boardSize, handSize or discardSize", () =>
+        yield return ("bothPlayers: only `boardSize` can be read from both sides, and a filter only goes with benchSize, boardSize, handSize, discardSize or deckSize", () =>
         {
             Check.Eq("", Load("\"subject\": \"bothPlayers\", \"count\": \"boardSize\""), "unfiltered loads");
             Check.Eq("", Load("\"subject\": \"player\", \"count\": \"boardSize\", \"filter\": { \"isMega\": \"true\" }"), "one side, filtered, loads");
             Check.True(Load("\"subject\": \"bothPlayers\", \"count\": \"handSize\"").Contains("unknown count 'handSize'"), "handSize across both sides is refused");
             Check.True(Load("\"subject\": \"player\", \"count\": \"handSize\", \"filter\": { \"isMega\": \"true\" }").Contains("unknown key 'isMega'"), "a Pokemon-only filter key on handSize is refused (handSize takes cardType, stage, type, name: Polteageist)");
-            Check.True(Load("\"subject\": \"player\", \"count\": \"deckSize\", \"filter\": { \"cardType\": \"item\" }").Contains("`filter` only applies"), "a filter on deckSize is refused");
+            Check.Eq("", Load("\"subject\": \"player\", \"count\": \"deckSize\", \"filter\": { \"cardType\": \"item\" }"), "a filter on deckSize loads (Porygon-Z)");
+            Check.True(Load("\"subject\": \"player\", \"count\": \"points\", \"filter\": { \"cardType\": \"item\" }").Contains("`filter` only applies"), "a filter on points is refused");
             var typo = Load("\"subject\": \"bothPlayers\", \"count\": \"boardSize\", \"filter\": { \"isMegaa\": \"true\" }");
             Check.True(typo.Length > 0, "a misspelt filter key is refused, not read as 'every Pokemon': " + typo);
         });

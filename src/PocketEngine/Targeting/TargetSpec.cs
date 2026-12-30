@@ -79,7 +79,9 @@ public sealed record Predicate
 
 /// <summary>A count derived from board state, e.g. exactly { per: { subject: "activeOpponent", count: "energyAttached" } }.</summary>
 /// <summary>`Minus`: "...until they have 4 cards in their hand" is the hand size MINUS 4, never below 0 (Nasty Notice: `per: { subject: "opponent", count: "handSize", minus: 4 }`). 0 (the default) leaves the measure as it is, and is not written.</summary>
-public sealed record CountSpec(string Subject, string Count, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] int Minus = 0)
+/// <summary>`Filter` narrows what is counted, exactly as an effect's `per.filter` does: "for each [M] Energy attached to this Pokemon" (Gholdengo ex). Not written when there is none.</summary>
+public sealed record CountSpec(string Subject, string Count, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] int Minus = 0,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull), System.Text.Json.Serialization.JsonConverter(typeof(PocketEngine.Model.FilterConverter))] Dictionary<string, string>? Filter = null)
 {
     /// <summary>The `Subject` of a count that is the result of an earlier effect (`Count` is that effect's id): `value: { "ref": "id" }`.</summary>
     public const string ResultSubject = "result";

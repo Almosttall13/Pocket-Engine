@@ -27,6 +27,7 @@
 | `EnergyMultiplier` | not audited yet: any field loads, so check its section of this guide |
 | `EvolveFromDeck` | `target`, `filter` |
 | `EvolveFromHand` | `target`, `skipStage` |
+| `EvolvesAs` | `binding`, `card` |
 | `ExtraRandomPick` | `amount`, `attackId`, `duration` |
 | `FlipCoins` | `coins`, `mode`, `onHeads`, `onTails`, `perHeads`, `target` |
 | `ForceNextCoin` | none |
@@ -43,17 +44,19 @@
 | `Reaction` | `anchor`, `binding`, `duration`, `on`, `target`, `then` |
 | `ReduceDamage` | `amount` |
 | `RemoveStatus` | `target`, `status`, `pick` |
+| `RepeatAttack` | `amount` |
 | `RerollNextEnergy` | none |
 | `RetreatCost` | `amount`, `appliesWhen`, `attackId`, `binding`, `costType`, `duration`, `energyType`, `target` |
 | `ReturnPokemon` | `target`, `destination` |
 | `ReturnTrainerToHand` | none |
-| `RevealDeck` | `target`, `filter`, `public` |
+| `RevealDeck` | `target`, `count`, `filter`, `public`, `remainder` |
 | `RevealHand` | `target`, `filter`, `public` |
 | `Search` | `count`, `destination`, `filter`, `source`, `target` |
 | `SearchRandom` | `count`, `destination`, `filter`, `source`, `target` |
+| `SetRemainingHp` | `target`, `amount` |
 | `ShuffleDeck` | `target` |
 | `ShuffleHandIntoDeck` | `target` |
-| `ShuffleIntoDeck` | `target`, `public` |
+| `ShuffleIntoDeck` | `target`, `public`, `beforeDamage` |
 | `StatusDamageModifier` | `amount`, `binding`, `status` |
 | `SurviveKnockout` | `amount` |
 | `SwapWithDeck` | `filter`, `target` |

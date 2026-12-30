@@ -25,7 +25,7 @@ public static class ContinuationMatrixTests
         Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList());
 
     /// <summary>Frame types covered by a directed resume scenario (see the "Directed" tests) rather than by random play.</summary>
-    private static readonly HashSet<string> DirectedFrameTypes = new() { nameof(KnockoutFrame), nameof(PromotionRequestFrame), nameof(TurnEndFrame), nameof(StartTurnFrame), nameof(TriggerOfferFrame) };
+    private static readonly HashSet<string> DirectedFrameTypes = new() { nameof(KnockoutFrame), nameof(PromotionRequestFrame), nameof(TurnEndFrame), nameof(StartTurnFrame), nameof(TriggerOfferFrame), nameof(SecondAttackFrame) };
 
     // ---------------------------------------------------------------- what exists
     private static List<Type> FrameTypes() => typeof(Continuation).Assembly.GetTypes().Where(t => t.IsClass && !t.IsAbstract && typeof(Continuation).IsAssignableFrom(t)).OrderBy(t => t.Name).ToList();
@@ -62,7 +62,7 @@ public static class ContinuationMatrixTests
         },
         Outcome = new AttackOutcome
         {
-            PinnedDefenderId = c.OtherMonId, PinnedDefenderOwnerId = c.OtherPlayer, DamageDealtYet = true, DamageDealt = 30, DefenderInstanceId = c.OtherMonId, DefenderKnockedOut = true, ChosenOption = 1, TrainerToHand = true,
+            PinnedDefenderId = c.OtherMonId, PinnedDefenderOwnerId = c.OtherPlayer, DamageDealtYet = true, DamageDealt = 30, DefenderInstanceId = c.OtherMonId, DefenderKnockedOut = true, ChosenOption = 1, TrainerToHand = true, RepeatDamage = 40,
         },
     };
 
@@ -120,6 +120,8 @@ public static class ContinuationMatrixTests
 
     private static EffectsFrame EffectsSample(EffectListKind list, FollowUpKind follow, Ctx c, int start = 0) => new(ListOf(list, c), start, FollowUpOf(follow, c), FullContext(c));
 
+    private static SecondAttackFrame SecondAttack(Ctx c) => new(c.Player, c.MonId, c.AttackId, c.AttackOwnerKey, 40);
+
     /// <summary>One kitchen-sink sample per frame type, every field filled.</summary>
     private static Dictionary<Type, Continuation> Samples(Ctx c) => new()
     {
@@ -128,7 +130,8 @@ public static class ContinuationMatrixTests
         [typeof(PromotionFrame)] = new PromotionFrame(c.Player, "choice-7", 3),
         [typeof(PromotionRequestFrame)] = new PromotionRequestFrame(c.OtherPlayer),
         [typeof(KnockoutFrame)] = new KnockoutFrame(c.OtherPlayer, c.OtherMonId, c.MonId, ReactionsAsked: true),
-        [typeof(AttackOverFrame)] = new AttackOverFrame(c.Player),
+        [typeof(AttackOverFrame)] = new AttackOverFrame(c.Player, SecondAttack(c)),
+        [typeof(SecondAttackFrame)] = SecondAttack(c),
         [typeof(TurnEndFrame)] = new TurnEndFrame(c.Player),
         [typeof(StartTurnFrame)] = new StartTurnFrame(c.OtherPlayer),
         [typeof(TriggerOfferFrame)] = new TriggerOfferFrame(c.Player, c.MonId, c.AbilityId),

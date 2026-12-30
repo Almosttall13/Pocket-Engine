@@ -52,7 +52,8 @@ internal sealed class EngineContext
         Runtime.RegisterFrame<PromotionFrame>(Knockouts.OnPromotionAnswered);
         Runtime.RegisterFrame<PromotionRequestFrame>((f, _) => Knockouts.RequestPromotionChoice(f.PlayerId));
         Runtime.RegisterFrame<KnockoutFrame>((f, _) => Knockouts.HandleKnockout(f.PlayerId, f.InstanceId, f.KilledByInstanceId, f.ReactionsAsked));
-        Runtime.RegisterFrame<AttackOverFrame>((f, _) => Attacks.OnAttackOver(f.PlayerId));
+        Runtime.RegisterFrame<AttackOverFrame>((f, _) => Attacks.OnAttackOver(f));
+        Runtime.RegisterFrame<SecondAttackFrame>((f, _) => Attacks.RunSecondAttack(f));
         Runtime.RegisterFrame<TurnEndFrame>((f, _) => Turns.RunTurnEnd(f.PlayerId));
         Runtime.RegisterFrame<StartTurnFrame>((f, _) => Turns.OnStartTurnFrame(f.PlayerId));
         Runtime.RegisterFrame<TriggerOfferFrame>(Abilities.OnTriggerOffer);

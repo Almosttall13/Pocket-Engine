@@ -168,6 +168,13 @@ public sealed class AttackOutcome
     public int? ChosenOption { get; set; }
 
     /// <summary>
+    /// Set by RepeatAttack ("This attack will be used twice in a row. ... The second attack does 40 damage", Mega Kangaskhan ex): the damage of the second attack. It only records it: the second
+    /// attack happens when the first is over and any Knocked Out Pokemon is replaced (AttackResolver.OnAttackOver).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RepeatDamage { get; set; }
+
+    /// <summary>
     /// Set by ReturnTrainerToHand ("put this card into your hand instead of the discard pile", Lucky Ice Pop): the played Item is not discarded when its effects are over, it goes back to the hand
     /// (TrainerResolver.DiscardResolved reads this). Saved with a paused effect like the other outcome cells, and written only when set, so an ordinary save does not change.
     /// </summary>

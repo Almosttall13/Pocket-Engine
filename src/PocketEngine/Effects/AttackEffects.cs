@@ -9,6 +9,17 @@ namespace PocketEngine.Effects;
 internal static class AttackEffects
 {
     /// <summary>
+    /// "This attack will be used twice in a row. ... The second attack does 40 damage" (Mega Kangaskhan ex). It only records the second attack (<see cref="AttackOutcome.RepeatDamage"/>); the engine
+    /// uses it once the first is over, Knocked Out Pokemon are replaced and the attacker is still in the Active Spot. It is an attack of its own: it hits the opponent's Active Pokemon of that
+    /// moment, with that Pokemon's Weakness, every damage modifier again, and that Pokemon's Reactions.
+    /// </summary>
+    public static EffectResult RepeatAttack(ResolutionContext ctx, EffectData effect)
+    {
+        ctx.Outcome.RepeatDamage = IntOf(ctx, effect.Amount);
+        return EffectResult.None;
+    }
+
+    /// <summary>
     /// "Choose 1 of your opponent's Active Pokemon's attacks and use it as this attack." The choice is made by the attacking player among the attacks printed on the Defending
     /// Pokemon's card - except attacks that themselves copy an attack, so a copy can never copy a copy (no loop). Unless `requireCost` is false, only attacks whose Energy cost the user
     /// could pay with what is attached to it are on offer (the Energy is a requirement, not spent: exactly as for any attack). Nothing is chosen, nothing is copied and the attack does

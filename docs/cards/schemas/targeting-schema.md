@@ -199,7 +199,7 @@ its **size** is the number of entries.
 }
 ```
 
-`value.per` is `{ "subject", "count" }` and may carry `"minus": N` (a whole number, default 0): the count is the measure minus N, never below 0 ("your opponent discards cards from their hand until they have 4": `{ "subject": "opponent", "count": "handSize", "minus": 4 }`, Nasty Notice).
+`value.per` is `{ "subject", "count" }` and may carry `"minus": N` (a whole number, default 0): the count is the measure minus N, never below 0 ("your opponent discards cards from their hand until they have 4": `{ "subject": "opponent", "count": "handSize", "minus": 4 }`, Nasty Notice). It also takes the `filter` an effect's `per` takes: "for each [M] Energy attached to this Pokémon" is `{ "subject": "self", "count": "energyAttached", "filter": { "type": "metal" } }` (Gholdengo ex).
 
 ### 7.1 The four cardinality modes
 

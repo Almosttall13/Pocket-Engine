@@ -118,6 +118,7 @@ public sealed class EventNarrator
             PokemonDiscarded e => $"  -> {e.PlayerId} discards {DefName(e.DefinitionKey)} from play.",
             PokemonReturned e => $"  -> {Mon(e.PlayerId, e.InstanceId)} returns to {e.PlayerId}'s {e.Destination}.",
             PokemonDevolved e => $"  -> {Mon(e.PlayerId, e.InstanceId)} devolves ({DefName(e.RemovedDefinitionKey)} returns to {e.PlayerId}'s hand).",
+            RemainingHpChanged e => $"  -> {Mon(e.PlayerId, e.InstanceId)}'s remaining HP goes from {e.HpBefore} to {e.HpAfter}.",
             DamageMoved e => $"  -> {e.Amount} damage moves from {Mon(e.PlayerId, e.FromInstanceId)} to {Mon(e.PlayerId, e.ToInstanceId)}.",
             DenialApplied { InstanceId: { Length: > 0 } id } e => $"  -> {Mon(e.PlayerId, id)} is denied: {e.Kind}.",
             DenialApplied e => $"  -> {e.PlayerId} is denied: {e.Kind}.",

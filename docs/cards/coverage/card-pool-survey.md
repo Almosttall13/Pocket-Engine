@@ -64,7 +64,7 @@ All eight are written as cards in `examples/trigger-primitives.json` and played 
 
 ## Update: random picks, copied effects and coin tricks (2026-10-22)
 
-Correction to the earlier gap list: random targeting with repeats (`selectionMode: "random"`, `withReplacement`, `exactly.per`) and copying an opposing attack (`CopyAttack`) already existed; Wugtrio ex, Mega Ampharos ex, Gholdengo ex's per-Energy hits and Zapdos's any-owner pick needed nothing new. What was built:
+Correction to the earlier gap list: random targeting with repeats (`selectionMode: "random"`, `withReplacement`, `exactly.per`) and copying an opposing attack (`CopyAttack`) already existed; Wugtrio ex, Mega Ampharos ex and Zapdos's any-owner pick needed nothing new. Gholdengo ex's hits count only its [M] Energy, which needed a `filter` on `exactly.per` (built since). What was built:
 
 | Family | Cards | Written as |
 |---|---|---|
@@ -92,12 +92,12 @@ Same dataset and method as above (3,233 prints, 876 unique texts; 709 not in `da
 | Weakness and effect bypass ("damage isn't affected by Weakness / by effects on the Defending Pokémon", "has no Weakness", Weakness x1.5) | about 10 (Hitmonchan ex, Ledian, Morgrem, Mega Medicham ex, Steelix, Mega Steelix ex, Bounded Field ...) | no channel for Weakness changes or for ignoring defender effects |
 | Status immunity ("can't be Asleep", "can't be affected by any Special Conditions") | 5 (Arceus ex, Comfey, Hoothoot, Steel Apron, Teal Mask Ogerpon ex) | closed by the `specialCondition` denial (C1 Phase 2 G2) |
 | A player picks a mode ("Choose 1: ① ... ② ...", "choose either Poisoned or Confused") | 2 (Eevee Bag, Dustox's second text) | no mode-choice primitive |
-| Computed damage amount (halve the remaining HP, set it to 10) | 2 (Bidoof, Xatu) | `Damage` requires a literal `amount`; arithmetic is accepted by Heal and Draw only. Confirmed |
+| Computed damage amount (halve the remaining HP, set it to 10) | 2 (Bidoof, Xatu) | `Damage` requires a literal `amount`; arithmetic is accepted by Heal and Draw only. Confirmed. **Closed since**: `SetRemainingHp` |
 | Hand-size arithmetic ("draw until you have as many cards as your opponent", "draw a card for each card in their hand") | 3 (Aipom, Copycat, Iono) | `handSize` is a condition check but not a count usable in an expression. Confirmed |
-| Stacking boost until the Pokémon leaves the Active Spot | 2 (Miltank, Mega Mawile ex) | `DamageModifier` refuses `untilLeavesActive` (Denial accepts it). Confirmed |
+| Stacking boost until the Pokémon leaves the Active Spot | 2 (Miltank, Mega Mawile ex) | `DamageModifier` refuses `untilLeavesActive` (Denial accepts it). Confirmed. **Closed since** for a modifier on one Pokémon |
 | Evolution rule overrides (Rare Candy skips a stage, Eevee ex evolves into any Eevee evolution, Eevee evolves the turn it is played) | 3 | no override of the evolution timing and line rules; `EvolveInPlace` only skips them for effects |
 | Poison damage changes (Toxicroak 40, Nihilego +) / healing denied (Claydol) | 4 | the Checkup damage is fixed; no "can't be healed" denial kind |
-| A used-twice attack (Mega Kangaskhan ex); instant Knock Out (Raging Bolt); discard the Active Pokémon (Guzzlord, Scream Tail) | 4 | no primitive; the last two might be a Discard of a Pokémon, not tried |
+| A used-twice attack (Mega Kangaskhan ex); instant Knock Out (Raging Bolt); discard the Active Pokémon (Guzzlord, Scream Tail) | 4 | no primitive; the last two might be a Discard of a Pokémon, not tried. The used-twice attack is **closed since**: `RepeatAttack` |
 | Small items | about 8 | Tools per Pokémon above one (Revavroom, Slowking); a Pokémon's extra type (Urshifu x2); an Ability that needs another Unown's Ability; `RemoveStatus` with `pick: "random"` (Blissey; the field is accepted and ignored, so it needs a check); put the opponent's Basic Pokémon from their hand onto their Bench (Team Rocket's Boss); random Energy type from the Zone (Sableye, unverified) |
 | Still open from the first survey | 3 + 2 + 1 | a choice inside a coin-flip branch or a Reaction (Rillaboom, Chinchou, Absol: the loader refuses them); a choice remembered across turns (Armaldo, Meowscarada ex); "for each Pokémon you put in your hand, choose one to shuffle back" (May) |
 
@@ -158,7 +158,7 @@ Same dataset (3,233 prints, 871 unique effect texts by the script's normalisatio
 | Clear Veil (prevent attack effects on the holder) | **closed** | loads: `EffectPrevention`, `permanent` |
 | Chimecho Extrasensory (same number of cards in hand as your opponent) | open | a player condition's `value` cannot be another player's measure (`handSize` needs a numeric `value` or a Pokémon measure) |
 | Dedenne ex / Emolga (damage per Tool attached to all your Pokémon) | open | `unknown count 'toolsAttached'` |
-| Bidoof Super Fang (halve the remaining HP) | open | `Damage` needs a literal amount; no `half` operator |
+| Bidoof Super Fang (halve the remaining HP) | **closed** | `SetRemainingHp` with the measure `halfRemainingHp`; `Damage` still needs a literal amount |
 | Hoothoot Insomnia (can't be Asleep) | **closed** | loads: `Denial` `specialCondition` (`statuses` narrows it; none = every Special Condition) |
 | Chinchou Luring Glow, Rillaboom (flip, then switch in a chosen Benched Pokémon) | open | a choice inside a `FlipCoins` branch cannot pause |
 

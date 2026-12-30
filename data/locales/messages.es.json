@@ -225,6 +225,7 @@
     "history.coin.again": "{player} usó el efecto de {card} para volver a lanzar las monedas.",
     "history.damage.changed": "Un efecto cambió el daño a {card} de {before} a {after}.",
     "history.damage.moved": "{amount} de daño pasó de {from} a {card}.",
+    "history.hp.set": "Los PS restantes de {card} pasaron de {before} a {after}.",
     "history.knockout.avoided": "{card} evitó quedar Fuera de Combate y le quedan {hp} PS.",
     "history.knockout.points": "El valor en puntos de {card} cambió de {before} a {after}.",
     "history.energy.changed": "Una Energía de tipo {from}, unida a {card}, pasó a ser de tipo {to}.",

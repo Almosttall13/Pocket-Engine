@@ -124,6 +124,10 @@ heal). So it is an **ability with a `trigger`**, not a Reaction:
 * A triggered ability can never be activated with `UseAbilityAction` (admission refuses it; the legal-action list does not contain it).
 * Load-time: an unknown `trigger`, a `passive` one, and one with no effects are errors.
 
+## The opponent retreats
+
+`opponentRetreated` fires for the Pokémon in the Active Spot when the opponent's Active Pokémon retreats, once the replacement is in place; `attacker` inside `then` is that replacement. A switch made by an effect and a promotion after a Knock Out are not retreats. Galarian Stunfisk's Snapping Trap leaves it on itself for the opponent's next turn; a Pokémon that leaves the Active Spot loses it with every other effect on it.
+
 ## Changing the outcome: events that fire before it is settled
 
 Four events fire BEFORE their outcome is settled, so a Reaction can change it. Inside `then`, three effects edit the outcome; each works only on its own events (the loader refuses them anywhere else, also inside a `FlipCoins` branch), produces nothing and never asks anything, so a coin flip is just a `FlipCoins` around it.

@@ -142,7 +142,16 @@ public static class TargetSpecParser
             return new ExactlyCardinality(0, new CountSpec(CountSpec.ResultSubject, Str(refId, "selection.cardinality.value.ref")));
         var per = Get(v, "per", "selection.cardinality.value");
         int minus = per.TryGetProperty("minus", out var m) ? (m.ValueKind == JsonValueKind.Number && m.TryGetInt32(out var n) && n >= 0 ? n : throw new FormatException("per.minus: expected a whole number of 0 or more")) : 0;
-        return new ExactlyCardinality(0, new CountSpec(Str(Get(per, "subject", "per"), "per.subject"), Str(Get(per, "count", "per"), "per.count"), minus));
+        return new ExactlyCardinality(0, new CountSpec(Str(Get(per, "subject", "per"), "per.subject"), Str(Get(per, "count", "per"), "per.count"), minus, per.TryGetProperty("filter", out var f) ? ParseFilter(f) : null));
+    }
+
+    /// <summary>The same shorthand as an effect's `per.filter`, read by the same converter; which keys it takes is checked with the count (<see cref="TargetSpecValidator"/>).</summary>
+    private static Dictionary<string, string>? ParseFilter(JsonElement f)
+    {
+        var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(f.GetRawText()));
+        reader.Read();
+        try { return new FilterConverter().Read(ref reader, typeof(Dictionary<string, string>), JsonSerializerOptions.Default); }
+        catch (JsonException error) { throw new FormatException("per.filter: " + error.Message, error); }
     }
 
     private static JsonElement Get(JsonElement e, string name, string path) =>

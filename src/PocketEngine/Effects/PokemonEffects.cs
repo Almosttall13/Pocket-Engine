@@ -43,6 +43,25 @@ internal static class PokemonEffects
     }
 
     /// <summary>
+    /// "Your opponent's Active Pokemon's remaining HP is now 10" (Xatu), "Halve your opponent's Active Pokemon's remaining HP" (Bidoof): the Pokemon is left with `amount` HP. It is an effect, not
+    /// damage: no Weakness, no modifier and no Reaction to damage has a say, while an EffectPrevention shields the Pokemon as from any other effect. It never gives HP back: a Pokemon that has
+    /// `amount` or less keeps what it has. Left with 0 it is Knocked Out. Default target: the opponent's Active Pokemon. Produces the Pokemon and the HP it lost.
+    /// </summary>
+    public static EffectResult SetRemainingHp(ResolutionContext ctx, EffectData effect)
+    {
+        var resolution = ResolveSingleTarget(ctx, effect.Target, "activeOpponent", effect.Id);
+        if (resolution.IsPaused) return EffectResult.Pause(resolution.PendingChoice!);
+        var pokemon = resolution.Instance;
+        if (pokemon == null) return EffectResult.None;
+        int before = Modifiers.RemainingHp(ctx, pokemon), after = Math.Max(0, IntOf(ctx, effect.Amount));
+        if (after >= before) return EffectResult.ForTarget(pokemon.InstanceId, 0);
+        pokemon.Damage += before - after;
+        ctx.Events.Emit(new RemainingHpChanged(PlayerId: pokemon.OwnerId, InstanceId: pokemon.InstanceId, HpBefore: before, HpAfter: after));
+        ctx.Engine.RecheckKnockout(pokemon.OwnerId, pokemon.InstanceId);
+        return EffectResult.ForTarget(pokemon.InstanceId, before - after);
+    }
+
+    /// <summary>
     /// Playable only if some Pokemon the card could return fits in the hand whole (hand limit, ruling 2026-11-03: Koga is playable at 9 cards in hand but not at 10, because playing it frees its own
     /// slot for the two cards of a Muk). The room counts the slot the played card leaves, when it is played from the hand. A return to the DECK needs no room; a target that is not a plain query has no opinion
     /// (the execution still refuses a bounce that does not fit, so nothing is lost).
@@ -157,7 +176,7 @@ internal static class PokemonEffects
 
     /// <summary>
     /// The cards in `owner`'s hand that could be put onto `pokemon` to evolve it: ones that evolve from it, or - with `skipStage` - from a card that evolves from it (a Stage 2 for a Basic: Rare
-    /// Candy). Which Pokemon qualify is the `evolutionInHand` check's business (it also asks the ruleset's evolution timing rules).
+    /// Candy). A Pokemon that evolves as another one does (Eevee ex) takes that one's evolutions too. Which Pokemon qualify is the `evolutionInHand` check's business (it also asks the ruleset's evolution timing rules).
     /// </summary>
     internal static List<CardInstance> EvolutionsInHand(ResolutionContext ctx, PlayerState owner, CardInstance pokemon, bool skipStage)
     {
@@ -166,7 +185,7 @@ internal static class PokemonEffects
         {
             var def = ctx.CardDB.Get(card.DefinitionKey);
             if (def.Pokemon?.EvolvesFrom is not { } from) return false;
-            if (!skipStage) return from == formName;
+            if (!skipStage) return Modifiers.CanEvolveFrom(ctx, pokemon, from);
             return def.Pokemon.Stage == PokemonStage.Stage2 && ctx.CardDB.FindByName(from).Any(mid => mid.Pokemon is { Stage: PokemonStage.Stage1 } m && m.EvolvesFrom == formName);
         }).ToList();
     }
