@@ -193,7 +193,9 @@ public static class LanDropTests
         var (first, second) = (match.First, match.Second);
         int changes = 0; match.Host.Changed += () => Interlocked.Increment(ref changes);
         await match.LoseAsync();
-        Check.True(changes > 0 && match.Host.GuestHere && !match.Joined.Line.Over, "nobody has left");
+        // The line is away a moment before it says so.
+        await Until(() => Volatile.Read(ref changes) > 0, "the host to be told");
+        Check.True(match.Host.GuestHere && !match.Joined.Line.Over, "nobody has left");
         // Both place while neither hears of the other; the guest's answer waits for the host's word.
         await first.AnswerAsync();
         var placing = second.AnswerAsync();
