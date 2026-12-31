@@ -12,7 +12,7 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Smoke;
 
 /// <summary>
-/// The card browser (Milestone 8 B3): the menu opens it over the table; scrolling shows every released card, and only the rows on screen exist;
+/// The card browser (Milestone 8 B3): the menu opens it over the table; scrolling shows every released card but the reprints, and only the rows on screen exist;
 /// a name and the filters narrow the list; a tap opens a card to read; Back goes card, filters, browser; a match that goes on leaves it open.
 /// Run in English at 1x by mouse and in Spanish at 1.5x by touch on a 360 x 640 phone, and once on a wide window.
 /// </summary>
@@ -25,7 +25,7 @@ public static class CardBrowserChecks
         int cards = Check(scenes, spanish: false, scale: 1, 360, 640, touch: false, "card-browser-en-360x640");
         Check(scenes, spanish: true, scale: 1.5, 360, 640, touch: true, "card-browser-es-150-360x640");
         Check(scenes, spanish: false, scale: 1, 1366, 768, touch: false, "card-browser-1366x768");
-        Console.WriteLine($"Card browser (M8 B3): the menu opens it, scrolling shows all {cards} released cards with only the rows on screen drawn, search and filters narrow them, a tap opens a card to read, Back steps out one at a time, and a turn that ends underneath leaves it open (EN 1x, ES 1.5x, desktop).");
+        Console.WriteLine($"Card browser (M8 B3): the menu opens it, scrolling shows all {cards} cards, without reprints, with only the rows on screen drawn, search and filters narrow them, a tap opens a card to read, Back steps out one at a time, and a turn that ends underneath leaves it open (EN 1x, ES 1.5x, desktop).");
     }
 
     private static int Check(PreparedScenes scenes, bool spanish, double scale, double width, double height, bool touch, string capture)
@@ -45,6 +45,7 @@ public static class CardBrowserChecks
         var list = Named<ScrollViewer>("cards_list")!;
         Until(() => grid.DrawnCount > 0 && grid.Unfinished == 0);
         int all = browser.Shown.Count;
+        Require(browser.Shown.All(c => scenes.DeckCodes.Listed(c.Key) == c.Key) && all == browser.Shown.Select(c => scenes.DeckCodes.Listed(c.Key)).Distinct().Count(), "The card browser lists a reprint.");
         Require(Texts("cards_title").Contains(all.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo(spanish ? "es" : "en")), StringComparison.Ordinal), "The title does not say how many cards there are.");
         Save(host, capture);
 

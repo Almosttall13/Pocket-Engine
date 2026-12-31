@@ -6,7 +6,7 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// The card browser (Milestone 8 B3): every released card (<see cref="CardFinder"/>), read by tapping it. It belongs to no match, so a match that goes on underneath
+/// The card browser (Milestone 8 B3): every released card, without reprints (<see cref="CardFinder"/>), read by tapping it. It belongs to no match, so a match that goes on underneath
 /// leaves it as it is. Back goes one step: the card being read, the filters, the browser.
 /// </summary>
 internal sealed class CardBrowser : Grid, IOverlayScreen

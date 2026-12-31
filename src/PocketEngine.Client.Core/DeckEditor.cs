@@ -15,11 +15,13 @@ public sealed class DeckEditor
     /// <summary>The most Energy types a deck can be given here: a deck code holds no more, whatever the ruleset allows.</summary>
     public const int MaxEnergyTypes = 3;
     private readonly ClientSession _session;
+    private readonly Func<string, string> _listed;
 
     /// <param name="id">The player's deck to change, or null for a new one that starts as <paramref name="contents"/>.</param>
-    public DeckEditor(ClientSession session, string rulesetId, DeckContents contents, string? id = null)
+    /// <param name="listed">The printing that stands for a card, by the key of any of its printings (<see cref="DeckCodeCards.Listed"/>). Without it each printing is a card of its own.</param>
+    public DeckEditor(ClientSession session, string rulesetId, DeckContents contents, string? id = null, Func<string, string>? listed = null)
     {
-        _session = session; RulesetId = rulesetId; Limits = session.DeckLimits(rulesetId);
+        _session = session; _listed = listed ?? (key => key); RulesetId = rulesetId; Limits = session.DeckLimits(rulesetId);
         Id = id; Contents = contents; Option = session.CheckDeck(contents);
     }
 
@@ -35,8 +37,11 @@ public sealed class DeckEditor
     /// <summary>The last change could not be written. It is still here, and the next one writes both.</summary>
     public bool SaveFailed { get; private set; }
 
-    /// <summary>The copies of one card, by its key.</summary>
-    public int Copies(string key) => Contents.Cards.Where(c => c.Key == key).Sum(c => Math.Max(0, c.Count));
+    /// <summary>The copies of one card, by its key, in whichever printings the deck holds.</summary>
+    public int Copies(string key) => Contents.Cards.Where(c => Same(c.Key, key)).Sum(c => Math.Max(0, c.Count));
+
+    /// <summary>The printing of a card that a change to it goes to: this one if the deck holds it, else another one that it holds. Null when it holds none.</summary>
+    public string? Held(string key) => Line(key) is >= 0 and var line ? Contents.Cards[line].Key : null;
 
     /// <summary>Puts in one copy more, unless the deck is full or the engine finds one copy too many of that name.</summary>
     public CardAdded Add(string key)
@@ -85,7 +90,17 @@ public sealed class DeckEditor
     public void Keep() { if (Id == null) Save(Contents); }
 
     private ImmutableArray<string> KnownEnergy => [.. Contents.EnergyTypes.Where(Limits.EnergyTypes.Contains).Distinct()];
-    private int Line(string key) { for (int i = 0; i < Contents.Cards.Length; i++) if (Contents.Cards[i].Key == key) return i; return -1; }
+    private bool Same(string a, string b) => a == b || _listed(a) == _listed(b);
+    private int Line(string key)
+    {
+        int other = -1;
+        for (int i = 0; i < Contents.Cards.Length; i++)
+        {
+            if (Contents.Cards[i].Key == key) return i;
+            if (other < 0 && Same(Contents.Cards[i].Key, key)) other = i;
+        }
+        return other;
+    }
 
     private void Save(DeckContents contents)
     {

@@ -12,7 +12,7 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// Every released card in a scrolling grid, found by name and by filters: what the card browser and the deck editor are built round. What a tap and a hold on a card
+/// Every released card in a scrolling grid, once however often it was printed, found by name and by filters: what the card browser and the deck editor are built round. What a tap and a hold on a card
 /// do is theirs.
 /// </summary>
 internal sealed class CardFinder : Grid
@@ -68,8 +68,10 @@ internal sealed class CardFinder : Grid
         AttachedToVisualTree += (_, _) => { if (All.IsEmpty) _ = LoadAsync(); };
     }
 
-    /// <summary>Every released card, once they are there.</summary>
+    /// <summary>Every released card, reprints too, once they are there: a deck may hold any of them.</summary>
     public ImmutableArray<LibraryCard> All { get; private set; } = [];
+    /// <summary>The cards there are to list: <see cref="All"/> without the reprints.</summary>
+    public ImmutableArray<LibraryCard> Listable { get; private set; } = [];
     public CardFilter Filter { get; private set; } = CardFilter.None;
     /// <summary>The cards listed now.</summary>
     public IReadOnlyList<LibraryCard> Shown => _grid.Cards;
@@ -98,8 +100,10 @@ internal sealed class CardFinder : Grid
         _loading = true;
         try
         {
-            var cards = await (_table.Scenes?.Catalog ?? throw new InvalidOperationException("The card browser needs the match catalog.")).LibraryAsync(CultureInfo.GetCultureInfo(SceneText.Locale(_spanish)));
-            All = cards; _facets = CardFacets.Of(cards);
+            if (_table.Scenes is not { Catalog: { } catalog } scenes) throw new InvalidOperationException("The card browser needs the match catalog.");
+            var cards = await catalog.LibraryAsync(CultureInfo.GetCultureInfo(SceneText.Locale(_spanish)));
+            Listable = await Task.Run(() => scenes.DeckCodes.WithoutReprints(cards));
+            All = cards; _facets = CardFacets.Of(Listable);
             _search.IsEnabled = true; _filters.IsEnabled = true;
             List();
         }
@@ -116,7 +120,7 @@ internal sealed class CardFinder : Grid
 
     private void List()
     {
-        _grid.Show(Filter.Apply(All));
+        _grid.Show(Filter.Apply(Listable));
         int count = _grid.Cards.Count;
         _note.Text = T("cards-none"); _note.IsVisible = count == 0 && !FiltersShown;
         ScreenParts.SetLabel(_show, ScreenParts.Counted(_spanish, "cards-show", count));

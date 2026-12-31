@@ -2,10 +2,11 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
 using PocketEngine.App;
+using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Core;
 
-/// <summary>Which card each number of a deck code is, from tools/deck-codes/card-map.json: turns a code into a deck and back.</summary>
+/// <summary>Which card each number of a deck code is, from tools/deck-codes/card-map.json: turns a code into a deck and back, and tells the reprints of a card.</summary>
 public sealed class DeckCodeCards
 {
     private readonly Dictionary<int, string[]> _prints = [];
@@ -61,6 +62,12 @@ public sealed class DeckCodeCards
         if (numbers.Count != DeckCode.DeckSize || energy.Length > DeckCode.MaxEnergy || energy.Contains(0) || energy.Distinct().Count() != energy.Length) return null;
         return new([.. numbers.Where(n => n > DeckCode.TrainerOffset)], [.. numbers.Where(n => n < DeckCode.TrainerOffset)], energy);
     }
+
+    /// <summary>The printing that stands for a card in the lists, by any of its keys: the ordinary one, as in a deck read from a code. A card without a number stands for itself.</summary>
+    public string Listed(string key) => _numbers.TryGetValue(Print(key), out int number) && _prints[number].FirstOrDefault(_keys.ContainsKey) is { } print ? _keys[print] : key;
+
+    /// <summary>The cards without their reprints: each card once, however many sets and pictures it was printed in.</summary>
+    public ImmutableArray<LibraryCard> WithoutReprints(ImmutableArray<LibraryCard> cards) => [.. cards.Where(card => Listed(card.Key) == card.Key)];
 
     /// <summary>The printing in a card's key: "A1-206" of "A1:A1-206".</summary>
     private static string Print(string key) => key[(key.IndexOf(':', StringComparison.Ordinal) + 1)..];
