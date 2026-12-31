@@ -17,6 +17,9 @@ public sealed record PreparedScenes(BattlefieldPresentation English, Battlefield
     public long ResourceAndProjectionMilliseconds { get; init; }
     public ImmutableDictionary<string, double> StartupStages { get; init; } = ImmutableDictionary<string, double>.Empty;
     public PreparedMatchCatalog? Catalog { get; init; }
+    private DeckCodeCards? _codes;
+    /// <summary>Which card each number of a deck code is, and so which cards are reprints. Read on first use, from any thread.</summary>
+    public DeckCodeCards DeckCodes => LazyInitializer.EnsureInitialized(ref _codes, () => SceneResources.DeckCodes(Catalog!));
     /// <summary>The local artwork folder in use, or null when none is installed (packaged art, if any, is then in use).</summary>
     public string? ArtworkRoot { get; init; }
 }
