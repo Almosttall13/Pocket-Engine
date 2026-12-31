@@ -1,0 +1,16 @@
+{
+  "id": "mcts-1040-deals16",
+  "kind": "mcts",
+  "description": "mcts-1040-tactical-short that looks at 16 possible deals of the hidden cards instead of 8, each in less depth: a trial for an Expert level.",
+  "mcts": {
+    "iterations": 1040,
+    "determinizations": 16,
+    "depth": 20,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}
