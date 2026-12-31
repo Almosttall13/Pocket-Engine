@@ -1,0 +1,47 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-039",
+      "name": "Jellicent",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Frillish",
+        "hp": 110,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "devour-soul",
+            "name": {
+              "en": "Devour Soul",
+              "es": "Devorar Almas",
+              "fr": "Dévoreur d'Âmes",
+              "de": "Seelenverschlinger"
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Jellicent",
+        "es": "Jellicent",
+        "fr": "Moyade",
+        "de": "Apoquallyp"
+      }
+    }
+  ]
+}

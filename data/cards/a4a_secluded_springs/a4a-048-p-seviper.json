@@ -1,0 +1,67 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-048",
+      "name": "Seviper",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "fateful-fang",
+            "name": {
+              "en": "Fateful Fang",
+              "es": "Colmillo Némesis",
+              "fr": "Crocs du Destin",
+              "de": "Verhängnisvolle Fänge"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "name",
+                    "value": "Zangoose"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is Zangoose, this attack does 40 more damage.",
+              "es": "Si el Pokémon Activo de tu rival es Zangoose, este ataque hace 40 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est Mangriff, cette attaque inflige 40 dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners Sengo ist, fügt diese Attacke 40 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Seviper",
+        "es": "Seviper",
+        "fr": "Séviper",
+        "de": "Vipitis"
+      }
+    }
+  ]
+}

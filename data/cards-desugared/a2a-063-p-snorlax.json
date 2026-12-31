@@ -1,0 +1,61 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-063",
+      "name": "Snorlax",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "collapse",
+            "name": {
+              "en": "Collapse",
+              "es": "Colapso",
+              "fr": "Effondrement",
+              "de": "Kollaps"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "type": "self"
+                },
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon is now Asleep.",
+              "es": "Este Pokémon pasa a estar Dormido.",
+              "fr": "Ce Pokémon est maintenant Endormi.",
+              "de": "Dieses Pokémon schläft jetzt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Snorlax",
+        "es": "Snorlax",
+        "fr": "Ronflex",
+        "de": "Relaxo"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-017",
+      "name": "Squirtle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tail-whap",
+            "name": {
+              "en": "Tail Whap",
+              "es": "Coletón",
+              "fr": "Queue Battoir",
+              "de": "Schweifvertrimmer"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Squirtle",
+        "es": "Squirtle",
+        "fr": "Carapuce",
+        "de": "Schiggy"
+      }
+    }
+  ]
+}

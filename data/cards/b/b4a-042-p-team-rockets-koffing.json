@@ -1,0 +1,59 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-042",
+      "name": "Team Rocket's Koffing",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "reverse-thrust",
+            "name": {
+              "en": "Reverse Thrust",
+              "es": "Invertir Impulso",
+              "fr": "Poussée Inverse",
+              "de": "Umkehrschub"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon en Banca.",
+              "fr": "Échangez ce Pokémon contre l'un de vos Pokémon de Banc.",
+              "de": "Tausche dieses Pokémon gegen 1 Pokémon auf deiner Bank aus."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Koffing",
+        "es": "Koffing del Team Rocket",
+        "fr": "Smogo de la Team Rocket",
+        "de": "Team Rockets Smogon"
+      }
+    }
+  ]
+}

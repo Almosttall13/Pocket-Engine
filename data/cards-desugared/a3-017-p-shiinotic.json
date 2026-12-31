@@ -1,0 +1,81 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-017",
+      "name": "Shiinotic",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Morelull",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flickering-light",
+            "name": {
+              "en": "Flickering Light",
+              "es": "Luz Titilante",
+              "fr": "Lueur Vacillante",
+              "de": "Flackerndes Licht"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "Denial",
+                    "deny": "attack",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "duration": "opponentNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, the Defending Pokémon can't attack during your opponent's next turn.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, el Pokémon Defensor no puede atacar durante el próximo turno de tu rival.",
+              "fr": "Lancez une pièce. Si c'est face, le Pokémon Défenseur ne peut pas attaquer pendant le prochain tour de votre adversaire.",
+              "de": "Wirf 1 Münze. Bei Kopf kann das Verteidigende Pokémon während des nächsten Zuges deines Gegners nicht angreifen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Shiinotic",
+        "es": "Shiinotic",
+        "fr": "Lampignon",
+        "de": "Lamellux"
+      }
+    }
+  ]
+}

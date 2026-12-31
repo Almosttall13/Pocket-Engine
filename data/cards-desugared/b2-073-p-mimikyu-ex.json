@@ -1,0 +1,82 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-073",
+      "name": "Mimikyu ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "claw-slash",
+            "name": {
+              "en": "Claw Slash",
+              "es": "Cuchillada Garra",
+              "fr": "Tranch'Griffe",
+              "de": "Klauenschlitzer"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "disguise",
+            "name": {
+              "en": "Disguise",
+              "es": "Disfraz",
+              "fr": "Fantômasque",
+              "de": "Kostümspuk"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damageIncoming",
+                "then": [
+                  {
+                    "type": "ReduceDamage",
+                    "amount": "all"
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "notYetDamagedByAttack"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "When this Pokémon is first damaged by an attack after coming into play, prevent that damage.",
+              "es": "Si se inflige cualquier daño a este Pokémon en el primer ataque tras entrar en juego, evita ese daño.",
+              "fr": "Lorsque ce Pokémon subit les dégâts d'une attaque pour la première fois après être entré en jeu, évitez ces dégâts.",
+              "de": "Wenn diesem Pokémon zum ersten Mal Schaden durch eine Attacke zugefügt wird, nachdem es ins Spiel gebracht wurde, verhindere jenen Schaden."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Mimikyu ex",
+        "es": "Mimikyu ex",
+        "fr": "Mimiqui-ex",
+        "de": "Mimigma-ex"
+      }
+    }
+  ]
+}

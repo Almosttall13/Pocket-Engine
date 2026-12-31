@@ -1,0 +1,60 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-002",
+      "name": "Ivysaur",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Bulbasaur",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "synthesis",
+            "name": {
+              "en": "Synthesis",
+              "es": "Síntesis",
+              "fr": "Synthèse",
+              "de": "Synthese"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "grass",
+                "amount": 2,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take 2 [G] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": "Une 2 Energías\u00A0[G] de tu área de Energía a este Pokémon.",
+              "fr": "Prenez 2\u00A0Énergies\u00A0[G] de votre zone Énergie et attachez-les à ce Pokémon.",
+              "de": "Lege 2 [G]-Energien aus deinem Energiebereich an dieses Pokémon an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ivysaur",
+        "es": "Ivysaur",
+        "fr": "Herbizarre",
+        "de": "Bisaknosp"
+      }
+    }
+  ]
+}

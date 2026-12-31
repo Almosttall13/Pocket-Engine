@@ -1,0 +1,78 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-182",
+      "name": "Pidgeot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pidgeotto",
+        "hp": 150,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "twister",
+            "name": {
+              "en": "Twister",
+              "es": "Ciclón",
+              "fr": "Ouragan",
+              "de": "Windhose"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "f",
+                "coins": 2,
+                "perHeads": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": "activeOpponent",
+                    "energyType": "random",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "type": "DamagePrevention",
+                "direction": "outgoing",
+                "target": "self",
+                "duration": "instant",
+                "condition": [
+                  {
+                    "check": "triggered",
+                    "ref": "f",
+                    "value": false
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. For each heads, discard a random Energy from your opponent's Active Pokémon. If both of them are tails, this attack does nothing.",
+              "es": "Lanza 2 monedas. Por cada cara, descarta 1 Energía aleatoria del Pokémon Activo de tu rival. Si en todas sale cruz, este ataque no hace nada.",
+              "fr": "Lancez 2 pièces. Pour chaque côté face, défaussez au hasard une Énergie du Pokémon Actif de votre adversaire. Si toutes sont côté pile, cette attaque ne fait rien.",
+              "de": "Wirf 2 Münzen. Lege pro Kopf 1 zufällige Energie vom Aktiven Pokémon deines Gegners ab. Zeigen alle Münzen Zahl, hat diese Attacke keine Auswirkungen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pidgeot",
+        "es": "Pidgeot",
+        "fr": "Roucarnage",
+        "de": "Tauboss"
+      }
+    }
+  ]
+}

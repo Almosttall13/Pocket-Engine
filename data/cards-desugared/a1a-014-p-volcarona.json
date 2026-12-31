@@ -1,0 +1,86 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-014",
+      "name": "Volcarona",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Larvesta",
+        "hp": 120,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "volcanic-ash",
+            "name": {
+              "en": "Volcanic Ash",
+              "es": "Ceniza Volcánica",
+              "fr": "Cendres volcaniques",
+              "de": "Vulkanasche"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "fire",
+                "amount": 2
+              },
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose one of your opponent's Pokemon"
+                  }
+                },
+                "amount": 80
+              }
+            ],
+            "text": {
+              "en": "Discard 2 [R] Energy from this Pokémon. This attack does 80 damage to 1 of your opponent's Pokémon.",
+              "es": "Descarta 2\u00A0Energías\u00A0[R] de este Pokémon. Este ataque hace 80\u00A0puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Défaussez 2\u00A0Énergie\u00A0[R] de ce Pokémon. Cette attaque inflige 80\u00A0dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Lege 2\u00A0[R]-Energien von diesem Pokémon ab. Diese Attacke fügt 1\u00A0Pokémon deines Gegners 80\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Volcarona",
+        "es": "Volcarona",
+        "fr": "Pyrax",
+        "de": "Ramoth"
+      }
+    }
+  ]
+}

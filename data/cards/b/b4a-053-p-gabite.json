@@ -1,0 +1,75 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-053",
+      "name": "Gabite",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gible",
+        "hp": 80,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "linear-attack",
+            "name": {
+              "en": "Linear Attack",
+              "es": "Ataque Lineal",
+              "fr": "Attaque Linéaire",
+              "de": "Linearer Angriff"
+            },
+            "cost": [
+              "water",
+              "fighting"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 50 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 50 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 50 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gabite",
+        "es": "Gabite",
+        "fr": "Carmache",
+        "de": "Knarksel"
+      }
+    }
+  ]
+}

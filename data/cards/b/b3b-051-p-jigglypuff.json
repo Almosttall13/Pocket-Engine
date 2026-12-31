@@ -1,0 +1,66 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-051",
+      "name": "Jigglypuff",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stompy-stomp",
+            "name": {
+              "en": "Stompy Stomp",
+              "es": "Pisotonazo",
+              "fr": "Pied-Piétine",
+              "de": "Hopphopphurra"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 30,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 30 damage for each heads.",
+              "es": "Lanza 2 monedas. Este ataque hace 30 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 30 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 30 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Jigglypuff",
+        "es": "Jigglypuff",
+        "fr": "Rondoudou",
+        "de": "Pummeluff"
+      }
+    }
+  ]
+}

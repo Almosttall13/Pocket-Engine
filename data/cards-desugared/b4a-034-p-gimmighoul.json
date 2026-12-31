@@ -1,0 +1,45 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-034",
+      "name": "Gimmighoul",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle",
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gimmighoul",
+        "es": "Gimmighoul",
+        "fr": "Mordudor",
+        "de": "Gierspenst"
+      }
+    }
+  ]
+}

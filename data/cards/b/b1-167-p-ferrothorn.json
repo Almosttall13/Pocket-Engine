@@ -1,0 +1,60 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-167",
+      "name": "Ferrothorn",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Ferroseed",
+        "hp": 110,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "guard-press",
+            "name": {
+              "en": "Guard Press",
+              "es": "Presión de Guardia",
+              "fr": "Pression de Garde",
+              "de": "Schutzdruck"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -20,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, this Pokémon takes −20 damage from attacks.",
+              "es": "Durante el próximo turno de tu rival, los ataques hacen -20 puntos de daño a este Pokémon.",
+              "fr": "Pendant le prochain tour de votre adversaire, ce Pokémon subit − 20 dégâts provenant des attaques.",
+              "de": "Während des nächsten Zuges deines Gegners werden diesem Pokémon durch Attacken − 20 Schadenspunkte zugefügt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ferrothorn",
+        "es": "Ferrothorn",
+        "fr": "Noacier",
+        "de": "Tentantel"
+      }
+    }
+  ]
+}

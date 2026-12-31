@@ -1,0 +1,70 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-161",
+      "name": "Mareanie",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "poison-sting",
+            "name": {
+              "en": "Poison Sting",
+              "es": "Picotazo Veneno",
+              "fr": "Dard-Venin",
+              "de": "Giftstachel"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mareanie",
+        "es": "Mareanie",
+        "fr": "Vorastérie",
+        "de": "Garstella"
+      }
+    }
+  ]
+}

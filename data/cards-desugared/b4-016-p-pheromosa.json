@@ -1,0 +1,73 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-016",
+      "name": "Pheromosa",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "tags": [
+          "ultra_beasts"
+        ],
+        "attacks": [
+          {
+            "id": "prelude",
+            "name": {
+              "en": "Prelude",
+              "es": "Preludio",
+              "fr": "Prélude",
+              "de": "Auftakt"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "points",
+                    "operator": "==",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you haven't gotten any points, this attack does 60 more damage.",
+              "es": "Si no has conseguido ningún punto, este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Si vous n'avez gagné aucun point, cette attaque inflige 60\u00A0dégâts supplémentaires.",
+              "de": "Wenn du noch keine Punkte erhalten hast, fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pheromosa",
+        "es": "Pheromosa",
+        "fr": "Cancrelove",
+        "de": "Schabelle"
+      }
+    }
+  ]
+}

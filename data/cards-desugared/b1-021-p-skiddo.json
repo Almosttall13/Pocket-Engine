@@ -1,0 +1,46 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-021",
+      "name": "Skiddo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "razor-leaf",
+            "name": {
+              "en": "Razor Leaf",
+              "es": "Hoja Afilada",
+              "fr": "Tranch'Herbe",
+              "de": "Rasierblatt"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Skiddo",
+        "es": "Skiddo",
+        "fr": "Cabriolaine",
+        "de": "Mähikel"
+      }
+    }
+  ]
+}

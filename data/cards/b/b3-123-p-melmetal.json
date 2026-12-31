@@ -1,0 +1,62 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-123",
+      "name": "Melmetal",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meltan",
+        "hp": 140,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "overdrive-smash",
+            "name": {
+              "en": "Overdrive Smash",
+              "es": "Sacudida Superdirecta",
+              "fr": "Boost Atomisant",
+              "de": "Turbosmash"
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "metal"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 60,
+                "duration": "yourNextTurn",
+                "attackId": "overdrive-smash"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon's Overdrive Smash attack does +60 damage.",
+              "es": "Durante tu próximo turno, el ataque Sacudida Superdirecta de este Pokémon hace +60 puntos de daño.",
+              "fr": "Pendant votre prochain tour, l'attaque Boost Atomisant de ce Pokémon inflige + 60 dégâts.",
+              "de": "Während deines nächsten Zuges fügt die Attacke Turbosmash von diesem Pokémon + 60 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Melmetal",
+        "es": "Melmetal",
+        "fr": "Melmetal",
+        "de": "Melmetal"
+      }
+    }
+  ]
+}

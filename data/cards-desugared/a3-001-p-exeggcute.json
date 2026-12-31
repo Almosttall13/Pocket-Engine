@@ -1,0 +1,46 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-001",
+      "name": "Exeggcute",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rolling-tackle",
+            "name": {
+              "en": "Rolling Tackle",
+              "es": "Placaje Giro",
+              "fr": "Roulé-Boulé",
+              "de": "Rolltackle"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Exeggcute",
+        "es": "Exeggcute",
+        "fr": "Noeunoeuf",
+        "de": "Owei"
+      }
+    }
+  ]
+}

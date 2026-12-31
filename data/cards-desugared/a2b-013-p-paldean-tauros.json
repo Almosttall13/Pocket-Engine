@@ -1,0 +1,60 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-013",
+      "name": "Paldean Tauros",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "blaze-tackle",
+            "name": {
+              "en": "Blaze Tackle",
+              "es": "Placaje Llameante",
+              "fr": "Charge Flamboyante",
+              "de": "Flammender Tackle"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself.",
+              "es": "Este Pokémon también se hace 10\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 10\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 10\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Tauros",
+        "es": "Tauros de Paldea",
+        "fr": "Tauros de Paldea",
+        "de": "Paldea-Tauros"
+      }
+    }
+  ]
+}

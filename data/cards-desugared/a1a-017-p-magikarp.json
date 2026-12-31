@@ -1,0 +1,59 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-017",
+      "name": "Magikarp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leap-out",
+            "name": {
+              "en": "Leap Out",
+              "es": "Saltar del Agua",
+              "fr": "Bondir",
+              "de": "Herausspringen"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon en Banca.",
+              "fr": "Échangez ce Pokémon contre l'un de vos Pokémon de Banc.",
+              "de": "Tausche dieses Pokémon gegen 1 Pokémon auf deiner Bank aus."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Magikarp",
+        "es": "Magikarp",
+        "fr": "Magicarpe",
+        "de": "Karpador"
+      }
+    }
+  ]
+}

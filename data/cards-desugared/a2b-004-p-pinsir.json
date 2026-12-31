@@ -1,0 +1,72 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-004",
+      "name": "Pinsir",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "guillotine-rush",
+            "name": {
+              "en": "Guillotine Rush",
+              "es": "Guilloatina",
+              "fr": "Charge Guillotine",
+              "de": "Guillotinenrage"
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": "untilTails"
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin until you get tails. This attack does 40 more damage for each heads.",
+              "es": "Lanza 1\u00A0moneda hasta que salga cruz. Este ataque hace 40\u00A0puntos de daño más por cada cara.",
+              "fr": "Lancez une pièce jusqu'à ce que vous obteniez pile. Cette attaque inflige 40\u00A0dégâts supplémentaires pour chaque côté face.",
+              "de": "Wirf so lange 1 Münze, bis sie Zahl zeigt. Diese Attacke fügt 40\u00A0Schadenspunkte mehr pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pinsir",
+        "es": "Pinsir",
+        "fr": "Scarabrute",
+        "de": "Pinsir"
+      }
+    }
+  ]
+}

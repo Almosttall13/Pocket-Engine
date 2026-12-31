@@ -1,0 +1,58 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-028",
+      "name": "Ralts",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "draining-kiss",
+            "name": {
+              "en": "Draining Kiss",
+              "es": "Beso Drenaje",
+              "fr": "Vampibaiser",
+              "de": "Diebeskuss"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "Heal 10 damage from this Pokémon.",
+              "es": "Cura 10\u00A0puntos de daño a este Pokémon.",
+              "fr": "Soignez 10\u00A0dégâts de ce Pokémon.",
+              "de": "Heile 10\u00A0Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ralts",
+        "es": "Ralts",
+        "fr": "Tarsal",
+        "de": "Trasla"
+      }
+    }
+  ]
+}

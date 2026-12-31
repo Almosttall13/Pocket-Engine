@@ -1,0 +1,70 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-010",
+      "name": "Ponyta",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "singe",
+            "name": {
+              "en": "Singe",
+              "es": "Quemadura",
+              "fr": "Roussi",
+              "de": "Versengung"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "burned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Burned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Quemado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Brûlé.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verbrannt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ponyta",
+        "es": "Ponyta",
+        "fr": "Ponyta",
+        "de": "Ponita"
+      }
+    }
+  ]
+}

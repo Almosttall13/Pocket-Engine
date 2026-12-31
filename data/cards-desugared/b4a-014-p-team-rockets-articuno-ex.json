@@ -1,0 +1,90 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-014",
+      "name": "Team Rocket's Articuno ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "ice-wing",
+            "name": {
+              "en": "Ice Wing",
+              "es": "Ala Gélida",
+              "fr": "Aile Glace",
+              "de": "Frostschwinge"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          },
+          {
+            "id": "hailstorm",
+            "name": {
+              "en": "Hailstorm",
+              "es": "Tormenta Polar",
+              "fr": "Bec du Blizzard",
+              "de": "Eisiger Sturm"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to each of your Benched Pokémon.",
+              "es": "Este ataque también hace 20\u00A0puntos de daño a cada uno de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige aussi 20\u00A0dégâts à chacun de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf deiner Bank 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Articuno ex",
+        "es": "Articuno ex del Team Rocket",
+        "fr": "Artikodin-ex de la Team Rocket",
+        "de": "Team Rockets Arktos-ex"
+      }
+    }
+  ]
+}

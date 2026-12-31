@@ -1,0 +1,47 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-015",
+      "name": "Dhelmise",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "spinning-attack",
+            "name": {
+              "en": "Spinning Attack",
+              "es": "Ataque Giratorio",
+              "fr": "Attaque Tournante",
+              "de": "Rundumangriff"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dhelmise",
+        "es": "Dhelmise",
+        "fr": "Sinistrail",
+        "de": "Moruda"
+      }
+    }
+  ]
+}

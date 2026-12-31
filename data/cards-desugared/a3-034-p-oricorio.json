@@ -1,0 +1,92 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-034",
+      "name": "Oricorio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "kindle",
+            "name": {
+              "en": "Kindle",
+              "es": "Encendido",
+              "fr": "Enflammer",
+              "de": "Anzünden"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              },
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from both Active Pokémon.",
+              "es": "Descarta 1 Energía aleatoria de ambos Pokémon Activos.",
+              "fr": "Défaussez une Énergie au hasard des deux Pokémon Actifs.",
+              "de": "Lege 1 zufällige Energie von beiden Aktiven Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oricorio",
+        "es": "Oricorio",
+        "fr": "Plumeline",
+        "de": "Choreogel"
+      }
+    }
+  ]
+}

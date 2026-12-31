@@ -1,0 +1,85 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-068",
+      "name": "Tapu Koko",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "volt-switch",
+            "name": {
+              "en": "Volt Switch",
+              "es": "Voltiocambio",
+              "fr": "Change Éclair",
+              "de": "Voltwechsel"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "lightning"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched [L] Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon [L] en Banca.",
+              "fr": "Échangez ce Pokémon avec un de vos Pokémon [L] de Banc.",
+              "de": "Tausche dieses Pokémon gegen 1 [L]-Pokémon auf deiner Bank aus."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Tapu Koko",
+        "es": "Tapu Koko",
+        "fr": "Tokorico",
+        "de": "Kapu-Riki"
+      }
+    }
+  ]
+}

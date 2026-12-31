@@ -1,0 +1,45 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-063",
+      "name": "Heliolisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Helioptile",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rear-kick",
+            "name": {
+              "en": "Rear Kick",
+              "es": "Patada Trasera",
+              "fr": "Ruade",
+              "de": "Rückwärtskick"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heliolisk",
+        "es": "Heliolisk",
+        "fr": "Iguolta",
+        "de": "Elezard"
+      }
+    }
+  ]
+}

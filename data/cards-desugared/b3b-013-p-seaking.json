@@ -1,0 +1,72 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-013",
+      "name": "Seaking",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Goldeen",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "aqua-bullet",
+            "name": {
+              "en": "Aqua Bullet",
+              "es": "Bala Agua",
+              "fr": "Aquaballe",
+              "de": "Aquageschoss"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 20\u00A0puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 20\u00A0dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1\u00A0Pokémon auf der Bank deines Gegners 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Seaking",
+        "es": "Seaking",
+        "fr": "Poissoroy",
+        "de": "Golking"
+      }
+    }
+  ]
+}

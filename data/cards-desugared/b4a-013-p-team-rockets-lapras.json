@@ -1,0 +1,73 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-013",
+      "name": "Team Rocket's Lapras",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ruthless-whirlpool",
+            "name": {
+              "en": "Ruthless Whirlpool",
+              "es": "Torbellino Implacable",
+              "fr": "Tourbillon Implacable",
+              "de": "Grausamer Strudel"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "operator": ">",
+                    "value": {
+                      "subject": "activeOpponent",
+                      "count": "energyAttached"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has more Energy attached than your opponent's Active Pokémon, this attack does 40 more damage.",
+              "es": "Si este Pokémon tiene más Energía unida que el Pokémon Activo de tu rival, este ataque hace 40\u00A0puntos de daño más.",
+              "fr": "Si ce Pokémon a plus d'Énergies attachées que le Pokémon Actif de votre adversaire, cette attaque inflige 40\u00A0dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mehr Energien angelegt sind als an das Aktive Pokémon deines Gegners, fügt diese Attacke 40\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Lapras",
+        "es": "Lapras del Team Rocket",
+        "fr": "Lokhlass de la Team Rocket",
+        "de": "Team Rockets Lapras"
+      }
+    }
+  ]
+}

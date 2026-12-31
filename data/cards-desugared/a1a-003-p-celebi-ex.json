@@ -1,0 +1,87 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-003",
+      "name": "Celebi ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "powerful-bloom",
+            "name": {
+              "en": "Powerful Bloom",
+              "es": "Floración Potente",
+              "fr": "Éclosion Éclatante",
+              "de": "Kraftvolles Blühen"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "f",
+                "coins": {
+                  "subject": "self",
+                  "count": "energyAttached"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 50,
+                "per": {
+                  "ref": "f",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin for each Energy attached to this Pokémon. This attack does 50 damage for each heads.",
+              "es": "Lanza 1\u00A0moneda por cada Energía unida a este Pokémon. Este ataque hace 50\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez une pièce pour chaque Énergie attachée à ce Pokémon. Cette attaque inflige 50\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 1\u00A0Münze für jede an dieses Pokémon angelegte Energie. Diese Attacke fügt 50\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Celebi ex",
+        "es": "Celebi ex",
+        "fr": "Celebi-ex",
+        "de": "Celebi-ex"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-046",
+      "name": "Cufant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "rollout",
+            "name": {
+              "en": "Rollout",
+              "es": "Rodar",
+              "fr": "Roulade",
+              "de": "Walzer"
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Cufant",
+        "es": "Cufant",
+        "fr": "Charibari",
+        "de": "Kupfanti"
+      }
+    }
+  ]
+}

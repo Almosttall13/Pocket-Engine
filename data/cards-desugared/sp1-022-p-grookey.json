@@ -1,0 +1,46 @@
+{
+  "setId": "SP1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "SP1-022",
+      "name": "Grookey",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "branch-poke",
+            "name": {
+              "en": "Branch Poke",
+              "es": "Punzada Rama",
+              "fr": "Tapotige",
+              "de": "Zweigstoß"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Grookey",
+        "es": "Grookey",
+        "fr": "Ouistempo",
+        "de": "Chimpep"
+      }
+    }
+  ]
+}

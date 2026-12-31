@@ -1,0 +1,58 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-026",
+      "name": "Cinderace",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Raboot",
+        "hp": 130,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "fireball-shot",
+            "name": {
+              "en": "Fireball Shot",
+              "es": "Balonazo de Fuego",
+              "fr": "Tir Boule de Feu",
+              "de": "Feuerballschuss"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "self",
+                "duration": "yourNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't attack.",
+              "es": "Durante tu próximo turno, este Pokémon no puede atacar.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas attaquer.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon nicht angreifen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Cinderace",
+        "es": "Cinderace",
+        "fr": "Pyrobut",
+        "de": "Liberlo"
+      }
+    }
+  ]
+}

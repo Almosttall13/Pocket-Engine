@@ -1,0 +1,71 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-009",
+      "name": "Surskit",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "firefighting",
+            "name": {
+              "en": "Firefighting",
+              "es": "Antiincendios",
+              "fr": "Anti-Flammes",
+              "de": "Feuerwehr"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "fire",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from your opponent's Active Pokémon.",
+              "es": "Descarta 1 Energía\u00A0[R] del Pokémon Activo de tu rival.",
+              "fr": "Défaussez une\u00A0Énergie\u00A0[R] du Pokémon Actif de votre adversaire.",
+              "de": "Lege 1\u00A0[R]-Energie vom Aktiven Pokémon deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Surskit",
+        "es": "Surskit",
+        "fr": "Arakdo",
+        "de": "Gehweiher"
+      }
+    }
+  ]
+}

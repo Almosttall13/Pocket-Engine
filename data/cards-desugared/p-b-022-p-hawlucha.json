@@ -1,0 +1,71 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-022",
+      "name": "Hawlucha",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "aerial-ace",
+            "name": {
+              "en": "Aerial Ace",
+              "es": "Golpe Aéreo",
+              "fr": "Aéropique",
+              "de": "Aero-Ass"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 30 more damage.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 30\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 30\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 30\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hawlucha",
+        "es": "Hawlucha",
+        "fr": "Brutalibré",
+        "de": "Resladero"
+      }
+    }
+  ]
+}

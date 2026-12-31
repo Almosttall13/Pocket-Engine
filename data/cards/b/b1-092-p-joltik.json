@@ -1,0 +1,45 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-092",
+      "name": "Joltik",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "attach",
+            "name": {
+              "en": "Attach",
+              "es": "Pegarse",
+              "fr": "Accrochage",
+              "de": "Festkleben"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Joltik",
+        "es": "Joltik",
+        "fr": "Statitik",
+        "de": "Wattzapf"
+      }
+    }
+  ]
+}

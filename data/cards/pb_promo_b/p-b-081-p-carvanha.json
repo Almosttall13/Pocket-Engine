@@ -1,0 +1,74 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-081",
+      "name": "Carvanha",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "aqua-jet",
+            "name": {
+              "en": "Aqua Jet",
+              "es": "Acua Jet",
+              "fr": "Aqua-Jet",
+              "de": "Wasserdüse"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 10,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack also does 10 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 10 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 10 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1 Pokémon auf der Bank deines Gegners 10 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Carvanha",
+        "es": "Carvanha",
+        "fr": "Carvanha",
+        "de": "Kanivanha"
+      }
+    }
+  ]
+}

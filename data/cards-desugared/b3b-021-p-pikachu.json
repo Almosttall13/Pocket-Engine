@@ -1,0 +1,46 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-021",
+      "name": "Pikachu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "electro-ball",
+            "name": {
+              "en": "Electro Ball",
+              "es": "Bola Voltio",
+              "fr": "Boule Élek",
+              "de": "Elektroball"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pikachu",
+        "es": "Pikachu",
+        "fr": "Pikachu",
+        "de": "Pikachu"
+      }
+    }
+  ]
+}

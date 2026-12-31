@@ -1,0 +1,60 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-120",
+      "name": "Heatran",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "steel-tackle",
+            "name": {
+              "en": "Steel Tackle",
+              "es": "Placaje de Acero",
+              "fr": "Charge d'Acier",
+              "de": "Stahltackle"
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "metal"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 20 damage to itself.",
+              "es": "Este Pokémon también se hace 20 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 20 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 20 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heatran",
+        "es": "Heatran",
+        "fr": "Heatran",
+        "de": "Heatran"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-135",
+      "name": "Delcatty",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Skitty",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "energy-blender",
+            "name": {
+              "en": "Energy Blender",
+              "es": "Batidora Energética",
+              "fr": "Mélangeur d'Énergies",
+              "de": "Energiemix"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "Choose",
+                "options": [
+                  {
+                    "id": "move",
+                    "label": {
+                      "en": "Move Energy"
+                    },
+                    "effects": [
+                      {
+                        "type": "MoveEnergy",
+                        "source": "allSelf",
+                        "destination": "allSelf",
+                        "energyType": "all",
+                        "amount": "all",
+                        "distribution": "playerChoice"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "keep",
+                    "label": {
+                      "en": "Leave it as it is"
+                    },
+                    "effects": []
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "You may move any amount of Energy from your Pokémon in play to your other Pokémon in any way you like.",
+              "es": "Puedes mover cualquier cantidad de Energías de tus Pokémon en juego a tus otros Pokémon de la manera que desees.",
+              "fr": "Vous pouvez déplacer autant d'Énergies que vous le voulez de vos Pokémon en jeu vers vos autres Pokémon, comme il vous plaît.",
+              "de": "Du kannst beliebig viele Energien von deinen Pokémon im Spiel beliebig auf deine anderen Pokémon verschieben."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Delcatty",
+        "es": "Delcatty",
+        "fr": "Delcatty",
+        "de": "Enekoro"
+      }
+    }
+  ]
+}

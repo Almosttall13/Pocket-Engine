@@ -1,0 +1,70 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-048",
+      "name": "Paldean Clodsire ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Paldean Wooper",
+        "hp": 160,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "venoshock",
+            "name": {
+              "en": "Venoshock",
+              "es": "Carga Tóxica",
+              "fr": "Choc Venin",
+              "de": "Giftschock"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "poisoned"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is Poisoned, this attack does 60 more damage.",
+              "es": "Si el Pokémon Activo de tu rival está Envenenado, este ataque hace 60 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est Empoisonné, cette attaque inflige 60 dégâts de plus.",
+              "de": "Wenn das Aktive Pokémon deines Gegners vergiftet ist, fügt diese Attacke 60 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Clodsire ex",
+        "es": "Clodsire de Paldea ex",
+        "fr": "Terraiste de Paldea-ex",
+        "de": "Paldea-Suelord-ex"
+      }
+    }
+  ]
+}

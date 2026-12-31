@@ -1,0 +1,70 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-048",
+      "name": "Frost Rotom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "blizzard",
+            "name": {
+              "en": "Blizzard",
+              "es": "Ventisca",
+              "fr": "Blizzard",
+              "de": "Blizzard"
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 10,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack also does 10 damage to each of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 10\u00A0puntos de daño a cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 10\u00A0dégâts à chaque Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf der Bank deines Gegners 10\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Frost Rotom",
+        "es": "Rotom Frío",
+        "fr": "Motisma Froid",
+        "de": "Frost-Rotom"
+      }
+    }
+  ]
+}

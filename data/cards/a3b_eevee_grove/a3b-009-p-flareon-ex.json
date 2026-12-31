@@ -1,0 +1,100 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-009",
+      "name": "Flareon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 150,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "fire-spin",
+            "name": {
+              "en": "Fire Spin",
+              "es": "Giro Fuego",
+              "fr": "Danse Flammes",
+              "de": "Feuerwirbel"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Discard 2 [R] Energy from this Pokémon.",
+              "es": "Descarta 2 Energías [R] de este Pokémon.",
+              "fr": "Défaussez 2 Énergies [R] de ce Pokémon.",
+              "de": "Lege 2 [R]-Energien von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "combust",
+            "name": {
+              "en": "Combust",
+              "es": "Explotar",
+              "fr": "Ignition",
+              "de": "Überhitzen"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "fire",
+                "amount": 1,
+                "source": "discardPile",
+                "id": "a"
+              },
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 20,
+                "condition": [
+                  {
+                    "check": "ran",
+                    "ref": "a"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may attach a [R] Energy from your discard pile to this Pokémon. If you do, do 20 damage to this Pokémon.",
+              "es": "Una vez durante tu turno, puedes unir 1 Energía [R] de tu pila de descartes a este Pokémon. Si lo haces, inflige 20 puntos de daño a este Pokémon.",
+              "fr": "Une fois pendant votre tour, vous pouvez attacher une Énergie [R] de votre pile de défausse à ce Pokémon. Dans ce cas, ce Pokémon subit 20 dégâts.",
+              "de": "Einmal während deines Zuges kannst du 1 [R]-Energie aus deinem Ablagestapel an dieses Pokémon anlegen. Wenn du das machst, füge diesem Pokémon 20 Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Flareon ex",
+        "es": "Flareon ex",
+        "fr": "Pyroli-ex",
+        "de": "Flamara-ex"
+      }
+    }
+  ]
+}

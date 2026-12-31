@@ -1,0 +1,60 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-061",
+      "name": "Giratina",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "crisis-dive",
+            "name": {
+              "en": "Crisis Dive",
+              "es": "Crisis en Picado",
+              "fr": "Plongeon Critique",
+              "de": "Krisensprung"
+            },
+            "cost": [
+              "grass",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "random",
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Discard 2 random Energy from this Pokémon.",
+              "es": "Descarta 2 Energías aleatorias de este Pokémon.",
+              "fr": "Défaussez 2 Énergies au hasard de ce Pokémon.",
+              "de": "Lege 2 zufällige Energien von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Giratina",
+        "es": "Giratina",
+        "fr": "Giratina",
+        "de": "Giratina"
+      }
+    }
+  ]
+}

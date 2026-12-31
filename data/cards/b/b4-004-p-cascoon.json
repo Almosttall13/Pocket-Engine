@@ -1,0 +1,62 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-004",
+      "name": "Cascoon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Wurmple",
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "cocoon-collector",
+            "name": {
+              "en": "Cocoon Collector",
+              "es": "Colección de Crisálidas",
+              "fr": "Collectionneur de Cocons",
+              "de": "Kokonsammler"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "name": [
+                    "Silcoon",
+                    "Cascoon"
+                  ]
+                },
+                "count": 3,
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Put 3 random cards from among Silcoon and Cascoon from your deck onto your Bench.",
+              "es": "Pon 3 cartas aleatorias de entre Silcoon y Cascoon de tu baraja en tu Banca.",
+              "fr": "Placez 3 cartes au hasard parmi Armulys et Blindalys de votre deck sur votre Banc.",
+              "de": "Lege von den Karten Schaloko und Panekon 3 zufällige aus deinem Deck auf deine Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Cascoon",
+        "es": "Cascoon",
+        "fr": "Blindalys",
+        "de": "Panekon"
+      }
+    }
+  ]
+}

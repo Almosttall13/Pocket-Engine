@@ -1,0 +1,46 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-063",
+      "name": "Ralts",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "smack",
+            "name": {
+              "en": "Smack",
+              "es": "Palmetazo",
+              "fr": "Claque",
+              "de": "Klatscher"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ralts",
+        "es": "Ralts",
+        "fr": "Tarsal",
+        "de": "Trasla"
+      }
+    }
+  ]
+}

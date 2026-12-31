@@ -1,0 +1,74 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-112",
+      "name": "Malamar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Inkay",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "evolution-jammer",
+            "name": {
+              "en": "Evolution Jammer",
+              "es": "Interferente de Evolución",
+              "fr": "Bloqueur d'Évolution",
+              "de": "Entwicklungsstörer"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "evolve",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, they can't play any Pokémon from their hand to evolve their Pokémon.",
+              "es": "Durante el próximo turno de tu rival, este no puede jugar ningún Pokémon de su mano para hacer evolucionar a sus Pokémon.",
+              "fr": "Pendant le prochain tour de votre adversaire, il ne peut pas jouer de Pokémon de sa main pour faire évoluer ses Pokémon.",
+              "de": "Dein Gegner kann während seines nächsten Zuges keine Pokémon aus seiner Hand spielen, um seine Pokémon zu entwickeln."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Malamar",
+        "es": "Malamar",
+        "fr": "Sepiatroce",
+        "de": "Calamanero"
+      }
+    }
+  ]
+}

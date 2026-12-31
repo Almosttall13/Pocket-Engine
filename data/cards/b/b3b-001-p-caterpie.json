@@ -1,0 +1,86 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-001",
+      "name": "Caterpie",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 40,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hook",
+            "name": {
+              "en": "Hook",
+              "es": "Garfio",
+              "fr": "Crochet",
+              "de": "Haken"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "quick-growth",
+            "name": {
+              "en": "Quick Growth",
+              "es": "Crecimiento Rápido",
+              "fr": "Poussée de Croissance",
+              "de": "Wachstumsspurt"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "EvolveFromDeck",
+                    "target": "self"
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "opponent"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your opponent's turn, if this Pokémon is in the Active Spot, put a random card from your deck that evolves from this Pokémon onto this Pokémon to evolve it.",
+              "es": "Al final del turno de tu rival, si este Pokémon está en el Puesto Activo, pon una carta aleatoria de tu baraja que evolucione de este Pokémon sobre este Pokémon para hacerlo evolucionar.",
+              "fr": "À la fin du tour de votre adversaire, si ce Pokémon est sur le Poste Actif, prenez au hasard une carte qui évolue à partir de ce Pokémon dans votre deck, puis placez-la sur ce Pokémon pour le faire évoluer.",
+              "de": "Lege am Ende des Zuges deines Gegners, wenn dieses Pokémon in der Aktiven Position ist, eine zufällige Karte aus deinem Deck, die sich aus diesem Pokémon entwickelt, auf dieses Pokémon, um es zu entwickeln."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Caterpie",
+        "es": "Caterpie",
+        "fr": "Chenipan",
+        "de": "Raupy"
+      }
+    }
+  ]
+}

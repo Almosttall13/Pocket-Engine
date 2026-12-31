@@ -1,0 +1,45 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-046",
+      "name": "Gabite",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gible",
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sharp-scythe",
+            "name": {
+              "en": "Sharp Scythe",
+              "es": "Guadaña Afilada",
+              "fr": "Faucille Acérée",
+              "de": "Scharfe Sense"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gabite",
+        "es": "Gabite",
+        "fr": "Carmache",
+        "de": "Knarksel"
+      }
+    }
+  ]
+}

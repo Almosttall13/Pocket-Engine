@@ -1,0 +1,100 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-012",
+      "name": "Decidueye ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Dartrix",
+        "hp": 170,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "pierce-the-pain",
+            "name": {
+              "en": "Pierce the Pain",
+              "es": "Hurgaheridas",
+              "fr": "Acharnement Perçant",
+              "de": "Wundschuss"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "damage",
+                        "value": 0,
+                        "operator": ">"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 100
+              }
+            ],
+            "text": {
+              "en": "This attack does 100 damage to 1 of your opponent's Pokémon that have damage on them.",
+              "es": "Este ataque hace 100\u00A0puntos de daño a 1 de los Pokémon de tu rival que ya tenga daño.",
+              "fr": "Cette attaque inflige 100\u00A0dégâts à un des Pokémon de votre adversaire ayant subi des dégâts.",
+              "de": "Diese Attacke fügt 1\u00A0Pokémon deines Gegners, dem bereits Schaden zugefügt wurde, 100\u00A0Schadenspunkte zu."
+            }
+          },
+          {
+            "id": "razor-leaf",
+            "name": {
+              "en": "Razor Leaf",
+              "es": "Hoja Afilada",
+              "fr": "Tranch'Herbe",
+              "de": "Rasierblatt"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Decidueye ex",
+        "es": "Decidueye ex",
+        "fr": "Archéduc-ex",
+        "de": "Silvarro-ex"
+      }
+    }
+  ]
+}

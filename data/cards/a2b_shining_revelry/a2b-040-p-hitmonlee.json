@@ -1,0 +1,45 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-040",
+      "name": "Hitmonlee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "kick",
+            "name": {
+              "en": "Kick",
+              "es": "Patada",
+              "fr": "Koud'Pied",
+              "de": "Tritt"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hitmonlee",
+        "es": "Hitmonlee",
+        "fr": "Kicklee",
+        "de": "Kicklee"
+      }
+    }
+  ]
+}

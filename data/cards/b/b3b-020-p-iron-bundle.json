@@ -1,0 +1,78 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-020",
+      "name": "Iron Bundle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "tags": [
+          "future"
+        ],
+        "attacks": [
+          {
+            "id": "bundled-pump",
+            "name": {
+              "en": "Bundled Pump",
+              "es": "Sacobomba",
+              "fr": "Paquet à Propulsion",
+              "de": "Bündelpumpe"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "self"
+                    },
+                    "amount": 50
+                  }
+                ]
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 50 more damage. If tails, this Pokémon also does 50 damage to itself.",
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 50 puntos de daño más. Si sale cruz, este Pokémon también se hace 50 puntos de daño a sí mismo.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 50 dégâts de plus. Si c'est pile, ce Pokémon s'inflige aussi 50 dégâts.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 50 Schadenspunkte mehr zu. Bei Zahl fügt dieses Pokémon auch sich selbst 50 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Iron Bundle",
+        "es": "Ferrosaco",
+        "fr": "Hotte-de-Fer",
+        "de": "Eisenbündel"
+      }
+    }
+  ]
+}

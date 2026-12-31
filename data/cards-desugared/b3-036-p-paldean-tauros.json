@@ -1,0 +1,46 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-036",
+      "name": "Paldean Tauros",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "smash-kick",
+            "name": {
+              "en": "Smash Kick",
+              "es": "Patada Destrucción",
+              "fr": "Coud'Pattes",
+              "de": "Schmetterkick"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Tauros",
+        "es": "Tauros de Paldea",
+        "fr": "Tauros de Paldea",
+        "de": "Paldea-Tauros"
+      }
+    }
+  ]
+}

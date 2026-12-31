@@ -1,0 +1,45 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-016",
+      "name": "Morelull",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stampede",
+            "name": {
+              "en": "Stampede",
+              "es": "Estampida",
+              "fr": "Ruée",
+              "de": "Zertrampeln"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Morelull",
+        "es": "Morelull",
+        "fr": "Spododo",
+        "de": "Bubungus"
+      }
+    }
+  ]
+}

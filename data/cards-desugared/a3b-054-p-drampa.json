@@ -1,0 +1,89 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-054",
+      "name": "Drampa",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dragon-breath",
+            "name": {
+              "en": "Dragon Breath",
+              "es": "Dragoaliento",
+              "fr": "Draco-Souffle",
+              "de": "Feuerodem"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "status": "paralyzed"
+                  }
+                ],
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": {
+                      "type": "self"
+                    },
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing. If heads, your opponent's Active Pokémon is now Paralyzed.",
+              "es": "Lanza 1\u00A0moneda. Si sale cruz, este ataque no hace nada. Si sale cara, el Pokémon Activo de tu rival pasa a estar Paralizado.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien. Si c'est face, le Pokémon Actif de votre adversaire est maintenant Paralysé.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen. Bei Kopf ist das Aktive Pokémon deines Gegners jetzt paralysiert."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Drampa",
+        "es": "Drampa",
+        "fr": "Draïeul",
+        "de": "Sen-Long"
+      }
+    }
+  ]
+}

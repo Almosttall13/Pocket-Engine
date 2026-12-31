@@ -1,0 +1,69 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-051",
+      "name": "Wishiwashi ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 170,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "school-storm",
+            "name": {
+              "en": "School Storm",
+              "es": "Banco Tormentoso",
+              "fr": "Banc Houleux",
+              "de": "Schwarmsturm"
+            },
+            "cost": [
+              "water",
+              "water",
+              "water"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 40,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize",
+                  "filter": {
+                    "name": [
+                      "Wishiwashi",
+                      "Wishiwashi ex"
+                    ]
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 40 more damage for each of your Benched Wishiwashi or Wishiwashi ex.",
+              "es": "Este ataque hace 40 puntos de daño más por cada uno de tus Wishiwashi y Wishiwashi ex en Banca.",
+              "fr": "Cette attaque inflige 40 dégâts supplémentaires pour chaque Froussardine et Froussardine-ex sur votre Banc.",
+              "de": "Diese Attacke fügt für jedes Lusardin und Lusardin-ex auf deiner Bank 40 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wishiwashi ex",
+        "es": "Wishiwashi ex",
+        "fr": "Froussardine-ex",
+        "de": "Lusardin-ex"
+      }
+    }
+  ]
+}

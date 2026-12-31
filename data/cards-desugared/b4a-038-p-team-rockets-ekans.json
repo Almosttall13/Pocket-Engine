@@ -1,0 +1,46 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-038",
+      "name": "Team Rocket's Ekans",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "darkness-fang",
+            "name": {
+              "en": "Darkness Fang",
+              "es": "Colmillo de Oscuridad",
+              "fr": "Croc Obscur",
+              "de": "Fänge der Dunkelheit"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Ekans",
+        "es": "Ekans del Team Rocket",
+        "fr": "Abo de la Team Rocket",
+        "de": "Team Rockets Rettan"
+      }
+    }
+  ]
+}

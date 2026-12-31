@@ -1,0 +1,109 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-026",
+      "name": "Raichu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spark",
+            "name": {
+              "en": "Spark",
+              "es": "Chispa",
+              "fr": "Étincelle",
+              "de": "Funkensprung"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 20 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 20 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1 Pokémon auf der Bank deines Gegners 20 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "resilience-link",
+            "name": {
+              "en": "Resilience Link",
+              "es": "Vínculo Protector",
+              "fr": "Lien Protection",
+              "de": "Widerstandskopplung"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -30,
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "pokemonInPlay",
+                    "value": [
+                      "Arceus",
+                      "Arceus ex"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have Arceus or Arceus ex in play, this Pokémon takes −30 damage from attacks.",
+              "es": "Si tienes a Arceus o Arceus ex en juego, los ataques hacen -30 puntos de daño a este Pokémon.",
+              "fr": "Si vous avez Arceus ou Arceus-ex en jeu, ce Pokémon subit − 30 dégâts provenant des attaques.",
+              "de": "Wenn du Arceus oder Arceus-ex im Spiel hast, werden diesem Pokémon durch Attacken − 30 Schadenspunkte zugefügt."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Raichu",
+        "es": "Raichu",
+        "fr": "Raichu",
+        "de": "Raichu"
+      }
+    }
+  ]
+}

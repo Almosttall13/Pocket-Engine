@@ -1,0 +1,72 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-138",
+      "name": "Lopunny",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Buneary",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "jump-kick",
+            "name": {
+              "en": "Jump Kick",
+              "es": "Patada Salto",
+              "fr": "Pied Sauté",
+              "de": "Sprungkick"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 20 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 20 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1 Pokémon auf der Bank deines Gegners 20 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lopunny",
+        "es": "Lopunny",
+        "fr": "Lockpin",
+        "de": "Schlapor"
+      }
+    }
+  ]
+}

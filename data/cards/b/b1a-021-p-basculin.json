@@ -1,0 +1,66 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-021",
+      "name": "Basculin",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "surprise-strike",
+            "name": {
+              "en": "Surprise Strike",
+              "es": "Golpe Sorpresa",
+              "fr": "Frappe Surprise",
+              "de": "Überraschungsschlag"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "movedToActiveThisTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 40 more damage.",
+              "es": "Si este Pokémon se ha movido de tu Banca al Puesto Activo en este turno, este ataque hace 40 puntos de daño más.",
+              "fr": "Si ce Pokémon a été déplacé de votre Banc vers le Poste Actif pendant ce tour, cette attaque inflige 40 dégâts supplémentaires.",
+              "de": "Wenn dieses Pokémon während dieses Zuges von deiner Bank in die Aktive Position gewechselt ist, fügt diese Attacke 40 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Basculin",
+        "es": "Basculin",
+        "fr": "Bargantua",
+        "de": "Barschuft"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-064",
+      "name": "Paldean Wooper",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flop",
+            "name": {
+              "en": "Flop",
+              "es": "Vuelta",
+              "fr": "Flop",
+              "de": "Plumps"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Wooper",
+        "es": "Wooper de Paldea",
+        "fr": "Axoloto de Paldea",
+        "de": "Paldea-Felino"
+      }
+    }
+  ]
+}

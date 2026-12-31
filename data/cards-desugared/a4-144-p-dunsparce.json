@@ -1,0 +1,79 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-144",
+      "name": "Dunsparce",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sudden-flash",
+            "name": {
+              "en": "Sudden Flash",
+              "es": "Destello Repentino",
+              "fr": "Flash Surprise",
+              "de": "Plötzlicher Blitz"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "status": "paralyzed"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, el Pokémon Activo de tu rival pasa a estar Paralizado.",
+              "fr": "Lancez une pièce. Si c'est face, le Pokémon Actif de votre adversaire est maintenant Paralysé.",
+              "de": "Wirf 1 Münze. Bei Kopf ist das Aktive Pokémon deines Gegners jetzt paralysiert."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dunsparce",
+        "es": "Dunsparce",
+        "fr": "Insolourdo",
+        "de": "Dummisel"
+      }
+    }
+  ]
+}

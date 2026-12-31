@@ -1,0 +1,62 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-011",
+      "name": "Rapidash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Ponyta",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "overdrive-smash",
+            "name": {
+              "en": "Overdrive Smash",
+              "es": "Sacudida Superdirecta",
+              "fr": "Boost Atomisant",
+              "de": "Turbosmash"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "duration": "yourNextTurn",
+                "attackId": "overdrive-smash"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon's Overdrive Smash attack does +30 damage.",
+              "es": "Durante tu próximo turno, el ataque Sacudida Superdirecta de este Pokémon hace +30 puntos de daño.",
+              "fr": "Pendant votre prochain tour, l'attaque Boost Atomisant de ce Pokémon inflige +\u00A030\u00A0dégâts.",
+              "de": "Während deines nächsten Zuges fügt die Attacke Turbosmash von diesem Pokémon +\u00A030\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Rapidash",
+        "es": "Rapidash",
+        "fr": "Galopa",
+        "de": "Gallopa"
+      }
+    }
+  ]
+}

@@ -67,7 +67,7 @@ internal static class TableEvents
             SearchResolved e => On(TableEventKind.Found, e.PlayerId) with { CardIds = [.. e.Found as IEnumerable<string> ?? []], Count = e.Count },
             DeckLooked e => On(TableEventKind.Looked, e.PlayerId) with { CardIds = Listed(e.Cards), Count = e.ToHand },
             HandShuffledIntoDeck e => On(TableEventKind.HandIntoDeck, e.PlayerId) with { Count = e.Count },
-            CardsShuffledIntoDeck e => On(TableEventKind.CardsIntoDeck, e.PlayerId) with { CardIds = Listed(e.Cards), Count = e.Count },
+            CardsShuffledIntoDeck e => On(TableEventKind.CardsIntoDeck, e.PlayerId) with { CardIds = Listed(e.Cards), DefinitionKeys = Listed(e.Cards, "definitionKey"), Count = e.Count },
             CardsDiscarded e => On(TableEventKind.CardsDiscarded, e.PlayerId) with { Count = e.Count },
             TrainerPlayed e => On(e.Kind switch { TrainerKind.Tool => TableEventKind.ToolPlayed, TrainerKind.Stadium => TableEventKind.StadiumPlayed, _ => TableEventKind.TrainerPlayed },
                 e.PlayerId, e.InstanceId) with { DefinitionKey = e.DefinitionKey },
@@ -127,7 +127,7 @@ internal static class TableEvents
         return new(evt.Seq, player == null ? TableEventKind.Unknown : kind, player) { Count = count };
     }
 
-    private static ImmutableArray<string> Listed(object? cards) => cards is IEnumerable<IReadOnlyDictionary<string, string>> list ? [.. list.Select(c => c.GetValueOrDefault("instanceId")).OfType<string>()] : [];
+    private static ImmutableArray<string> Listed(object? cards, string what = "instanceId") => cards is IEnumerable<IReadOnlyDictionary<string, string>> list ? [.. list.Select(c => c.GetValueOrDefault(what)).OfType<string>()] : [];
 
     private static PocketEngine.Presentation.EnergyType? Type(string? name) => EnergyTypes.TryParse(name, out var type) ? PresentationAdapter.ToView(type) : null;
 

@@ -1,0 +1,68 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-022",
+      "name": "Heracross",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "single-lunge",
+            "name": {
+              "en": "Single Lunge",
+              "es": "Embestida Única",
+              "fr": "Allongement Simple",
+              "de": "Einzelsprung"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damage",
+                    "operator": "==",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has no damage on it, this attack does 40 more damage.",
+              "es": "Si este Pokémon no tiene daño, este ataque hace 40 puntos de daño más.",
+              "fr": "Si ce Pokémon n'a subi aucun dégât, cette attaque inflige 40 dégâts supplémentaires.",
+              "de": "Wenn dieses Pokémon volle KP hat, fügt diese Attacke 40 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heracross",
+        "es": "Heracross",
+        "fr": "Scarhino",
+        "de": "Skaraborn"
+      }
+    }
+  ]
+}

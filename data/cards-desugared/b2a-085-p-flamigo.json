@@ -1,0 +1,46 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-085",
+      "name": "Flamigo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wing-attack",
+            "name": {
+              "en": "Wing Attack",
+              "es": "Ataque Ala",
+              "fr": "Cru-Ailes",
+              "de": "Flügelschlag"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Flamigo",
+        "es": "Flamigo",
+        "fr": "Flamenroule",
+        "de": "Flaminkno"
+      }
+    }
+  ]
+}

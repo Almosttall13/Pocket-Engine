@@ -1,0 +1,95 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-073",
+      "name": "Greninja ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Frogadier",
+        "hp": 170,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "aqua-edge",
+            "name": {
+              "en": "Aqua Edge",
+              "es": "Filo Agua",
+              "fr": "Aqua-Dague",
+              "de": "Aquaschneide"
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 100,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "shifting-stream",
+            "name": {
+              "en": "Shifting Stream",
+              "es": "Torrente Cambiante",
+              "fr": "Courant Changeant",
+              "de": "Wandelströmung"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "activeSelf",
+                "check": "type",
+                "value": "water"
+              }
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "target": "activeSelf",
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may switch your Active [W] Pokémon with 1 of your Benched Pokémon.",
+              "es": "Una vez durante tu turno, puedes cambiar tu Pokémon [W] Activo por 1 de tus Pokémon en Banca.",
+              "fr": "Une fois pendant votre tour, vous pouvez échanger votre Pokémon [W] Actif contre un de vos Pokémon de Banc.",
+              "de": "Einmal während deines Zuges kannst du dein Aktives [W]-Pokémon gegen 1 Pokémon auf deiner Bank austauschen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Greninja ex",
+        "es": "Greninja ex",
+        "fr": "Amphinobi-ex",
+        "de": "Quajutsu-ex"
+      }
+    }
+  ]
+}

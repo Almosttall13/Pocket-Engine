@@ -1,0 +1,45 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-043",
+      "name": "Mienfoo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "chop",
+            "name": {
+              "en": "Chop",
+              "es": "Cortar",
+              "fr": "Coup Tranchant",
+              "de": "Hacker"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mienfoo",
+        "es": "Mienfoo",
+        "fr": "Kungfouine",
+        "de": "Lin-Fu"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-008",
+      "name": "Kricketot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "beat",
+            "name": {
+              "en": "Beat",
+              "es": "Toque",
+              "fr": "Bataille",
+              "de": "Verprügler"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Kricketot",
+        "es": "Kricketot",
+        "fr": "Crikzik",
+        "de": "Zirpurze"
+      }
+    }
+  ]
+}

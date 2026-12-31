@@ -1,0 +1,59 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-013",
+      "name": "Poliwag",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "call-for-family",
+            "name": {
+              "en": "Call for Family",
+              "es": "Llamar a la Familia",
+              "fr": "Appel à la Famille",
+              "de": "Familienruf"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "name": "Poliwag"
+                },
+                "count": 1,
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Poliwag from your deck onto your Bench.",
+              "es": "Pon 1 Poliwag aleatorio de tu baraja en tu Banca.",
+              "fr": "Placez une carte Ptitard au hasard de votre deck sur votre Banc.",
+              "de": "Lege 1 zufälliges Quapsel aus deinem Deck auf deine Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Poliwag",
+        "es": "Poliwag",
+        "fr": "Ptitard",
+        "de": "Quapsel"
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-124",
+      "name": "Skarmory ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "steel-wing",
+            "name": {
+              "en": "Steel Wing",
+              "es": "Ala de Acero",
+              "fr": "Ailes d'Acier",
+              "de": "Stahlflügel"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -20,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, this Pokémon takes −20 damage from attacks.",
+              "es": "Durante el próximo turno de tu rival, los ataques hacen -20 puntos de daño a este Pokémon.",
+              "fr": "Pendant le prochain tour de votre adversaire, ce Pokémon subit − 20 dégâts provenant des attaques.",
+              "de": "Während des nächsten Zuges deines Gegners werden diesem Pokémon durch Attacken − 20 Schadenspunkte zugefügt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Skarmory ex",
+        "es": "Skarmory ex",
+        "fr": "Airmure-ex",
+        "de": "Panzaeron-ex"
+      }
+    }
+  ]
+}

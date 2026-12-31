@@ -1,0 +1,58 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-001",
+      "name": "Oddish",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "blot",
+            "name": {
+              "en": "Blot",
+              "es": "Absorción",
+              "fr": "Pâté",
+              "de": "Klecks"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "Heal 10 damage from this Pokémon.",
+              "es": "Cura 10 puntos de daño a este Pokémon.",
+              "fr": "Soignez 10 dégâts de ce Pokémon.",
+              "de": "Heile 10 Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oddish",
+        "es": "Oddish",
+        "fr": "Mystherbe",
+        "de": "Myrapla"
+      }
+    }
+  ]
+}

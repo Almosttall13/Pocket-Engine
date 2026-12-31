@@ -1,0 +1,46 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-068",
+      "name": "Flaaffy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mareep",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "zap-kick",
+            "name": {
+              "en": "Zap Kick",
+              "es": "Electropatada",
+              "fr": "Coup de Pied Ravageur",
+              "de": "Stromtritt"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Flaaffy",
+        "es": "Flaaffy",
+        "fr": "Lainergie",
+        "de": "Waaty"
+      }
+    }
+  ]
+}

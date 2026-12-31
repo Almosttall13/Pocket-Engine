@@ -1,0 +1,60 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-035",
+      "name": "Blaziken",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Combusken",
+        "hp": 140,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "blaze-kick",
+            "name": {
+              "en": "Blaze Kick",
+              "es": "Patada Ígnea",
+              "fr": "Pied Brûleur",
+              "de": "Feuerfeger"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon.",
+              "es": "Descarta 1 Energía\u00A0[R] de este Pokémon.",
+              "fr": "Défaussez une Énergie\u00A0[R] de ce Pokémon.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Blaziken",
+        "es": "Blaziken",
+        "fr": "Braségali",
+        "de": "Lohgock"
+      }
+    }
+  ]
+}

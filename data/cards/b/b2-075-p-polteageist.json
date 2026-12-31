@@ -1,0 +1,77 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-075",
+      "name": "Polteageist",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sinistea",
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spooky-shot",
+            "name": {
+              "en": "Spooky Shot",
+              "es": "Disparo Embrujado",
+              "fr": "Tir Effrayant",
+              "de": "Spukschuss"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "refreshing-tea",
+            "name": {
+              "en": "Refreshing Tea",
+              "es": "Té Refrescante",
+              "fr": "Thé Rafraîchissant",
+              "de": "Erfrischender Tee"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "ShuffleHandIntoDeck",
+                "target": "allOpponent"
+              },
+              {
+                "type": "Draw",
+                "target": "allOpponent",
+                "per": {
+                  "subject": "opponent",
+                  "count": "pointsNeeded"
+                }
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may have your opponent shuffle their hand into their deck. For each remaining point that your opponent needs to win, they draw a card.",
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano para hacer evolucionar a uno de tus Pokémon, puedes hacer que tu rival ponga las cartas de su mano en su baraja y las baraje todas. Por cada punto restante que necesite conseguir tu rival para ganar, robará una carta.",
+              "fr": "Une fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main pour faire évoluer un de vos Pokémon, vous pouvez demander à votre adversaire de mélanger sa main avec son deck. Votre adversaire pioche ensuite une carte pour chaque point qui lui reste à gagner pour obtenir la victoire.",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon von deiner Hand spielst, um 1 deiner Pokémon zu entwickeln, kannst du deinen Gegner dazu veranlassen, seine Handkarten in sein Deck zu mischen. Für jeden verbleibenden Punkt, den dein Gegner benötigt, um zu gewinnen, zieht er eine Karte."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Polteageist",
+        "es": "Polteageist",
+        "fr": "Polthégeist",
+        "de": "Mortipot"
+      }
+    }
+  ]
+}

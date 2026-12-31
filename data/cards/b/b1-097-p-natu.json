@@ -1,0 +1,45 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-097",
+      "name": "Natu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "peck",
+            "name": {
+              "en": "Peck",
+              "es": "Picotazo",
+              "fr": "Picpic",
+              "de": "Pikser"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Natu",
+        "es": "Natu",
+        "fr": "Natu",
+        "de": "Natu"
+      }
+    }
+  ]
+}

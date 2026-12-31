@@ -1,0 +1,45 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-128",
+      "name": "Porygon2",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Porygon",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sharpen",
+            "name": {
+              "en": "Sharpen",
+              "es": "Afilar",
+              "fr": "Affûtage",
+              "de": "Schärfer"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Porygon2",
+        "es": "Porygon2",
+        "fr": "Porygon2",
+        "de": "Porygon2"
+      }
+    }
+  ]
+}

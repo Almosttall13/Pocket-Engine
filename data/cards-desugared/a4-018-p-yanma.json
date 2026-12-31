@@ -1,0 +1,60 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-018",
+      "name": "Yanma",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "u-turn",
+            "name": {
+              "en": "U-turn",
+              "es": "Ida y Vuelta",
+              "fr": "Demi-Tour",
+              "de": "Kehrtwende"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon en Banca.",
+              "fr": "Échangez ce Pokémon contre l'un de vos Pokémon de Banc.",
+              "de": "Tausche dieses Pokémon gegen 1 Pokémon auf deiner Bank aus."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Yanma",
+        "es": "Yanma",
+        "fr": "Yanma",
+        "de": "Yanma"
+      }
+    }
+  ]
+}

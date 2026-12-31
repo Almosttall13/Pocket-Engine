@@ -1,0 +1,69 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-032",
+      "name": "Misdreavus",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "will-o-wisp",
+            "name": {
+              "en": "Will-O-Wisp",
+              "es": "Fuego Fatuo",
+              "fr": "Feu Follet",
+              "de": "Irrlicht"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "infiltrating-inspection",
+            "name": {
+              "en": "Infiltrating Inspection",
+              "es": "Registro Invasivo",
+              "fr": "Inspection Insinuante",
+              "de": "Heimliche Inspektion"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onBench",
+            "effects": [
+              {
+                "type": "RevealHand",
+                "target": "allOpponent"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may have your opponent reveal their hand.",
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano a tu Banca, puedes hacer que tu rival enseñe las cartas de su mano.",
+              "fr": "Une seule fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main sur votre Banc, vous pouvez demander à votre adversaire de dévoiler sa main.",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon aus deiner Hand auf die Bank spielst, kannst du deinen Gegner dazu veranlassen, dir seine Handkarten zu zeigen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Misdreavus",
+        "es": "Misdreavus",
+        "fr": "Feuforêve",
+        "de": "Traunfugil"
+      }
+    }
+  ]
+}

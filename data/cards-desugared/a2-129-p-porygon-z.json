@@ -1,0 +1,73 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-129",
+      "name": "Porygon-Z",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Porygon2",
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "buggy-beam",
+            "name": {
+              "en": "Buggy Beam",
+              "es": "Rayo Errático",
+              "fr": "Rayon Bogué",
+              "de": "Glitch-Strahl"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "ChangeNextEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Change the type of the next Energy that will be generated for your opponent to 1 of the following at random: [G], [R], [W], [L], [P], [F], [D], or [M].",
+              "es": "Cambia el tipo de la próxima Energía que se generará para tu rival a 1 de las siguientes al azar: [G], [R], [W], [L], [P], [F], [D] o [M].",
+              "fr": "Le type de la prochaine Énergie générée pour votre adversaire est remplacé au hasard par l'un des suivants : [G], [R], [W], [L], [P], [F], [D], ou [M].",
+              "de": "Ändere den Typ der Energie, die für deinen Gegner als Nächstes generiert wird, zufällig zu 1 der folgenden: [G], [R], [W], [L], [P], [F], [D] oder [M]."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Porygon-Z",
+        "es": "Porygon-Z",
+        "fr": "Porygon-Z",
+        "de": "Porygon-Z"
+      }
+    }
+  ]
+}

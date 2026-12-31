@@ -1,0 +1,78 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-023",
+      "name": "Mega Camerupt ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Numel",
+        "hp": 210,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 4,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "volcanic-kaboom",
+            "name": {
+              "en": "Volcanic Kaboom",
+              "es": "Bum Volcánico",
+              "fr": "Boum Volcanique",
+              "de": "Vulkangetöse"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 160,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Pokémon is chosen at random. Do 160 damage to it.",
+              "es": "Se elige a un Pokémon aleatorio de tu rival. Hazle 160\u00A0puntos de daño.",
+              "fr": "Un des Pokémon de votre adversaire est choisi au hasard. Il subit 160\u00A0dégâts.",
+              "de": "1 Pokémon des Gegners wird zufällig ausgewählt.\nFüge diesem Pokémon 160\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Camerupt ex",
+        "es": "Mega-Camerupt ex",
+        "fr": "Méga-Camérupt-ex",
+        "de": "Mega-Camerupt-ex"
+      }
+    }
+  ]
+}

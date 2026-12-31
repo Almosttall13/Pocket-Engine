@@ -1,0 +1,105 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-023",
+      "name": "Blacephalon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "tags": [
+          "ultra_beasts"
+        ],
+        "attacks": [
+          {
+            "id": "singe",
+            "name": {
+              "en": "Singe",
+              "es": "Quemadura",
+              "fr": "Roussi",
+              "de": "Versengung"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "burned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Burned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Quemado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Brûlé.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verbrannt."
+            }
+          },
+          {
+            "id": "pop-punk",
+            "name": {
+              "en": "Pop-Punk",
+              "es": "Pop Punk",
+              "fr": "Pop Punk",
+              "de": "Pop-Punk"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire"
+            ],
+            "damage": 140,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 3
+              }
+            ],
+            "text": {
+              "en": "Discard 3 [R] Energy from this Pokémon.",
+              "es": "Descarta 3 Energías\u00A0[R] de este Pokémon.",
+              "fr": "Défaussez 3 Énergies\u00A0[R] de ce Pokémon.",
+              "de": "Lege 3 [R]-Energien von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Blacephalon ex",
+        "es": "Blacephalon ex",
+        "fr": "Pierroteknik-ex",
+        "de": "Kopplosio-ex"
+      }
+    }
+  ]
+}

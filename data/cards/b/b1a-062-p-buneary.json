@@ -1,0 +1,65 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-062",
+      "name": "Buneary",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "double-kick",
+            "name": {
+              "en": "Double Kick",
+              "es": "Doble Patada",
+              "fr": "Double Pied",
+              "de": "Doppelkick"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 20 damage for each heads.",
+              "es": "Lanza 2 monedas. Este ataque hace 20 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 20 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 20 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Buneary",
+        "es": "Buneary",
+        "fr": "Laporeille",
+        "de": "Haspiror"
+      }
+    }
+  ]
+}

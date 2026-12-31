@@ -1,0 +1,78 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-057",
+      "name": "Gholdengo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gimmighoul",
+        "hp": 120,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "scintillating-surfing",
+            "name": {
+              "en": "Scintillating Surfing",
+              "es": "Surfeo Resplandeciente",
+              "fr": "Surf Scintillant",
+              "de": "Sensationelles Surfen"
+            },
+            "cost": [
+              "metal",
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": {
+                  "subject": "self",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "metal"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin for each [M] Energy attached to this Pokémon. This attack does 50 damage for each heads.",
+              "es": "Lanza 1\u00A0moneda por cada Energía\u00A0[M] unida a este Pokémon. Este ataque hace 50\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez une pièce pour chaque Énergie\u00A0[M] attachée à ce Pokémon. Cette attaque inflige 50\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 1\u00A0Münze für jede an dieses Pokémon angelegte [M]-Energie. Diese Attacke fügt 50\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gholdengo",
+        "es": "Gholdengo",
+        "fr": "Gromago",
+        "de": "Monetigo"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-027",
+      "name": "Eelektrik",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Tynamo",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "electro-ball",
+            "name": {
+              "en": "Electro Ball",
+              "es": "Bola Voltio",
+              "fr": "Boule Élek",
+              "de": "Elektroball"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Eelektrik",
+        "es": "Eelektrik",
+        "fr": "Lampéroie",
+        "de": "Zapplalek"
+      }
+    }
+  ]
+}

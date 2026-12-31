@@ -1,0 +1,73 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-109",
+      "name": "Alolan Persian",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Alolan Meowth",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "claw-slash",
+            "name": {
+              "en": "Claw Slash",
+              "es": "Cuchillada Garra",
+              "fr": "Tranch'Griffe",
+              "de": "Klauenschlitzer"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "fur-coat",
+            "name": {
+              "en": "Fur Coat",
+              "es": "Pelaje Recio",
+              "fr": "Toison Épaisse",
+              "de": "Fellkleid"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -20,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −20 damage from attacks.",
+              "es": "Los ataques hacen -20 puntos de daño a este Pokémon.",
+              "fr": "Ce Pokémon subit − 20 dégâts provenant des attaques.",
+              "de": "Diesem Pokémon werden durch Attacken − 20 Schadenspunkte zugefügt."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Alolan Persian",
+        "es": "Persian de Alola",
+        "fr": "Persian d'Alola",
+        "de": "Alola-Snobilikat"
+      }
+    }
+  ]
+}

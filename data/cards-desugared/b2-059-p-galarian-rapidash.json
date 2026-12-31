@@ -1,0 +1,70 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-059",
+      "name": "Galarian Rapidash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Galarian Ponyta",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "photon-laser",
+            "name": {
+              "en": "Photon Laser",
+              "es": "Láser Fotónico",
+              "fr": "Laser à Photons",
+              "de": "Photonenlaser"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "energyInPlay",
+                    "energyType": "psychic",
+                    "operator": ">=",
+                    "value": 5
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have 5 or more [P] Energy in play, this attack does 60 more damage.",
+              "es": "Si tienes en juego 5 o más Energías\u00A0[P], este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Si vous avez 5\u00A0Énergies\u00A0[P] ou plus en jeu, cette attaque inflige 60\u00A0dégâts supplémentaires.",
+              "de": "Wenn du 5 oder mehr [P]-Energien im Spiel hast, fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Galarian Rapidash",
+        "es": "Rapidash de Galar",
+        "fr": "Galopa de Galar",
+        "de": "Galar-Gallopa"
+      }
+    }
+  ]
+}

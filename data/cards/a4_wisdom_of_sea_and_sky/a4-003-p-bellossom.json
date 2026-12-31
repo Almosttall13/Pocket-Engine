@@ -1,0 +1,71 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-003",
+      "name": "Bellossom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Gloom",
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "petal-dance",
+            "name": {
+              "en": "Petal Dance",
+              "es": "Danza Pétalo",
+              "fr": "Danse Fleurs",
+              "de": "Blättertanz"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "f",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 60,
+                "per": {
+                  "ref": "f",
+                  "of": "count"
+                }
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "self",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 60 damage for each heads. This Pokémon is now Confused.",
+              "es": "Lanza 3 monedas. Este ataque hace 60 puntos de daño por cada cara. Este Pokémon pasa a estar Confundidos.",
+              "fr": "Lancez 3 pièces. Cette attaque inflige 60 dégâts pour chaque côté face. Ce Pokémon est maintenant Confus.",
+              "de": "Wirf 3 Münzen. Diese Attacke fügt 60 Schadenspunkte pro Kopf zu. Dieses Pokémon ist jetzt verwirrt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bellossom",
+        "es": "Bellossom",
+        "fr": "Joliflor",
+        "de": "Blubella"
+      }
+    }
+  ]
+}

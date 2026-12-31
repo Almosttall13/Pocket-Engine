@@ -1,0 +1,69 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-061",
+      "name": "Heliolisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Helioptile",
+        "hp": 80,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "electrispark",
+            "name": {
+              "en": "Electrispark",
+              "es": "Chispa Eléctrica",
+              "fr": "Arc Électrique",
+              "de": "Stromfunke"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 10,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack also does 10 damage to each of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 10 puntos de daño a cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 10 dégâts à chaque Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf der Bank deines Gegners 10 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heliolisk",
+        "es": "Heliolisk",
+        "fr": "Iguolta",
+        "de": "Elezard"
+      }
+    }
+  ]
+}

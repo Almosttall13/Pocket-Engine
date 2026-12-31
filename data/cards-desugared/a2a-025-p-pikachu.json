@@ -1,0 +1,74 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-025",
+      "name": "Pikachu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spark",
+            "name": {
+              "en": "Spark",
+              "es": "Chispa",
+              "fr": "Étincelle",
+              "de": "Funkensprung"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 10,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack also does 10 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 10\u00A0puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 10\u00A0dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1\u00A0Pokémon auf der Bank deines Gegners 10\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pikachu",
+        "es": "Pikachu",
+        "fr": "Pikachu",
+        "de": "Pikachu"
+      }
+    }
+  ]
+}

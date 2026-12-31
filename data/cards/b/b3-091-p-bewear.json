@@ -1,0 +1,67 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-091",
+      "name": "Bewear",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Stufful",
+        "hp": 110,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "triple-smash",
+            "name": {
+              "en": "Triple Smash",
+              "es": "Golpe Triple",
+              "fr": "Triple Éclate",
+              "de": "Dreifachschmetterer"
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 50 damage for each heads.",
+              "es": "Lanza 3 monedas. Este ataque hace 50 puntos de daño por cada cara.",
+              "fr": "Lancez 3 pièces. Cette attaque inflige 50 dégâts pour chaque côté face.",
+              "de": "Wirf 3 Münzen. Diese Attacke fügt 50 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bewear",
+        "es": "Bewear",
+        "fr": "Chelours",
+        "de": "Kosturso"
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-026",
+      "name": "Ninetales",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Vulpix",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "scorching-breath",
+            "name": {
+              "en": "Scorching Breath",
+              "es": "Aliento Ígneo",
+              "fr": "Souffle Brûlant",
+              "de": "Sengender Atem"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "yourNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't attack.",
+              "es": "Durante tu próximo turno, este Pokémon no puede atacar.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas attaquer.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon nicht angreifen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ninetales",
+        "es": "Ninetales",
+        "fr": "Feunard",
+        "de": "Vulnona"
+      }
+    }
+  ]
+}

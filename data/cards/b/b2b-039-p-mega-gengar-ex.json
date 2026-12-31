@@ -1,0 +1,79 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-039",
+      "name": "Mega Gengar ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Haunter",
+        "hp": 210,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "labyrinth-of-shadows",
+            "name": {
+              "en": "Labyrinth of Shadows",
+              "es": "Laberinto de Sombras",
+              "fr": "Labyrinthe des Ombres",
+              "de": "Labyrinth der Schatten"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "item",
+                "target": "allOpponent",
+                "duration": "opponentNextTurn"
+              },
+              {
+                "type": "Denial",
+                "deny": "supporter",
+                "target": "allOpponent",
+                "duration": "opponentNextTurn"
+              },
+              {
+                "type": "Denial",
+                "deny": "tool",
+                "target": "allOpponent",
+                "duration": "opponentNextTurn"
+              },
+              {
+                "type": "Denial",
+                "deny": "stadium",
+                "target": "allOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, they can't play any Trainer cards from their hand.",
+              "es": "Durante el próximo turno de tu rival, este no puede jugar ninguna carta de Entrenador de su mano.",
+              "fr": "Pendant le prochain tour de votre adversaire, il ne peut pas jouer de cartes Dresseur de sa main.",
+              "de": "Dein Gegner kann während seines nächsten Zuges keine Trainerkarten aus seiner Hand spielen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Gengar ex",
+        "es": "Mega-Gengar ex",
+        "fr": "Méga-Ectoplasma-ex",
+        "de": "Mega-Gengar-ex"
+      }
+    }
+  ]
+}

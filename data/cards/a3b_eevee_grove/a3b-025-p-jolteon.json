@@ -1,0 +1,65 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-025",
+      "name": "Jolteon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "beginning-bolt",
+            "name": {
+              "en": "Beginning Bolt",
+              "es": "Descarga de Arranque",
+              "fr": "Premier Éclair",
+              "de": "Startspannung"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "evolvedThisTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon evolved during this turn, this attack does 20 more damage.",
+              "es": "Si este Pokémon ha evolucionado durante este turno, este ataque hace 20 puntos de daño más.",
+              "fr": "Si ce Pokémon a évolué pendant ce tour, cette attaque inflige 20 dégâts supplémentaires.",
+              "de": "Wenn sich dieses Pokémon während dieses Zuges entwickelt hat, fügt diese Attacke 20 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Jolteon",
+        "es": "Jolteon",
+        "fr": "Voltali",
+        "de": "Blitza"
+      }
+    }
+  ]
+}

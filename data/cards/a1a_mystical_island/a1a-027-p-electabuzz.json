@@ -1,0 +1,76 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-027",
+      "name": "Electabuzz",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "thunder-spear",
+            "name": {
+              "en": "Thunder Spear",
+              "es": "Lanza del Trueno",
+              "fr": "Lance-Éclair",
+              "de": "Donnerspeer"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 40
+              }
+            ],
+            "text": {
+              "en": "This attack does 40 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 40 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 40 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 40 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Electabuzz",
+        "es": "Electabuzz",
+        "fr": "Élektek",
+        "de": "Elektek"
+      }
+    }
+  ]
+}

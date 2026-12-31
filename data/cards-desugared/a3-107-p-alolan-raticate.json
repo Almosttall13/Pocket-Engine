@@ -1,0 +1,77 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-107",
+      "name": "Alolan Raticate",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Alolan Rattata",
+        "hp": 110,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "scrounge-and-scarf",
+            "name": {
+              "en": "Scrounge-and-Scarf",
+              "es": "Ladrón Tragón",
+              "fr": "Farfouronge",
+              "de": "Wühlfresser"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "hand"
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "cardType",
+                        "value": "item"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard a random Item card from your opponent's hand.",
+              "es": "Descarta 1 carta de Objeto aleatoria de la mano de tu rival.",
+              "fr": "Défaussez au hasard une carte Objet de la main de votre adversaire.",
+              "de": "Lege 1\u00A0zufällige Itemkarte aus der Hand deines Gegners auf seinen Ablagestapel."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Raticate",
+        "es": "Raticate de Alola",
+        "fr": "Rattatac d'Alola",
+        "de": "Alola-Rattikarl"
+      }
+    }
+  ]
+}

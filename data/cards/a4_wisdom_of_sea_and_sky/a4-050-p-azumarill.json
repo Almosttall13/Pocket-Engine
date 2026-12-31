@@ -1,0 +1,83 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-050",
+      "name": "Azumarill",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Marill",
+        "hp": 110,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "tail-smack",
+            "name": {
+              "en": "Tail Smack",
+              "es": "Bofetón Cola",
+              "fr": "Coup de Queue",
+              "de": "Schweifschlag"
+            },
+            "cost": [
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "thick-fat",
+            "name": {
+              "en": "Thick Fat",
+              "es": "Sebo",
+              "fr": "Isograisse",
+              "de": "Speckschicht"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -30,
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "type",
+                    "value": [
+                      "fire",
+                      "water"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −30 damage from attacks from [R] or [W] Pokémon.",
+              "es": "Los ataques de los Pokémon [R] o [W] hacen -30 puntos de daño a este Pokémon.",
+              "fr": "Ce Pokémon subit − 30 dégâts provenant des attaques des Pokémon [R] ou [W].",
+              "de": "Diesem Pokémon werden durch Attacken von [R]- oder [W]-Pokémon − 30 Schadenspunkte zugefügt."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Azumarill",
+        "es": "Azumarill",
+        "fr": "Azumarill",
+        "de": "Azumarill"
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-050",
+      "name": "Zoroark",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Zorua",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "night-daze",
+            "name": {
+              "en": "Night Daze",
+              "es": "Pulso Noche",
+              "fr": "Explonuit",
+              "de": "Nachtflut"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "illusive-trickery",
+            "name": {
+              "en": "Illusive Trickery",
+              "es": "Truco Ilusorio",
+              "fr": "Ruse Illusoire",
+              "de": "Trügerische Trickserei"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "knockedOutOpponent",
+                "then": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "incoming",
+                    "target": {
+                      "type": "self"
+                    },
+                    "duration": "opponentNextTurn"
+                  },
+                  {
+                    "type": "EffectPrevention",
+                    "direction": "incoming",
+                    "target": {
+                      "type": "self"
+                    },
+                    "duration": "opponentNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Pokémon is Knocked Out by damage from this Pokémon's attacks, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon.",
+              "es": "Si alguno de los Pokémon de tu rival queda Fuera de Combate por el daño de los ataques de este Pokémon, durante el próximo turno de tu rival, se evitan todo el daño y todos los efectos de los ataques infligidos a este Pokémon.",
+              "fr": "Si le Pokémon de votre adversaire est mis K.O. par les dégâts des attaques de ce Pokémon, pendant le prochain tour de votre adversaire, évitez tous les dégâts et les effets d'attaques infligés à ce Pokémon.",
+              "de": "Wenn das Pokémon deines Gegners durch Schaden der Attacken dieses Pokémon kampfunfähig wird, verhindere während des nächsten Zuges deines Gegners allen Schaden durch und alle Effekte von Attacken, die diesem Pokémon zugefügt werden."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Zoroark",
+        "es": "Zoroark",
+        "fr": "Zoroark",
+        "de": "Zoroark"
+      }
+    }
+  ]
+}

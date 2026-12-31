@@ -1,0 +1,70 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-143",
+      "name": "Cinccino",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Minccino",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "knock-away",
+            "name": {
+              "en": "Knock Away",
+              "es": "Derribar",
+              "fr": "Asticotage",
+              "de": "Zurückschlagen"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 30 more damage.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 30\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 30\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 30\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Cinccino",
+        "es": "Cinccino",
+        "fr": "Pashmilla",
+        "de": "Chillabell"
+      }
+    }
+  ]
+}

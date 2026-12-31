@@ -1,0 +1,59 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-143",
+      "name": "Sandygast",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "sand-attack",
+            "name": {
+              "en": "Sand Attack",
+              "es": "Ataque Arena",
+              "fr": "Jet de Sable",
+              "de": "Sandwirbel"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn",
+                "gate": "coinFlip"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin. If tails, that attack doesn't happen.",
+              "es": "Durante el próximo turno de tu rival, si el Pokémon Defensor intenta usar un ataque, tu rival lanza 1 moneda. Si sale cruz, ese ataque no se lleva a cabo.",
+              "fr": "Pendant le prochain tour de votre adversaire, si le Pokémon Défenseur essaie d'utiliser une attaque, votre adversaire lance une pièce. Si c'est pile, l'attaque n'est pas lancée.",
+              "de": "Wenn das Verteidigende Pokémon während des nächsten Zuges deines Gegners versucht, eine Attacke einzusetzen, wirft dein Gegner 1 Münze. Bei Zahl wird jene Attacke nicht ausgeführt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sandygast",
+        "es": "Sandygast",
+        "fr": "Bacabouh",
+        "de": "Sankabuh"
+      }
+    }
+  ]
+}

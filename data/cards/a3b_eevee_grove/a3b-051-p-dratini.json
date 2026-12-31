@@ -1,0 +1,44 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-051",
+      "name": "Dratini",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "beat",
+            "name": {
+              "en": "Beat",
+              "es": "Toque",
+              "fr": "Bataille",
+              "de": "Verprügler"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dratini",
+        "es": "Dratini",
+        "fr": "Minidraco",
+        "de": "Dratini"
+      }
+    }
+  ]
+}

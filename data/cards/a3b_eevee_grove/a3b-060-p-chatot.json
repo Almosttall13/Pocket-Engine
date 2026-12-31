@@ -1,0 +1,56 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-060",
+      "name": "Chatot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tone-deaf",
+            "name": {
+              "en": "Tone-Deaf",
+              "es": "Mal Oído",
+              "fr": "Dur d'Oreille",
+              "de": "Unmusikalisch"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Chatot",
+        "es": "Chatot",
+        "fr": "Pijako",
+        "de": "Plaudagei"
+      }
+    }
+  ]
+}

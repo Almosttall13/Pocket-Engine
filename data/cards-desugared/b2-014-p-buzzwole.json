@@ -1,0 +1,73 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-014",
+      "name": "Buzzwole",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "tags": [
+          "ultra_beasts"
+        ],
+        "attacks": [
+          {
+            "id": "ground-beat",
+            "name": {
+              "en": "Ground Beat",
+              "es": "Ground Beat",
+              "fr": "Ground Beat",
+              "de": "Ground Beat"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "opponent",
+                    "check": "points",
+                    "operator": "==",
+                    "value": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent has gotten exactly 1 point, this attack does 40 more damage.",
+              "es": "Si tu rival ha conseguido exactamente 1\u00A0punto, este ataque hace 40\u00A0puntos de daño más.",
+              "fr": "Si votre adversaire a obtenu exactement 1\u00A0point, cette attaque inflige 40\u00A0dégâts supplémentaires.",
+              "de": "Wenn dein Gegner exakt 1\u00A0Punkt hat, fügt diese Attacke 40\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Buzzwole",
+        "es": "Buzzwole",
+        "fr": "Mouscoto",
+        "de": "Masskito"
+      }
+    }
+  ]
+}

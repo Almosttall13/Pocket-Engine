@@ -1,0 +1,64 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-183",
+      "name": "Tauros ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "wild-tackle",
+            "name": {
+              "en": "Wild Tackle",
+              "es": "Placaje Salvaje",
+              "fr": "Tacle Brutal",
+              "de": "Wilder Tackle"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "Damage",
+                    "target": "self",
+                    "amount": 30
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this Pokémon also does 30 damage to itself.",
+              "es": "Lanza 1 moneda. Si sale cruz, este Pokémon también se hace 30 puntos de daño a sí mismo.",
+              "fr": "Lancez une pièce. Si c'est pile, ce Pokémon s'inflige aussi 30 dégâts.",
+              "de": "Wirf 1 Münze. Bei Zahl fügt dieses Pokémon auch sich selbst 30 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Tauros ex",
+        "es": "Tauros ex",
+        "fr": "Tauros-ex",
+        "de": "Tauros-ex"
+      }
+    }
+  ]
+}

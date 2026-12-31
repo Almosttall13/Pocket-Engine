@@ -1,0 +1,93 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-004",
+      "name": "Mega Venusaur ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Ivysaur",
+        "hp": 240,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "critical-bloom",
+            "name": {
+              "en": "Critical Bloom",
+              "es": "Floración Crítica",
+              "fr": "Floraison Fatale",
+              "de": "Krisenblüte"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "poisoned"
+              },
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned and Asleep.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado y Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné et Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet und schläft."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Venusaur ex",
+        "es": "Mega-Venusaur ex",
+        "fr": "Méga-Florizarre-ex",
+        "de": "Mega-Bisaflor-ex"
+      }
+    }
+  ]
+}

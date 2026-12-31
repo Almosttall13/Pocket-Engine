@@ -1,0 +1,60 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-120",
+      "name": "Bisharp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pawniard",
+        "hp": 90,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "night-slash",
+            "name": {
+              "en": "Night Slash",
+              "es": "Tajo Umbrío",
+              "fr": "Tranche-Nuit",
+              "de": "Nachthieb"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon en Banca.",
+              "fr": "Échangez ce Pokémon contre l'un de vos Pokémon de Banc.",
+              "de": "Tausche dieses Pokémon gegen 1 Pokémon auf deiner Bank aus."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bisharp",
+        "es": "Bisharp",
+        "fr": "Scalproie",
+        "de": "Caesurio"
+      }
+    }
+  ]
+}

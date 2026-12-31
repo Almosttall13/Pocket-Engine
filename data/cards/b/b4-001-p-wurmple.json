@@ -1,0 +1,45 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-001",
+      "name": "Wurmple",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "gnaw",
+            "name": {
+              "en": "Gnaw",
+              "es": "Roer",
+              "fr": "Ronge",
+              "de": "Nagen"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wurmple",
+        "es": "Wurmple",
+        "fr": "Chenipotte",
+        "de": "Waumpel"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-053",
+      "name": "Dragonite ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Dragonair",
+        "hp": 180,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "giga-impact",
+            "name": {
+              "en": "Giga Impact",
+              "es": "Gigaimpacto",
+              "fr": "Giga Impact",
+              "de": "Gigastoß"
+            },
+            "cost": [
+              "water",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 180,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "self",
+                "duration": "yourNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't attack.",
+              "es": "Durante tu próximo turno, este Pokémon no puede atacar.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas attaquer.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon nicht angreifen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dragonite ex",
+        "es": "Dragonite ex",
+        "fr": "Dracolosse-ex",
+        "de": "Dragoran-ex"
+      }
+    }
+  ]
+}

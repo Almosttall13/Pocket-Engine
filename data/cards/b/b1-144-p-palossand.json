@@ -1,0 +1,60 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-144",
+      "name": "Palossand",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sandygast",
+        "hp": 140,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "life-sucker",
+            "name": {
+              "en": "Life Sucker",
+              "es": "Sorbevidas",
+              "fr": "Aspire-Vie",
+              "de": "Lebenssauger"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Heal 20 damage from this Pokémon.",
+              "es": "Cura 20 puntos de daño a este Pokémon.",
+              "fr": "Soignez 20 dégâts de ce Pokémon.",
+              "de": "Heile 20 Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Palossand",
+        "es": "Palossand",
+        "fr": "Trépassable",
+        "de": "Colossand"
+      }
+    }
+  ]
+}

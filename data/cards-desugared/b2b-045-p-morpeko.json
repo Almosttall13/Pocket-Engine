@@ -1,0 +1,75 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-045",
+      "name": "Morpeko",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "energizer-wheel",
+            "name": {
+              "en": "Energizer Wheel",
+              "es": "Rueda Vigorizante",
+              "fr": "Roue Énergisante",
+              "de": "Energiespendendes Rad"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "self",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "energyType": "darkness",
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Move 2 [D] Energy from this Pokémon to 1 of your Benched Pokémon.",
+              "es": "Mueve 2 Energías\u00A0[D] de este Pokémon a 1 de tus Pokémon en Banca.",
+              "fr": "Déplacez 2 Énergies\u00A0[D] de ce Pokémon vers un de vos Pokémon de Banc.",
+              "de": "Verschiebe 2\u00A0[D]-Energien von diesem Pokémon auf 1\u00A0Pokémon auf deiner Bank."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Morpeko",
+        "es": "Morpeko",
+        "fr": "Morpeko",
+        "de": "Morpeko"
+      }
+    }
+  ]
+}

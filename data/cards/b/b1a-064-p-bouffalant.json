@@ -1,0 +1,66 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-064",
+      "name": "Bouffalant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "revenge",
+            "name": {
+              "en": "Revenge",
+              "es": "Desquite",
+              "fr": "Vendetta",
+              "de": "Vergeltung"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "knockedOutLastTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, this attack does 40 more damage.",
+              "es": "Si alguno de tus Pokémon quedó Fuera de Combate por el daño de un ataque durante el último turno de tu rival, este ataque hace 40 puntos de daño más.",
+              "fr": "Si au moins l'un de vos Pokémon a été mis K.O. par les dégâts d'une attaque pendant le dernier tour de votre adversaire, cette attaque inflige 40 dégâts supplémentaires.",
+              "de": "Wenn mindestens 1 deiner Pokémon während des letzten Zuges deines Gegners durch Schaden einer Attacke kampfunfähig wurde, fügt diese Attacke 40 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bouffalant",
+        "es": "Bouffalant",
+        "fr": "Frison",
+        "de": "Bisofank"
+      }
+    }
+  ]
+}

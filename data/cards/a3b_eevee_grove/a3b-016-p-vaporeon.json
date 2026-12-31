@@ -1,0 +1,65 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-016",
+      "name": "Vaporeon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hyper-whirlpool",
+            "name": {
+              "en": "Hyper Whirlpool",
+              "es": "Hipertorbellino",
+              "fr": "Hyper Tourbillon",
+              "de": "Hyper Whirlpool"
+            },
+            "cost": [
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": "untilTails",
+                "perHeads": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": "activeOpponent",
+                    "energyType": "random",
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin until you get tails. For each heads, discard a random Energy from your opponent's Active Pokémon.",
+              "es": "Lanza 1 moneda hasta que salga cruz. Por cada cara, descarta 1 Energía aleatoria del Pokémon Activo de tu rival.",
+              "fr": "Lancez une pièce jusqu'à ce que vous obteniez pile. Pour chaque côté face, défaussez au hasard une Énergie du Pokémon Actif de votre adversaire.",
+              "de": "Wirf so lange 1 Münze, bis sie Zahl zeigt. Lege pro Kopf 1 zufällige Energie vom Aktiven Pokémon deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Vaporeon",
+        "es": "Vaporeon",
+        "fr": "Aquali",
+        "de": "Aquana"
+      }
+    }
+  ]
+}

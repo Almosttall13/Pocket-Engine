@@ -1,0 +1,46 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-125",
+      "name": "Persian",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meowth",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slash",
+            "name": {
+              "en": "Slash",
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Persian",
+        "es": "Persian",
+        "fr": "Persian",
+        "de": "Snobilikat"
+      }
+    }
+  ]
+}

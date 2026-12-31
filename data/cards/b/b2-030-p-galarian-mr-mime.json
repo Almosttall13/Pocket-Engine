@@ -1,0 +1,45 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-030",
+      "name": "Galarian Mr. Mime",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "icy-snow",
+            "name": {
+              "en": "Icy Snow",
+              "es": "Nieve Helada",
+              "fr": "Verglas",
+              "de": "Eisiger Schnee"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Galarian Mr. Mime",
+        "es": "Mr. Mime de Galar",
+        "fr": "M. Mime de Galar",
+        "de": "Galar-Pantimos"
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-014",
+      "name": "Mega Charizard Y ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Charmeleon",
+        "hp": 220,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "crimson-dive",
+            "name": {
+              "en": "Crimson Dive",
+              "es": "Picado Carmesí",
+              "fr": "Plongeon Écarlate",
+              "de": "Feuerroter Sturzflug"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 250,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 50 damage to itself.",
+              "es": "Este Pokémon también se hace 50 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 50 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 50 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Charizard Y ex",
+        "es": "Mega-Charizard Y ex",
+        "fr": "Méga-Dracaufeu Y-ex",
+        "de": "Mega-Glurak Y-ex"
+      }
+    }
+  ]
+}

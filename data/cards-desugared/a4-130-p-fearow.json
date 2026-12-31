@@ -1,0 +1,68 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-130",
+      "name": "Fearow",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Spearow",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "peck-bugs",
+            "name": {
+              "en": "Peck Bugs",
+              "es": "Picotazos a Insectos",
+              "fr": "Picore Insectes",
+              "de": "Insektenleser"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "type",
+                    "value": "grass"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is a [G] Pokémon, this attack does 40 more damage.",
+              "es": "Si el Pokémon Activo de tu rival es un Pokémon\u00A0[G], este ataque hace 40\u00A0puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est un Pokémon\u00A0[G], cette attaque inflige 40\u00A0dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners ein [G]-Pokémon ist, fügt diese Attacke 40\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Fearow",
+        "es": "Fearow",
+        "fr": "Rapasdepic",
+        "de": "Ibitak"
+      }
+    }
+  ]
+}

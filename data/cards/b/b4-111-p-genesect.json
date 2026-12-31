@@ -1,0 +1,58 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-111",
+      "name": "Genesect",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "techno-blast",
+            "name": {
+              "en": "Techno Blast",
+              "es": "Tecno Shock",
+              "fr": "Techno-Buster",
+              "de": "Techblaster"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "self",
+                "duration": "yourNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't attack.",
+              "es": "Durante tu próximo turno, este Pokémon no puede atacar.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas attaquer.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon nicht angreifen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Genesect",
+        "es": "Genesect",
+        "fr": "Genesect",
+        "de": "Genesect"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-066",
+      "name": "Buneary",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "pound",
+            "name": {
+              "en": "Pound",
+              "es": "Destructor",
+              "fr": "Écras'Face",
+              "de": "Klaps"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Buneary",
+        "es": "Buneary",
+        "fr": "Laporeille",
+        "de": "Haspiror"
+      }
+    }
+  ]
+}

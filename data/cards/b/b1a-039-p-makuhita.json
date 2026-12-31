@@ -1,0 +1,46 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-039",
+      "name": "Makuhita",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "strength",
+            "name": {
+              "en": "Strength",
+              "es": "Fuerza",
+              "fr": "Force",
+              "de": "Stärke"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Makuhita",
+        "es": "Makuhita",
+        "fr": "Makuhita",
+        "de": "Makuhita"
+      }
+    }
+  ]
+}

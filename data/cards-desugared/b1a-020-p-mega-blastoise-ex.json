@@ -1,0 +1,84 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-020",
+      "name": "Mega Blastoise ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Wartortle",
+        "hp": 230,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "triple-bombardment",
+            "name": {
+              "en": "Triple Bombardment",
+              "es": "Bombardeo Triple",
+              "fr": "Triple Bombardement",
+              "de": "Dreifachbeschuss"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 2
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50,
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "operator": ">=",
+                    "value": 3,
+                    "energyType": "water"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 3 extra [W] Energy attached, this attack also does 50 damage to 2 of your opponent's Benched Pokémon.",
+              "es": "Si este Pokémon tiene por lo menos 3 Energías\u00A0[W] adicionales unidas a él, este ataque también hace 50\u00A0puntos de daño a 2 de los Pokémon en Banca de tu rival.",
+              "fr": "Si ce Pokémon a au moins 3\u00A0Énergies\u00A0[W] de plus, cette attaque inflige également 50\u00A0dégâts à deux des Pokémon de Banc de votre adversaire.",
+              "de": "Wenn an dieses Pokémon mindestens 3 extra [W]-Energien angelegt sind, fügt diese Attacke auch 2 Pokémon auf der Bank deines Gegners 50\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Blastoise ex",
+        "es": "Mega-Blastoise ex",
+        "fr": "Méga-Tortank-ex",
+        "de": "Mega-Turtok-ex"
+      }
+    }
+  ]
+}

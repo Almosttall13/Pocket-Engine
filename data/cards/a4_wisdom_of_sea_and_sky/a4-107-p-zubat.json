@@ -1,0 +1,56 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-107",
+      "name": "Zubat",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "venomous-fang",
+            "name": {
+              "en": "Venomous Fang",
+              "es": "Colmillo Nocivo",
+              "fr": "Croc-Poison",
+              "de": "Gifthauer"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Zubat",
+        "es": "Zubat",
+        "fr": "Nosferapti",
+        "de": "Zubat"
+      }
+    }
+  ]
+}

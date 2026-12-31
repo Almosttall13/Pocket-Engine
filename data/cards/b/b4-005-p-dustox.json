@@ -1,0 +1,75 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-005",
+      "name": "Dustox",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cascoon",
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cutting-wind",
+            "name": {
+              "en": "Cutting Wind",
+              "es": "Viento Helado",
+              "fr": "Vent Glacial",
+              "de": "Schneidender Wind"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "variety-powder",
+            "name": {
+              "en": "Variety Powder",
+              "es": "Polvo Variado",
+              "fr": "Poudres Variées",
+              "de": "Vielseitiger Puder"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "pick": "random",
+                "statuses": [
+                  "burned",
+                  "confused",
+                  "poisoned"
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may use this Ability. 1 Special Condition from among Burned, Confused, and Poisoned is chosen at random, and your opponent's Active Pokémon is now affected by that Special Condition. Any Special Conditions already affecting that Pokémon will not be chosen.",
+              "es": "Una vez durante tu turno, puedes usar esta habilidad. Se elige 1 Condición Especial aleatoria de entre Quemado, Confundido y Envenenado. El Pokémon Activo de tu rival pasa a estar afectado por esa Condición Especial. No se elegirá ninguna Condición Especial que ya esté afectando a ese Pokémon.",
+              "fr": "Une fois pendant votre tour, vous pouvez utiliser ce talent. Le Pokémon Actif de votre adversaire est maintenant affecté par un État Spécial choisi au hasard parmi Brûlé, Confus et Empoisonné. Tout État Spécial qui affecte déjà ce Pokémon ne sera pas choisi.",
+              "de": "Einmal während deines Zuges kannst du diese Fähigkeit einsetzen. 1 Spezieller Zustand wird zufällig aus Verbrennung, Verwirrung und Vergiftung ausgewählt. Das Aktive Pokémon deines Gegners ist jetzt von diesem Zustand betroffen. Spezielle Zustände, von denen das Pokémon bereits betroffen ist, werden nicht ausgewählt."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Dustox",
+        "es": "Dustox",
+        "fr": "Papinox",
+        "de": "Pudox"
+      }
+    }
+  ]
+}

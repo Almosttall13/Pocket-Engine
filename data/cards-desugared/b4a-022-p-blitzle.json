@@ -1,0 +1,70 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-022",
+      "name": "Blitzle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "double-headbutt",
+            "name": {
+              "en": "Double Headbutt",
+              "es": "Doble Cabezazo",
+              "fr": "Double Coup d'Boule",
+              "de": "Doppelte Kopfnuss"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 20 damage for each heads.",
+              "es": "Lanza 2\u00A0monedas. Este ataque hace 20\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 2\u00A0pièces. Cette attaque inflige 20\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 2\u00A0Münzen. Diese Attacke fügt 20\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Blitzle",
+        "es": "Blitzle",
+        "fr": "Zébibron",
+        "de": "Elezeba"
+      }
+    }
+  ]
+}

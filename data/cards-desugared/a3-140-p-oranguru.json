@@ -1,0 +1,95 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-140",
+      "name": "Oranguru",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "primates-trap",
+            "name": {
+              "en": "Primate's Trap",
+              "es": "Trampa Primate",
+              "fr": "Piège Simien",
+              "de": "Primatenhinterhalt"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "amount": 1,
+                "energyType": "colorless",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn"
+              },
+              {
+                "type": "CostModifier",
+                "costType": "retreat",
+                "amount": 1,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, attacks used by the Defending Pokémon cost 1 [C] more, and its Retreat Cost is 1 [C] more.",
+              "es": "Durante el próximo turno de tu rival, los ataques usados por el Pokémon Defensor cuestan 1\u00A0[C] más, y su Coste de Retirada es de 1\u00A0[C] más.",
+              "fr": "Pendant le prochain tour de votre adversaire, les attaques utilisées par le Pokémon Défenseur coûtent une\u00A0Énergie\u00A0[C] de plus, et son Coût de Retraite augmente de une\u00A0Énergie\u00A0[C].",
+              "de": "Während des nächsten Zuges deines Gegners erhöhen sich die Kosten der vom Verteidigenden Pokémon eingesetzten Attacken um 1\u00A0[C], und seine Rückzugskosten erhöhen sich um 1\u00A0[C]."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oranguru",
+        "es": "Oranguru",
+        "fr": "Gouroutan",
+        "de": "Kommandutan"
+      }
+    }
+  ]
+}

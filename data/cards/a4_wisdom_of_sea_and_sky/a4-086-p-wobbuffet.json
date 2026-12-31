@@ -1,0 +1,66 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-086",
+      "name": "Wobbuffet",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "reply-strongly",
+            "name": {
+              "en": "Reply Strongly",
+              "es": "Respuesta Decisiva",
+              "fr": "Puissante Réplique",
+              "de": "Energische Antwort"
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damagedByAttackLastTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon was damaged by an attack during your opponent's last turn while it was in the Active Spot, this attack does 50 more damage.",
+              "es": "Si este Pokémon resultó dañado por un ataque durante el último turno de tu rival mientras estaba en el Puesto Activo, este ataque hace 50 puntos de daño más.",
+              "fr": "Si ce Pokémon a subi les dégâts d'une attaque pendant le dernier tour de votre adversaire alors qu'il était sur le Poste Actif, cette attaque inflige 50 dégâts supplémentaires.",
+              "de": "Wenn diesem Pokémon während des letzten Zuges deines Gegners als dein Aktives Pokémon durch eine Attacke Schaden zugefügt wurde, fügt diese Attacke 50 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wobbuffet",
+        "es": "Wobbuffet",
+        "fr": "Qulbutoké",
+        "de": "Woingenau"
+      }
+    }
+  ]
+}

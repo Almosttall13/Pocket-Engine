@@ -1,0 +1,83 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-041",
+      "name": "Tyranitar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pupitar",
+        "hp": 160,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "land-crush",
+            "name": {
+              "en": "Land Crush",
+              "es": "Aterrizaje",
+              "fr": "Écras'Terre",
+              "de": "Schollenbrecher"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "power-link",
+            "name": {
+              "en": "Power Link",
+              "es": "Vínculo Poderoso",
+              "fr": "Lien Puissance",
+              "de": "Kraftkopplung"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "amount": 30,
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "pokemonInPlay",
+                    "value": [
+                      "Arceus",
+                      "Arceus ex"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have Arceus or Arceus ex in play, attacks used by this Pokémon do +30 damage to your opponent's Active Pokémon.",
+              "es": "Si tienes a Arceus o Arceus ex en juego, los ataques de este Pokémon hacen +30 puntos de daño al Pokémon Activo de tu rival.",
+              "fr": "Si vous avez Arceus ou Arceus-ex en jeu, les attaques utilisées par ce Pokémon infligent +\u00A030\u00A0dégâts au Pokémon Actif de votre adversaire.",
+              "de": "Wenn du Arceus oder Arceus-ex im Spiel hast, fügen die von diesem Pokémon eingesetzten Attacken dem Aktiven Pokémon deines Gegners +\u00A030\u00A0Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Tyranitar",
+        "es": "Tyranitar",
+        "fr": "Tyranocif",
+        "de": "Despotar"
+      }
+    }
+  ]
+}

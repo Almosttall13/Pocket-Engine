@@ -1,0 +1,70 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-078",
+      "name": "Sandslash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sandshrew",
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "fury-swipes",
+            "name": {
+              "en": "Fury Swipes",
+              "es": "Golpes Furia",
+              "fr": "Combo-Griffe",
+              "de": "Kratzfurie"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 30 damage for each heads.",
+              "es": "Lanza 3\u00A0monedas. Este ataque hace 30\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 3\u00A0pièces. Cette attaque inflige 30\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 3\u00A0Münzen. Diese Attacke fügt 30\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sandslash",
+        "es": "Sandslash",
+        "fr": "Sablaireau",
+        "de": "Sandamer"
+      }
+    }
+  ]
+}

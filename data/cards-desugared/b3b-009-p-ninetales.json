@@ -1,0 +1,72 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-009",
+      "name": "Ninetales",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Vulpix",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ember-dance",
+            "name": {
+              "en": "Ember Dance",
+              "es": "Danza Abrasadora",
+              "fr": "Danse de Braise",
+              "de": "Gluttanz"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 9
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 9 coins. This attack does 20 damage for each heads.",
+              "es": "Lanza 9\u00A0monedas. Este ataque hace 20\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 9\u00A0pièces. Cette attaque inflige 20\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 9\u00A0Münzen. Diese Attacke fügt 20\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ninetales",
+        "es": "Ninetales",
+        "fr": "Feunard",
+        "de": "Vulnona"
+      }
+    }
+  ]
+}

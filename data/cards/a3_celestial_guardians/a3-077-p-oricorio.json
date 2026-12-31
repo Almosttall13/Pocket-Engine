@@ -1,0 +1,65 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-077",
+      "name": "Oricorio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spiteful-dance",
+            "name": {
+              "en": "Spiteful Dance",
+              "es": "Danza Malévola",
+              "fr": "Danse Rancunière",
+              "de": "Tückischer Tanz"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "knockedOutLastTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, this attack does 60 more damage.",
+              "es": "Si alguno de tus Pokémon quedó Fuera de Combate por el daño de un ataque durante el último turno de tu rival, este ataque hace 60 puntos de daño más.",
+              "fr": "Si au moins l'un de vos Pokémon a été mis K.O. par les dégâts d'une attaque pendant le dernier tour de votre adversaire, cette attaque inflige 60 dégâts supplémentaires.",
+              "de": "Wenn mindestens 1 deiner Pokémon während des letzten Zuges deines Gegners durch Schaden einer Attacke kampfunfähig wurde, fügt diese Attacke 60 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oricorio",
+        "es": "Oricorio",
+        "fr": "Plumeline",
+        "de": "Choreogel"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-056",
+      "name": "Electrode",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Voltorb",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "electroblast",
+            "name": {
+              "en": "Electroblast",
+              "es": "Electroestallido",
+              "fr": "Électro-Explosion",
+              "de": "Elektrokracher"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 30,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 30 more damage for each heads.",
+              "es": "Lanza 2 monedas. Este ataque hace 30 puntos de daño más por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 30 dégâts supplémentaires pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 30 Schadenspunkte mehr pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Electrode",
+        "es": "Electrode",
+        "fr": "Électrode",
+        "de": "Lektrobal"
+      }
+    }
+  ]
+}

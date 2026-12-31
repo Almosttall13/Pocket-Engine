@@ -1,0 +1,70 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-028",
+      "name": "Drowzee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hypnosis",
+            "name": {
+              "en": "Hypnosis",
+              "es": "Hipnosis",
+              "fr": "Hypnose",
+              "de": "Hypnose"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Drowzee",
+        "es": "Drowzee",
+        "fr": "Soporifik",
+        "de": "Traumato"
+      }
+    }
+  ]
+}

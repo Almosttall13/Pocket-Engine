@@ -1,0 +1,56 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-038",
+      "name": "Misdreavus",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "confuse-ray",
+            "name": {
+              "en": "Confuse Ray",
+              "es": "Rayo Confuso",
+              "fr": "Onde Folie",
+              "de": "Konfusstrahl"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Misdreavus",
+        "es": "Misdreavus",
+        "fr": "Feuforêve",
+        "de": "Traunfugil"
+      }
+    }
+  ]
+}

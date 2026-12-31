@@ -1,0 +1,80 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-031",
+      "name": "Gastly",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "astonish",
+            "name": {
+              "en": "Astonish",
+              "es": "Impresionar",
+              "fr": "Étonnement",
+              "de": "Erstauner"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ShuffleIntoDeck",
+                    "target": {
+                      "query": {
+                        "entity": "card",
+                        "zone": {
+                          "location": "hand"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        },
+                        "selectionMode": "random"
+                      }
+                    },
+                    "public": true
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, your opponent reveals a random card from their hand and shuffles it into their deck.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, tu rival enseña 1 carta aleatoria de su mano, la pone de nuevo en su baraja y las baraja todas.",
+              "fr": "Lancez une pièce. Si c'est face, votre adversaire montre une\u00A0carte de sa main au hasard, puis la mélange avec son deck.",
+              "de": "Wirf 1 Münze. Bei Kopf zeigt dein Gegner dir 1 zufällige Karte aus seiner Hand und mischt sie in sein Deck."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gastly",
+        "es": "Gastly",
+        "fr": "Fantominus",
+        "de": "Nebulak"
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-025",
+      "name": "Team Rocket's Slowpoke",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "scavenge",
+            "name": {
+              "en": "Scavenge",
+              "es": "Buscabasura",
+              "fr": "Farfouille",
+              "de": "Aasfresser"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "source": "discard",
+                "filter": {
+                  "cardType": "item"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Put a random Item card from your discard pile into your hand.",
+              "es": "Pon 1 carta de Objeto aleatoria de tu pila de descartes en tu mano.",
+              "fr": "Ajoutez au hasard une carte Objet de votre pile de défausse à votre main.",
+              "de": "Nimm 1 zufällige Itemkarte aus deinem Ablagestapel auf deine Hand."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Slowpoke",
+        "es": "Slowpoke del Team Rocket",
+        "fr": "Ramoloss de la Team Rocket",
+        "de": "Team Rockets Flegmon"
+      }
+    }
+  ]
+}

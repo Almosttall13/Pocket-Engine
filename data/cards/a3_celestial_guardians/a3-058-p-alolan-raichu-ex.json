@@ -1,0 +1,66 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-058",
+      "name": "Alolan Raichu ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "psychic",
+            "name": {
+              "en": "Psychic",
+              "es": "Psíquico",
+              "fr": "Psyko",
+              "de": "Psychokinese"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 more damage for each Energy attached to your opponent's Active Pokémon.",
+              "es": "Este ataque hace 30 puntos de daño más por cada Energía unida al Pokémon Activo de tu rival.",
+              "fr": "Cette attaque inflige 30 dégâts de plus pour chaque Énergie attachée au Pokémon Actif de votre adversaire.",
+              "de": "Diese Attacke fügt für jede an das Aktive Pokémon deines Gegners angelegte Energie 30 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Raichu ex",
+        "es": "Raichu de Alola ex",
+        "fr": "Raichu d'Alola-ex",
+        "de": "Alola-Raichu-ex"
+      }
+    }
+  ]
+}

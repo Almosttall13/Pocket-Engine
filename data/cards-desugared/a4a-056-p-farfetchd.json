@@ -1,0 +1,46 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-056",
+      "name": "Farfetch'd",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leek-slam",
+            "name": {
+              "en": "Leek Slam",
+              "es": "Tortazos a Puerrillo",
+              "fr": "Poireau Castagne",
+              "de": "Lauchkloppe"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Farfetch'd",
+        "es": "Farfetch'd",
+        "fr": "Canarticho",
+        "de": "Porenta"
+      }
+    }
+  ]
+}

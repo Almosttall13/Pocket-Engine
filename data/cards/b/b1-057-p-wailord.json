@@ -1,0 +1,66 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-057",
+      "name": "Wailord",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Wailmer",
+        "hp": 200,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "whale-pump",
+            "name": {
+              "en": "Whale Pump",
+              "es": "Soplo Cetáceo",
+              "fr": "Pompe Cétacée",
+              "de": "Walpumpe"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 10,
+                "per": {
+                  "subject": "activeSelf",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "water"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 10 more damage for each [W] Energy attached to this Pokémon.",
+              "es": "Este ataque hace 10 puntos de daño más por cada Energía [W] unida a este Pokémon.",
+              "fr": "Cette attaque inflige 10 dégâts supplémentaires pour chaque Énergie [W] attachée à ce Pokémon.",
+              "de": "Diese Attacke fügt für jede an dieses Pokémon angelegte [W]-Energie 10 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wailord",
+        "es": "Wailord",
+        "fr": "Wailord",
+        "de": "Wailord"
+      }
+    }
+  ]
+}

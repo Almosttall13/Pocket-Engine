@@ -1,0 +1,46 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-015",
+      "name": "Azumarill",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Marill",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "waterfall",
+            "name": {
+              "en": "Waterfall",
+              "es": "Cascada",
+              "fr": "Cascade",
+              "de": "Kaskade"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Azumarill",
+        "es": "Azumarill",
+        "fr": "Azumarill",
+        "de": "Azumarill"
+      }
+    }
+  ]
+}

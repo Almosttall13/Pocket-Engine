@@ -1,0 +1,87 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-052",
+      "name": "Greavard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "soul-shot",
+            "name": {
+              "en": "Soul Shot",
+              "es": "Disparo de Alma",
+              "fr": "Tir Spirituel",
+              "de": "Seelenschuss"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamagePrevention",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "handSize",
+                    "operator": "==",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "hand"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard a card from your hand. If you can't, this attack does nothing.",
+              "es": "Descarta 1 carta de tu mano. Si no puedes, este ataque no hace nada.",
+              "fr": "Défaussez une carte de votre main. Si vous ne pouvez pas en défausser, cette attaque ne fait rien.",
+              "de": "Lege 1 Karte aus deiner Hand auf deinen Ablagestapel. Wenn du das nicht machen kannst, hat diese Attacke keine Auswirkungen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Greavard",
+        "es": "Greavard",
+        "fr": "Toutombe",
+        "de": "Gruff"
+      }
+    }
+  ]
+}

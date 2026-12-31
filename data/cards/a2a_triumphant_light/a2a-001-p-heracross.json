@@ -1,0 +1,68 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-001",
+      "name": "Heracross",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "single-horn-throw",
+            "name": {
+              "en": "Single-Horn Throw",
+              "es": "Lanzamiento Cuerno",
+              "fr": "Lancer Unicorne",
+              "de": "Einzelhornwurf"
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2,
+                "mode": "all"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 70,
+                "per": {
+                  "ref": "flips",
+                  "of": "triggered"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If both of them are heads, this attack does 70 more damage.",
+              "es": "Lanza 2 monedas. Si en todas sale cara, este ataque hace 70 puntos de daño más.",
+              "fr": "Lancez 2 pièces. Si toutes sont côté face, cette attaque inflige 70 dégâts de plus.",
+              "de": "Wirf 2 Münzen. Zeigen alle Münzen Kopf, fügt diese Attacke 70 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Heracross",
+        "es": "Heracross",
+        "fr": "Scarhino",
+        "de": "Skaraborn"
+      }
+    }
+  ]
+}

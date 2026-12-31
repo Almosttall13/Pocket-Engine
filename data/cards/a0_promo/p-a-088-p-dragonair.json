@@ -1,0 +1,57 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-088",
+      "name": "Dragonair",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Dratini",
+        "hp": 100,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "shed-skin",
+            "name": {
+              "en": "Shed Skin",
+              "es": "Mudar",
+              "fr": "Mue",
+              "de": "Expidermis"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Heal 30 damage from this Pokémon.",
+              "es": "Cura 30 puntos de daño a este Pokémon.",
+              "fr": "Soignez 30 dégâts de ce Pokémon.",
+              "de": "Heile 30 Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dragonair",
+        "es": "Dragonair",
+        "fr": "Draco",
+        "de": "Dragonir"
+      }
+    }
+  ]
+}

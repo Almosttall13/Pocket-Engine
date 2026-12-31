@@ -1,0 +1,65 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-100",
+      "name": "Absol",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "enhanced-blade",
+            "name": {
+              "en": "Enhanced Blade",
+              "es": "Tajo Mejorado",
+              "fr": "Lame Améliorée",
+              "de": "Verstärkte Klinge"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 30,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "toolAttached"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has a Pokémon Tool attached, this attack does 30 more damage.",
+              "es": "Si este Pokémon tiene 1 Herramienta Pokémon unida a él, este ataque hace 30 puntos de daño más.",
+              "fr": "Si un Outil Pokémon est attaché à ce Pokémon, cette attaque inflige 30 dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon 1 Pokémon-Ausrüstung angelegt ist, fügt diese Attacke 30 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Absol",
+        "es": "Absol",
+        "fr": "Absol",
+        "de": "Absol"
+      }
+    }
+  ]
+}

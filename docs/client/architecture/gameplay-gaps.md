@@ -41,11 +41,9 @@ The check reads the rows of this table. It fails on a gap that is not here and o
 | – | not reached | prompt.ability |
 | – | not reached | prompt.bench |
 | – | not reached | prompt.choose |
-| – | not reached | prompt.choose.any |
 | – | not reached | prompt.distribute |
 | – | not reached | prompt.hand |
 | – | not reached | prompt.pokemon.opponent.typed |
-| – | not reached | prompt.pokemon.own |
 | – | not reached | prompt.pokemon.own.typed |
 | – | not reached | prompt.tool |
 

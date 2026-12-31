@@ -1,0 +1,57 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-033",
+      "name": "Oranguru",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "punch-and-draw",
+            "name": {
+              "en": "Punch and Draw",
+              "es": "Puñetazo y Robo",
+              "fr": "Poing et Pioche",
+              "de": "Schlagen und ziehen"
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": "self",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card.",
+              "es": "Roba 1 carta.",
+              "fr": "Piochez une carte.",
+              "de": "Ziehe 1 Karte."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oranguru",
+        "es": "Oranguru",
+        "fr": "Gouroutan",
+        "de": "Kommandutan"
+      }
+    }
+  ]
+}

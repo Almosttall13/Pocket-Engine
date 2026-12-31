@@ -1,0 +1,71 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-091",
+      "name": "Hariyama",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Makuhita",
+        "hp": 120,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "push-out",
+            "name": {
+              "en": "Push Out",
+              "es": "Expulsar",
+              "fr": "Expulsion",
+              "de": "Verdrängen"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "chooser": "opponent"
+              }
+            ],
+            "text": {
+              "en": "Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+              "es": "Mueve el Pokémon Activo de tu rival a la Banca. (Tu rival elige el nuevo Pokémon Activo).",
+              "fr": "Échangez le Pokémon Actif de votre adversaire avec l'un de ses Pokémon de Banc. (Votre adversaire choisit le nouveau Pokémon Actif.)",
+              "de": "Wechsle das Aktive Pokémon deines Gegners auf seine Bank aus. (Dein Gegner wählt das neue Aktive Pokémon.)"
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Hariyama",
+        "es": "Hariyama",
+        "fr": "Hariyama",
+        "de": "Hariyama"
+      }
+    }
+  ]
+}

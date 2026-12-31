@@ -1,0 +1,72 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-029",
+      "name": "Mega Medicham ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meditite",
+        "hp": 180,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "chakra-fist",
+            "name": {
+              "en": "Chakra Fist",
+              "es": "Puño Chakra",
+              "fr": "Poing Chakra",
+              "de": "Chakrafaust"
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "operator": ">=",
+                    "value": 1,
+                    "energyType": "psychic"
+                  }
+                ]
+              }
+            ],
+            "ignoresOpposingEffects": true,
+            "text": {
+              "en": "If this Pokémon has any [P] Energy attached, this attack does 40 more damage. This attack's damage isn't affected by any effects on your opponent's Active Pokémon.",
+              "es": "Si este Pokémon tiene alguna Energía [P] unida a él, este ataque hace 40 puntos de daño más. El daño de este ataque no se ve afectado por ningún efecto en el Pokémon Activo de tu rival.",
+              "fr": "Si de l'Énergie [P] est attachée à ce Pokémon, cette attaque inflige 40 dégâts supplémentaires. Les dégâts de cette attaque ne sont affectés par aucun effet en action sur le Pokémon Actif de votre adversaire.",
+              "de": "Wenn an dieses Pokémon mindestens 1 [P]-Energie angelegt ist, fügt diese Attacke 40 Schadenspunkte mehr zu. Der Schaden dieser Attacke wird durch Effekte auf dem Aktiven Pokémon deines Gegners nicht verändert."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Medicham ex",
+        "es": "Mega-Medicham ex",
+        "fr": "Méga-Charmina-ex",
+        "de": "Mega-Meditalis-ex"
+      }
+    }
+  ]
+}

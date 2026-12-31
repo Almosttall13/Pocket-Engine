@@ -1,0 +1,74 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-137",
+      "name": "Porygon-Z",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Porygon2",
+        "hp": 130,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slowing-beam",
+            "name": {
+              "en": "Slowing Beam",
+              "es": "Rayo Desacelerador",
+              "fr": "Rayon Ralentissant",
+              "de": "Bremsender Strahl"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "amount": 1,
+                "energyType": "colorless",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, attacks used by the Defending Pokémon cost 1 [C] more.",
+              "es": "Durante el próximo turno de tu rival, los ataques usados por el Pokémon Defensor cuestan 1\u00A0[C] más.",
+              "fr": "Pendant le prochain tour de votre adversaire, les attaques utilisées par le Pokémon Défenseur coûtent une\u00A0Énergie\u00A0[C] de plus.",
+              "de": "Während des nächsten Zuges deines Gegners erhöhen sich die Kosten der vom Verteidigenden Pokémon eingesetzten Attacken um 1\u00A0[C]."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Porygon-Z",
+        "es": "Porygon-Z",
+        "fr": "Porygon-Z",
+        "de": "Porygon-Z"
+      }
+    }
+  ]
+}

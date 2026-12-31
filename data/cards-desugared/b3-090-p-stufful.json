@@ -1,0 +1,46 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-090",
+      "name": "Stufful",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle",
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Stufful",
+        "es": "Stufful",
+        "fr": "Nounourson",
+        "de": "Velursi"
+      }
+    }
+  ]
+}

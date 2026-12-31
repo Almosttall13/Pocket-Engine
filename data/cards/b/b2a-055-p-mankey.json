@@ -1,0 +1,65 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-055",
+      "name": "Mankey",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "fury-swipes",
+            "name": {
+              "en": "Fury Swipes",
+              "es": "Golpes Furia",
+              "fr": "Combo-Griffe",
+              "de": "Kratzfurie"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 10,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 10 damage for each heads.",
+              "es": "Lanza 3 monedas. Este ataque hace 10 puntos de daño por cada cara.",
+              "fr": "Lancez 3 pièces. Cette attaque inflige 10 dégâts pour chaque côté face.",
+              "de": "Wirf 3 Münzen. Diese Attacke fügt 10 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mankey",
+        "es": "Mankey",
+        "fr": "Férosinge",
+        "de": "Menki"
+      }
+    }
+  ]
+}

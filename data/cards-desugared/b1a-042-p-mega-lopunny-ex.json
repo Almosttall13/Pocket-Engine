@@ -1,0 +1,103 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-042",
+      "name": "Mega Lopunny ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Buneary",
+        "hp": 190,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "rapid-smashers",
+            "name": {
+              "en": "Rapid Smashers",
+              "es": "Somanta Abrumadora",
+              "fr": "Pieds Vifs",
+              "de": "Schnelle Tritte"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "f",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 90,
+                "per": {
+                  "ref": "f",
+                  "of": "count"
+                }
+              },
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 90 damage for each heads. Your opponent's Active Pokémon is now Confused.",
+              "es": "Lanza 2\u00A0monedas. Este ataque hace 90\u00A0puntos de daño por cada cara. El Pokémon Activo de tu rival pasa a estar Confundidos.",
+              "fr": "Lancez 2\u00A0pièces. Cette attaque inflige 90\u00A0dégâts pour chaque côté face. Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 90\u00A0Schadenspunkte pro Kopf zu. Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Lopunny ex",
+        "es": "Mega-Lopunny ex",
+        "fr": "Méga-Lockpin-ex",
+        "de": "Mega-Schlapor-ex"
+      }
+    }
+  ]
+}

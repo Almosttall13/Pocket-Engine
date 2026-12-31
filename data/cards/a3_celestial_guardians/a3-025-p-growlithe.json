@@ -1,0 +1,46 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-025",
+      "name": "Growlithe",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "combustion",
+            "name": {
+              "en": "Combustion",
+              "es": "Combustión",
+              "fr": "Fournaise",
+              "de": "Glühen"
+            },
+            "cost": [
+              "fire",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Growlithe",
+        "es": "Growlithe",
+        "fr": "Caninos",
+        "de": "Fukano"
+      }
+    }
+  ]
+}

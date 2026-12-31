@@ -1,0 +1,83 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-054",
+      "name": "Garchomp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Gabite",
+        "hp": 150,
+        "types": [
+          "dragon"
+        ],
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "land-crush",
+            "name": {
+              "en": "Land Crush",
+              "es": "Aterrizaje",
+              "fr": "Écras'Terre",
+              "de": "Schollenbrecher"
+            },
+            "cost": [
+              "water",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "mach-stealth",
+            "name": {
+              "en": "Mach Stealth",
+              "es": "Sigilo Mach",
+              "fr": "Évasion Éclair",
+              "de": "Rasantes Tarnen"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "knockedOutOpponent",
+                "then": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  },
+                  {
+                    "type": "EffectPrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Pokémon is Knocked Out by damage from this Pokémon's attacks, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon.",
+              "es": "Si alguno de los Pokémon de tu rival queda Fuera de Combate por el daño de los ataques de este Pokémon, durante el próximo turno de tu rival, se evitan todo el daño y todos los efectos de los ataques infligidos a este Pokémon.",
+              "fr": "Si le Pokémon de votre adversaire est mis K.O. par les dégâts des attaques de ce Pokémon, pendant le prochain tour de votre adversaire, évitez tous les dégâts et les effets d'attaques infligés à ce Pokémon.",
+              "de": "Wenn das Pokémon deines Gegners durch Schaden der Attacken dieses Pokémon kampfunfähig wird, verhindere während des nächsten Zuges deines Gegners allen Schaden durch und alle Effekte von Attacken, die diesem Pokémon zugefügt werden."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Garchomp",
+        "es": "Garchomp",
+        "fr": "Carchacrok",
+        "de": "Knakrack"
+      }
+    }
+  ]
+}

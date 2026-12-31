@@ -1,0 +1,59 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-037",
+      "name": "Frigibax",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stiffen",
+            "name": {
+              "en": "Stiffen",
+              "es": "Endurecimiento",
+              "fr": "Raidissement",
+              "de": "Verhärten"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -20,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, this Pokémon takes −20 damage from attacks.",
+              "es": "Durante el próximo turno de tu rival, los ataques hacen -20 puntos de daño a este Pokémon.",
+              "fr": "Pendant le prochain tour de votre adversaire, ce Pokémon subit − 20 dégâts provenant des attaques.",
+              "de": "Während des nächsten Zuges deines Gegners werden diesem Pokémon durch Attacken − 20 Schadenspunkte zugefügt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Frigibax",
+        "es": "Frigibax",
+        "fr": "Frigodo",
+        "de": "Frospino"
+      }
+    }
+  ]
+}

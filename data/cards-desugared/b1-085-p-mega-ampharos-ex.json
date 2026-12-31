@@ -1,0 +1,75 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-085",
+      "name": "Mega Ampharos ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Flaaffy",
+        "hp": 210,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "knockoutPoints": 3,
+        "attacks": [
+          {
+            "id": "lightning-lancer",
+            "name": {
+              "en": "Lightning Lancer",
+              "es": "Lancero Eléctrico",
+              "fr": "Lances Foudroyantes",
+              "de": "Blitzlanze"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 3
+                    },
+                    "selectionMode": "random",
+                    "withReplacement": true
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Benched Pokémon is chosen at random 3 times. For each time a Pokémon was chosen, also do 20 damage to it.",
+              "es": "Se elige 3\u00A0veces a un Pokémon en Banca aleatorio de tu rival. Haz también a cada uno 20\u00A0puntos de daño por cada vez que haya resultado elegido.",
+              "fr": "Un des Pokémon de Banc de votre adversaire est choisi au hasard 3\u00A0fois. Pour chaque fois où un Pokémon est choisi, infligez-lui 20\u00A0dégâts.",
+              "de": "3 Mal wird zufällig 1 Pokémon von der Bank deines Gegners ausgewählt. Füge jedes Mal, wenn ein Pokémon ausgewählt wird, diesem Pokémon auch 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mega Ampharos ex",
+        "es": "Mega-Ampharos ex",
+        "fr": "Méga-Pharamp-ex",
+        "de": "Mega-Ampharos-ex"
+      }
+    }
+  ]
+}

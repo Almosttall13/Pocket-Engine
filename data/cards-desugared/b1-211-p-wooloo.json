@@ -1,0 +1,71 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-211",
+      "name": "Wooloo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "continuous-tumble",
+            "name": {
+              "en": "Continuous Tumble",
+              "es": "Avalancha Continua",
+              "fr": "Roulade Continue",
+              "de": "Dauerrollen"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": "untilTails"
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin until you get tails. This attack does 40 damage for each heads.",
+              "es": "Lanza 1\u00A0moneda hasta que salga cruz. Este ataque hace 40\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez une pièce jusqu'à ce que vous obteniez pile. Cette attaque inflige 40\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf so lange 1 Münze, bis sie Zahl zeigt. Diese Attacke fügt 40\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wooloo",
+        "es": "Wooloo",
+        "fr": "Moumouton",
+        "de": "Wolly"
+      }
+    }
+  ]
+}

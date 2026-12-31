@@ -1,0 +1,47 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-008",
+      "name": "Trevenant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Phantump",
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "claw-slash",
+            "name": {
+              "en": "Claw Slash",
+              "es": "Cuchillada Garra",
+              "fr": "Tranch'Griffe",
+              "de": "Klauenschlitzer"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Trevenant",
+        "es": "Trevenant",
+        "fr": "Desséliande",
+        "de": "Trombork"
+      }
+    }
+  ]
+}

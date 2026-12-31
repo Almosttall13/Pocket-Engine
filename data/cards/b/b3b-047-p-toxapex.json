@@ -1,0 +1,58 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-047",
+      "name": "Toxapex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mareanie",
+        "hp": 110,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "severe-poison",
+            "name": {
+              "en": "Severe Poison",
+              "es": "Veneno Grave",
+              "fr": "Poison Violent",
+              "de": "Pures Gift"
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned",
+                "poisonDamage": 40
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned. Do 40 damage to this Pokémon instead of the usual amount for this Special Condition.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado. Ese Pokémon sufre 40 puntos de daño en vez de la cantidad habitual por esta Condición Especial.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné. Infligez 40 dégâts à ce Pokémon au lieu de la quantité habituelle pour cet État Spécial.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet. Füge dem Pokémon 40 Schadenspunkte zu anstelle der für diesen Speziellen Zustand üblichen Menge an Schadenspunkten."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Toxapex",
+        "es": "Toxapex",
+        "fr": "Prédastérie",
+        "de": "Aggrostella"
+      }
+    }
+  ]
+}

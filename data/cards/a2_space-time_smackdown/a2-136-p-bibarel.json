@@ -1,0 +1,46 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-136",
+      "name": "Bibarel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Bidoof",
+        "hp": 110,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "rolling-tackle",
+            "name": {
+              "en": "Rolling Tackle",
+              "es": "Placaje Giro",
+              "fr": "Roulé-Boulé",
+              "de": "Rolltackle"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bibarel",
+        "es": "Bibarel",
+        "fr": "Castorno",
+        "de": "Bidifas"
+      }
+    }
+  ]
+}

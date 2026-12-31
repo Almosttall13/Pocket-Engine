@@ -1,0 +1,59 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-024",
+      "name": "Trevenant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Phantump",
+        "hp": 110,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "horn-leech",
+            "name": {
+              "en": "Horn Leech",
+              "es": "Asta Drenaje",
+              "fr": "Encornebois",
+              "de": "Holzgeweih"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Heal 20 damage from this Pokémon.",
+              "es": "Cura 20 puntos de daño a este Pokémon.",
+              "fr": "Soignez 20 dégâts de ce Pokémon.",
+              "de": "Heile 20 Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Trevenant",
+        "es": "Trevenant",
+        "fr": "Desséliande",
+        "de": "Trombork"
+      }
+    }
+  ]
+}

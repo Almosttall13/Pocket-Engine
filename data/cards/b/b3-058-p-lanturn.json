@@ -1,0 +1,46 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-058",
+      "name": "Lanturn",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Chinchou",
+        "hp": 110,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "electric-ball",
+            "name": {
+              "en": "Electric Ball",
+              "es": "Bola Eléctrica",
+              "fr": "Boule de Foudre",
+              "de": "Stromball"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lanturn",
+        "es": "Lanturn",
+        "fr": "Lanturn",
+        "de": "Lanturn"
+      }
+    }
+  ]
+}

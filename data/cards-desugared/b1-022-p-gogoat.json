@@ -1,0 +1,60 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-022",
+      "name": "Gogoat",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Skiddo",
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "double-edge",
+            "name": {
+              "en": "Double-Edge",
+              "es": "Doble Filo",
+              "fr": "Damoclès",
+              "de": "Risikotackle"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 20 damage to itself.",
+              "es": "Este Pokémon también se hace 20\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 20\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gogoat",
+        "es": "Gogoat",
+        "fr": "Chevroum",
+        "de": "Chevrumm"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-055",
+      "name": "Bruxish",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wave-splash",
+            "name": {
+              "en": "Wave Splash",
+              "es": "Chapoteo Ondulante",
+              "fr": "Grosse Vague",
+              "de": "Wellenplatscher"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bruxish",
+        "es": "Bruxish",
+        "fr": "Denticrisse",
+        "de": "Knirfish"
+      }
+    }
+  ]
+}

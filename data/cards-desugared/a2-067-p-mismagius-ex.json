@@ -1,0 +1,72 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-067",
+      "name": "Mismagius ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Misdreavus",
+        "hp": 140,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "magical-delusion",
+            "name": {
+              "en": "Magical Delusion",
+              "es": "Ilusión Mágica",
+              "fr": "Voyage Magique",
+              "de": "Magischer Wahn"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mismagius ex",
+        "es": "Mismagius ex",
+        "fr": "Magirêve-ex",
+        "de": "Traunmagil-ex"
+      }
+    }
+  ]
+}

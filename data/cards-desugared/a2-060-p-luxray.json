@@ -1,0 +1,86 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-060",
+      "name": "Luxray",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Luxio",
+        "hp": 130,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "volt-bolt",
+            "name": {
+              "en": "Volt Bolt",
+              "es": "Flecha Eléctrica",
+              "fr": "Flèche Survoltée",
+              "de": "Strombolzen"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "lightning",
+                "amount": "all"
+              },
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose one of your opponent's Pokemon"
+                  }
+                },
+                "amount": 120
+              }
+            ],
+            "text": {
+              "en": "Discard all [L] Energy from this Pokémon. This attack does 120 damage to 1 of your opponent's Pokémon.",
+              "es": "Descarta todas las Energías\u00A0[L] de este Pokémon. Este ataque hace 120\u00A0puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Défaussez toutes les Énergies\u00A0[L] de ce Pokémon. Cette attaque inflige 120\u00A0dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Lege alle [L]-Energien von diesem Pokémon ab. Diese Attacke fügt 1 Pokémon deines Gegners 120\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Luxray",
+        "es": "Luxray",
+        "fr": "Luxray",
+        "de": "Luxtra"
+      }
+    }
+  ]
+}

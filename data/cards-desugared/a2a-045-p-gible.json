@@ -1,0 +1,45 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-045",
+      "name": "Gible",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle",
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Gible",
+        "es": "Gible",
+        "fr": "Griknot",
+        "de": "Kaumalat"
+      }
+    }
+  ]
+}

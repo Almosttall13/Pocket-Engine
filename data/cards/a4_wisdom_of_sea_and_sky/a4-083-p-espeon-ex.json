@@ -1,0 +1,78 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-083",
+      "name": "Espeon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 140,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "super-psy-bolt",
+            "name": {
+              "en": "Super Psy Bolt",
+              "es": "Superrayo Psi",
+              "fr": "Super Psy",
+              "de": "Super-Psischlag"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "psychic-healing",
+            "name": {
+              "en": "Psychic Healing",
+              "es": "Curación Psíquica",
+              "fr": "Soin Psy",
+              "de": "Psychoheilung"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "active"
+              }
+            ],
+            "effects": [
+              {
+                "type": "Heal",
+                "target": "chooseOwn",
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is in the Active Spot, you may heal 30 damage from 1 of your Pokémon.",
+              "es": "Una vez durante tu turno, si este Pokémon está en el Puesto Activo, puedes curar 30 puntos de daño a 1 de tus Pokémon.",
+              "fr": "Une fois pendant votre tour, si ce Pokémon est sur le Poste Actif, vous pouvez soigner 30 dégâts d'un de vos Pokémon.",
+              "de": "Einmal während deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, kannst du 30 Schadenspunkte bei 1 deiner Pokémon heilen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Espeon ex",
+        "es": "Espeon ex",
+        "fr": "Mentali-ex",
+        "de": "Psiana-ex"
+      }
+    }
+  ]
+}

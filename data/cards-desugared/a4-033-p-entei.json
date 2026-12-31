@@ -1,0 +1,71 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-033",
+      "name": "Entei",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "strong-flare",
+            "name": {
+              "en": "Strong Flare",
+              "es": "Fuerte Llama",
+              "fr": "Flamboiement Intense",
+              "de": "Großes Auflodern"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": {
+                      "type": "self"
+                    },
+                    "energyType": "random",
+                    "amount": 2
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, discard 2 random Energy from this Pokémon.",
+              "es": "Lanza 1\u00A0moneda. Si sale cruz, descarta 2 Energías aleatorias de este Pokémon.",
+              "fr": "Lancez une pièce. Si c'est pile, défaussez au hasard 2\u00A0Énergies de ce Pokémon.",
+              "de": "Wirf 1 Münze. Lege bei Zahl 2\u00A0zufällige Energien von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Entei",
+        "es": "Entei",
+        "fr": "Entei",
+        "de": "Entei"
+      }
+    }
+  ]
+}

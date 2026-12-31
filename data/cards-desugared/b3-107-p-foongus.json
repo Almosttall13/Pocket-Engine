@@ -1,0 +1,45 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-107",
+      "name": "Foongus",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ram",
+            "name": {
+              "en": "Ram",
+              "es": "Apisonar",
+              "fr": "Collision",
+              "de": "Ramme"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Foongus",
+        "es": "Foongus",
+        "fr": "Trompignon",
+        "de": "Tarnpignon"
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-135",
+      "name": "Bidoof",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "super-fang",
+            "name": {
+              "en": "Super Fang",
+              "es": "Superdiente",
+              "fr": "Croc Fatal",
+              "de": "Superzahn"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SetRemainingHp",
+                "target": "activeOpponent",
+                "amount": {
+                  "subject": "activeOpponent",
+                  "count": "halfRemainingHp"
+                }
+              }
+            ],
+            "text": {
+              "en": "Halve your opponent's Active Pokémon's remaining HP, rounded down.",
+              "es": "Reduce a la mitad los PS restantes del Pokémon Activo de tu rival redondeando hacia abajo.",
+              "fr": "Réduisez de moitié les PV restants du Pokémon Actif de votre adversaire en arrondissant au nombre inférieur.",
+              "de": "Halbiere die verbleibenden KP des Aktiven Pokémon deines Gegners (abgerundet)."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bidoof",
+        "es": "Bidoof",
+        "fr": "Keunotor",
+        "de": "Bidiza"
+      }
+    }
+  ]
+}

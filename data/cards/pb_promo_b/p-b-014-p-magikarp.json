@@ -1,0 +1,66 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-014",
+      "name": "Magikarp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "expert-splasher",
+            "name": {
+              "en": "Expert Splasher",
+              "es": "As del Chapoteo",
+              "fr": "Éclabousseur Expert",
+              "de": "Platschexperte"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2,
+                "mode": "all"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "triggered"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If both of them are heads, this attack does 20 more damage.",
+              "es": "Lanza 2 monedas. Si en todas sale cara, este ataque hace 20 puntos de daño más.",
+              "fr": "Lancez 2 pièces. Si toutes sont côté face, cette attaque inflige 20 dégâts de plus.",
+              "de": "Wirf 2 Münzen. Zeigen alle Münzen Kopf, fügt diese Attacke 20 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Magikarp",
+        "es": "Magikarp",
+        "fr": "Magicarpe",
+        "de": "Karpador"
+      }
+    }
+  ]
+}

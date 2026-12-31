@@ -1,0 +1,61 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-139",
+      "name": "Bewear",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Stufful",
+        "hp": 130,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "tantrum",
+            "name": {
+              "en": "Tantrum",
+              "es": "Rabieta",
+              "fr": "Mauvaise Humeur",
+              "de": "Rappel"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "type": "self"
+                },
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon is now Confused.",
+              "es": "Este Pokémon pasa a estar Confundido.",
+              "fr": "Ce Pokémon est maintenant Confus.",
+              "de": "Dieses Pokémon ist jetzt verwirrt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bewear",
+        "es": "Bewear",
+        "fr": "Chelours",
+        "de": "Kosturso"
+      }
+    }
+  ]
+}

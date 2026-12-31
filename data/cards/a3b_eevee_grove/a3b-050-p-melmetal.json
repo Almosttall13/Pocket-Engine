@@ -1,0 +1,47 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-050",
+      "name": "Melmetal",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meltan",
+        "hp": 140,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "mega-punch",
+            "name": {
+              "en": "Mega Punch",
+              "es": "Megapuño",
+              "fr": "Ultimapoing",
+              "de": "Megahieb"
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "metal"
+            ],
+            "damage": 90,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Melmetal",
+        "es": "Melmetal",
+        "fr": "Melmetal",
+        "de": "Melmetal"
+      }
+    }
+  ]
+}

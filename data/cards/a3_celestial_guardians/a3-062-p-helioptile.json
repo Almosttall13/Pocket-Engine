@@ -1,0 +1,45 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-062",
+      "name": "Helioptile",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "smash-kick",
+            "name": {
+              "en": "Smash Kick",
+              "es": "Patada Destrucción",
+              "fr": "Coud'Pattes",
+              "de": "Schmetterkick"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Helioptile",
+        "es": "Helioptile",
+        "fr": "Galvaran",
+        "de": "Eguana"
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-043",
+      "name": "Phanpy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flail",
+            "name": {
+              "en": "Flail",
+              "es": "Azote",
+              "fr": "Gigotage",
+              "de": "Dreschflegel"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 1,
+                "per": {
+                  "subject": "self",
+                  "count": "damage"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does damage to your opponent's Active Pokémon equal to the damage this Pokémon has on it.",
+              "es": "Este ataque hace una cantidad de daño al Pokémon Activo de tu rival igual al daño que ya tenga este Pokémon.",
+              "fr": "Cette attaque inflige des dégâts au Pokémon Actif de votre adversaire égaux à ceux que ce Pokémon a déjà subis.",
+              "de": "Diese Attacke fügt dem Aktiven Pokémon deines Gegners Schaden in Höhe des Schadens zu, der diesem Pokémon bereits zugefügt wurde."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Phanpy",
+        "es": "Phanpy",
+        "fr": "Phanpy",
+        "de": "Phanpy"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-114",
+      "name": "Excadrill",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Drilbur",
+        "hp": 120,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "slashing-claw",
+            "name": {
+              "en": "Slashing Claw",
+              "es": "Garra Cuchillazo",
+              "fr": "Griffe Taillante",
+              "de": "Schlitzende Klaue"
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Excadrill",
+        "es": "Excadrill",
+        "fr": "Minotaupe",
+        "de": "Stalobor"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-091",
+      "name": "Grimer",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "gentle-slap",
+            "name": {
+              "en": "Gentle Slap",
+              "es": "Bofetada Gentil",
+              "fr": "Gifle Douce",
+              "de": "Sanfter Hieb"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Grimer",
+        "es": "Grimer",
+        "fr": "Tadmorv",
+        "de": "Sleima"
+      }
+    }
+  ]
+}

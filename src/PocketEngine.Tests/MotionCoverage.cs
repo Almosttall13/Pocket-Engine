@@ -91,6 +91,7 @@ internal static class MotionJudge
             Stadium = null, Resolving = null,
             Sides = [.. published.Sides.Select(s => new MotionSide(s.PlayerId, s.Own, 0, s.DeckCount + s.HandCount + s.FaceDown + s.Spots.Count(p => p != null), 0) { Spots = [.. s.Spots.Select(_ => (MotionPokemon?)null)] })],
         };
+        var start = board;
         int last = -1, at = 0;
         foreach (var step in plan.Steps)
         {
@@ -101,12 +102,12 @@ internal static class MotionJudge
         }
         // Also what the end does not show: the hit before a Knock Out, a coin.
         var shown = plan.Steps.SelectMany(s => s.Events).ToHashSet();
-        foreach (var e in after.Events.Table) if (!shown.Contains(e.EventSequence) && !NothingToShow(e, after.Events.Table)) yield return (NoStep + ": " + e.Kind, $"{e.CardId}, {e.Count} cards, {e.Amount} damage");
+        foreach (var e in after.Events.Table) if (!shown.Contains(e.EventSequence) && !NothingToShow(e, after.Events.Table, start)) yield return (NoStep + ": " + e.Kind, $"{e.CardId}, {e.Count} cards, {e.Amount} damage");
         foreach (string difference in MotionBoard.Differences(board, published).Concat(MotionBoard.Differences(plan.End, published))) yield return (OtherEnd, difference);
         if (plan.Length > styles.LongestOf(plan.Steps.Select(s => s.Kind))) yield return (TooLong, plan.Length + " ms");
     }
 
-    private static bool NothingToShow(TableEventPresentation e, ImmutableArray<TableEventPresentation> all) => e.Kind switch
+    private static bool NothingToShow(TableEventPresentation e, ImmutableArray<TableEventPresentation> all, MotionBoard start) => e.Kind switch
     {
         TableEventKind.TurnEnded or TableEventKind.MatchEnded => true,
         TableEventKind.ToolPlayed or TableEventKind.StadiumReplaced => true, // the event beside it has the step
@@ -115,6 +116,9 @@ internal static class MotionJudge
         TableEventKind.Found => e.Count <= all.Count(x => x.Kind == TableEventKind.PokemonPlayed && x.ByEffect && x.EventSequence < e.EventSequence),
         TableEventKind.CardsDiscarded => e.Count <= all.Count(x => x.Kind == TableEventKind.PokemonDiscarded && x.EventSequence < e.EventSequence), // counted again too
         TableEventKind.Hit or TableEventKind.Healed => e.Amount == 0,
+        // A Knock Out that gives no points (Dusknoir's Fade into Darkness): the event says the score, and it is the one that was already there.
+        TableEventKind.Point => e.Count == (all.LastOrDefault(x => x.Kind == TableEventKind.Point && x.PlayerId == e.PlayerId && x.EventSequence < e.EventSequence)?.Count
+            ?? start.Sides.First(s => s.PlayerId == e.PlayerId).Points),
         _ => false,
     };
 

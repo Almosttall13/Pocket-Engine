@@ -1,0 +1,73 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-088",
+      "name": "Luxray",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Luxio",
+        "hp": 130,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "flash-impact",
+            "name": {
+              "en": "Flash Impact",
+              "es": "Impacto Resplandor",
+              "fr": "Impact-Flash",
+              "de": "Blitzeinschlag"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to 1 of your Benched Pokémon.",
+              "es": "Este ataque también hace 20 puntos de daño a 1 de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige aussi 20 dégâts à un de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt auch 1 Pokémon auf deiner Bank 20 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Luxray",
+        "es": "Luxray",
+        "fr": "Luxray",
+        "de": "Luxtra"
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-032",
+      "name": "Volcarona",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Larvesta",
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "fire-arrow",
+            "name": {
+              "en": "Fire Arrow",
+              "es": "Flecha Ígnea",
+              "fr": "Flèche de feu",
+              "de": "Feuerpfeil"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 50\u00A0puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 50\u00A0dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 50\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Volcarona",
+        "es": "Volcarona",
+        "fr": "Pyrax",
+        "de": "Ramoth"
+      }
+    }
+  ]
+}

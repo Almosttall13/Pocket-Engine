@@ -1,0 +1,57 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-083",
+      "name": "Mimikyu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "shadow-hit",
+            "name": {
+              "en": "Shadow Hit",
+              "es": "Impacto Umbrío",
+              "fr": "Frappe Ombre",
+              "de": "Schattenschlag"
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": "chooseOwn",
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to 1 of your Pokémon.",
+              "es": "Este ataque también hace 20 puntos de daño a 1 de tus Pokémon.",
+              "fr": "Cette attaque inflige aussi 20 dégâts à un de vos Pokémon.",
+              "de": "Diese Attacke fügt auch 1 deiner Pokémon 20 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mimikyu",
+        "es": "Mimikyu",
+        "fr": "Mimiqui",
+        "de": "Mimigma"
+      }
+    }
+  ]
+}

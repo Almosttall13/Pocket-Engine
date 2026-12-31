@@ -1,0 +1,59 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-134",
+      "name": "Eevee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "find-a-friend",
+            "name": {
+              "en": "Find a Friend",
+              "es": "Encontrar un Amigo",
+              "fr": "Trouver un Ami",
+              "de": "Freunde finden"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Put a random Pokémon from your deck into your hand.",
+              "es": "Pon 1 Pokémon aleatorio de tu baraja en tu mano.",
+              "fr": "Ajoutez au hasard un\u00A0Pokémon de votre deck à votre main.",
+              "de": "Nimm 1 zufälliges Pokémon aus deinem Deck auf deine Hand."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Eevee",
+        "es": "Eevee",
+        "fr": "Évoli",
+        "de": "Evoli"
+      }
+    }
+  ]
+}

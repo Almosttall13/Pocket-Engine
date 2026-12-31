@@ -1,0 +1,60 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-040",
+      "name": "Pawmot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pawmo",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "thunder-blast",
+            "name": {
+              "en": "Thunder Blast",
+              "es": "Estallido Trueno",
+              "fr": "Grondement de Tonnerre",
+              "de": "Donnerkeil"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "lightning",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [L] Energy from this Pokémon.",
+              "es": "Descarta 1 Energía\u00A0[L] de este Pokémon.",
+              "fr": "Défaussez une Énergie\u00A0[L] de ce Pokémon.",
+              "de": "Lege 1 [L]-Energie von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Pawmot",
+        "es": "Pawmot",
+        "fr": "Pohmarmotte",
+        "de": "Pamomamo"
+      }
+    }
+  ]
+}

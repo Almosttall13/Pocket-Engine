@@ -1,0 +1,46 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-039",
+      "name": "Larvitar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "corkscrew-punch",
+            "name": {
+              "en": "Corkscrew Punch",
+              "es": "Puño Tirabuzón",
+              "fr": "Poing Tire-Bouchon",
+              "de": "Korkenzieherhieb"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Larvitar",
+        "es": "Larvitar",
+        "fr": "Embrylex",
+        "de": "Larvitar"
+      }
+    }
+  ]
+}

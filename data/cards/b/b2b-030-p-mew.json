@@ -1,0 +1,57 @@
+{
+  "setId": "B2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2b-030",
+      "name": "Mew",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "miraculous-memory",
+            "name": {
+              "en": "Miraculous Memory",
+              "es": "Memoria Prodigiosa",
+              "fr": "Mémoire Miraculeuse",
+              "de": "Wundersames Gedächtnis"
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "CopyAttack",
+                "copyFrom": "opponentHandAndDeck",
+                "requireCost": false
+              }
+            ],
+            "text": {
+              "en": "1 attack from among the Pokémon in your opponent's hand and deck is chosen at random, and you use the chosen attack as this attack.",
+              "es": "Se elige aleatoriamente 1 ataque de entre los Pokémon de la mano y baraja de tu rival. Úsalo para este ataque.",
+              "fr": "Une attaque est choisie au hasard parmi celles des Pokémon dans la main et dans le deck de votre adversaire. Utilisez l'attaque ainsi choisie comme effet de cette attaque.",
+              "de": "1 Attacke eines der Pokémon auf der Hand oder im Deck deines Gegners wird zufällig ausgewählt und du setzt jene Attacke als diese Attacke ein."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mew",
+        "es": "Mew",
+        "fr": "Mew",
+        "de": "Mew"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-060",
+      "name": "Origin Forme Dialga",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "time-mash",
+            "name": {
+              "en": "Time Mash",
+              "es": "Espacio Ácrono",
+              "fr": "Compression Temporelle",
+              "de": "Zeitenbrecher"
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "Denial",
+                    "deny": "attack",
+                    "target": "self",
+                    "duration": "yourNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, during your next turn, this Pokémon can't attack.",
+              "es": "Lanza 1 moneda. Si sale cruz, este Pokémon no puede atacar durante tu próximo turno.",
+              "fr": "Lancez une pièce. Si c'est pile, ce Pokémon ne peut pas attaquer pendant votre prochain tour.",
+              "de": "Wirf 1 Münze. Bei Zahl kann dieses Pokémon während deines nächsten Zuges nicht angreifen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Origin Forme Dialga",
+        "es": "Dialga Origen",
+        "fr": "Dialga Forme Originelle",
+        "de": "Ur-Dialga"
+      }
+    }
+  ]
+}

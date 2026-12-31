@@ -1,0 +1,103 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-112",
+      "name": "Umbreon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 140,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "darkness-fang",
+            "name": {
+              "en": "Darkness Fang",
+              "es": "Colmillo de Oscuridad",
+              "fr": "Croc Obscur",
+              "de": "Fänge der Dunkelheit"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "dark-chase",
+            "name": {
+              "en": "Dark Chase",
+              "es": "Caza Siniestra",
+              "fr": "Poursuite des Ténèbres",
+              "de": "Finstere Verfolgung"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "active"
+              }
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "target": "activeOpponent",
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "damage",
+                        "value": 0,
+                        "operator": ">"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is in the Active Spot, you may switch in 1 of your opponent's Benched Pokémon that has damage on it to the Active Spot.",
+              "es": "Una vez durante tu turno, si este Pokémon está en el Puesto Activo, puedes cambiar 1 de los Pokémon en Banca de tu rival que ya tenga daño por el Pokémon que esté en el Puesto Activo.",
+              "fr": "Une fois pendant votre tour, si ce Pokémon est sur le Poste Actif, vous pouvez envoyer un des Pokémon de Banc de votre adversaire ayant subi des dégâts sur le Poste Actif.",
+              "de": "Einmal während deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, kannst du 1 Pokémon, dem bereits Schaden zugefügt wurde, von der Bank deines Gegners in die Aktive Position einwechseln."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Umbreon ex",
+        "es": "Umbreon ex",
+        "fr": "Noctali-ex",
+        "de": "Nachtara-ex"
+      }
+    }
+  ]
+}

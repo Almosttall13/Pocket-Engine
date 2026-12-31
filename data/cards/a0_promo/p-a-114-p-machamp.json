@@ -1,0 +1,67 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-114",
+      "name": "Machamp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Machoke",
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hurricane-punch",
+            "name": {
+              "en": "Hurricane Punch",
+              "es": "Puño Huracán",
+              "fr": "Poing Ouragan",
+              "de": "Hurrikanhieb"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 4
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 4 coins. This attack does 50 damage for each heads.",
+              "es": "Lanza 4 monedas. Este ataque hace 50 puntos de daño por cada cara.",
+              "fr": "Lancez 4 pièces. Cette attaque inflige 50 dégâts pour chaque côté face.",
+              "de": "Wirf 4 Münzen. Diese Attacke fügt 50 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Machamp",
+        "es": "Machamp",
+        "fr": "Mackogneur",
+        "de": "Machomei"
+      }
+    }
+  ]
+}

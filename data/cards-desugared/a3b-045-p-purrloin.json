@@ -1,0 +1,75 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-045",
+      "name": "Purrloin",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "playful-knockdown",
+            "name": {
+              "en": "Playful Knockdown",
+              "es": "Placaje Juguetón",
+              "fr": "Fausse Maladresse",
+              "de": "Verspielter Rempler"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "tool",
+                    "zone": {
+                      "location": "attached",
+                      "attachedTo": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      }
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard all Pokémon Tools from your opponent's Active Pokémon.",
+              "es": "Descarta todas las Herramientas Pokémon del Pokémon Activo de tu rival.",
+              "fr": "Défaussez toutes les cartes Outil Pokémon du Pokémon Actif de votre adversaire.",
+              "de": "Lege alle Pokémon-Ausrüstungen vom Aktiven Pokémon deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Purrloin",
+        "es": "Purrloin",
+        "fr": "Chacripan",
+        "de": "Felilou"
+      }
+    }
+  ]
+}

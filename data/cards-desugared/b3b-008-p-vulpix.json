@@ -1,0 +1,58 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-008",
+      "name": "Vulpix",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hold-still",
+            "name": {
+              "en": "Hold Still",
+              "es": "Permanecer Inmóvil",
+              "fr": "Ne Bougez Pas",
+              "de": "Stillhalten"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Heal 20 damage from this Pokémon.",
+              "es": "Cura 20\u00A0puntos de daño a este Pokémon.",
+              "fr": "Soignez 20\u00A0dégâts de ce Pokémon.",
+              "de": "Heile 20\u00A0Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Vulpix",
+        "es": "Vulpix",
+        "fr": "Goupix",
+        "de": "Vulpix"
+      }
+    }
+  ]
+}

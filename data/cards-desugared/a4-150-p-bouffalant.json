@@ -1,0 +1,72 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-150",
+      "name": "Bouffalant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "continuous-headbutt",
+            "name": {
+              "en": "Continuous Headbutt",
+              "es": "Golpe Cabeza Continuo",
+              "fr": "Coup d'Boule Sans Fin",
+              "de": "Anhaltender Kopfstoß"
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": "untilTails"
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 70,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin until you get tails. This attack does 70 damage for each heads.",
+              "es": "Lanza 1\u00A0moneda hasta que salga cruz. Este ataque hace 70\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez une pièce jusqu'à ce que vous obteniez pile. Cette attaque inflige 70\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf so lange 1 Münze, bis sie Zahl zeigt. Diese Attacke fügt 70\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bouffalant",
+        "es": "Bouffalant",
+        "fr": "Frison",
+        "de": "Bisofank"
+      }
+    }
+  ]
+}

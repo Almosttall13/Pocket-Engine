@@ -1,0 +1,112 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-087",
+      "name": "Lunala ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cosmoem",
+        "hp": 180,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "lunar-blast",
+            "name": {
+              "en": "Lunar Blast",
+              "es": "Explosión Lunar",
+              "fr": "Explosion Lunaire",
+              "de": "Mondsturm"
+            },
+            "cost": [
+              "psychic",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "psychic-connect",
+            "name": {
+              "en": "Psychic Connect",
+              "es": "Conexión Psíquica",
+              "fr": "Connexion Psy",
+              "de": "Psychoverbindung"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Heal",
+                "id": "d",
+                "amount": 0,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "psychic"
+                      },
+                      {
+                        "check": "energyAttached",
+                        "value": 1,
+                        "operator": ">=",
+                        "energyType": "psychic"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true
+                  }
+                }
+              },
+              {
+                "type": "MoveEnergy",
+                "source": {
+                  "ref": "d",
+                  "of": "target"
+                },
+                "destination": "activeSelf",
+                "energyType": "psychic",
+                "amount": "all"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may move all [P] Energy from 1 of your Benched [P] Pokémon to your Active Pokémon.",
+              "es": "Una vez durante tu turno, puedes mover todas las Energías [P] de 1 de tus Pokémon [P] en Banca a tu Pokémon Activo.",
+              "fr": "Une fois pendant votre tour, vous pouvez déplacer toute l'Énergie [P] de l'un de vos Pokémon [P] de Banc vers votre Pokémon Actif.",
+              "de": "Einmal während deines Zuges kannst du alle [P]-Energien von 1 [P]-Pokémon auf deiner Bank auf dein Aktives Pokémon verschieben."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Lunala ex",
+        "es": "Lunala ex",
+        "fr": "Lunala-ex",
+        "de": "Lunala-ex"
+      }
+    }
+  ]
+}
