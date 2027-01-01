@@ -1,0 +1,5 @@
+{
+  "id": "effects",
+  "kind": "effects",
+  "description": "The tactical rule-based player, reading what attacks, Abilities and Trainers do. Fast: it does not search."
+}

@@ -9,6 +9,8 @@ public enum RolloutPolicy
     Heuristic,
     /// <summary><see cref="TacticalAgent"/>'s better habits, for both players.</summary>
     Tactical,
+    /// <summary>Those habits, reading what cards do (<see cref="EffectReader"/>), for both players.</summary>
+    Effects,
 }
 
 /// <summary>Where a search gets its first guess of which actions are best (and so which to try first).</summary>
@@ -20,6 +22,8 @@ public enum PriorKind
     Heuristic,
     /// <summary>As Heuristic, with the preferences of <see cref="TacticalScorer"/>.</summary>
     Tactical,
+    /// <summary>As Tactical, reading what cards do (<see cref="EffectReader"/>).</summary>
+    Effects,
 }
 
 /// <summary>How a rollout (with <see cref="RolloutPolicy.Heuristic"/>) answers the questions an effect asks, which the heuristic's priority list has no rule for.</summary>

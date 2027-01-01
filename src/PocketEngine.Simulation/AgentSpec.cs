@@ -9,10 +9,10 @@ using PocketEngine.Model;
 
 namespace PocketEngine.Simulation;
 
-public enum AgentKind { Heuristic, Uniform, Mcts, Tactical }
+public enum AgentKind { Heuristic, Uniform, Mcts, Tactical, Effects }
 
 /// <summary>The rollout policy of a search agent, as a spec writes it (`heuristic`, `uniform` or `tactical`).</summary>
-public enum RolloutKind { Heuristic, Uniform, Tactical }
+public enum RolloutKind { Heuristic, Uniform, Tactical, Effects }
 
 /// <summary>
 /// The settings of a search agent. Only what decides how it plays and can be repeated exactly: threads (1) and a wall-clock budget (not reproducible) are deliberately not here.
@@ -171,10 +171,11 @@ public sealed record AgentSpec
                 Determinizations = r.Mcts.Determinizations,
                 RolloutDepth = r.Mcts.Depth,
                 Exploration = r.Mcts.Exploration,
-                Rollout = r.Mcts.Rollout switch { RolloutKind.Uniform => RolloutPolicy.UniformRandom, RolloutKind.Tactical => RolloutPolicy.Tactical, _ => RolloutPolicy.Heuristic },
+                Rollout = r.Mcts.Rollout switch { RolloutKind.Uniform => RolloutPolicy.UniformRandom, RolloutKind.Tactical => RolloutPolicy.Tactical, RolloutKind.Effects => RolloutPolicy.Effects, _ => RolloutPolicy.Heuristic },
                 Prior = r.Mcts.Prior, PriorWeight = r.Mcts.PriorWeight, FirstPlayUrgency = r.Mcts.FirstPlayUrgency, PriorTemperature = r.Mcts.PriorTemperature, RolloutChoices = r.Mcts.RolloutChoices, Evaluation = r.Mcts.Evaluation, WideChoices = r.Mcts.WideChoices, OpeningPlayouts = r.Mcts.OpeningPlayouts,
             }, observer),
             AgentKind.Tactical => (_, id, seed) => new TacticalAgent(id, db, GameDriver.AgentRng(seed + id[0])),
+            AgentKind.Effects => (_, id, seed) => new TacticalAgent(id, db, GameDriver.AgentRng(seed + id[0]), readEffects: true),
             _ => throw new InvalidOperationException($"Unknown agent kind {r.Kind}"),
         };
     }

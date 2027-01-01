@@ -73,8 +73,8 @@ internal sealed class MctsSearch
     {
         _metrics = metrics;
         _origin = sampledGame; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
-        _priorScorer = options.Prior == PriorKind.Tactical ? new TacticalScorer(db) : new ActionScorer(db);
-        _rolloutScorer = options.Rollout == RolloutPolicy.Tactical ? new TacticalScorer(db) : _priorScorer.GetType() == typeof(ActionScorer) ? _priorScorer : new ActionScorer(db);
+        _priorScorer = options.Prior is PriorKind.Tactical or PriorKind.Effects ? new TacticalScorer(db, options.Prior == PriorKind.Effects) : new ActionScorer(db);
+        _rolloutScorer = options.Rollout is RolloutPolicy.Tactical or RolloutPolicy.Effects ? new TacticalScorer(db, options.Rollout == RolloutPolicy.Effects) : _priorScorer.GetType() == typeof(ActionScorer) ? _priorScorer : new ActionScorer(db);
         _rootKey = StateFingerprint.Of(sampledGame.State);
         _table[_rootKey] = new Position();
     }
