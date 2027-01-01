@@ -56,6 +56,12 @@ public sealed record MctsOptions
     /// <summary>How many different hidden-information samples the iterations are shared between (see <see cref="PocketEngine.Engine.Determinizer"/>). Each gets its own tree; their root statistics are added. More samples hedge better against the unknown hand; fewer make each tree deeper.</summary>
     public int Determinizations { get; init; } = 8;
 
+    /// <summary>
+    /// How many trees share the samples. 0 gives each sample a tree of its own, which treats that one guess at the hidden cards as the truth. From 1 up, a tree plays its tries on many samples in turn and
+    /// takes positions that look the same to the searching player for one, so its counts are averages over the guesses and it looks further ahead with the same number of tries.
+    /// </summary>
+    public int SharedTrees { get; init; }
+
     /// <summary>UCB1's exploration weight for rewards in [0, 1]. Higher tries more different actions; lower trusts what has worked.</summary>
     public double Exploration { get; init; } = 1.0;
 
@@ -109,6 +115,7 @@ public sealed record MctsOptions
         if (Iterations < 1) throw new ArgumentOutOfRangeException(nameof(Iterations), "At least one iteration");
         if (Determinizations < 1) throw new ArgumentOutOfRangeException(nameof(Determinizations), "At least one determinization");
         if (Threads < 1) throw new ArgumentOutOfRangeException(nameof(Threads), "At least one thread");
+        if (SharedTrees < 0 || SharedTrees > Math.Min(Determinizations, Iterations)) throw new ArgumentOutOfRangeException(nameof(SharedTrees), "At most one tree for each sample and each iteration");
         if (RolloutDepth < 0) throw new ArgumentOutOfRangeException(nameof(RolloutDepth));
         if (!double.IsFinite(Exploration) || Exploration < 0) throw new ArgumentOutOfRangeException(nameof(Exploration));
         if (!Enum.IsDefined(Rollout)) throw new ArgumentOutOfRangeException(nameof(Rollout));

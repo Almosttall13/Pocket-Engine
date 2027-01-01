@@ -49,7 +49,8 @@ internal sealed class MctsSearch
     /// <summary>A guard against a position that does not change under an action (there should be none: the turn counter moves on): the tree part of an iteration is at most this long.</summary>
     private const int MaxTreeDepth = 200;
 
-    private readonly RulesEngine _origin;
+    private readonly IReadOnlyList<RulesEngine> _origins;
+    private int _next;
     private readonly string _root;
     private readonly MctsOptions _options;
     private readonly CardDatabase _db;
@@ -69,13 +70,14 @@ internal sealed class MctsSearch
     /// <summary>How many times a position was reached by a route it had not been reached by before, while it already had another: orders of the same moves that the table brought together.</summary>
     public int Merges { get; private set; }
 
-    public MctsSearch(RulesEngine sampledGame, string rootPlayer, MctsOptions options, CardDatabase db, long seed, OperationMetrics? metrics = null)
+    /// <param name="sampledGames">The guesses at the hidden cards this tree plays on, in turn. With more than one (<see cref="MctsOptions.SharedTrees"/>) a position is what the searching player knows of it.</param>
+    public MctsSearch(IReadOnlyList<RulesEngine> sampledGames, string rootPlayer, MctsOptions options, CardDatabase db, long seed, OperationMetrics? metrics = null)
     {
         _metrics = metrics;
-        _origin = sampledGame; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
+        _origins = sampledGames; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
         _priorScorer = options.Prior is PriorKind.Tactical or PriorKind.Effects ? new TacticalScorer(db, options.Prior == PriorKind.Effects) : new ActionScorer(db);
         _rolloutScorer = options.Rollout is RolloutPolicy.Tactical or RolloutPolicy.Effects ? new TacticalScorer(db, options.Rollout == RolloutPolicy.Effects) : _priorScorer.GetType() == typeof(ActionScorer) ? _priorScorer : new ActionScorer(db);
-        _rootKey = StateFingerprint.Of(sampledGame.State);
+        _rootKey = Fingerprint(sampledGames[0].State);
         _table[_rootKey] = new Position();
     }
 
@@ -84,6 +86,10 @@ internal sealed class MctsSearch
 
     /// <summary>The prior of each of the root's legal actions by key (null without a prior, or before the first iteration).</summary>
     public IReadOnlyDictionary<string, double>? RootPriors() => _table[_rootKey].Priors;
+
+    private ulong Fingerprint(GameState state) => _options.SharedTrees > 0 ? StateFingerprint.Of(state, _root) : StateFingerprint.Of(state);
+
+    private RulesEngine NextGame() => _origins[_next++ % _origins.Count].ForkWith(null, new Rng(_rng.IntRange(int.MaxValue)));
 
     public static string Key(PlayerAction action) => ActionJson.Serialize(action);
 
@@ -144,7 +150,7 @@ internal sealed class MctsSearch
         _it = default;                                         // what this iteration does is counted below; it is added to the totals only when it finishes
         control.Check();
         long t0 = Stopwatch.GetTimestamp();
-        var game = _origin.ForkWith(null, new Rng(_rng.IntRange(int.MaxValue))); // its own dice, so every playout rolls differently
+        var game = NextGame(); // its own dice, so every playout rolls differently
         long t1 = Stopwatch.GetTimestamp();
         _it.ForkTicks = t1 - t0;
         game.VerifyInvariants = _options.VerifyInvariants;
@@ -153,7 +159,7 @@ internal sealed class MctsSearch
         for (int depth = 0; depth < MaxTreeDepth && game.State.Status == GameStatus.InProgress; depth++)
         {
             control.Check();
-            var key = depth == 0 ? _rootKey : StateFingerprint.Of(game.State);
+            var key = depth == 0 ? _rootKey : Fingerprint(game.State);
             if (!_table.TryGetValue(key, out var position)) _table[key] = position = new Position();
             if (arrivedBy is { } via && position.Via.Add(via) && position.Via.Count > 1) Merges++;
             var who = Actor(game.State);
@@ -266,7 +272,7 @@ internal sealed class MctsSearch
     {
         control.Check();
         _it = default;
-        return Rollout(_origin.ForkWith(null, new Rng(_rng.IntRange(int.MaxValue))), control);
+        return Rollout(NextGame(), control);
     }
 
     /// <summary>Plays the game on from the edge of the tree (up to <see cref="MctsOptions.RolloutDepth"/> decisions) and returns how it stands for the root player.</summary>

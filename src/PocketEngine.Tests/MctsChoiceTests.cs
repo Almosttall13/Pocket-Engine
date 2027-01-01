@@ -204,6 +204,8 @@ public static class MctsChoiceTests
             AgentSpec Spec(string mcts) => AgentSpec.Parse("{\"id\":\"x\",\"kind\":\"mcts\",\"mcts\":{" + mcts + "}}", "t");
             Check.Eq(Spec("").BehaviorHash(), Spec("\"evaluation\":\"basic\",\"wideChoices\":false,\"openingPlayouts\":0").BehaviorHash());
             Check.True(Spec("\"evaluation\":\"board\",\"wideChoices\":true,\"openingPlayouts\":400").CanonicalBehavior().EndsWith("\"evaluation\":\"board\",\"wideChoices\":true,\"openingPlayouts\":400}}", StringComparison.Ordinal));
+            Check.Eq(Spec("").BehaviorHash(), Spec("\"sharedTrees\":0").BehaviorHash()); Check.True(Spec("\"sharedTrees\":2").BehaviorHash() != Spec("").BehaviorHash());
+            Check.Throws<InvalidDataException>(() => Spec("\"sharedTrees\":9"));
             Check.Throws<InvalidDataException>(() => Spec("\"openingPlayouts\":-1"));
             Check.Throws<InvalidDataException>(() => Spec("\"evaluation\":\"magic\""));
         });

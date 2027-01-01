@@ -1,0 +1,17 @@
+{
+  "id": "mcts-1040-shared4",
+  "kind": "mcts",
+  "description": "Four times the tries in four trees that share 64 guesses at the hidden cards: one for each core of a phone.",
+  "mcts": {
+    "iterations": 1040,
+    "determinizations": 64,
+    "sharedTrees": 4,
+    "depth": 20,
+    "rollout": "effects",
+    "prior": "effects",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

@@ -1,6 +1,10 @@
 {
   "runs": [
-    { "name": "hard-easy-tuning", "candidate": "mcts-260-effects", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 101 },
-    { "name": "hard-easy-held", "candidate": "mcts-260-effects", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 102 }
+    { "name": "x-shared1", "candidate": "mcts-1040-shared1", "against": "mcts-260-effects", "deckSet": "tuning", "pairs": 3, "seed": 111 },
+    { "name": "x-shared1-held", "candidate": "mcts-1040-shared1", "against": "mcts-260-effects", "deckSet": "held-out", "pairs": 10, "seed": 112 },
+    { "name": "x-shared4", "candidate": "mcts-1040-shared4", "against": "mcts-260-effects", "deckSet": "tuning", "pairs": 3, "seed": 113 },
+    { "name": "x-plain", "candidate": "mcts-1040-effects", "against": "mcts-260-effects", "deckSet": "tuning", "pairs": 3, "seed": 114 },
+    { "name": "h-shared1", "candidate": "mcts-260-shared1", "against": "mcts-260-effects", "deckSet": "tuning", "pairs": 3, "seed": 115 },
+    { "name": "h-shared1-held", "candidate": "mcts-260-shared1", "against": "mcts-260-effects", "deckSet": "held-out", "pairs": 10, "seed": 116 }
   ]
 }

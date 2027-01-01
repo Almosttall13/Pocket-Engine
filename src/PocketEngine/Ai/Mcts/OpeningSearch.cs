@@ -40,7 +40,7 @@ internal sealed class OpeningSearch
             {
                 control.Check();
                 var game = determinizer.SampleOpening(new Rng(deal), placements[p], db, them => new HeuristicAgent(them.ViewerId!, db, new Rng(deal)).DecideSetup(them));
-                games[p][d] = new MctsSearch(game, me, options, db, dice);
+                games[p][d] = new MctsSearch([game], me, options, db, dice);
             }
         }
         return new(placements, games, options);

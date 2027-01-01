@@ -1,0 +1,17 @@
+{
+  "id": "mcts-260-shared1",
+  "kind": "mcts",
+  "description": "The Hard level with one tree that learns from 32 guesses at the hidden cards.",
+  "mcts": {
+    "iterations": 260,
+    "determinizations": 32,
+    "sharedTrees": 1,
+    "depth": 20,
+    "rollout": "effects",
+    "prior": "effects",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

@@ -109,11 +109,12 @@ public sealed partial class MctsAgent : IAgent
         // The samples offer what the real choice offers: a sample keeps every card a choice names where it is.
         if (_options.WideChoices && where.Source == "choice") legal = ChoiceAnswers.Widen(samples[0].State, legal);
         if (legal.Count == 1) return new PreparedMctsDecision(_ownerId, _epoch, kind, legal, [], where, _options, clock, clock.Elapsed.TotalMilliseconds, legal[0]); // nothing to weigh after all
-        var searches = new MctsSearch[dets];
-        for (int d = 0; d < dets; d++)
+        int trees = _options.SharedTrees > 0 ? Math.Min(_options.SharedTrees, dets) : dets;
+        var searches = new MctsSearch[trees];
+        for (int d = 0; d < trees; d++)
         {
             control.Check();
-            searches[d] = new MctsSearch(samples[d], PlayerId, _options, _db, seedRng.IntRange(int.MaxValue), Metrics);
+            searches[d] = new MctsSearch(trees == dets ? [samples[d]] : samples.Where((_, i) => i % trees == d).ToList(), PlayerId, _options, _db, seedRng.IntRange(int.MaxValue), Metrics);
         }
         double samplingMs = clock.Elapsed.TotalMilliseconds;
         control.Check();

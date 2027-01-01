@@ -372,6 +372,50 @@ public static class MctsTests
             Check.True(merges > 0, "no two routes ever met in any search");
         });
 
+        yield return ("MCTS shared trees: what a player knows is one position whatever is hidden, every sample has it, and a visible difference makes another", () =>
+        {
+            int seen = 0;
+            for (long seed = 1; seed <= 6; seed++)
+            {
+                var (engine, forA, forB) = MidGame(seed, 30);
+                var who = Actor(engine); var known = StateFingerprint.Of(engine.State, who);
+                Check.Eq(known, StateFingerprint.Of(Rearranged(engine, who, 11).State, who), "hidden cards dealt again");
+                for (int i = 0; i < 4; i++) Check.Eq(known, StateFingerprint.Of((who == "A" ? forA : forB).Sample(new Rng(i)).State, who), "a sample");
+                string other = engine.State.OpponentOf(who).PlayerId;
+                var (hurt, fewer, mine) = (engine.Fork(), engine.Fork(), engine.Fork());
+                hurt.State.Player(other).Active!.Damage += 10;
+                Check.True(StateFingerprint.Of(hurt.State, who) != known, "damage shows");
+                if (fewer.State.Player(other).Deck.Count > 0) { fewer.State.Player(other).Deck.RemoveAt(0); Check.True(StateFingerprint.Of(fewer.State, who) != known, "the size of a deck shows"); }
+                if (mine.State.Player(who).Hand.Count > 0) { mine.State.Player(who).Hand.RemoveAt(0); Check.True(StateFingerprint.Of(mine.State, who) != known, "one's own hand shows"); seen++; }
+            }
+            Check.True(seen >= 4);
+        });
+
+        yield return ("MCTS shared trees: whole games without a failed search, the full budget spent, the same on any number of threads, and no leak", () =>
+        {
+            MctsOptions Shared(int trees, int threads = 1, bool verify = false) => Small(seed: 5, iterations: 42, dets: 8, threads: threads, verify: verify) with { SharedTrees = trees, Prior = PriorKind.Effects, Rollout = RolloutPolicy.Effects, RolloutChoices = ChoicePolicy.Heuristic };
+            int reports = 0;
+            foreach (var (seed, trees) in new[] { (3L, 1), (4L, 3) })
+            {
+                var decisions = new List<MctsDecisionRecord>();
+                MctsArena.PlayGame(MctsArena.Mcts(TestData.All, Shared(trees, verify: true), decisions.Add), MctsArena.Heuristic(TestData.All), seed, Decks.Value[(int)seed], Decks.Value[(int)seed * 3], World.LoadRuleset(), TestData.All, 600);
+                foreach (var r in decisions.Where(d => d.Report != null).Select(d => d.Report!))
+                { reports++; Check.Eq(0, r.Failed); Check.Eq(42, r.Iterations); Check.Eq(42, r.Root.Sum(x => x.Visits)); }
+            }
+            Check.True(reports > 15, $"{reports} searches");
+            var (engine, _, _) = MidGame(2, 36);
+            var who = Actor(engine); var twin = Rearranged(engine, who, 11);
+            string Run(RulesEngine e, int threads)
+            {
+                var agent = new MctsAgent(who, TestData.All, new Determinizer(e, who), Shared(3, threads));
+                var legal = e.GenerateLegalActions(who).Where(a => e.State.PendingChoice == null || a is SubmitChoiceAction).ToList();
+                agent.DecideAction(e.ViewFor(who), legal);
+                return string.Join(",", agent.LastSearch!.Root.Select(r => $"{r.Visits}/{r.MeanValue:F6}"));
+            }
+            Check.Eq(Run(engine, 1), Run(engine, 3)); Check.Eq(Run(engine, 1), Run(twin, 1), "the decision depends on what the player cannot see");
+            Check.Throws<ArgumentOutOfRangeException>(() => (Small() with { SharedTrees = 4 }).Validate());
+        });
+
         yield return ("MCTS: NO LEAK OF DICE - a position decided by a coin flip is decided the same whether the real game's next flips are all heads or all tails", () =>
         {
             // p1's Active can use a safe attack, or a gamble that does a lot on heads. The real game's coins are scripted: heads for ever in one world, tails for ever in the other.

@@ -1,0 +1,17 @@
+{
+  "id": "mcts-1040-shared1",
+  "kind": "mcts",
+  "description": "Four times the tries in one tree that learns from 64 guesses at the hidden cards.",
+  "mcts": {
+    "iterations": 1040,
+    "determinizations": 64,
+    "sharedTrees": 1,
+    "depth": 20,
+    "rollout": "effects",
+    "prior": "effects",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}
