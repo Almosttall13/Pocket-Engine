@@ -16,7 +16,7 @@ public static class OpponentLevelTests
 
     public static IEnumerable<(string, Action)> All()
     {
-        yield return ("Opponent levels: Easy is the simple player, Normal is Hard thinking less, Normal is the default, and all run on this machine", () =>
+        yield return ("Opponent levels: Easy is the simple player, Normal thinks less than Hard and reads printed numbers only, Normal is the default, and all run on this machine", () =>
         {
             var levels = OpponentLevels.Read(Packaged);
             Check.Seq(["easy", "normal", "hard"], levels.All.Select(l => l.Id));
@@ -24,7 +24,8 @@ public static class OpponentLevelTests
             Check.True(levels.Find("easy")!.Search == null && levels.Find("easy")!.SearchFor(3) == null);
             var (normal, hard) = (levels.Find("normal")!.Search!, levels.Find("hard")!.Search!);
             Check.True(normal.Iterations < hard.Iterations);
-            Check.Eq(hard, normal with { Iterations = hard.Iterations });
+            Check.True(normal.Prior == PocketEngine.Ai.Mcts.PriorKind.Tactical && normal.Rollout == PocketEngine.Ai.Mcts.RolloutPolicy.Tactical);
+            Check.Eq(hard, normal with { Iterations = hard.Iterations, Prior = PocketEngine.Ai.Mcts.PriorKind.Effects, Rollout = PocketEngine.Ai.Mcts.RolloutPolicy.Effects });
             // The file is read by hand: every setting in it says what the serializer would have read.
             using (var file = System.Text.Json.JsonDocument.Parse(Packaged))
                 foreach (var level in file.RootElement.GetProperty("levels").EnumerateArray())

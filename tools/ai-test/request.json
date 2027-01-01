@@ -1,8 +1,6 @@
 {
   "runs": [
-    { "name": "fx-tuning", "candidate": "mcts-260-effects", "against": "mcts-260-tactical-short", "deckSet": "tuning", "pairs": 3, "seed": 91 },
-    { "name": "fx-held", "candidate": "mcts-260-effects", "against": "mcts-260-tactical-short", "deckSet": "held-out", "pairs": 10, "seed": 92 },
-    { "name": "fx4-tuning", "candidate": "mcts-1040-effects", "against": "mcts-260-tactical-short", "deckSet": "tuning", "pairs": 3, "seed": 93 },
-    { "name": "fx4-held", "candidate": "mcts-1040-effects", "against": "mcts-260-tactical-short", "deckSet": "held-out", "pairs": 10, "seed": 94 }
+    { "name": "hard-easy-tuning", "candidate": "mcts-260-effects", "against": "heuristic", "deckSet": "tuning", "pairs": 3, "seed": 101 },
+    { "name": "hard-easy-held", "candidate": "mcts-260-effects", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 102 }
   ]
 }
