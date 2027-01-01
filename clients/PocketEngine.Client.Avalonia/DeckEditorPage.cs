@@ -120,7 +120,8 @@ internal sealed class DeckEditorPage : Grid
             CardAdded.NoMoreCopies => DeckWords.Say(_table, "deck-no-more-copies", Deck.Limits.MaxCopies, card.Card.Face?.Name ?? card.Card.Name),
             _ => null,
         };
-        Refresh(card.Key, refused);
+        // The deck may hold another printing than the one tapped.
+        Refresh(Deck.Held(card.Key) ?? card.Key, refused);
     }
 
     /// <summary>Draws the deck as it is now; <paramref name="said"/> takes the place of what is wrong with it until the next change.</summary>
@@ -128,7 +129,7 @@ internal sealed class DeckEditorPage : Grid
     {
         _header.Show(Deck.Option);
         if (_library is { } library)
-            _strip.Show([.. Deck.Contents.Cards.Where(c => c.Count > 0).GroupBy(c => c.Key).Select(same => (DeckHeader.Card(library, same.First()), Deck.Copies(same.Key)))], changed);
+            _strip.Show([.. Deck.Contents.Cards.Where(c => c.Count > 0).GroupBy(c => c.Key).Select(same => (DeckHeader.Card(library, same.First()), same.Sum(c => c.Count)))], changed);
         _empty.IsVisible = Deck.Count == 0;
         if (_code != null) _code.IsEnabled = _shareable();
         _finder.CopiesChanged();

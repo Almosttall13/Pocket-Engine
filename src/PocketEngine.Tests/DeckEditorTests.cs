@@ -98,6 +98,27 @@ public static class DeckEditorTests
             Check.False(editor.Problems.Any(p => p.Code == "DECK_UNRESOLVED"));
         }));
 
+        yield return ("Deck editor: a deck that holds a reprint keeps it, and the listed printing counts it, adds to it and takes it out", () => OnHost(() =>
+        {
+            var codes = new DeckCodeCards(File.ReadAllText(Path.Combine(World.RepoRoot(), "tools/deck-codes/card-map.json")), Released.Value);
+            var prints = Cards.Value.FindByName("Rare Candy").Select(c => c.Key).ToArray();
+            string listed = codes.Listed(prints[0]);
+            string[] reprints = [.. prints.Where(p => p != listed)];
+            Check.True(reprints.Length > 0 && reprints.All(p => codes.Listed(p) == listed));
+            var session = Session();
+            DeckEditor With(params DeckCard[] cards) => new(session, session.DefaultRulesetId, Empty with { Cards = [.. cards] }, listed: codes.Listed);
+            var editor = With(new DeckCard(reprints[0], "Rare Candy", 1));
+            Check.True(editor.Copies(listed) == 1 && editor.Held(listed) == reprints[0]);
+            Check.Eq(CardAdded.Yes, editor.Add(listed));
+            Check.True(editor.Contents.Cards.Single() is { Count: 2 } line && line.Key == reprints[0], "the copy went to the printing the deck has");
+            Check.Eq(CardAdded.NoMoreCopies, editor.Add(listed));
+            Check.True(editor.Remove(listed) && editor.Remove(listed) && !editor.Remove(listed) && editor.Contents.Cards.IsEmpty && editor.Held(listed) == null);
+            Check.Eq(CardAdded.Yes, editor.Add(listed)); Check.Eq(listed, editor.Contents.Cards.Single().Key);
+            // Both printings in one deck: each is changed by its own key.
+            var both = With(new DeckCard(reprints[0], "Rare Candy", 1), new DeckCard(listed, "Rare Candy", 1));
+            Check.True(both.Copies(listed) == 2 && both.Copies(reprints[0]) == 2 && both.Remove(listed) && both.Contents.Cards.Single().Key == reprints[0]);
+        }));
+
         yield return ("Deck editor (M8 B4): an evolution with nothing to evolve from is a warning that stops no match", () => OnHost(() =>
         {
             var editor = Editor(Session());

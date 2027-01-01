@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using PocketEngine.App;
 using PocketEngine.Client.Core;
 using PocketEngine.Model;
@@ -16,6 +17,7 @@ public static class CardLibraryTests
         yield return ("Card library (M8 B3): every released card is listed once, in both languages, in set and number order", CheckLibrary);
         yield return ("Card library (M8 B3): the grid's cells never overlap or leave the window, and the rows on screen are the ones drawn", CheckGrid);
         yield return ("Card library (M8 B3): every released card is found by its name and by each of its filters, in both languages", CheckFinding);
+        yield return ("Card library: the lists leave out exactly the reprints, the cards that play as another one does by the card data", CheckReprints);
     }
 
     private static string[] CardSets()
@@ -69,6 +71,36 @@ public static class CardLibraryTests
         Check.True(narrowed.Length > 0 && narrowed.All(c => c.Card.Face!.Name.StartsWith("Char", StringComparison.Ordinal) || c.Card.Face!.Name.Contains("Char", StringComparison.Ordinal)), "words in any order, groups together");
         Check.Eq(0, (CardFilter.None with { Kinds = [CardFacets.Trainer], Types = [PocketEngine.Presentation.EnergyType.Fire] }).Apply(english).Length, "a Trainer has no type");
     }
+
+    private static void CheckReprints()
+    {
+        var sets = CardSets(); var catalog = Catalog(sets);
+        var codes = new DeckCodeCards(File.ReadAllText(Path.Combine(World.RepoRoot(), "tools/deck-codes/card-map.json")), catalog);
+        var library = catalog.LibraryAsync(CultureInfo.GetCultureInfo("en")).GetAwaiter().GetResult();
+        var listed = codes.WithoutReprints(library);
+        // The map says which printings are one card, the card data how each plays: both have to say the same, so a card that plays differently is never hidden.
+        var plays = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string set in sets)
+            foreach (var card in JsonNode.Parse(set)!["cards"]!.AsArray()) { string id = (string)card!["id"]!; plays.Add(id, Rules(card)); }
+        string Plays(string key) => plays[key[(key.IndexOf(':', StringComparison.Ordinal) + 1)..]];
+        foreach (var card in library) Check.Eq(Plays(codes.Listed(card.Key)), Plays(card.Key), card.Key + " is hidden behind another card");
+        Check.Eq(listed.Length, listed.Select(c => Plays(c.Key)).Distinct(StringComparer.Ordinal).Count(), "two of the listed cards play the same");
+        Check.Eq(plays.Values.Distinct(StringComparer.Ordinal).Count(), listed.Length, "every card that plays in its own way is listed");
+        Check.True(listed.Length < library.Length, "there are reprints");
+        // Cards that share a name alone are cards of their own.
+        Check.True(listed.Count(c => c.Card.Face!.Name == "Koffing") > 1, "every Koffing is listed");
+        Check.Eq(1, listed.Count(c => c.Card.Face!.Name == "Rare Candy"));
+        Check.Seq(listed.Select(c => c.Key), library.Where(c => listed.Contains(c)).Select(c => c.Key), "the order stays");
+    }
+
+    /// <summary>What a card does, without where it was printed and how it is worded.</summary>
+    private static string Rules(JsonNode? node, bool top = true) => node switch
+    {
+        JsonObject o => "{" + string.Join(",", o.Where(p => !(top && p.Key == "id") && p.Key is not ("text" or "displayName" or "es" or "fr" or "de")).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + ":" + Rules(p.Value, false))) + "}",
+        JsonArray a => "[" + string.Join(",", a.Select(item => Rules(item, false))) + "]",
+        null => "null",
+        _ => node.ToJsonString(),
+    };
 
     private static void CheckLibrary()
     {
