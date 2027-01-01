@@ -393,26 +393,29 @@ public static class MctsTests
 
         yield return ("MCTS shared trees: whole games without a failed search, the full budget spent, the same on any number of threads, and no leak", () =>
         {
-            MctsOptions Shared(int trees, int threads = 1, bool verify = false) => Small(seed: 5, iterations: 42, dets: 8, threads: threads, verify: verify) with { SharedTrees = trees, Prior = PriorKind.Effects, Rollout = RolloutPolicy.Effects, RolloutChoices = ChoicePolicy.Heuristic };
+            MctsOptions Shared(int trees, int threads = 1, bool verify = false, int round = 1) => Small(seed: 5, iterations: 42, dets: 8, threads: threads, verify: verify) with { SharedTrees = trees, RoundSize = round, Prior = PriorKind.Effects, Rollout = RolloutPolicy.Effects, RolloutChoices = ChoicePolicy.Heuristic };
             int reports = 0;
-            foreach (var (seed, trees) in new[] { (3L, 1), (4L, 3) })
+            foreach (var (seed, trees, round) in new[] { (3L, 1, 1), (4L, 3, 1), (5L, 1, 8) })
             {
                 var decisions = new List<MctsDecisionRecord>();
-                MctsArena.PlayGame(MctsArena.Mcts(TestData.All, Shared(trees, verify: true), decisions.Add), MctsArena.Heuristic(TestData.All), seed, Decks.Value[(int)seed], Decks.Value[(int)seed * 3], World.LoadRuleset(), TestData.All, 600);
+                MctsArena.PlayGame(MctsArena.Mcts(TestData.All, Shared(trees, verify: true, round: round), decisions.Add), MctsArena.Heuristic(TestData.All), seed, Decks.Value[(int)seed], Decks.Value[(int)seed * 3], World.LoadRuleset(), TestData.All, 600);
                 foreach (var r in decisions.Where(d => d.Report != null).Select(d => d.Report!))
                 { reports++; Check.Eq(0, r.Failed); Check.Eq(42, r.Iterations); Check.Eq(42, r.Root.Sum(x => x.Visits)); }
             }
             Check.True(reports > 15, $"{reports} searches");
-            var (engine, _, _) = MidGame(2, 36);
+            var (engine, _, _) = MidGame(1, 16); // early enough that the game is still open
             var who = Actor(engine); var twin = Rearranged(engine, who, 11);
-            string Run(RulesEngine e, int threads)
+            string Run(RulesEngine e, int threads, int trees = 3, int round = 1)
             {
-                var agent = new MctsAgent(who, TestData.All, new Determinizer(e, who), Shared(3, threads));
+                var agent = new MctsAgent(who, TestData.All, new Determinizer(e, who), Shared(trees, threads, round: round));
                 var legal = e.GenerateLegalActions(who).Where(a => e.State.PendingChoice == null || a is SubmitChoiceAction).ToList();
                 agent.DecideAction(e.ViewFor(who), legal);
                 return string.Join(",", agent.LastSearch!.Root.Select(r => $"{r.Visits}/{r.MeanValue:F6}"));
             }
             Check.Eq(Run(engine, 1), Run(engine, 3)); Check.Eq(Run(engine, 1), Run(twin, 1), "the decision depends on what the player cannot see");
+            // One tree in rounds: its threads change nothing, and a round is not the same search as one try at a time.
+            Check.Eq(Run(engine, 1, 1, 8), Run(engine, 4, 1, 8)); Check.Eq(Run(engine, 4, 1, 8), Run(twin, 4, 1, 8)); Check.True(Run(engine, 1, 1, 8) != Run(engine, 1, 1), Run(engine, 1, 1, 8) + " | " + Run(engine, 1, 1));
+            Check.Throws<ArgumentOutOfRangeException>(() => (Small() with { RoundSize = 8 }).Validate());
             Check.Throws<ArgumentOutOfRangeException>(() => (Small() with { SharedTrees = 4 }).Validate());
         });
 

@@ -75,6 +75,7 @@ public sealed record OpponentLevels(ImmutableArray<OpponentLevel> All, string De
                 "iterations" => search with { Iterations = value.GetInt32() },
                 "determinizations" => search with { Determinizations = value.GetInt32() },
                 "sharedTrees" => search with { SharedTrees = value.GetInt32() },
+                "roundSize" => search with { RoundSize = value.GetInt32() },
                 "exploration" => search with { Exploration = value.GetDouble() },
                 "rolloutDepth" => search with { RolloutDepth = value.GetInt32() },
                 "rollout" => search with { Rollout = Named<RolloutPolicy>(value) },

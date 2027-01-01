@@ -1,0 +1,18 @@
+{
+  "id": "mcts-1040-shared1-round16",
+  "kind": "mcts",
+  "description": "One shared tree, 1040 tries played in rounds of 16, so that several threads can work on it.",
+  "mcts": {
+    "iterations": 1040,
+    "determinizations": 64,
+    "sharedTrees": 1,
+    "roundSize": 16,
+    "depth": 20,
+    "rollout": "effects",
+    "prior": "effects",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

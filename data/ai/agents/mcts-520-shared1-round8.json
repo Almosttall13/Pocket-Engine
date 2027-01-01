@@ -1,0 +1,18 @@
+{
+  "id": "mcts-520-shared1-round8",
+  "kind": "mcts",
+  "description": "One shared tree, 520 tries played in rounds of 8, so that several threads can work on it.",
+  "mcts": {
+    "iterations": 520,
+    "determinizations": 64,
+    "sharedTrees": 1,
+    "roundSize": 8,
+    "depth": 20,
+    "rollout": "effects",
+    "prior": "effects",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

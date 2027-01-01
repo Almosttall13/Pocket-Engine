@@ -62,6 +62,12 @@ public sealed record MctsOptions
     /// </summary>
     public int SharedTrees { get; init; }
 
+    /// <summary>
+    /// How many tries a shared tree plays between two updates of what it knows. 1 updates after every try, which only one thread can do. More lets the threads of a single tree work side by side; part of the
+    /// behaviour, so a decision is the same on any number of them. Only with <see cref="SharedTrees"/> and a prior.
+    /// </summary>
+    public int RoundSize { get; init; } = 1;
+
     /// <summary>UCB1's exploration weight for rewards in [0, 1]. Higher tries more different actions; lower trusts what has worked.</summary>
     public double Exploration { get; init; } = 1.0;
 
@@ -116,6 +122,7 @@ public sealed record MctsOptions
         if (Determinizations < 1) throw new ArgumentOutOfRangeException(nameof(Determinizations), "At least one determinization");
         if (Threads < 1) throw new ArgumentOutOfRangeException(nameof(Threads), "At least one thread");
         if (SharedTrees < 0 || SharedTrees > Math.Min(Determinizations, Iterations)) throw new ArgumentOutOfRangeException(nameof(SharedTrees), "At most one tree for each sample and each iteration");
+        if (RoundSize < 1 || (RoundSize > 1 && (SharedTrees == 0 || Prior == PriorKind.None))) throw new ArgumentOutOfRangeException(nameof(RoundSize), "At least 1, and above 1 only with shared trees and a prior");
         if (RolloutDepth < 0) throw new ArgumentOutOfRangeException(nameof(RolloutDepth));
         if (!double.IsFinite(Exploration) || Exploration < 0) throw new ArgumentOutOfRangeException(nameof(Exploration));
         if (!Enum.IsDefined(Rollout)) throw new ArgumentOutOfRangeException(nameof(Rollout));

@@ -133,7 +133,7 @@ public sealed partial class MctsAgent : IAgent
         int Share(int d) => options.Iterations / dets + (d < options.Iterations % dets ? 1 : 0);
         TimeSpan? slice = legacyBudget && options.TimeBudget is { } t ? t * options.Threads / dets : null;
         if (options.Threads == 1 || dets == 1)
-            for (int d = 0; d < dets; d++) { control.Check(); searches[d].Run(Share(d), slice, control); }
+            for (int d = 0; d < dets; d++) { control.Check(); searches[d].Run(Share(d), slice, control, options.Threads); } // a single tree may use every thread itself
         else Parallel.For(0, dets, new ParallelOptions { MaxDegreeOfParallelism = options.Threads, CancellationToken = control.Cancellation },
             d => { control.Check(); searches[d].Run(Share(d), slice, control); });
 

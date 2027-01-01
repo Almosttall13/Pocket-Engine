@@ -24,6 +24,8 @@ public sealed record MctsSpec
     public int Determinizations { get; init; } = 8;
     /// <summary>How many trees share the samples; 0 gives each sample its own.</summary>
     public int SharedTrees { get; init; }
+    /// <summary>How many tries a shared tree plays between two updates, which its threads share.</summary>
+    public int RoundSize { get; init; } = 1;
     public int Depth { get; init; } = 40;
     public RolloutKind Rollout { get; init; } = RolloutKind.Heuristic;
     public double Exploration { get; init; } = 1.0;
@@ -113,6 +115,7 @@ public sealed record AgentSpec
         if (!Enum.IsDefined(m.RolloutChoices)) Fail("unknown mcts.rolloutChoices");
         if (!Enum.IsDefined(m.Evaluation)) Fail("unknown mcts.evaluation");
         if (m.SharedTrees < 0 || m.SharedTrees > m.Determinizations) Fail("mcts.sharedTrees must be 0 to mcts.determinizations");
+        if (m.RoundSize is < 1 or > 1000 || (m.RoundSize > 1 && (m.SharedTrees == 0 || m.Prior == PriorKind.None))) Fail("mcts.roundSize must be 1 to 1000, and above 1 needs mcts.sharedTrees and a prior");
         if (m.OpeningPlayouts is < 0 or > 100_000) Fail("mcts.openingPlayouts must be 0 to 100000");
         var d = new MctsSpec();
         if (m.Prior == PriorKind.None)
@@ -152,6 +155,7 @@ public sealed record AgentSpec
         if (m.RolloutChoices != ChoicePolicy.Random) mcts["rolloutChoices"] = m.RolloutChoices.ToString().ToLowerInvariant();
         if (m.Evaluation != EvaluationKind.Basic) mcts["evaluation"] = m.Evaluation.ToString().ToLowerInvariant();
         if (m.SharedTrees > 0) mcts["sharedTrees"] = m.SharedTrees;
+        if (m.RoundSize > 1) mcts["roundSize"] = m.RoundSize;
         if (m.WideChoices) mcts["wideChoices"] = true;
         if (m.OpeningPlayouts > 0) mcts["openingPlayouts"] = m.OpeningPlayouts;
         root["mcts"] = mcts;
@@ -174,6 +178,7 @@ public sealed record AgentSpec
                 Iterations = r.Mcts!.Iterations,
                 Determinizations = r.Mcts.Determinizations,
                 SharedTrees = r.Mcts.SharedTrees,
+                RoundSize = r.Mcts.RoundSize,
                 RolloutDepth = r.Mcts.Depth,
                 Exploration = r.Mcts.Exploration,
                 Rollout = r.Mcts.Rollout switch { RolloutKind.Uniform => RolloutPolicy.UniformRandom, RolloutKind.Tactical => RolloutPolicy.Tactical, RolloutKind.Effects => RolloutPolicy.Effects, _ => RolloutPolicy.Heuristic },
