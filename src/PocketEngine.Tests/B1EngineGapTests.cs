@@ -220,7 +220,8 @@ public static class B1EngineGapTests
             const string poison = "{ \"type\": \"ApplyStatus\", \"target\": \"activeOpponent\", \"status\": \"poisoned\" }";
             Assert.Equal("", Refusal("", poison), "the last effect of an attack loads");
             Assert.True(Refusal(", { \"type\": \"Draw\", \"amount\": 1 }", poison).Contains("LAST"), "an effect after the Choose is refused");
-            Assert.True(Refusal("", poison, inAbility: true).Contains("LAST"), "an Ability still may not hold one");
+            Assert.Equal("", Refusal("", poison, inAbility: true), "so does the last effect of an Ability the player uses (Unown's CHECK)");
+            Assert.True(Refusal(", { \"type\": \"Draw\", \"amount\": 1 }", poison, inAbility: true).Contains("LAST"), "and only the last one");
             var bonus = Refusal("", "{ \"type\": \"VariableDamage\", \"target\": \"activeOpponent\", \"amount\": 10, \"per\": { \"subject\": \"self\", \"count\": \"energyAttached\" } }");
             Assert.True(bonus.Contains("runs before or inside the attack's damage"), "a damage bonus in an option is refused: " + bonus);
         });

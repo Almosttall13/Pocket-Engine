@@ -24,7 +24,11 @@ internal static class InformationEffects
     {
         var owner = ResolvePlayerTarget(ctx, effect.Target, effect.Public == true ? "self" : "allOpponent");
         var shown = owner.Hand.Where(c => CardEffects.MatchesFilter(ctx.CardDB.Get(c.DefinitionKey), effect.Filter)).ToList();
+        // "look at a random card from your opponent's hand" (Team Rocket's Kecleon): that many of them, picked at random.
+        bool some = effect.Count is not null;
+        if (effect.Count is { } n && n < shown.Count) shown = ctx.Rng.Shuffle(shown).Take(n).ToList();
         if (effect.Public == true) ctx.Events.Emit(CardsRevealed.Of(owner.PlayerId, Describe(shown)));
+        else if (some) ctx.Events.Emit(HandRevealed.Some(owner.PlayerId, ctx.ActingPlayerId, Describe(shown)));
         else ctx.Events.Emit(HandRevealed.Of(owner.PlayerId, ctx.ActingPlayerId, Describe(shown)));
         return EffectResult.ForCount(shown.Count);
     }

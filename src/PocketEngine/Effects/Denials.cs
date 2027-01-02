@@ -97,7 +97,7 @@ public static class Denials
             if (tag.Kind == kind && tag.IsInForce(turn) && (tag.AttackId == null || tag.AttackId == attackId) && CoversStatus(tag.Statuses, status)) Take(tag.Gate);
 
         foreach (var (_, effect) in Modifiers.PassiveSources(ctx, ModifierChannel.Denial,
-                     accept: (holder, e) => e.Deny == kind && (e.AttackId == null || e.AttackId == attackId) && CoversStatus(e.Statuses, status) && Modifiers.Reaches(e.Binding, holder, pokemon) && ScopeMatches(ctx, e.Scope, pokemon),
+                     accept: (holder, e) => e.Deny == kind && (e.AttackId == null || e.AttackId == attackId) && CoversStatus(e.Statuses, status) && Modifiers.Reaches(e.Binding, holder, pokemon) && ScopeMatches(ctx, e.Scope, pokemon) && Modifiers.AppliesToSubject(ctx, e, pokemon),
                      holderEnabled: EnabledFor(ctx, kind)))
             Take(effect.Gate);
 

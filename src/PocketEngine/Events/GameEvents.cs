@@ -92,8 +92,10 @@ public sealed record SearchResolved(string PlayerId, object? Found, int Count = 
 }
 /// <summary>A player's hand was shown (Hand Scope, Psy Report). Which cards were in it is for the viewer it was shown to (`audience`); everyone else sees only how many (see EventRedaction). The owner already knows their own hand from their view of the game.</summary>
 public sealed record HandRevealed(string PlayerId, string ViewerId, object? Cards, int Count,
-    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null, [property: OmitWhenNull] bool? Partial = null) : GameEventData
 {
+    /// <summary>Only some of the hand was looked at ("a random card from your opponent's hand"): `partial` is true, and everyone knows that it was not the whole hand.</summary>
+    public static HandRevealed Some(string ownerId, string viewerId, IReadOnlyList<Dictionary<string, string>> cards) => Of(ownerId, viewerId, cards) with { Partial = true };
     public static HandRevealed Of(string ownerId, string viewerId, IReadOnlyList<Dictionary<string, string>> cards) =>
         new(ownerId, viewerId, cards, cards.Count, viewerId, new List<string> { "cards" });
 }

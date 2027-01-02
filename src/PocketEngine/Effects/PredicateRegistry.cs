@@ -17,7 +17,7 @@ namespace PocketEngine.Effects;
 public enum CheckSubject { Pokemon, Player, Attack, Event, Result }
 
 /// <summary>What a check can see: the resolution it is part of (null in a plain query filter), the attack cost in force, and - for Player checks - the side.</summary>
-public sealed record PredicateEnv(ResolutionContext? Ctx, List<string>? AttackCost = null, PlayerState? Player = null, int ToolsPerPokemon = 1, string? SourceInstanceId = null);
+public sealed record PredicateEnv(ResolutionContext? Ctx, List<string>? AttackCost = null, PlayerState? Player = null, Func<CardInstance, int>? ToolCapacity = null, string? SourceInstanceId = null);
 
 /// <summary>
 /// One entry in the predicate vocabulary shared by query `filters` and effect `condition`s (targeting-schema §4). To add a check, register one of
@@ -285,8 +285,8 @@ internal static class BuiltInChecks
             if (names.Count == 0) return true;
             return e.Ctx != null && s.Instance.AttachedTools.Any(t => e.Ctx.CardDB.Has(t.DefinitionKey) && names.Contains(e.Ctx.CardDB.Get(t.DefinitionKey).Name));
         });
-        // "can hold another Pokemon Tool": fewer attached than the ruleset's board.toolsPerPokemon (the filter a Tool is attached by).
-        yield return Mon("toolSlotFree", (e, p, s) => s.Instance != null && s.Instance.AttachedTools.Count < (e.Ctx?.Engine.ToolsPerPokemon ?? e.ToolsPerPokemon));
+        // "can hold another Pokemon Tool": fewer attached than it may hold (Modifiers.ToolCapacity; the filter a Tool is attached by).
+        yield return Mon("toolSlotFree", (e, p, s) => s.Instance != null && s.Instance.AttachedTools.Count < (e.Ctx != null ? Modifiers.ToolCapacity(e.Ctx, s.Instance) : e.ToolCapacity?.Invoke(s.Instance) ?? 1));
         // "is in the Active Spot" / "is on the Bench".
         yield return Mon("zone", (e, p, s) =>
         {
@@ -369,6 +369,15 @@ internal static class BuiltInChecks
         // "if you have Arceus or Arceus ex in play": value = Pokemon names; true if the side has at least one of them on the board.
         yield return Side("pokemonInPlay", (e, p, s) =>
             e.Player != null && e.Ctx != null && e.Player.AllBoardPokemon().Any(i => Strings(p.Value).Contains(e.Ctx.CardDB.Get(i.DefinitionKey).Name)), RequiresValue);
+        // "if you have any Unown in play with an Ability other than GUARD" (Unown): value = Pokemon names; true if the side has one of them in play whose Ability has another name than every Ability of the
+        // Pokemon that asks. What is printed on the cards counts, so two of these never wait for each other.
+        yield return Side("pokemonWithOtherAbilityInPlay", (e, p, s) =>
+        {
+            if (e.Player == null || e.Ctx == null || e.SourceInstanceId == null || EffectToolkit.FindOnBoard(e.Ctx, e.SourceInstanceId) is not { } asking) return false;
+            List<string> AbilitiesOf(CardInstance i) => e.Ctx.CardDB.Get(i.DefinitionKey).InPlayPokemon?.Abilities.Select(a => a.Name.English).ToList() ?? new();
+            var own = AbilitiesOf(asking);
+            return e.Player.AllBoardPokemon().Any(i => Strings(p.Value).Contains(e.Ctx.CardDB.Get(i.DefinitionKey).Name) && AbilitiesOf(i).Any(a => !own.Contains(a)));
+        }, RequiresValue);
         // "if any of your Pokemon were Knocked Out by damage from an attack during your opponent's last turn" (Marshadow).
         yield return Side("knockedOutLastTurn", (e, p, s) =>
             e.Player != null && e.Ctx != null && e.Player.KnockedOutByAttackOnTurn is { } t && t == e.Ctx.State.TurnNumber - 1
@@ -530,9 +539,10 @@ internal static class BuiltInChecks
     private static Action<Predicate, string, List<string>> Numeric(Registries reg) => (p, path, errors) =>
     {
         bool numeric = p.Value.ValueKind == JsonValueKind.Number
-                       || (p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("count", out var c) && c.ValueKind == JsonValueKind.String && reg.Measures.IsKnown(c.GetString()))
+                       || (p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("count", out var c) && c.ValueKind == JsonValueKind.String
+                           && reg.Measures.IsKnownFor(p.Value.TryGetProperty("subject", out var who) && who.ValueKind == JsonValueKind.String ? who.GetString() : null, c.GetString()))
                        || (p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("ref", out var r) && r.ValueKind == JsonValueKind.String);
-        if (!numeric) errors.Add($"{path}: `{p.Check}` needs a numeric `value` (or a measure: {{\"subject\": ..., \"count\": one of {string.Join(", ", reg.Measures.Names)}}}, or an earlier result: {{\"ref\": id, \"of\": \"count\"}})");
+        if (!numeric) errors.Add($"{path}: `{p.Check}` needs a numeric `value` (or a measure: {{\"subject\": ..., \"count\": one of {string.Join(", ", reg.Measures.Names)}}}, of a player with a player's count, or an earlier result: {{\"ref\": id, \"of\": \"count\"}})");
         if (p.Operator is not (null or "==" or "!=" or ">" or ">=" or "<" or "<=")) errors.Add($"{path}: unknown operator '{p.Operator}'");
         if (p.EnergyType != null && !EnergyTypes.IsKnown(p.EnergyType)) errors.Add($"{path}: unknown energyType '{p.EnergyType}'");
     };

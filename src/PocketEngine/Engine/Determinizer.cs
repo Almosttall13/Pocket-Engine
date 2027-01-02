@@ -64,7 +64,7 @@ public sealed class Determinizer : IDisposable
                 case nameof(GameStarted): _knownHand.Clear(); _knownDeckTop.Clear(); _knownInDeck.Clear(); _handToDeckSeen.Clear(); _sawGameStart = true; break;
                 // The viewer was shown this hand (Data is present only for the audience; for anyone else the cards were removed and there is nothing to learn).
                 case nameof(HandRevealed) when evt.Data is HandRevealed h && h.Cards is IEnumerable<Dictionary<string, string>> cards && h.PlayerId != ViewerId:
-                    _knownHand[h.PlayerId] = cards.Select(c => c["instanceId"]).ToList();
+                    _knownHand[h.PlayerId] = (h.Partial == true ? Slot(_knownHand, h.PlayerId) : new List<string>()).Union(cards.Select(c => c["instanceId"])).ToList(); // a random card of it joins what is known
                     break;
                 // Some of a hand was revealed to everyone (Honey Rush's Sweet Honey): those cards are in that hand (the rest is still unknown), so they join what is known.
                 case nameof(CardsRevealed) when evt.Data is CardsRevealed r && r.Cards is IEnumerable<Dictionary<string, string>> shown && r.PlayerId != ViewerId:

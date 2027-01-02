@@ -37,8 +37,8 @@ internal sealed class Legality
     /// </summary>
     internal bool EffectsSatisfiable(GameState state, string playerId, string sourceInstanceId, IEnumerable<EffectData> effects, bool feasibility = false)
     {
-        var env = new SelectionEnv { State = state, CardDB = _cardDB, ActingPlayerId = playerId, SourceInstanceId = sourceInstanceId, ToolsPerPokemon = _ruleset.Board.EffectiveToolsPerPokemon };
         var read = Read(state, playerId, sourceInstanceId);
+        var env = new SelectionEnv { State = state, CardDB = _cardDB, ActingPlayerId = playerId, SourceInstanceId = sourceInstanceId, ToolCapacity = mon => Modifiers.ToolCapacity(read, mon) };
         foreach (var effect in effects)
         {
             // `feasibility` (Trainer cards and Abilities, never attacks): each primitive may say it cannot do anything in this state - Dawn with no Benched Energy.

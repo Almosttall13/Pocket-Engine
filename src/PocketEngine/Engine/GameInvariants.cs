@@ -165,7 +165,8 @@ public static class GameInvariants
                 if (settled && mon.Damage >= hp) Bad($"{name} ({def.Name}) has {mon.Damage} damage on {hp} HP and was not Knocked Out");
                 foreach (var e in mon.AttachedEnergy) if (!EnergyTypes.IsKnown(e)) Bad($"{name} has '{e}' Energy, which is not an Energy type");
                 foreach (var t in mon.AttachedTools) if (!db.Has(t.DefinitionKey)) Bad($"{name} has an unknown Tool '{t.DefinitionKey}'");
-                if (mon.AttachedTools.Count > rules.Board.EffectiveToolsPerPokemon) Bad($"{name} holds {mon.AttachedTools.Count} Tools (limit {rules.Board.EffectiveToolsPerPokemon})");
+                int toolLimit = Math.Max(rules.Board.EffectiveToolsPerPokemon, db.PrintedToolSlots(mon.DefinitionKey));
+                if (mon.AttachedTools.Count > toolLimit) Bad($"{name} holds {mon.AttachedTools.Count} Tools (limit {toolLimit})");
                 if (mon.AsleepRecoveryCoins is < 0 or > 10) Bad($"{name} has {mon.AsleepRecoveryCoins} recovery coins for Asleep");
                 if (mon.PoisonDamage is < 0 or > 200) Bad($"{name} has {mon.PoisonDamage} as its own Poison damage");
                 if (mon.PoisonDamage != 0 && !mon.StatusConditions.Contains(StatusCondition.Poisoned)) Bad($"{name} keeps {mon.PoisonDamage} Poison damage but is not Poisoned");

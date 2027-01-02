@@ -156,13 +156,13 @@ Same dataset (3,233 prints, 871 unique effect texts by the script's normalisatio
 | Lucky Egg (draw until you have 5 cards) | **closed** | loads: `knockedOut` Reaction with the same arithmetic |
 | Leaf Cape (+30 HP on a [G] Pokémon) | **closed** | loads: `HpModifier` with a type condition |
 | Clear Veil (prevent attack effects on the holder) | **closed** | loads: `EffectPrevention`, `permanent` |
-| Chimecho Extrasensory (same number of cards in hand as your opponent) | open | a player condition's `value` cannot be another player's measure (`handSize` needs a numeric `value` or a Pokémon measure) |
+| Chimecho Extrasensory (same number of cards in hand as your opponent) | **closed** | loads: a player condition whose `value` is the other player's measure |
 | Dedenne ex / Emolga (damage per Tool attached to all your Pokémon) | open | `unknown count 'toolsAttached'` |
 | Bidoof Super Fang (halve the remaining HP) | **closed** | `SetRemainingHp` with the measure `halfRemainingHp`; `Damage` still needs a literal amount |
 | Hoothoot Insomnia (can't be Asleep) | **closed** | loads: `Denial` `specialCondition` (`statuses` narrows it; none = every Special Condition) |
 | Chinchou Luring Glow, Rillaboom (flip, then switch in a chosen Benched Pokémon) | open | a choice inside a `FlipCoins` branch cannot pause |
 
-So the old "hand-size arithmetic" gap is mostly closed; what is left of it is comparing two players' hand sizes in a condition (one card).
+So the old "hand-size arithmetic" gap is closed, comparing two players' hand sizes included.
 
 **Coverage (new).** `data/cards` holds 354 cards: 336 of the dataset's 1,384 unique card names (24%). 1,115 of the 3,233 prints share a name with a card in the repo (34%). A1 is complete (225 of 226); every later set is thin (A1a 42 of 68, A2 56 of 155, A4b 159 of 353, B2a 3 of 93). One repo card is not in the dataset by id (`a2-169` Rhyperior, an alternate print the dataset leaves out). The review sweep that followed this survey found Blue and Leaf filed one number too high (now `a1a-067` and `a1a-068`) and corrected 25 released cards in all (`docs/reviewing-cards.md`).
 
@@ -172,7 +172,7 @@ So the old "hand-size arithmetic" gap is mostly closed; what is left of it is co
 |---|---|---|
 | Weakness / effect bypass ("isn't affected by Weakness", "has no Weakness", Weakness x1.5) | 7 | 10 (Hitmonchan ex, Ledian, Morgrem, Steelix, Mega Steelix ex, Mega Medicham ex, Bounded Field) |
 | Special Condition immunity (closed, C1 Phase 2 G2: `specialCondition` denial) | 5 | 5 (Arceus ex, Comfey, Hoothoot, Steel Apron, Teal Mask Ogerpon ex) |
-| A player picks a mode | 3 | 3 (Eevee Bag, Dustox, Unown) |
+| A player picks a mode (closed) | 3 | 3 (Eevee Bag, Dustox, Unown) |
 | Poison damage changed / healing denied | 3 | 3 (Toxicroak, Toxapex, Claydol) |
 | Evolution rule overrides | 3 | 3 (Rare Candy, Eevee ex, Eevee) |
 | Count of Tools attached | 3 | 3 (Emolga, Dedenne ex, Elesa) |
@@ -180,8 +180,8 @@ So the old "hand-size arithmetic" gap is mostly closed; what is left of it is co
 | Instant Knock Out / discard this Pokémon | 2 | 2 (Bewear, Klefki) |
 | Stacking boost until the Pokémon leaves the Active Spot | 2 | 2 (Miltank, Mega Mawile ex) |
 | A choice inside a coin-flip branch | 2 | 2 (Rillaboom, Chinchou) |
-| Compare two players' hand sizes | 1 | 1 (Chimecho) |
-| More than one Tool on a Pokémon | 1 | 1 (Revavroom) |
+| Compare two players' hand sizes (closed) | 1 | 1 (Chimecho) |
+| More than one Tool on a Pokémon (closed: `ToolSlots`) | 1 | 1 (Revavroom) |
 | Not classified | 4 | 4 (Octillery, Will, Regigigas, Wailord ex: each probably writable, not tried) |
 
 **What this does not tell us.** "Not written yet" is a keyword guess, not a probe: in every earlier pass, encoding real cards turned up a few new gaps that no keyword predicted. The honest size of the unknown is not measurable from the dataset alone.

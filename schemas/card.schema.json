@@ -509,6 +509,7 @@
             "SwapWithDeck",
             "Switch",
             "TakeRandomFromOpponentDiscard",
+            "ToolSlots",
             "VariableDamage",
             "WeaknessMultiplier"
           ]

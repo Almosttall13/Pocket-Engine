@@ -140,6 +140,7 @@ public sealed class EventNarrator
             SearchResolved e when !MayKnow(e.Audience) => $"  -> {e.PlayerId} finds {e.Count} card(s) in their deck.",
             SearchResolved { Found: IEnumerable<string> found } e when found.Any() => $"  -> {e.PlayerId} finds {Names(e.PlayerId, found)}.",
             SearchResolved e => $"  -> {e.PlayerId} finds nothing.",
+            HandRevealed { Partial: true } e => MayKnow(e.Audience) ? $"  -> {e.ViewerId} looks at {e.Count} card(s) of {e.PlayerId}'s hand: {CardList(e.Cards)}." : $"  -> {e.ViewerId} looks at {e.Count} card(s) of {e.PlayerId}'s hand.",
             HandRevealed e when MayKnow(e.Audience) => $"  -> {e.PlayerId}'s hand is shown to {e.ViewerId}: {CardList(e.Cards)}.",
             HandRevealed e => $"  -> {e.PlayerId}'s hand ({e.Count} card(s)) is shown to {e.ViewerId}.",
             DeckRevealed e => $"  -> {e.PlayerId} reveals {e.Count} card(s) in their deck: {CardList(e.Cards)}.",

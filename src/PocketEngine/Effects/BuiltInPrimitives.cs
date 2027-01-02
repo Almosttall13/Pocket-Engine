@@ -300,6 +300,19 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
+            Type = "ToolSlots", PauseDoc = new(65), Reads = new[] { "amount", "binding" }, Produces = ResultKinds.None,
+            // Read live whenever a Tool is about to be attached; there is nothing to "run" (Revavroom's Dual Customization).
+            Execute = (_, e) => throw new InvalidOperationException("ToolSlots is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.ToolSlots,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Amount?.Number is not { } n || n < 1 || n != Math.Floor(n)) errors.Add($"{path}: ToolSlots needs `amount`, how many Pokemon Tools the Pokemon may hold (a whole number of at least 1)");
+                if (e.Binding is { } _b && _b != Binding.Instance) errors.Add($"{path}: ToolSlots is about the Pokemon that has the Ability; `binding` must be 'instance' or omitted");
+            },
+        };
+        yield return new EffectPrimitive
+        {
             Type = "EvolvesAs", PauseDoc = new(63), Reads = new[] { "binding", "card" }, Produces = ResultKinds.None,
             // Read live by Modifiers.CanEvolveFrom when an evolution card is played from the hand; there is nothing to "run" (Eevee ex's Veevee 'volve).
             Execute = (_, e) => throw new InvalidOperationException("EvolvesAs is passive-only and is never executed"),
@@ -375,7 +388,11 @@ internal static class BuiltInPrimitives
             reads: new[] { "target", "destination", "chooser" },
             pauseDoc: new(18, "which Benched Pokémon replaces the Active (the controller or, e.g. Sabrina, the opponent)"));
         // A reveal is settled before any damage is dealt: Honey Rush shows its Sweet Honey first, even when its damage then knocks the Defending Pokemon out.
-        yield return new() { Type = "RevealHand", PauseDoc = new(56), Reads = new[] { "target", "filter", "public" }, Execute = InformationEffects.RevealHand, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) => errors.AddRange(FilterVocabulary.Problems(e.Filter, path)) };
+        yield return new() { Type = "RevealHand", PauseDoc = new(56), Reads = new[] { "target", "filter", "public", "count" }, Execute = InformationEffects.RevealHand, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) =>
+        {
+            errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
+            if (e.Count is < 1) errors.Add($"{path}: RevealHand `count` is how many random cards are looked at, at least 1 (leave it out for the whole hand)");
+        } };
         yield return new() { Type = "RevealDeck", PauseDoc = new(40), Reads = new[] { "target", "count", "filter", "public", "remainder" }, Execute = InformationEffects.RevealDeck, Produces = ResultKinds.Targets | ResultKinds.Count, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) =>
         {
             errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
@@ -572,7 +589,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "Denial", PauseDoc = new(7, "which Pokémon (a `choose...` target)", "Pokémon-bound"), Reads = new[] { "attackId", "binding", "deny", "duration", "gate", "pick", "scope", "statuses", "target" }, Produces = ResultKinds.Targets,
+            Type = "Denial", PauseDoc = new(7, "which Pokémon (a `choose...` target)", "Pokémon-bound"), Reads = new[] { "appliesWhen", "attackId", "binding", "deny", "duration", "gate", "pick", "scope", "statuses", "target" }, Produces = ResultKinds.Targets,
             Execute = StandingEffects.Denial,
             MayPause = true,
             PassiveChannel = _ => ModifierChannel.Denial,
@@ -680,6 +697,7 @@ internal static class BuiltInPrimitives
         else if (e.Pick == "random" && (e.Deny != DenialKinds.Attack || e.AttackId != null)) errors.Add($"{path}: `pick: \"random\"` chooses which of the target's attacks is denied, so it needs `deny: \"attack\"` and no `attackId`");
         if (e.Gate is { } _g && !Enum.IsDefined(_g)) errors.Add($"{path}: unknown gate '{e.Gate?.Camel()}' (only 'coinFlip' exists)");
         if (e.Gate != null && !kind.AllowsCoinGate) errors.Add($"{path}: '{kind.Name}' cannot be gated by a coin flip (the engine only flips at the moment of an attack)");
+        if (e.AppliesWhen != null && e.Deny != DenialKinds.SpecialCondition) errors.Add($"{path}: `appliesWhen` only goes with a `specialCondition` denial (\"each of your Pokemon that has any Energy attached\"); use `scope` for the others");
         if (e.Scope?.Position is not (null or "active" or "bench")) errors.Add($"{path}: unknown scope position '{e.Scope?.Position}' (expected 'active' or 'bench')");
         if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
     };

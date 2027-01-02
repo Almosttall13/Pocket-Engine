@@ -266,6 +266,8 @@ public sealed partial class EnglishTextResolver
         Add("history.found.cards", "{player} found {cards}.", ("player", T), ("cards", typeof(MessageListArgument)));
         Add("history.found.none", "{player} found no cards.", ("player", T));
         Add("history.looked.hand", "{player} looked at {owner}'s hand of {count} card(s).", ("player", T), ("owner", T), ("count", N));
+        Add("history.looked.hand.some", "{player} looked at {count} card(s) from {owner}'s hand.", ("player", T), ("owner", T), ("count", N));
+        Add("history.looked.hand.some.cards", "{player} looked at cards from {owner}'s hand: {cards}.", ("player", T), ("owner", T), ("cards", typeof(MessageListArgument)));
         Add("history.looked.hand.cards", "{player} looked at {owner}'s hand: {cards}.", ("player", T), ("owner", T), ("cards", typeof(MessageListArgument)));
         Add("history.looked.deck", "{player} looked at the top {count} card(s) of {owner}'s deck.", ("player", T), ("owner", T), ("count", N));
         Add("history.looked.deck.cards", "{player} looked at the top of {owner}'s deck: {cards}.", ("player", T), ("owner", T), ("cards", typeof(MessageListArgument)));

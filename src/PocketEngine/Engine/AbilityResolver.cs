@@ -110,7 +110,8 @@ internal sealed class AbilityResolver
     internal void MarkUsed(FollowUp followUp, ResolutionContext ctx, EffectListRef list)
     {
         State.Player(ctx.ActingPlayerId).FindInstance(followUp.CardInstanceId)?.AbilitiesUsedThisTurn.Add(followUp.AbilityId!);
-        if (State.Status == GameStatus.InProgress && list.Kind == EffectListKind.Ability && _cardDB.Registries.Effects.EndsTurn(list.Resolve(_cardDB))) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
+        if (State.Status == GameStatus.InProgress && list.Move().AbilityId is { } used
+            && _cardDB.Registries.Effects.EndsTurn(new EffectListRef(EffectListKind.Ability, list.DefinitionKey, used).Resolve(_cardDB))) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
     }
 
     /// <summary>The follow-up of a Stadium's ability: the player who used it has used it this turn (each player may use it once a turn).</summary>
