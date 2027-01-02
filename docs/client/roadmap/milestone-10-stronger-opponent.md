@@ -153,6 +153,43 @@ Normal is settled. Hard beats the first Hard but falls just short of 80% against
 
 The final Hard's exit games (workflow run 52400731658): 56.4% (51.9–60.8) against the first Hard over 468 games on the tuning decks (263-203-2), and 83.9% (80.1–87.1) against Easy over 420 on the decks kept aside (352-67-1). It takes 1.06 times as long per decision as the first Hard on the same machines, with no failed searches.
 
+## After the milestone: habits that read what cards do
+
+On 2026-12-31 and 2027-01-01, a first look for an Expert level.
+
+**Searching more.** Four times Hard's tries (`mcts-1040-tactical-short`) scored 54.7% against Hard (481-398-9 over 888 games, workflow run 52895206470) for about 4.5 times the time per decision. Four other settings at that budget (`mcts-1040-wide`, `-deep`, `-board`, `-deals16`) were no better than it (workflow run 53049266984). All left off.
+
+**Reading effects.** `tactical` sees only the damage printed on a card. `effects` also estimates what attacks, Abilities and Trainers do from their effect data (`EffectReader`), for any deck and without knowing a card by name: coins count as their average, and what cannot be told from the table counts as nothing. Without thinking ahead it scores 59.8% (58.0–61.5) against `tactical` over 3,120 games on the tuning decks, and 57.0% over 3,480 on 29 shipped decks outside both sets.
+
+In the search, against Hard as it was (`mcts-260-tactical-short`, workflow run 53063991287):
+
+| Player | Decks | Won, lost, drawn | Score (95% range) | Result |
+| --- | --- | --- | --- | --- |
+| `mcts-260-effects` | `tuning` | 254-212-2 | 54.5% (50.0–58.9) | |
+| `mcts-260-effects` | `held-out` | 222-191-7 | 53.7% (48.9–58.4) | |
+| `mcts-260-effects` | both | 476-403-9 | 54.1% (50.8–57.4) | **The new Hard** |
+| `mcts-1040-effects` | `tuning` | 273-194-1 | 58.4% (53.9–62.8) | |
+| `mcts-1040-effects` | `held-out` | 240-171-9 | 58.2% (53.4–62.8) | No Expert yet |
+
+The new Hard takes 1.01 to 1.02 times as long per decision as the old one on the same machines, with no failed searches. It was not measured again on the phone. Easy and Normal did not change, and a match saved with the old Hard keeps the old settings.
+
+**Sharing what the guesses at the hidden cards teach.** Hard searches each of its 8 guesses in a tree of its own, so 260 tries look about two actions ahead. A shared tree (`sharedTrees`) plays on many guesses in turn and takes positions that look the same to the player for one. `roundSize` lets the threads of one tree work side by side without changing any decision. Against the new Hard (`mcts-260-effects`), tuning and held-out decks together unless noted (workflow runs 53104997387, 53112168897 and 53112819925), no failed searches:
+
+| Player | Games | Score (95% range) | Time per decision, one thread | Result |
+| --- | --- | --- | --- | --- |
+| `mcts-1040-effects`, no sharing (tuning) | 468 | 55.3% (50.8–59.8) | 4.5 times | Left off |
+| `mcts-260-shared1` | 888 | 55.9% (52.6–59.1) | 1.05 times | Cannot use several threads |
+| `mcts-1040-shared1` | 888 | 62.4% (59.2–65.5) | 4.5 to 4.7 times | Cannot use several threads |
+| `mcts-1040-shared4`, four trees (tuning) | 468 | 54.8% (50.3–59.3) | 4.2 times | Left off |
+| `mcts-1040-shared1-round8` | 888 | 60.8% (57.5–63.9) | 4.4 to 4.6 times | Left off: too slow for the phone |
+| `mcts-1040-shared1-round16` (tuning) | 468 | 62.6% (58.1–66.9) | 4.5 times | Left off: too slow for the phone |
+| `mcts-1040-shared1-round8-short`, shorter playouts | 888 | 55.5% (52.2–58.7) | 3.4 times | Left off |
+| `mcts-520-shared1-round8` | 888 | 56.9% (53.6–60.1) | 2.1 to 2.2 times | **Expert** |
+
+The owner chose the faster Expert on 2027-01-02. From Hard's 2.0 seconds it should take about 5 seconds a decision on the Moto G; that is an estimate, still to be measured there.
+
+Tuning who gets the Energy by hand gained 2.5 points on the tuning decks and nothing on the 29 decks outside both sets, so it was dropped.
+
 ## Thinking time on a phone
 
 `clients/tools/Measure-AndroidThinking.ps1` plays three whole matches at a level inside the motion trial app and reports how long each decision took. Build that app with `Build-AndroidClient.ps1 -Mode FullAot -MotionTrial -Tag <tag>`.

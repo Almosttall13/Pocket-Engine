@@ -327,6 +327,14 @@ public sealed class GameState
         return c;
     }
 
+    /// <summary>As <see cref="WithCanonicalPileOrder"/>, without the cards `viewerId` cannot see: both decks and the other player's hand are empty (their sizes are for the reader to keep).</summary>
+    internal GameState AsKnownTo(string viewerId)
+    {
+        var c = WithCanonicalPileOrder();
+        foreach (var (id, player) in c.Players) { player.Deck = []; if (id != viewerId) player.Hand = []; }
+        return c;
+    }
+
     public GameState Clone()
     {
         var c = (GameState)MemberwiseClone();

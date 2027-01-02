@@ -1,6 +1,6 @@
 {
   "runs": [
-    { "name": "final-hard", "candidate": "mcts-260-tactical-short", "against": "mcts-200-prior-choices", "deckSet": "tuning", "pairs": 3, "seed": 61 },
-    { "name": "final-held-out", "candidate": "mcts-260-tactical-short", "against": "heuristic", "deckSet": "held-out", "pairs": 10, "seed": 62 }
+    { "name": "short", "candidate": "mcts-1040-shared1-round8-short", "against": "mcts-260-effects", "deckSet": "tuning", "pairs": 3, "seed": 131 },
+    { "name": "short-held", "candidate": "mcts-1040-shared1-round8-short", "against": "mcts-260-effects", "deckSet": "held-out", "pairs": 10, "seed": 132 }
   ]
 }

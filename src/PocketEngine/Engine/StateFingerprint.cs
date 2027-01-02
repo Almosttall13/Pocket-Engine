@@ -17,6 +17,20 @@ internal static class StateFingerprint
     public static ulong Of(GameState state)
     {
         var canonical = state.WithCanonicalPileOrder(); // a shallow copy with the unordered piles sorted: the live game is never reordered, and a deep copy is not needed to read it
+        return Hash(canonical);
+    }
+
+    /// <summary>The fingerprint of what one player knows: positions that differ only in the order of a deck or in which cards the other player holds are the same, as long as the hands and decks are as large.</summary>
+    public static ulong Of(GameState state, string viewerId)
+    {
+        ulong hash = Hash(state.AsKnownTo(viewerId));
+        foreach (string id in state.TurnOrder)
+            if (state.Player(id) is var p) hash = (hash ^ (ulong)(p.Deck.Count * 1000 + p.Hand.Count)) * 0x9E3779B97F4A7C15UL;
+        return hash;
+    }
+
+    private static ulong Hash(GameState canonical)
+    {
         using var sink = new HashingWriter();
         using (var writer = new Utf8JsonWriter(sink)) JsonSerializer.Serialize(writer, canonical, SaveGameJson.Options);
         return sink.Result();

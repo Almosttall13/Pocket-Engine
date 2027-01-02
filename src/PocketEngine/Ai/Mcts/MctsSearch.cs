@@ -25,7 +25,7 @@ public sealed record MctsSearchReport(int Iterations, int Failed, TimeSpan Elaps
 /// Values live on the edges, for the player who chose the action (0..1, a draw 0.5), so each position maximises for whoever is to move there - the opponent included - which is what makes a two-player
 /// game minimax-like. Not thread-safe; give each thread its own search (the sampled game it starts from is its own).
 /// </summary>
-internal sealed class MctsSearch
+internal sealed partial class MctsSearch
 {
     private sealed class Edge
     {
@@ -49,7 +49,8 @@ internal sealed class MctsSearch
     /// <summary>A guard against a position that does not change under an action (there should be none: the turn counter moves on): the tree part of an iteration is at most this long.</summary>
     private const int MaxTreeDepth = 200;
 
-    private readonly RulesEngine _origin;
+    private readonly IReadOnlyList<RulesEngine> _origins;
+    private int _next;
     private readonly string _root;
     private readonly MctsOptions _options;
     private readonly CardDatabase _db;
@@ -69,13 +70,14 @@ internal sealed class MctsSearch
     /// <summary>How many times a position was reached by a route it had not been reached by before, while it already had another: orders of the same moves that the table brought together.</summary>
     public int Merges { get; private set; }
 
-    public MctsSearch(RulesEngine sampledGame, string rootPlayer, MctsOptions options, CardDatabase db, long seed, OperationMetrics? metrics = null)
+    /// <param name="sampledGames">The guesses at the hidden cards this tree plays on, in turn. With more than one (<see cref="MctsOptions.SharedTrees"/>) a position is what the searching player knows of it.</param>
+    public MctsSearch(IReadOnlyList<RulesEngine> sampledGames, string rootPlayer, MctsOptions options, CardDatabase db, long seed, OperationMetrics? metrics = null)
     {
         _metrics = metrics;
-        _origin = sampledGame; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
-        _priorScorer = options.Prior == PriorKind.Tactical ? new TacticalScorer(db) : new ActionScorer(db);
-        _rolloutScorer = options.Rollout == RolloutPolicy.Tactical ? new TacticalScorer(db) : _priorScorer.GetType() == typeof(ActionScorer) ? _priorScorer : new ActionScorer(db);
-        _rootKey = StateFingerprint.Of(sampledGame.State);
+        _origins = sampledGames; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
+        _priorScorer = options.Prior is PriorKind.Tactical or PriorKind.Effects ? new TacticalScorer(db, options.Prior == PriorKind.Effects) : new ActionScorer(db);
+        _rolloutScorer = options.Rollout is RolloutPolicy.Tactical or RolloutPolicy.Effects ? new TacticalScorer(db, options.Rollout == RolloutPolicy.Effects) : _priorScorer.GetType() == typeof(ActionScorer) ? _priorScorer : new ActionScorer(db);
+        _rootKey = Fingerprint(sampledGames[0].State);
         _table[_rootKey] = new Position();
     }
 
@@ -85,10 +87,15 @@ internal sealed class MctsSearch
     /// <summary>The prior of each of the root's legal actions by key (null without a prior, or before the first iteration).</summary>
     public IReadOnlyDictionary<string, double>? RootPriors() => _table[_rootKey].Priors;
 
+    private ulong Fingerprint(GameState state) => _options.SharedTrees > 0 ? StateFingerprint.Of(state, _root) : StateFingerprint.Of(state);
+
+    private RulesEngine NextGame() => _origins[_next++ % _origins.Count].ForkWith(null, new Rng(_rng.IntRange(int.MaxValue)));
+
     public static string Key(PlayerAction action) => ActionJson.Serialize(action);
 
-    public void Run(int iterations, TimeSpan? budget, SearchControl control = default)
+    public void Run(int iterations, TimeSpan? budget, SearchControl control = default, int threads = 1)
     {
+        if (_options.RoundSize > 1) { RunRounds(iterations, budget, control, threads); return; }
         var clock = budget == null ? null : System.Diagnostics.Stopwatch.StartNew();
         for (int i = 0; i < iterations && (clock == null || clock.Elapsed < budget); i++)
         {
@@ -144,7 +151,7 @@ internal sealed class MctsSearch
         _it = default;                                         // what this iteration does is counted below; it is added to the totals only when it finishes
         control.Check();
         long t0 = Stopwatch.GetTimestamp();
-        var game = _origin.ForkWith(null, new Rng(_rng.IntRange(int.MaxValue))); // its own dice, so every playout rolls differently
+        var game = NextGame(); // its own dice, so every playout rolls differently
         long t1 = Stopwatch.GetTimestamp();
         _it.ForkTicks = t1 - t0;
         game.VerifyInvariants = _options.VerifyInvariants;
@@ -153,7 +160,7 @@ internal sealed class MctsSearch
         for (int depth = 0; depth < MaxTreeDepth && game.State.Status == GameStatus.InProgress; depth++)
         {
             control.Check();
-            var key = depth == 0 ? _rootKey : StateFingerprint.Of(game.State);
+            var key = depth == 0 ? _rootKey : Fingerprint(game.State);
             if (!_table.TryGetValue(key, out var position)) _table[key] = position = new Position();
             if (arrivedBy is { } via && position.Via.Add(via) && position.Via.Count > 1) Merges++;
             var who = Actor(game.State);
@@ -208,7 +215,7 @@ internal sealed class MctsSearch
         _it.TreeDepth = path.Count;
         long t2 = Stopwatch.GetTimestamp();
         _it.TreeTicks = t2 - t1;
-        double result = Rollout(game, control);              // for the root player
+        double result = Rollout(game, control, ref _it, _rng);              // for the root player
         control.Check();
         _it.Result = result;
         foreach (var e in path)
@@ -231,9 +238,9 @@ internal sealed class MctsSearch
         // where it offered "in slot 0" the first time. Those actions get their prior now.
         if (position.Priors == null || keyed.Any(k => !position.Priors.ContainsKey(k.Key)))
         {
-            var p = _priorScorer.Priors(game.PlainViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
-            position.Priors ??= new Dictionary<string, double>(keyed.Count);
-            for (int i = 0; i < keyed.Count; i++) position.Priors[keyed[i].Key] = p[i];
+            var priors = PriorsOf(game, who, keyed);
+            if (position.Priors == null) position.Priors = priors;
+            else foreach (var (key, prior) in priors) position.Priors[key] = prior;
         }
         long total = 0; double sum = 0;
         foreach (var k in keyed)
@@ -251,14 +258,22 @@ internal sealed class MctsSearch
         return best;
     }
 
-    /// <summary>A rollout's answer to a pending choice: at random, or (with <see cref="ChoicePolicy.Heuristic"/>) at random among the best-scored answers, which is all of them when the scorer cannot tell them apart.</summary>
-    private PlayerAction AnswerChoice(RulesEngine game, string who, IReadOnlyList<PlayerAction> legal)
+    private Dictionary<string, double> PriorsOf(RulesEngine game, string who, List<(PlayerAction Action, string Key)> keyed)
     {
-        if (_options.RolloutChoices != ChoicePolicy.Heuristic) return legal[_rng.IntRange(legal.Count)];
+        var p = _priorScorer.Priors(game.PlainViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
+        var priors = new Dictionary<string, double>(keyed.Count);
+        for (int i = 0; i < keyed.Count; i++) priors[keyed[i].Key] = p[i];
+        return priors;
+    }
+
+    /// <summary>A rollout's answer to a pending choice: at random, or (with <see cref="ChoicePolicy.Heuristic"/>) at random among the best-scored answers, which is all of them when the scorer cannot tell them apart.</summary>
+    private PlayerAction AnswerChoice(RulesEngine game, string who, IReadOnlyList<PlayerAction> legal, Rng rng)
+    {
+        if (_options.RolloutChoices != ChoicePolicy.Heuristic) return legal[rng.IntRange(legal.Count)];
         var scores = _rolloutScorer.ScoreChoices(game.PlainViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
         double top = scores.Max();
         var best = Enumerable.Range(0, legal.Count).Where(i => scores[i] == top).ToList();
-        return legal[best[_rng.IntRange(best.Count)]];
+        return legal[best[rng.IntRange(best.Count)]];
     }
 
     /// <summary>One game played out from the start position with dice of its own, no tree: how it went for the root player (0..1).</summary>
@@ -266,11 +281,11 @@ internal sealed class MctsSearch
     {
         control.Check();
         _it = default;
-        return Rollout(_origin.ForkWith(null, new Rng(_rng.IntRange(int.MaxValue))), control);
+        return Rollout(NextGame(), control, ref _it, _rng);
     }
 
     /// <summary>Plays the game on from the edge of the tree (up to <see cref="MctsOptions.RolloutDepth"/> decisions) and returns how it stands for the root player.</summary>
-    private double Rollout(RulesEngine game, SearchControl control)
+    private double Rollout(RulesEngine game, SearchControl control, ref IterationStats it, Rng rng)
     {
         long t0 = Stopwatch.GetTimestamp();
         for (int step = 0; step < _options.RolloutDepth && game.State.Status == GameStatus.InProgress; step++)
@@ -281,17 +296,17 @@ internal sealed class MctsSearch
             // A rule-based playout tries what it likes best and asks the engine about nothing else: the same moves as from the full legal list, in much less time.
             var legal = rules && !answering ? FirstBenchSlotOnly(game.TurnCandidates(who)) : Legal(game, who);
             if (legal.Count == 0) break;
-            _it.RolloutSteps++; _it.RolloutBranchingSum += legal.Count; _it.RolloutBranchingCount++;
-            if (answering && rules) Play(game, AnswerChoice(game, who, legal));
-            else if (!rules) Play(game, legal[_rng.IntRange(legal.Count)]);
+            it.RolloutSteps++; it.RolloutBranchingSum += legal.Count; it.RolloutBranchingCount++;
+            if (answering && rules) Play(game, AnswerChoice(game, who, legal, rng));
+            else if (!rules) Play(game, legal[rng.IntRange(legal.Count)]);
             else if (!_rolloutScorer.PlayBest(game.PlainViewFor(who), who, legal, action => game.TryAdvance(action, out _))) Play(game, new EndTurnAction(who));
         }
         long t1 = Stopwatch.GetTimestamp();
-        _it.RolloutTicks = t1 - t0;
-        _it.RolloutCutoff = game.State.Status == GameStatus.InProgress;
+        it.RolloutTicks = t1 - t0;
+        it.RolloutCutoff = game.State.Status == GameStatus.InProgress;
         double value = _options.Evaluation == EvaluationKind.Board
             ? MctsEvaluation.OfBoard(game.State, _root, _db, _options.PointsToWin) : MctsEvaluation.Of(game.State, _root, _db, _options.PointsToWin);
-        _it.EvalTicks = Stopwatch.GetTimestamp() - t1;
+        it.EvalTicks = Stopwatch.GetTimestamp() - t1;
         return value;
     }
 }

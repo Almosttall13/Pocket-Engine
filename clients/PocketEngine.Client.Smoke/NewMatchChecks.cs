@@ -71,7 +71,7 @@ public static class NewMatchChecks
         Pick("newmatch_player", "pikachu-ex");
         Pick("newmatch_opponent", "honey-gather");
         Require(Level() == (first ? "normal" : "hard"), "The sheet does not show the default level first, then the one picked last: " + Level() + ".");
-        foreach (string level in new[] { "easy", "hard" })
+        foreach (string level in new[] { "easy", "expert", "hard" })
         {
             Tap(Find<Button>("newmatch_level_" + level)!);
             Until(() => view.NewMatchShown && Named<Button>("newmatch_start") != null && Level() == level);

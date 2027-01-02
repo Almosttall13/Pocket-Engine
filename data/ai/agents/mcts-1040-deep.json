@@ -1,0 +1,16 @@
+{
+  "id": "mcts-1040-deep",
+  "kind": "mcts",
+  "description": "mcts-1040-tactical-short that plays a playout up to 40 decisions instead of 20: a trial for an Expert level.",
+  "mcts": {
+    "iterations": 1040,
+    "determinizations": 8,
+    "depth": 40,
+    "rollout": "tactical",
+    "prior": "tactical",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

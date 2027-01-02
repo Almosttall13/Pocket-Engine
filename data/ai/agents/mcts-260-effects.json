@@ -1,0 +1,16 @@
+{
+  "id": "mcts-260-effects",
+  "kind": "mcts",
+  "description": "The Hard level, reading what cards do in its playouts and first guesses.",
+  "mcts": {
+    "iterations": 260,
+    "determinizations": 8,
+    "depth": 20,
+    "rollout": "effects",
+    "prior": "effects",
+    "priorWeight": 1.5,
+    "firstPlayUrgency": 0.1,
+    "priorTemperature": 20,
+    "rolloutChoices": "heuristic"
+  }
+}

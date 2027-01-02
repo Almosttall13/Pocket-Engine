@@ -9,6 +9,8 @@ public enum RolloutPolicy
     Heuristic,
     /// <summary><see cref="TacticalAgent"/>'s better habits, for both players.</summary>
     Tactical,
+    /// <summary>Those habits, reading what cards do (<see cref="EffectReader"/>), for both players.</summary>
+    Effects,
 }
 
 /// <summary>Where a search gets its first guess of which actions are best (and so which to try first).</summary>
@@ -20,6 +22,8 @@ public enum PriorKind
     Heuristic,
     /// <summary>As Heuristic, with the preferences of <see cref="TacticalScorer"/>.</summary>
     Tactical,
+    /// <summary>As Tactical, reading what cards do (<see cref="EffectReader"/>).</summary>
+    Effects,
 }
 
 /// <summary>How a rollout (with <see cref="RolloutPolicy.Heuristic"/>) answers the questions an effect asks, which the heuristic's priority list has no rule for.</summary>
@@ -51,6 +55,18 @@ public sealed record MctsOptions
 
     /// <summary>How many different hidden-information samples the iterations are shared between (see <see cref="PocketEngine.Engine.Determinizer"/>). Each gets its own tree; their root statistics are added. More samples hedge better against the unknown hand; fewer make each tree deeper.</summary>
     public int Determinizations { get; init; } = 8;
+
+    /// <summary>
+    /// How many trees share the samples. 0 gives each sample a tree of its own, which treats that one guess at the hidden cards as the truth. From 1 up, a tree plays its tries on many samples in turn and
+    /// takes positions that look the same to the searching player for one, so its counts are averages over the guesses and it looks further ahead with the same number of tries.
+    /// </summary>
+    public int SharedTrees { get; init; }
+
+    /// <summary>
+    /// How many tries a shared tree plays between two updates of what it knows. 1 updates after every try, which only one thread can do. More lets the threads of a single tree work side by side; part of the
+    /// behaviour, so a decision is the same on any number of them. Only with <see cref="SharedTrees"/> and a prior.
+    /// </summary>
+    public int RoundSize { get; init; } = 1;
 
     /// <summary>UCB1's exploration weight for rewards in [0, 1]. Higher tries more different actions; lower trusts what has worked.</summary>
     public double Exploration { get; init; } = 1.0;
@@ -105,6 +121,8 @@ public sealed record MctsOptions
         if (Iterations < 1) throw new ArgumentOutOfRangeException(nameof(Iterations), "At least one iteration");
         if (Determinizations < 1) throw new ArgumentOutOfRangeException(nameof(Determinizations), "At least one determinization");
         if (Threads < 1) throw new ArgumentOutOfRangeException(nameof(Threads), "At least one thread");
+        if (SharedTrees < 0 || SharedTrees > Math.Min(Determinizations, Iterations)) throw new ArgumentOutOfRangeException(nameof(SharedTrees), "At most one tree for each sample and each iteration");
+        if (RoundSize < 1 || (RoundSize > 1 && (SharedTrees == 0 || Prior == PriorKind.None))) throw new ArgumentOutOfRangeException(nameof(RoundSize), "At least 1, and above 1 only with shared trees and a prior");
         if (RolloutDepth < 0) throw new ArgumentOutOfRangeException(nameof(RolloutDepth));
         if (!double.IsFinite(Exploration) || Exploration < 0) throw new ArgumentOutOfRangeException(nameof(Exploration));
         if (!Enum.IsDefined(Rollout)) throw new ArgumentOutOfRangeException(nameof(Rollout));

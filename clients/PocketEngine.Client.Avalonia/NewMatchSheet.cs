@@ -107,15 +107,17 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
     private string Level(ClientSession session) => Picks().Level is { } id && session.Levels.Contains(id) ? id : session.DefaultLevel;
 
     /// <summary>A level's name in the language on screen; null for one that has none (from a history kept by another version).</summary>
-    public static string? LevelName(TableContext table, string id) => id is "easy" or "normal" or "hard" ? table.T("level-" + id) : null;
+    public static string? LevelName(TableContext table, string id) => id is "easy" or "normal" or "hard" or "expert" ? table.T("level-" + id) : null;
 
-    /// <summary>The levels side by side, the chosen one filled.</summary>
+    /// <summary>The levels side by side (in two rows in large text), the chosen one filled.</summary>
     private void AddLevels(StackPanel panel, ClientSession session)
     {
         double textScale = table.TextScale;
         var label = SceneText.Prose(table.T("opponent-level"), 13 * textScale); label.Margin = new Thickness(0, 6, 0, 0);
         panel.Children.Add(label);
-        var row = new UniformGrid { Name = "newmatch_levels", Rows = 1, ColumnSpacing = 8 };
+        // Four names in large text do not fit side by side on a narrow phone: two rows of two.
+        bool twoRows = session.Levels.Length > 3 && textScale > 1.2;
+        var row = new UniformGrid { Name = "newmatch_levels", Rows = twoRows ? 2 : 1, ColumnSpacing = 8, RowSpacing = 8 };
         string current = Level(session);
         foreach (string id in session.Levels)
         {
