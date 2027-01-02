@@ -19,13 +19,17 @@ public static class OpponentLevelTests
         yield return ("Opponent levels: Easy is the simple player, Normal thinks less than Hard and reads printed numbers only, Normal is the default, and all run on this machine", () =>
         {
             var levels = OpponentLevels.Read(Packaged);
-            Check.Seq(["easy", "normal", "hard"], levels.All.Select(l => l.Id));
+            Check.Seq(["easy", "normal", "hard", "expert"], levels.All.Select(l => l.Id));
             Check.Eq("normal", levels.DefaultId);
             Check.True(levels.Find("easy")!.Search == null && levels.Find("easy")!.SearchFor(3) == null);
             var (normal, hard) = (levels.Find("normal")!.Search!, levels.Find("hard")!.Search!);
             Check.True(normal.Iterations < hard.Iterations);
             Check.True(normal.Prior == PocketEngine.Ai.Mcts.PriorKind.Tactical && normal.Rollout == PocketEngine.Ai.Mcts.RolloutPolicy.Tactical);
             Check.Eq(hard, normal with { Iterations = hard.Iterations, Prior = PocketEngine.Ai.Mcts.PriorKind.Effects, Rollout = PocketEngine.Ai.Mcts.RolloutPolicy.Effects });
+            // Expert is Hard with twice the tries, in one tree that learns from many guesses at the hidden cards.
+            var expert = levels.Find("expert")!.Search!;
+            Check.Eq(hard, expert with { Iterations = hard.Iterations, Determinizations = hard.Determinizations, SharedTrees = 0, RoundSize = 1 });
+            Check.True(expert.Iterations == 2 * hard.Iterations && expert.SharedTrees == 1 && expert.RoundSize > 1);
             // The file is read by hand: every setting in it says what the serializer would have read.
             using (var file = System.Text.Json.JsonDocument.Parse(Packaged))
                 foreach (var level in file.RootElement.GetProperty("levels").EnumerateArray())
@@ -45,7 +49,7 @@ public static class OpponentLevelTests
             Check.Seq(["easy"], OpponentLevels.Simple.All.Select(l => l.Id));
         });
 
-        foreach (string id in new[] { "easy", "normal", "hard" })
+        foreach (string id in new[] { "easy", "normal", "hard", "expert" })
             yield return ($"Opponent levels: a whole match against {id}, saved with its level's settings", () => WholeMatch(id).WaitAsync(TimeSpan.FromMinutes(4)).GetAwaiter().GetResult());
 
         yield return ("Opponent levels: a device's thinking time is measured over a whole match", () =>
@@ -99,7 +103,7 @@ public static class OpponentLevelTests
         long seed = 1;
         var session = await host.On(() => new ClientSession(ClientCoreTests.Catalog(), nextSeed: () => seed++) { AiPacing = TimeSpan.Zero });
         await host.On(session.AttachSurface);
-        Check.Seq(["easy", "normal", "hard"], session.Levels); Check.Eq("normal", session.DefaultLevel);
+        Check.Seq(["easy", "normal", "hard", "expert"], session.Levels); Check.Eq("normal", session.DefaultLevel);
         await session.StartNewMatchAsync("pikachu-ex", "honey-gather", level: "hard");
         Check.Eq("hard", session.LastDecks!.Level);
         await session.ConcedeAsync();
