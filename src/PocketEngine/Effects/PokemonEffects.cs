@@ -104,6 +104,9 @@ internal static class PokemonEffects
         pokemon.DefinitionKey = below.DefinitionKey;
         owner.AddToHand(removed, ctx.Engine.HandLimit);
         ctx.Events.Emit(new PokemonDevolved(PlayerId: owner.PlayerId, InstanceId: pokemon.InstanceId, RemovedInstanceId: removed.InstanceId, RemovedDefinitionKey: removed.DefinitionKey, NewDefinitionKey: pokemon.DefinitionKey));
+        // The form below may hold fewer Tools (Varoom under Revavroom): the last ones attached do not fit any more and go to the discard pile.
+        while (pokemon.AttachedTools.Count > Math.Max(ctx.Engine.ToolsPerPokemon, ctx.CardDB.PrintedToolSlots(pokemon.DefinitionKey)))
+            owner.Discard.Add(pokemon.DetachTool(pokemon.AttachedTools.Count - 1));
         ctx.Engine.RecheckAllKnockouts(); // its own HP, and that of every Pokemon the form it lost was giving HP to (Lilligant)
         return EffectResult.ForTarget(pokemon.InstanceId);
     }

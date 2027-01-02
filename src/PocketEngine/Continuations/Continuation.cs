@@ -43,6 +43,8 @@ public enum EffectListKind
     ChooseOption,
     /// <summary>The effects of one option of a Choose that is the last effect of an ATTACK: `DefinitionKey` is the Pokemon card, `Id` is "&lt;attack id&gt;:&lt;index of the Choose effect&gt;:&lt;option index&gt;" (the attack id may itself hold ':', so the last two parts are the numbers).</summary>
     AttackChooseOption,
+    /// <summary>The effects of one option of a Choose that is the last effect of an ABILITY the player uses (Unown's CHECK): `Id` is written as for <see cref="AttackChooseOption"/>, with the Ability's id.</summary>
+    AbilityChooseOption,
 }
 
 public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, string? Id = null)
@@ -60,7 +62,7 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
         EffectListKind.StadiumAbility => db.Get(DefinitionKey).Trainer!.Ability!.Effects,
         EffectListKind.ReactionThen => ReactionThenOf(db),
         EffectListKind.ChooseOption => ChooseOptionOf(db),
-        EffectListKind.AttackChooseOption => AttackChooseOptionOf(db),
+        EffectListKind.AttackChooseOption or EffectListKind.AbilityChooseOption => MoveChooseOptionOf(db),
         EffectListKind.AttackBeforeDamage => Plan(db).BeforeDamage,
         EffectListKind.AttackAfterDamage => Plan(db).AfterDamage,
         _ => throw new InvalidOperationException($"Unknown effect list kind {Kind}"),
@@ -74,15 +76,16 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
         return db.Get(DefinitionKey).Trainer!.Effects[int.Parse(parts[0])].Options![int.Parse(parts[1])].Effects;
     }
 
-    private IReadOnlyList<EffectData> AttackChooseOptionOf(CardDatabase db)
+    private IReadOnlyList<EffectData> MoveChooseOptionOf(CardDatabase db)
     {
         var parts = (Id ?? "").Split(':');
-        string? attackId = Move().AttackId;
-        var attack = db.Get(DefinitionKey).InPlayPokemon!.Attacks.First(a => a.Id == attackId);
-        return attack.Effects[int.Parse(parts[^2])].Options![int.Parse(parts[^1])].Effects;
+        var (attackId, abilityId) = Move();
+        var card = db.Get(DefinitionKey).InPlayPokemon!;
+        var effects = abilityId != null ? card.Abilities.First(a => a.Id == abilityId).Effects : card.Attacks.First(a => a.Id == attackId).Effects;
+        return effects[int.Parse(parts[^2])].Options![int.Parse(parts[^1])].Effects;
     }
 
-    public static string AttackChooseOptionId(string attackId, int chooseIndex, int option) => $"{attackId}:{chooseIndex}:{option}";
+    public static string MoveChooseOptionId(string moveId, int chooseIndex, int option) => $"{moveId}:{chooseIndex}:{option}";
 
     private IReadOnlyList<EffectData> ReactionThenOf(CardDatabase db)
     {
@@ -100,6 +103,7 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
     {
         EffectListKind.AttackBeforeDamage or EffectListKind.AttackAfterDamage => (Id, null),
         EffectListKind.AttackChooseOption => (WithoutNumbers(Id, 2), null),
+        EffectListKind.AbilityChooseOption => (null, WithoutNumbers(Id, 2)),
         EffectListKind.Ability => (null, Id),
         EffectListKind.ReactionThen when Id?.StartsWith(AbilityReaction, StringComparison.Ordinal) == true => (null, WithoutNumbers(Id[AbilityReaction.Length..], 1)),
         _ => (null, null),

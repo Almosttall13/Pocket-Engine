@@ -16,7 +16,7 @@
 | `Damage` | `amount`, `per`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
 | `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
-| `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
+| `Denial` | `appliesWhen`, `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
 | `Discard` | `target`, `filter`, `destination`, `beforeDamage` |
 | `Draw` | `amount`, `per`, `target` |
@@ -50,7 +50,7 @@
 | `ReturnPokemon` | `target`, `destination` |
 | `ReturnTrainerToHand` | none |
 | `RevealDeck` | `target`, `count`, `filter`, `public`, `remainder` |
-| `RevealHand` | `target`, `filter`, `public` |
+| `RevealHand` | `target`, `filter`, `public`, `count` |
 | `Search` | `count`, `destination`, `filter`, `source`, `target` |
 | `SearchRandom` | `count`, `destination`, `filter`, `source`, `target` |
 | `SetRemainingHp` | `target`, `amount` |
@@ -62,5 +62,6 @@
 | `SwapWithDeck` | `filter`, `target` |
 | `Switch` | `target`, `destination`, `chooser` |
 | `TakeRandomFromOpponentDiscard` | `count`, `filter` |
+| `ToolSlots` | `amount`, `binding` |
 | `VariableDamage` | `amount`, `amounts`, `per`, `target`, `direction` |
 | `WeaknessMultiplier` | `amount`, `binding` |

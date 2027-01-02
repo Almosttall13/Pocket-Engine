@@ -190,6 +190,8 @@
     "history.found.cards": "{player} encontró {cards}.",
     "history.found.none": "{player} no encontró ninguna carta.",
     "history.looked.hand": "{player} miró la mano de {owner} (cartas: {count}).",
+    "history.looked.hand.some": "{player} miró cartas de la mano de {owner} (cartas: {count}).",
+    "history.looked.hand.some.cards": "{player} miró cartas de la mano de {owner}: {cards}.",
     "history.looked.hand.cards": "{player} miró la mano de {owner}: {cards}.",
     "history.looked.deck": "{player} miró la parte superior del mazo de {owner} (cartas: {count}).",
     "history.looked.deck.cards": "{player} miró la parte superior del mazo de {owner}: {cards}.",

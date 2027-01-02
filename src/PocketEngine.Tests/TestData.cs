@@ -16,7 +16,7 @@ internal static class TestData
     /// <summary>
     /// The prints of <see cref="MissingVariantCards"/> and <see cref="MissingCardEffectTests"/> come last, wherever their files are: a test that takes "the first card named X" means the print it was written for.
     /// </summary>
-    private static CardDatabase LoadAll()
+    internal static CardDatabase LoadAll()
     {
         var folder = Path.Combine(World.RepoRoot(), "data", "cards");
         var later = MissingVariantCards.Ids.Select(key => key[(key.IndexOf(':') + 1)..]).Concat(MissingCardEffectTests.Ids).Select(id => id.ToLowerInvariant()).ToHashSet();

@@ -21,10 +21,10 @@ public readonly record struct PredicateSubject(CardInstance? Instance, CardDefin
 public static class Predicates
 {
     public static bool Evaluate(Registries reg, Predicate p, PredicateSubject s, List<string>? attackCost = null, bool permissiveUnknown = false,
-        ResolutionContext? ctx = null, PlayerState? player = null, int toolsPerPokemon = 1, string? sourceInstanceId = null)
+        ResolutionContext? ctx = null, PlayerState? player = null, Func<CardInstance, int>? toolCapacity = null, string? sourceInstanceId = null)
     {
         bool result;
-        if (reg.Predicates.TryGet(p.Check, out var check)) result = check.Evaluate(new PredicateEnv(ctx, attackCost, player, toolsPerPokemon, sourceInstanceId ?? ctx?.SourceInstanceId), p, s);
+        if (reg.Predicates.TryGet(p.Check, out var check)) result = check.Evaluate(new PredicateEnv(ctx, attackCost, player, toolCapacity, sourceInstanceId ?? ctx?.SourceInstanceId), p, s);
         else if (permissiveUnknown) result = true; // documented pre-schema limitation for `condition`
         else throw new NotSupportedException($"Unknown predicate check '{p.Check}'");
         return p.Negate ? !result : result;
@@ -55,7 +55,7 @@ public static class Predicates
             return EffectToolkit.ProducedBy(env.Ctx, refId.GetString()!, v.TryGetProperty("of", out var of) && of.ValueKind == JsonValueKind.String ? of.GetString() : "count");
         if (v.ValueKind == JsonValueKind.Object && env.Ctx != null
             && v.TryGetProperty("subject", out var subject) && v.TryGetProperty("count", out var count))
-            return EffectToolkit.MeasureOf(env.Ctx, subject.GetString() ?? "", count.GetString() ?? "");
+            return EffectToolkit.CountOf(env.Ctx, subject.GetString() ?? "", count.GetString() ?? "");
         return 0;
     }
 }

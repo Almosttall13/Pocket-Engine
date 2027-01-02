@@ -37,7 +37,7 @@ public static class SurveyProbeTests
         new("Team Rocket's Slowking ex / Hand Kinesis", "This attack does 20 damage for each card in your hand.", "attack",
             """{ "type": "VariableDamage", "target": "activeOpponent", "amount": 20, "per": { "subject": "player", "count": "handSize" } }""", null),
         new("Chimecho / Extrasensory", "If you have the same number of cards in your hand as your opponent, this attack does 40 more damage.", "attack",
-            """{ "type": "DamageModifier", "direction": "outgoing", "binding": "instance", "target": "self", "amount": 40, "duration": "instant", "condition": [ { "subject": "player", "check": "handSize", "operator": "==", "value": { "subject": "opponent", "count": "handSize" } } ] }""", "numeric"),
+            """{ "type": "DamageModifier", "direction": "outgoing", "binding": "instance", "target": "self", "amount": 40, "duration": "instant", "condition": [ { "subject": "player", "check": "handSize", "operator": "==", "value": { "subject": "opponent", "count": "handSize" } } ] }""", null),
         new("Aipom / Imitate", "Draw cards until you have the same number of cards in your hand as your opponent.", "ability",
             """{ "type": "Draw", "target": "self", "amount": { "op": "difference", "args": [ { "subject": "opponent", "count": "handSize" }, { "subject": "player", "count": "handSize" } ] } }""", null),
         new("Lucky Egg / Lucky Egg", "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, draw cards until you have 5 cards in your hand.", "tool",

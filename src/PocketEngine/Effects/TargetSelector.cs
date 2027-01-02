@@ -17,8 +17,8 @@ public sealed class SelectionEnv
     public IRandomProvider? Rng { get; init; }
     public Func<CountSpec, int>? CountResolver { get; init; }
     public List<string>? AttackCost { get; init; }
-    /// <summary>board.toolsPerPokemon, for the `toolSlotFree` filter.</summary>
-    public int ToolsPerPokemon { get; init; } = 1;
+    /// <summary>How many Tools a Pokemon may hold, for the `toolSlotFree` filter where there is no `Ctx` to ask (null: one).</summary>
+    public Func<CardInstance, int>? ToolCapacity { get; init; }
     /// <summary>The resolution in progress, when the query is evaluated by an effect: lets a filter ask about the live game (`playedThisTurn`, `evolutionInHand`). Null for legality probes.</summary>
     public ResolutionContext? Ctx { get; init; }
 
@@ -204,7 +204,7 @@ public static class TargetSelector
     private static Candidate? Admit(Candidate c, PredicateSubject subject, IReadOnlyList<Predicate> filters, IReadOnlyList<Relationship> rels, SelectionEnv env)
     {
         foreach (var f in filters)
-            if (!Predicates.Evaluate(env.CardDB.Registries, f, subject, env.AttackCost, permissiveUnknown: false, toolsPerPokemon: env.ToolsPerPokemon, sourceInstanceId: env.SourceInstanceId, ctx: env.Ctx)) return null;
+            if (!Predicates.Evaluate(env.CardDB.Registries, f, subject, env.AttackCost, permissiveUnknown: false, toolCapacity: env.ToolCapacity, sourceInstanceId: env.SourceInstanceId, ctx: env.Ctx)) return null;
 
         foreach (var rel in rels)
         {

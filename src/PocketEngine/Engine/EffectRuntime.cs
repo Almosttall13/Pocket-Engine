@@ -72,12 +72,30 @@ internal sealed class EffectRuntime : IWorkScheduler, IFrameRunner
         while (true)
         {
             if (State.Status == GameStatus.Finished) { Stack.Clear(); return; }
+            RecoverImmune();
             if (State.PendingChoice != null) return;
             if (Stack.Frames.Count == 0) { _whenIdle(); return; } // everything that was running is done
             var next = Stack.Frames[^1];
             Stack.Frames.RemoveAt(Stack.Frames.Count - 1);
             Execute(next, null);
             CommitDeferred();
+        }
+    }
+
+    /// <summary>
+    /// "Each of your Pokemon that has any Energy attached recovers from all Special Conditions and can't be affected by any" (Comfey, Teal Mask Ogerpon ex): a Pokemon that has just become immune to a
+    /// Special Condition it has recovers from it. Whatever made it immune (an Energy, the Pokemon with the Ability, a Tool) has happened by the time a frame is over, so it is looked at between frames.
+    /// </summary>
+    private void RecoverImmune()
+    {
+        foreach (var player in State.Players.Values)
+        {
+            if (player.Active is not { StatusConditions.Count: > 0 } mon) continue; // only the Active Pokemon has Special Conditions
+            var read = _contexts.Read(State, player.PlayerId, mon.InstanceId);
+            var over = mon.StatusConditions.Where(c => Denials.ImmuneTo(read, mon, c)).ToList();
+            if (over.Count == 0) continue;
+            foreach (var c in over) mon.RemoveStatus(c);
+            _events.Emit(new StatusRemoved(PlayerId: player.PlayerId, InstanceId: mon.InstanceId, Status: over.Select(c => c.Camel()).ToList()));
         }
     }
 
@@ -134,7 +152,9 @@ internal sealed class EffectRuntime : IWorkScheduler, IFrameRunner
             snapshot.Outcome.ChosenOption = null;
             // In an attack the Choose is the last effect of the attack's own list (it is Immediate, so it sits last in the after-damage list too): its option runs after the damage.
             var optionList = f.List.Kind == EffectListKind.AttackAfterDamage
-                ? new EffectListRef(EffectListKind.AttackChooseOption, f.List.DefinitionKey, EffectListRef.AttackChooseOptionId(f.List.Id!, f.List.Attack(_cardDB).Effects.Count - 1, option))
+                ? new EffectListRef(EffectListKind.AttackChooseOption, f.List.DefinitionKey, EffectListRef.MoveChooseOptionId(f.List.Id!, f.List.Attack(_cardDB).Effects.Count - 1, option))
+                : f.List.Kind == EffectListKind.Ability
+                ? new EffectListRef(EffectListKind.AbilityChooseOption, f.List.DefinitionKey, EffectListRef.MoveChooseOptionId(f.List.Id!, effects.Count - 1, option))
                 : new EffectListRef(EffectListKind.ChooseOption, f.List.DefinitionKey, $"{effects.Count - 1}:{option}");
             Defer(new EffectsFrame(optionList, 0, f.FollowUp, snapshot));
             return;

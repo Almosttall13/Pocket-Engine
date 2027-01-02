@@ -20,7 +20,7 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class ContinuationMatrixTests
 {
-    private static readonly Lazy<CardDatabase> RealDb = new(() => TestData.All);
+    private static readonly Lazy<CardDatabase> RealDb = new(() => StandingAbilityCardTests.AddTo(TestData.LoadAll())); // with an Ability that ends in a Choose (Unown)
     private static readonly Lazy<List<DeckList>> Decks = new(() =>
         Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList());
 
@@ -90,6 +90,7 @@ public static class ContinuationMatrixTests
         EffectListKind.ReactionThen => ReactionSample(kind, c),
         EffectListKind.ChooseOption => ChooseSample(kind, c),
         EffectListKind.AttackChooseOption => AttackChooseSample(kind, c),
+        EffectListKind.AbilityChooseOption => AbilityChooseSample(kind, c),
         _ => throw new InvalidOperationException($"New EffectListKind {kind}: give it a sample in ContinuationMatrixTests.ListOf"),
     };
 
@@ -115,7 +116,15 @@ public static class ContinuationMatrixTests
         var card = c.Db.All().First(d => d.InPlayPokemon != null && d.InPlayPokemon.Attacks.Any(a => a.Effects.Count > 0 && a.Effects[^1].Options != null));
         var attack = card.InPlayPokemon!.Attacks.First(a => a.Effects.Count > 0 && a.Effects[^1].Options != null);
         int at = attack.Effects.Count - 1;
-        return new EffectListRef(kind, card.Key, EffectListRef.AttackChooseOptionId(attack.Id, at, attack.Effects[at].Options!.Count - 1));
+        return new EffectListRef(kind, card.Key, EffectListRef.MoveChooseOptionId(attack.Id, at, attack.Effects[at].Options!.Count - 1));
+    }
+
+    /// <summary>The last option of the first Ability whose last effect is a Choose (Unown's CHECK), written like an attack's.</summary>
+    private static EffectListRef AbilityChooseSample(EffectListKind kind, Ctx c)
+    {
+        var (card, ability) = c.Db.All().Where(d => d.Pokemon != null).SelectMany(d => d.Pokemon!.Abilities.Select(a => (d, a))).First(x => x.a.Effects.Count > 0 && x.a.Effects[^1].Options != null);
+        int at = ability.Effects.Count - 1;
+        return new EffectListRef(kind, card.Key, EffectListRef.MoveChooseOptionId(ability.Id, at, ability.Effects[at].Options!.Count - 1));
     }
 
     private static EffectsFrame EffectsSample(EffectListKind list, FollowUpKind follow, Ctx c, int start = 0) => new(ListOf(list, c), start, FollowUpOf(follow, c), FullContext(c));
@@ -235,8 +244,8 @@ public static class ContinuationMatrixTests
             foreach (string id in new[] { "spark", "spark:2", "a:0:1" })
             {
                 Check.Eq((id, null), Of(EffectListKind.AttackBeforeDamage, id)); Check.Eq((id, null), Of(EffectListKind.AttackAfterDamage, id));
-                Check.Eq((id, null), Of(EffectListKind.AttackChooseOption, EffectListRef.AttackChooseOptionId(id, 3, 12)));
-                Check.Eq((null, id), Of(EffectListKind.Ability, id));
+                Check.Eq((id, null), Of(EffectListKind.AttackChooseOption, EffectListRef.MoveChooseOptionId(id, 3, 12)));
+                Check.Eq((null, id), Of(EffectListKind.Ability, id)); Check.Eq((null, id), Of(EffectListKind.AbilityChooseOption, EffectListRef.MoveChooseOptionId(id, 3, 12)));
                 Check.Eq((null, id), Of(EffectListKind.ReactionThen, EffectListRef.ReactionId(id, 4)));
             }
             Check.Eq((null, null), Of(EffectListKind.ReactionThen, EffectListRef.ReactionId(null, 4)), "a Tool's reaction is the card's own");

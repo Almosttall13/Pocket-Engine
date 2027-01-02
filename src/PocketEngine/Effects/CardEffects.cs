@@ -598,7 +598,7 @@ internal static class CardEffects
         var host = resolution.Instance;
         var me = ctx.State.Player(ctx.ActingPlayerId);
         var card = me.Hand.FirstOrDefault(c => c.InstanceId == ctx.SourceInstanceId);
-        if (host == null || card == null || host.AttachedTools.Count >= ctx.Engine.ToolsPerPokemon) return EffectResult.None;
+        if (host == null || card == null || host.AttachedTools.Count >= Modifiers.ToolCapacity(ctx, host)) return EffectResult.None;
         me.Hand.Remove(card);
         host.AttachTool(card.DefinitionKey, card.InstanceId);
         ctx.Events.Emit(new ToolAttached(PlayerId: me.PlayerId, InstanceId: host.InstanceId, DefinitionKey: card.DefinitionKey));

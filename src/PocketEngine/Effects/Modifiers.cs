@@ -44,6 +44,8 @@ public enum ModifierChannel
     EarlyEvolution,
     /// <summary>This Pokemon takes the evolution cards of the Pokemon the effect names (`card`), played from the hand, as well as its own (Eevee ex: "any Pokemon that evolves from Eevee"). Read through <see cref="Modifiers.CanEvolveFrom"/>.</summary>
     EvolvesAs,
+    /// <summary>Numeric (the highest, never summed): how many Pokemon Tools this Pokemon may hold (Revavroom: 2). Read through <see cref="Modifiers.ToolCapacity"/>.</summary>
+    ToolSlots,
 }
 
 /// <summary>Which durations an effect accepts (docs/damage-modifier-schema.md). The values themselves are the <see cref="Duration"/> enum, parsed at load.</summary>
@@ -188,6 +190,13 @@ public static class Modifiers
     public static bool CanEvolveFrom(ResolutionContext ctx, CardInstance subject, string? from) =>
         from != null && (ctx.CardDB.Get(subject.DefinitionKey).Name == from
             || PassiveSources(ctx, ModifierChannel.EvolvesAs, (holder, effect) => effect.Card == from && Reaches(effect.Binding, holder, subject)).Any());
+
+    /// <summary>
+    /// How many Pokemon Tools `subject` may hold right now: the ruleset's `board.toolsPerPokemon`, or more with an Ability that says so (Revavroom's Dual Customization). The ONE place the limit is read.
+    /// It limits attaching: a Pokemon that loses the Ability for a while keeps the Tools it has.
+    /// </summary>
+    public static int ToolCapacity(ResolutionContext ctx, CardInstance subject) =>
+        PassiveSources(ctx, ModifierChannel.ToolSlots, (holder, effect) => Reaches(effect.Binding, holder, subject)).Select(s => (int)(s.Effect.Amount?.Number ?? 0)).Append(ctx.Engine.ToolsPerPokemon).Max();
 
     /// <summary>A Pokemon's maximum HP right now: its card's HP plus every MaxHp contribution (Giant Cape). The ONE place a Pokemon's HP is read.</summary>
     public static int MaxHp(ResolutionContext ctx, CardInstance subject) =>

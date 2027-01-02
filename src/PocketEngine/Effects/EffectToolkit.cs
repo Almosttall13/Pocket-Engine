@@ -71,7 +71,6 @@ public static class EffectToolkit
         Results = ctx.Results,
         Rng = ctx.Rng,
         AttackCost = ctx.CurrentAttackCost,
-        ToolsPerPokemon = ctx.Engine.ToolsPerPokemon,
         Ctx = ctx,
         CountResolver = spec =>
         {

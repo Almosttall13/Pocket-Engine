@@ -60,10 +60,10 @@ internal sealed class TrainerResolver
             {
                 var target = player.OnBoard(targetId);
                 if (target == null) return new Refusal("Tool target must be one of your Pokemon in play", "TOOL_TARGET_INVALID");
-                if (target.AttachedTools.Count >= _ruleset.Board.EffectiveToolsPerPokemon)
+                if (target.AttachedTools.Count >= Modifiers.ToolCapacity(_legality.Read(State, player.PlayerId), target))
                     return new Refusal("This Pokemon has no room for another Tool", "TOOL_TARGET_FULL");
             }
-            if (!player.AllBoardPokemon().Any(p => p.AttachedTools.Count < _ruleset.Board.EffectiveToolsPerPokemon))
+            if (!player.AllBoardPokemon().Any(p => p.AttachedTools.Count < Modifiers.ToolCapacity(_legality.Read(State, player.PlayerId), p)))
                 return new Refusal("No Pokemon with room for a Tool to attach it to", "NO_VALID_TARGET");
         }
         else if (kind != TrainerKind.Stadium && _admission.CheckEffectsSatisfiable(instance.InstanceId, player.PlayerId, def.Trainer.Effects, feasibility: true) is { } unsatisfiable) return unsatisfiable; // a Stadium's effects are standing, not something playing it does

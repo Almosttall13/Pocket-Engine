@@ -198,10 +198,12 @@ public sealed class CardDatabase
         var allowed = card.Trainer is { Kind: TrainerKind.Supporter or TrainerKind.Item, Effects.Count: > 0, PlayAsPokemon: null } trainer
             && IsChoose(trainer.Effects[^1]) ? trainer.Effects[^1] : null;
         // An attack may end with one too (Dustox: "Choose either Poisoned or Confused"): the last top-level effect of the attack.
-        var allowedInAttacks = (card.Pokemon?.Attacks ?? new List<AttackDefinition>()).Where(a => a.Effects.Count > 0 && IsChoose(a.Effects[^1])).Select(a => a.Effects[^1]).ToList();
+        var allowedInMoves = (card.Pokemon?.Attacks ?? new List<AttackDefinition>()).Where(a => a.Effects.Count > 0 && IsChoose(a.Effects[^1])).Select(a => a.Effects[^1]).ToList();
+        // So may an Ability the player uses (Unown: "choose either player"). A passive one is read, never run, so nobody is there to choose.
+        allowedInMoves.AddRange((card.Pokemon?.Abilities ?? new List<AbilityDefinition>()).Where(a => a.Usage != AbilityUsage.Passive && a.Effects.Count > 0 && IsChoose(a.Effects[^1])).Select(a => a.Effects[^1]));
         foreach (var effect in WalkEffects(CardEffectRoots(card)))
-            if (IsChoose(effect) && !ReferenceEquals(effect, allowed) && !allowedInAttacks.Any(a => ReferenceEquals(a, effect)))
-                throw new InvalidDataException($"Card '{card.Key}': '{effect.Type}' has to be the LAST top-level effect of a Supporter's or an Item's `effects`, or of an attack's `effects` (not in a coin flip branch, a Reaction, an Ability, a Tool, a Stadium or another option): the option picked runs when the list is over");
+            if (IsChoose(effect) && !ReferenceEquals(effect, allowed) && !allowedInMoves.Any(a => ReferenceEquals(a, effect)))
+                throw new InvalidDataException($"Card '{card.Key}': '{effect.Type}' has to be the LAST top-level effect of a Supporter's or an Item's `effects`, or of an attack's or an Ability's `effects` (not in a coin flip branch, a Reaction, a passive Ability, a Tool, a Stadium or another option): the option picked runs when the list is over");
         if (allowed?.Options != null)
             foreach (var inner in WalkEffects(allowed.Options.SelectMany(option => option.Effects)))
                 if (inner.Type == "CopySupporter")
@@ -486,6 +488,10 @@ public sealed class CardDatabase
         foreach (var effect in def.InPlayPokemon!.Abilities.Where(a => a.Usage == AbilityUsage.Passive).SelectMany(a => a.Effects))
             if (effect is { Type: "EvolvesAs", Card: { } name }) yield return name;
     }
+
+    /// <summary>How many Pokemon Tools the card's own ToolSlots Ability lets it hold (Revavroom: 2), 0 without one. What the CARD says: whether another Tool fits right now is <see cref="Effects.Modifiers.ToolCapacity"/>'s to say.</summary>
+    internal int PrintedToolSlots(string key) => (StandingChannels(key) & (1UL << (int)Effects.ModifierChannel.ToolSlots)) == 0 ? 0
+        : Get(key).InPlayPokemon!.Abilities.Where(a => a.Usage == AbilityUsage.Passive).SelectMany(a => a.Effects).Where(e => e.Type == "ToolSlots").Max(e => (int)(e.Amount?.Number ?? 0));
 
     public CardDefinition Get(string key)
     {
